@@ -62,6 +62,8 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
     "@playwright/test": "1.65.1",
     "@types/node": "22.19.1",
     "@types/react": "19.3.0",
