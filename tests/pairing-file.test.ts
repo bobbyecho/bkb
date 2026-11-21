@@ -1,0 +1,74 @@
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { detectAppId, writePairingFile } from '../packages/agent/src/pairing-file';
+import type { Project } from '../packages/protocol/src/models';
+
+async function project(files: Record<string, string>): Promise<Project> {
+  const root = await mkdtemp(join(tmpdir(), 'bkb-pairing-'));
+  for (const [path, content] of Object.entries(files)) {
+    await mkdir(join(root, path, '..'), { recursive: true });
+    await writeFile(join(root, path), content);
+  }
+  return {
+    id: 'project-id',
+    workspaceId: 'workspace-id',
+    name: 'Orders',
+    root,
+    framework: 'react-native',
+    reactNativeVersion: '0.70.15',
+    token: 'token-value-long-enough',
+    metroEndpoints: [],
+  };
+}
+
+const read = async (target: Project): Promise<Record<string, unknown>> =>
+  JSON.parse(await readFile(join(target.root, 'bkb.local.json'), 'utf8')) as Record<
+    string,
+    unknown
+  >;
+
+describe('pairing file', () => {
+  it('detects Android, Expo and iOS application IDs', async () => {
+    const android = await project({
+      'android/app/build.gradle': 'defaultConfig {\n applicationId "com.orders"\n}',
+    });
+    const expo = await project({
+      'app.json': JSON.stringify({ expo: { ios: { bundleIdentifier: 'dev.orders' } } }),
+    });
+    const ios = await project({
+      'ios/Orders.xcodeproj/project.pbxproj': 'PRODUCT_BUNDLE_IDENTIFIER = org.orders.app;',
+    });
+    expect(await detectAppId(android.root)).toBe('com.orders');
+    expect(await detectAppId(expo.root)).toBe('dev.orders');
+    expect(await detectAppId(ios.root)).toBe('org.orders.app');
+  });
+
+  it('writes a missing file with the detected app and current connection', async () => {
+    const target = await project({
+      'android/app/build.gradle': 'applicationId "com.orders"',
+    });
+    const state = await writePairingFile(target, 'ws://127.0.0.1:61478');
+    expect(state.status).toBe('current');
+    expect(await read(target)).toEqual({
+      enabled: true,
+      projectId: 'project-id',
+      connection: { endpoint: 'ws://127.0.0.1:61478', token: 'token-value-long-enough' },
+      app: { id: 'com.orders', name: 'Orders' },
+    });
+  });
+
+  it('replaces the disabled example but never another pairing', async () => {
+    const example = await project({
+      'bkb.local.json': JSON.stringify({ enabled: false, projectId: 'replace-with-local-pairing' }),
+    });
+    expect((await writePairingFile(example, 'ws://127.0.0.1:1')).status).toBe('needs-app-id');
+    expect((await read(example)).projectId).toBe('project-id');
+    const foreign = await project({
+      'bkb.local.json': JSON.stringify({ enabled: true, projectId: 'someone-else' }),
+    });
+    expect((await writePairingFile(foreign, 'ws://127.0.0.1:1')).status).toBe('foreign');
+    expect((await read(foreign)).projectId).toBe('someone-else');
+  });
+});

@@ -6,7 +6,9 @@ import type { AgentCommand } from '@bkb/protocol';
 import { agentRequestSchema } from '@bkb/protocol';
 import { SessionStore } from './store';
 import { inspectProject, loadProjects, saveProjects } from './projects';
-import { refreshDevices } from './devices';
+import { androidDevices, refreshDevices } from './devices';
+import { PortForwarding, forwardedPorts } from './port-forwarding';
+import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
 import { startLocalListener } from './local-listener';
 import { LanPairing } from './lan-pairing';
 import { MetroConnections } from './metro';
@@ -21,6 +23,8 @@ const lan = new LanPairing(store);
 const refresh = new RefreshService(store);
 const native = new NativeService(store);
 const output = new MetroOutputService(store);
+const forwarding = new PortForwarding();
+const DEVICE_SYNC_MS = 15000;
 const directory = process.argv[2];
 if (!directory) throw new Error('Agent requires an explicit data directory.');
 let closeServer: (() => Promise<void>) | undefined;
@@ -40,6 +44,7 @@ async function command(command: AgentCommand): Promise<void> {
     store.clearEvents(command);
     return;
   }
+  if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
   if (command.type === 'attach-metro-output')
     return output.attach(command.workspaceId, command.endpoint, command.file);
   if (command.type === 'detach-metro-output') {
@@ -52,12 +57,15 @@ async function command(command: AgentCommand): Promise<void> {
       return;
     case 'refresh-devices':
       await refreshDevices(store);
+      await syncForwarding();
       return;
     case 'add-project': {
       if ([...store.projects.values()].some((project) => project.root === command.root)) return;
       const project = await inspectProject(command.root);
       store.projects.set(project.workspaceId, project);
       await saveProjects(directory ?? '', store);
+      store.pairingFiles.set(project.workspaceId, await writePairingFile(project, store.endpoint));
+      await syncForwarding();
       return;
     }
     case 'remove-project':
@@ -76,6 +84,7 @@ async function command(command: AgentCommand): Promise<void> {
         command.projectId,
         command.endpoint,
       );
+      await syncForwarding();
       return;
     case 'remove-metro':
       output.detach(command.projectId, command.endpoint);
@@ -144,6 +153,8 @@ async function receive(message: unknown): Promise<void> {
 async function start(): Promise<void> {
   await loadProjects(directory ?? '', store);
   closeServer = await startLocalListener(store, directory ?? '');
+  watchDevices();
+  await loadPairingStates();
   const enqueue = (message: unknown): void => {
     const request = agentRequestSchema.safeParse(message);
     if (
@@ -165,7 +176,51 @@ async function start(): Promise<void> {
   send({ type: 'ready', protocolVersion: 1 });
 }
 
+// Connect project writes the pairing file; Setup can rewrite it or add it to .gitignore.
+async function pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<void> {
+  const project = store.projects.get(projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  if (action === 'ignore') await ignorePairingFile(project);
+  store.pairingFiles.set(
+    projectId,
+    action === 'write'
+      ? await writePairingFile(project, store.endpoint)
+      : await readPairingState(project),
+  );
+}
+
+async function loadPairingStates(): Promise<void> {
+  for (const project of store.projects.values())
+    store.pairingFiles.set(project.workspaceId, await readPairingState(project));
+}
+
+// Keeps `adb reverse` mappings current for Android devices that connect after startup.
+async function syncForwarding(): Promise<void> {
+  await forwarding.sync(store.devices, forwardedPorts(store.endpoint, store.projects.values()));
+}
+
+function watchDevices(): void {
+  let running = false;
+  const tick = (): void => {
+    if (running) return;
+    running = true;
+    // Reads Android devices only for forwarding; the shared device list and notices
+    // change only on explicit discovery.
+    void androidDevices()
+      .then((devices) =>
+        forwarding.sync(devices, forwardedPorts(store.endpoint, store.projects.values())),
+      )
+      .catch(() => undefined)
+      .finally(() => {
+        running = false;
+      });
+  };
+  tick();
+  setInterval(tick, DEVICE_SYNC_MS).unref();
+}
+
 async function closeAgent(): Promise<void> {
+  await forwarding.release();
   native.close();
   output.close();
   store.inspector.close();

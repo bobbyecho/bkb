@@ -1,0 +1,145 @@
+import { execFile } from 'node:child_process';
+import { appendFile, chmod, readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import type { PairingFileState, Project } from '@bkb/protocol';
+import { parseJsonFrame } from '@bkb/protocol';
+
+export const PAIRING_FILE = 'bkb.local.json';
+const PLACEHOLDER_PROJECT = 'replace-with-local-pairing';
+const PLACEHOLDER_APP = 'replace.with.your.application.id';
+const APP_ID = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_-]*)+$/;
+
+// Native application ID from Expo config, Android Gradle or the iOS project, in that order.
+export async function detectAppId(root: string): Promise<string | undefined> {
+  const candidates = [
+    await expoAppId(root),
+    await matchFile(
+      join(root, 'android/app/build.gradle'),
+      /applicationId\s*=?\s*["']([^"']+)["']/,
+    ),
+    await matchFile(
+      join(root, 'android/app/build.gradle.kts'),
+      /applicationId\s*=\s*["']([^"']+)["']/,
+    ),
+    await iosBundleId(root),
+  ];
+  return candidates.find((value): value is string => !!value && APP_ID.test(value));
+}
+
+// Writes the development pairing file when it is missing, still the disabled example,
+// or already belongs to this project. A file paired with another project is left alone.
+export async function writePairingFile(
+  project: Project,
+  endpoint: string,
+): Promise<PairingFileState> {
+  const path = join(project.root, PAIRING_FILE);
+  const existing = await readJson(path);
+  const owned =
+    !existing ||
+    existing.projectId === project.id ||
+    existing.projectId === PLACEHOLDER_PROJECT ||
+    existing.enabled === false;
+  if (!owned) return pairingState(project, 'foreign', undefined);
+  const previousApp = typeof existing?.app?.id === 'string' ? existing.app.id : undefined;
+  const appId =
+    previousApp && previousApp !== PLACEHOLDER_APP && APP_ID.test(previousApp)
+      ? previousApp
+      : await detectAppId(project.root);
+  const setup = {
+    enabled: true,
+    projectId: project.id,
+    connection: { endpoint, token: project.token },
+    app: { id: appId ?? PLACEHOLDER_APP, name: project.name },
+  };
+  await writeFile(path, JSON.stringify(setup, null, 2) + '\n', { mode: 0o600 });
+  await chmod(path, 0o600);
+  return pairingState(project, appId ? 'current' : 'needs-app-id', appId);
+}
+
+export async function readPairingState(project: Project): Promise<PairingFileState> {
+  const existing = await readJson(join(project.root, PAIRING_FILE));
+  if (!existing) return pairingState(project, 'missing', undefined);
+  if (existing.projectId !== project.id) return pairingState(project, 'foreign', undefined);
+  const appId = typeof existing.app?.id === 'string' ? existing.app.id : undefined;
+  return pairingState(
+    project,
+    appId && appId !== PLACEHOLDER_APP ? 'current' : 'needs-app-id',
+    appId,
+  );
+}
+
+export async function ignorePairingFile(project: Project): Promise<void> {
+  if ((await gitIgnored(project.root)) !== false) return;
+  const path = join(project.root, '.gitignore');
+  const current = await readFile(path, 'utf8').catch(() => '');
+  const prefix = current && !current.endsWith('\n') ? '\n' : '';
+  await appendFile(path, `${prefix}${PAIRING_FILE}\n`);
+}
+
+async function pairingState(
+  project: Project,
+  status: PairingFileState['status'],
+  appId: string | undefined,
+): Promise<PairingFileState> {
+  const ignored = await gitIgnored(project.root);
+  return {
+    workspaceId: project.workspaceId,
+    status,
+    ...(appId ? { appId } : {}),
+    ...(ignored === undefined ? {} : { ignored }),
+  };
+}
+
+// true/false from `git check-ignore`; undefined outside a Git work tree or without Git.
+async function gitIgnored(root: string): Promise<boolean | undefined> {
+  try {
+    await promisify(execFile)('git', ['check-ignore', '-q', PAIRING_FILE], {
+      cwd: root,
+      timeout: 4000,
+    });
+    return true;
+  } catch (error) {
+    return (error as { code?: unknown }).code === 1 ? false : undefined;
+  }
+}
+
+interface PairingJson {
+  enabled?: unknown;
+  projectId?: unknown;
+  app?: { id?: unknown };
+}
+
+async function readJson(path: string): Promise<PairingJson | undefined> {
+  try {
+    const value = parseJsonFrame(await readFile(path, 'utf8'));
+    return value && typeof value === 'object' ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function expoAppId(root: string): Promise<string | undefined> {
+  const config = (await readJson(join(root, 'app.json'))) as
+    | { expo?: { android?: { package?: unknown }; ios?: { bundleIdentifier?: unknown } } }
+    | undefined;
+  const value = config?.expo?.android?.package ?? config?.expo?.ios?.bundleIdentifier;
+  return typeof value === 'string' ? value : undefined;
+}
+
+async function iosBundleId(root: string): Promise<string | undefined> {
+  const entries = await readdir(join(root, 'ios')).catch(() => []);
+  for (const entry of entries.filter((name) => name.endsWith('.xcodeproj'))) {
+    const id = await matchFile(
+      join(root, 'ios', entry, 'project.pbxproj'),
+      /PRODUCT_BUNDLE_IDENTIFIER = "?([A-Za-z0-9._-]+)"?;/,
+    );
+    if (id) return id;
+  }
+  return undefined;
+}
+
+async function matchFile(path: string, pattern: RegExp): Promise<string | undefined> {
+  const content = await readFile(path, 'utf8').catch(() => '');
+  return pattern.exec(content)?.[1];
+}

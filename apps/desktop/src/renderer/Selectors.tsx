@@ -1,6 +1,5 @@
 import { Field, SelectField } from './ui/Fields';
-import type { AgentSnapshot, Project } from '@bkb/protocol';
-import { matchesSelectedMetro } from './selection-filters';
+import type { AgentSnapshot, Project, Target } from '@bkb/protocol';
 
 interface SelectorProps {
   snapshot: AgentSnapshot;
@@ -13,22 +12,12 @@ interface SelectorProps {
   selectProject: (id: string) => void;
   selectDevice: (id: string) => void;
   selectTarget: (id: string) => void;
+  runtimes: Target[];
 }
 
 export function Selectors(props: SelectorProps): React.JSX.Element {
-  const targets = props.snapshot.targets.filter(
-    (target) =>
-      target.kind !== 'bundler' &&
-      target.workspaceId === props.project?.workspaceId &&
-      (matchesSelectedMetro(target, props.metroEndpoint) ||
-        (target.source === 'sdk' && !target.metroEndpoint)) &&
-      (props.deviceId === 'all' ||
-        (props.deviceId === 'unbound'
-          ? !target.deviceId
-          : target.deviceId === props.deviceId || (target.source === 'sdk' && !target.deviceId))),
-  );
   return (
-    <div className="context-selectors">
+    <div className="context-selectors" data-runtime-id={props.targetId}>
       <Field inline>
         Project
         <SelectField
@@ -55,31 +44,34 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
       </Field>
       <MetroSelector {...props} />
       <DeviceSelector {...props} />
-      <Field inline>
-        App / runtime
-        <SelectField
-          compact
-          aria-label="App / runtime"
-          disabled={!props.project}
-          value={props.targetId}
-          onChange={(event) => props.selectTarget(event.target.value)}
-        >
-          <option value="all">All runtimes</option>
-          {props.targetId !== 'all' && !targets.some((entry) => entry.id === props.targetId) && (
-            <option value={props.targetId}>Unavailable runtime</option>
-          )}
-          {targets.map((target) => (
-            <option key={target.id} value={target.id}>
-              {target.name} · {target.status}
-              {targets.filter((entry) => entry.name === target.name).length > 1
-                ? ' · ' + target.runtimeInstanceId.slice(0, 8)
-                : ''}
-              {target.deviceId ? '' : ' · unbound'}
-            </option>
-          ))}
-        </SelectField>
-      </Field>
+      {props.runtimes.length > 1 && <AppSelector {...props} />}
     </div>
+  );
+}
+
+// Shown only when the selected project and device have more than one live app runtime;
+// otherwise the runtime follows the selection automatically.
+function AppSelector(props: SelectorProps): React.JSX.Element {
+  return (
+    <Field inline>
+      App
+      <SelectField
+        compact
+        aria-label="App / runtime"
+        value={props.targetId}
+        onChange={(event) => props.selectTarget(event.target.value)}
+      >
+        <option value="all">All apps</option>
+        {props.runtimes.map((target) => (
+          <option key={target.id} value={target.id}>
+            {target.name}
+            {props.runtimes.filter((entry) => entry.name === target.name).length > 1
+              ? ' · ' + target.runtimeInstanceId.slice(0, 8)
+              : ''}
+          </option>
+        ))}
+      </SelectField>
+    </Field>
   );
 }
 

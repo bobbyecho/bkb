@@ -116,6 +116,8 @@ const api: DesktopApi = {
   refreshDevices: () => snapshot('bkb:refresh-devices'),
   addMetro: (workspaceId, endpoint) =>
     snapshot('bkb:add-metro', { projectId: workspaceId, endpoint }),
+  pairingFile: (workspaceId, action) =>
+    snapshot('bkb:pairing-file', { projectId: workspaceId, action }),
   removeMetro: (workspaceId, endpoint) =>
     snapshot('bkb:remove-metro', { projectId: workspaceId, endpoint }),
   copyText: async (text) => {

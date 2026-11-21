@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 import { networkFixtureServer } from './network-fixture-server.mjs';
@@ -151,7 +151,7 @@ function snapshot(page) {
 async function selectRuntime(page, project, client) {
   await page.getByLabel('Project', { exact: true }).selectOption(project.workspaceId);
   await page.getByLabel('Device', { exact: true }).selectOption('all');
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(client.runtime.id);
+  await chooseRuntime(page, client.runtime.id);
 }
 async function inspectRequests(page, server) {
   await expect(
@@ -208,9 +208,9 @@ async function verifyScopeAndControls(page, projects, clients) {
     page.getByRole('heading', { name: 'Select one app / runtime', exact: true }),
   ).toBeVisible();
   await page.getByLabel('Metro', { exact: true }).selectOption('unbound');
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(clients[0].runtime.id);
+  await chooseRuntime(page, clients[0].runtime.id);
   await page.getByLabel('Device', { exact: true }).selectOption('unbound');
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(clients[0].runtime.id);
+  await chooseRuntime(page, clients[0].runtime.id);
   await expect(
     page.getByRole('button', { name: 'POST ' + servers[0].endpoint + '/json', exact: true }),
   ).toBeVisible();

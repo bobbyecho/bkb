@@ -18,7 +18,8 @@
     "metro-middleware.cjs",
     "inspector",
     "network",
-    "renders"
+    "renders",
+    "auto"
   ],
   "sideEffects": false,
   "exports": {
@@ -78,6 +79,12 @@
       "react-native": "./dist/inspector.js",
       "import": "./dist/inspector.js",
       "require": "./dist/inspector.cjs"
+    },
+    "./auto": {
+      "types": "./dist/sdk/src/auto.d.ts",
+      "react-native": "./dist/auto.js",
+      "import": "./dist/auto.js",
+      "require": "./dist/auto.cjs"
     },
     "./inspector/babel": "./inspector/babel.cjs",
     "./inspector/expo": "./inspector/expo.cjs",

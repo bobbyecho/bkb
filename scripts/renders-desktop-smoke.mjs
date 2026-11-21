@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 const require = createRequire(import.meta.url);
@@ -139,7 +139,7 @@ function fiber(name, value) {
 async function selectRuntime(page, project, client) {
   await page.getByLabel('Project', { exact: true }).selectOption(project.workspaceId);
   await page.getByLabel('Device', { exact: true }).selectOption('all');
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(client.runtime.id);
+  await chooseRuntime(page, client.runtime.id);
 }
 async function inspectUpdates(page, client) {
   await page.getByRole('button', { name: 'Start tracking', exact: true }).click();

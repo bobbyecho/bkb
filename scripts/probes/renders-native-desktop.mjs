@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { _electron as electron, expect } from '@playwright/test';
 import electronPath from 'electron';
 import { join } from 'node:path';
-import { navigateTo } from '../desktop-navigation.mjs';
+import { navigateTo, chooseRuntime, selectedRuntime } from '../desktop-navigation.mjs';
 import { captureWindow } from '../theme-desktop-checks.mjs';
 export async function startRenderDesktop(directory, cleanup) {
   const application = await electron.launch({
@@ -51,7 +51,7 @@ export async function startRenderDesktop(directory, cleanup) {
         await disclosure.locator('summary').click();
       await page.getByLabel('Highlight mode', { exact: true }).selectOption(mode);
       await page.getByRole('button', { name: 'Apply highlights', exact: true }).click();
-      const targetId = await page.getByLabel('App / runtime', { exact: true }).inputValue();
+      const targetId = await selectedRuntime(page).getAttribute('data-runtime-id');
       await expect
         .poll(
           async () =>
@@ -73,7 +73,7 @@ async function prepareNativeRuntime(page, snapshot, session, serial) {
     page.getByLabel('Device', { exact: true }).locator('option[value="android:' + serial + '"]'),
   ).toHaveCount(1);
   await page.getByLabel('Device', { exact: true }).selectOption('android:' + serial);
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(session.targetId);
+  await chooseRuntime(page, session.targetId);
   await navigateTo(page, 'Preview');
   await page.getByRole('button', { name: 'Verify device binding', exact: true }).click();
   await expect

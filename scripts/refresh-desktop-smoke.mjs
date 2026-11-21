@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 const require = createRequire(import.meta.url);
@@ -49,7 +49,7 @@ try {
     .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).targets.length)
     .toBe(1);
   const target = (await page.evaluate(() => window.bkb.snapshot())).targets[0];
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(target.id);
+  await chooseRuntime(page, target.id);
   let navigations = 0;
   page.on('framenavigated', () => {
     navigations++;
@@ -71,7 +71,7 @@ try {
   const replacement = (await page.evaluate(() => window.bkb.snapshot())).targets.find(
     (t) => t.capabilities?.refresh?.status === 'available',
   );
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(replacement.id);
+  await chooseRuntime(page, replacement.id);
   await navigateTo(page, 'Preferences');
   const recorder = page.getByRole('button', { name: 'Record refresh shortcut', exact: true });
   await recorder.click();

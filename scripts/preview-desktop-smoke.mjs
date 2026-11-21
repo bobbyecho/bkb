@@ -19,7 +19,7 @@ import {
 import { execute, startProcess, waitFor, assertPortAvailable } from './probes/process.mjs';
 import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
 import { fixtureInputHashes } from './native-logs-setup.mjs';
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 const ios = process.argv[2] === 'ios';
@@ -91,7 +91,7 @@ try {
   await page
     .getByLabel('Device', { exact: true })
     .selectOption((ios ? 'ios:' : 'android:') + serial);
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(target.id);
+  await chooseRuntime(page, target.id);
   await navigateTo(page, 'Preview');
   await page.getByRole('button', { name: 'Verify device binding', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Start preview', exact: true })).toBeVisible({

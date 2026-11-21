@@ -104,7 +104,19 @@ export const sdkBatchSchema = z.object({
   events: z.array(sdkEventSchema).min(1).max(MAX_BATCH_EVENTS),
 });
 
+export const pairingFileStateSchema = z.object({
+  workspaceId: identifier,
+  status: z.enum(['current', 'needs-app-id', 'missing', 'foreign']),
+  appId: z.string().max(256).optional(),
+  ignored: z.boolean().optional(),
+});
+
 export const agentCommandSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('pairing-file'),
+    projectId: identifier,
+    action: z.enum(['write', 'ignore']),
+  }),
   z.object({ type: z.literal('renders'), action: rendersActionSchema }),
   z.object({ type: z.literal('snapshot') }),
   z.object({ type: z.literal('lan-pairing'), action: lanPairingActionSchema }),
@@ -216,6 +228,7 @@ export const snapshotSchema = z.object({
   nativeLogs: z.array(nativeSessionSchema).max(8).optional(),
   metroOutputs: z.array(metroOutputSchema).max(8).optional(),
   images: z.array(imageSessionSchema).max(16).default([]),
+  pairingFiles: z.array(pairingFileStateSchema).max(64).optional(),
 });
 
 export { matchesEventScope } from './event-scope';

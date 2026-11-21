@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 const require = createRequire(import.meta.url);
 const {
@@ -64,9 +64,7 @@ async function setup(page) {
     (workspaceId) => window.bkb.storage({ operation: 'state', workspaceId }),
     project.workspaceId,
   );
-  await page
-    .getByLabel('App / runtime', { exact: true })
-    .selectOption(state.sessions[0].scope.targetId);
+  await chooseRuntime(page, state.sessions[0].scope.targetId);
   await navigateTo(page, 'Storage');
   await expect(page.getByText('69 matching keys.', { exact: false })).toBeVisible();
   expect(reads).toBe(0);
@@ -167,8 +165,8 @@ try {
   await setup(page);
   await inspectValues(page);
   await layouts(page);
-  await page.getByLabel('App / runtime', { exact: true }).selectOption('all');
-  await expect(page.getByRole('heading', { name: 'Select one app / runtime' })).toBeVisible();
+  if (await chooseRuntime(page, 'all'))
+    await expect(page.getByRole('heading', { name: 'Select one app / runtime' })).toBeVisible();
   expect(errors).toEqual([]);
   await writeFile(
     join(evidence, 'storage-desktop.json'),

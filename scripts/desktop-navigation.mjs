@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 export async function navigateTo(page, name) {
   const target = page.getByRole('button', { name, exact: true });
   if (!(await target.isVisible()))
@@ -11,4 +12,21 @@ export async function openSetup(page, ...sections) {
     const summary = page.locator('.connection-view > details > summary').filter({ hasText: label });
     if (!(await summary.evaluate((element) => element.parentElement.open))) await summary.click();
   }
+}
+
+// The App selector appears only when the selected project and device have several live
+// runtimes; otherwise the runtime follows automatically. Returns whether it was chosen.
+export async function chooseRuntime(page, targetId) {
+  const select = page.getByLabel('App / runtime', { exact: true });
+  if (await select.isVisible()) {
+    await select.selectOption(targetId);
+    return true;
+  }
+  if (targetId !== 'all')
+    await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', targetId);
+  return false;
+}
+
+export function selectedRuntime(page) {
+  return page.locator('.context-selectors');
 }

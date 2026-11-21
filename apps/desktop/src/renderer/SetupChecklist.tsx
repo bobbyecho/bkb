@@ -1,10 +1,17 @@
 import { useContext } from 'react';
 import type { ReactNode } from 'react';
-import type { AgentSnapshot, Project } from '@bkb/protocol';
+import type { AgentSnapshot, PairingFileState, Project } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { StatusBadge } from './ui/StatusBadge';
 import { NavigationContext } from './navigation';
 import { useCopySdkSetup } from './ConnectionSections';
+
+interface SetupActions {
+  copySetup: ReactNode;
+  verifyDevice: ReactNode;
+  writeConfig: ReactNode;
+  ignoreConfig: ReactNode;
+}
 
 interface SetupItem {
   name: string;
@@ -23,13 +30,18 @@ export function SetupChecklist({
   project,
   snapshot,
   report,
+  run,
 }: {
   project: Project;
   snapshot: AgentSnapshot;
   report: (message: string) => void;
+  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
   const navigate = useContext(NavigationContext);
   const sdk = useCopySdkSetup(project, snapshot, report);
+  const pairing = (action: 'write' | 'ignore'): void => {
+    void run(() => window.bkb.pairingFile(project.workspaceId, action));
+  };
   const items = setupItems(project, snapshot, {
     copySetup: (
       <Button size="compact" onClick={sdk.copy}>
@@ -39,6 +51,16 @@ export function SetupChecklist({
     verifyDevice: (
       <Button size="compact" onClick={() => navigate('preview')}>
         Verify in Preview
+      </Button>
+    ),
+    writeConfig: (
+      <Button size="compact" variant="success" onClick={() => pairing('write')}>
+        Write bkb.local.json
+      </Button>
+    ),
+    ignoreConfig: (
+      <Button size="compact" onClick={() => pairing('ignore')}>
+        Add to .gitignore
       </Button>
     ),
   });
@@ -56,11 +78,7 @@ export function SetupChecklist({
   );
 }
 
-function setupItems(
-  project: Project,
-  snapshot: AgentSnapshot,
-  actions: { copySetup: ReactNode; verifyDevice: ReactNode },
-): SetupItem[] {
+function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupActions): SetupItem[] {
   const targets = snapshot.targets.filter(
     (target) => target.workspaceId === project.workspaceId && target.kind !== 'bundler',
   );
@@ -69,19 +87,10 @@ function setupItems(
   const metros = project.metroEndpoints ?? [];
   return [
     { name: 'Project', state: 'done', detail: <code className="path">{project.root}</code> },
-    targets.some((target) => target.source === 'sdk')
-      ? {
-          name: 'SDK',
-          state: 'done',
-          detail: 'bkb.local.json is paired with this project.',
-          action: actions.copySetup,
-        }
-      : {
-          name: 'SDK',
-          state: 'needed',
-          detail: 'Save the copied setup as bkb.local.json and call createLogger.',
-          action: actions.copySetup,
-        },
+    configItem(
+      snapshot.pairingFiles?.find((state) => state.workspaceId === project.workspaceId),
+      actions,
+    ),
     live.length
       ? { name: 'App', state: 'done', detail: live.map((target) => target.name).join(', ') }
       : { name: 'App', state: 'needed', detail: 'Open the development build on a device.' },
@@ -107,4 +116,37 @@ function setupItems(
           detail: 'Attach Metro below for bundler output and runtime console logs.',
         },
   ];
+}
+
+function configItem(state: PairingFileState | undefined, actions: SetupActions): SetupItem {
+  const name = 'Config';
+  if (state?.status === 'current')
+    return {
+      name,
+      state: 'done',
+      detail:
+        `bkb.local.json pairs ${state.appId ?? 'this app'}.` +
+        (state.ignored === false ? ' It is not in .gitignore.' : ''),
+      action: state.ignored === false ? actions.ignoreConfig : actions.copySetup,
+    };
+  if (state?.status === 'needs-app-id')
+    return {
+      name,
+      state: 'needed',
+      detail: 'bkb.local.json is written. Set app.id to your native application ID.',
+      action: actions.copySetup,
+    };
+  if (state?.status === 'foreign')
+    return {
+      name,
+      state: 'needed',
+      detail: 'bkb.local.json belongs to another BKB pairing. Copy this setup to replace it.',
+      action: actions.copySetup,
+    };
+  return {
+    name,
+    state: 'needed',
+    detail: 'Write the pairing file to the project root.',
+    action: actions.writeConfig,
+  };
 }

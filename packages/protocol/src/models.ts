@@ -92,6 +92,14 @@ export interface AgentSnapshot {
   nativeLogs?: NativeSession[] | undefined;
   metroOutputs?: MetroOutput[] | undefined;
   images?: ImageSession[];
+  pairingFiles?: PairingFileState[] | undefined;
+}
+
+export interface PairingFileState {
+  workspaceId: string;
+  status: 'current' | 'needs-app-id' | 'missing' | 'foreign';
+  appId?: string | undefined;
+  ignored?: boolean | undefined;
 }
 
 export interface DesktopApi {
@@ -136,5 +144,6 @@ export interface DesktopApi {
   refreshDevices(): Promise<AgentSnapshot>;
   addMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
   removeMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
+  pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<AgentSnapshot>;
   copyText(text: string): Promise<void>;
 }

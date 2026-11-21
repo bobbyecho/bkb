@@ -71,6 +71,13 @@ export function registerIpc(
     return agent.request({ type: 'remove-project', projectId });
   });
   handle('bkb:refresh-devices', () => agent.request({ type: 'refresh-devices' }));
+  handle('bkb:pairing-file', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256), action: z.enum(['write', 'ignore']) })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'pairing-file', ...fields });
+  });
   for (const type of ['add-metro', 'remove-metro'] as const) {
     handle(`bkb:${type}`, (input) => {
       const fields = z
@@ -105,6 +112,7 @@ function removeWindowHandlers(window: BrowserWindow): void {
       'add-project',
       'remove-project',
       'refresh-devices',
+      'pairing-file',
       'add-metro',
       'remove-metro',
       'copy',

@@ -1,4 +1,4 @@
-import { navigateTo, openSetup } from './desktop-navigation.mjs';
+import { navigateTo, openSetup, selectedRuntime } from './desktop-navigation.mjs';
 import { _electron as electron, expect } from '@playwright/test';
 import electronPath from 'electron';
 import { createRequire } from 'node:module';
@@ -110,17 +110,12 @@ async function checkProjectSwitching(application, page, directory) {
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'mobile-app' });
   await expect(page.getByLabel('Device', { exact: true })).toHaveValue('all');
   await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
-  const target = await page
-    .getByLabel('App / runtime')
-    .locator('option')
-    .nth(1)
-    .getAttribute('value');
-  if (!target) throw new Error('SDK runtime option missing.');
-  await page.getByLabel('App / runtime').selectOption(target);
+  const target = await selectedRuntime(page).getAttribute('data-runtime-id');
+  if (!target || target === 'all') throw new Error('The single SDK runtime was not followed.');
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'second-app' });
   await expect(page.getByLabel('Device', { exact: true })).toHaveValue('unbound');
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'mobile-app' });
-  await expect(page.getByLabel('App / runtime')).toHaveValue(target);
+  await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', target);
   await navigateTo(page, 'Preferences');
   await page.getByRole('button', { name: 'Remove selected project' }).click();
   await expect

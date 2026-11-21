@@ -4,7 +4,7 @@ import { renderEventSchema } from '@bkb/protocol/diagnostics';
 import { updateNetworkCapability } from './network-capability';
 import { EventBuffer } from './event-buffer';
 import type { WebSocket } from 'ws';
-import type { LanPairingSession, LanInterface } from '@bkb/protocol';
+import type { LanPairingSession, LanInterface, PairingFileState } from '@bkb/protocol';
 import { buildIdentityRegistry } from './identity-registry';
 import { ImageRegistry } from './images/registry';
 import { AssetExplorer } from './assets/explorer';
@@ -49,6 +49,7 @@ export class SessionStore {
   nativeLogs: NativeSession[] = [];
   metroOutputs: MetroOutput[] = [];
   devices: Device[] = [];
+  readonly pairingFiles = new Map<string, PairingFileState>();
   endpoint = '';
   private readonly buffer: EventBuffer;
   private notices: string[] = [];
@@ -97,6 +98,7 @@ export class SessionStore {
   }
 
   removeProject(workspaceId: string): void {
+    this.pairingFiles.delete(workspaceId);
     this.renders.removeWorkspace(workspaceId);
     this.storage.removeWorkspace(workspaceId);
     this.assetExplorer.removeWorkspace(workspaceId);
@@ -154,6 +156,7 @@ export class SessionStore {
       images: this.images.snapshot(),
       nativeLogs: this.nativeLogs.map((session) => ({ ...session })),
       metroOutputs: this.metroOutputs.map((output) => ({ ...output })),
+      pairingFiles: [...this.pairingFiles.values()],
     };
   }
 

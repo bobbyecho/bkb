@@ -46,7 +46,7 @@ export function parseAdbDevices(output: string): Device[] {
     });
 }
 
-async function androidDevices(): Promise<Device[]> {
+export async function androidDevices(): Promise<Device[]> {
   const { stdout } = await execute('adb', ['devices', '-l'], commandOptions);
   return parseAdbDevices(stdout);
 }

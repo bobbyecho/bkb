@@ -1,0 +1,6 @@
+{
+  "main": "../dist/auto.cjs",
+  "module": "../dist/auto.js",
+  "react-native": "../dist/auto.js",
+  "types": "../dist/sdk/src/auto.d.ts"
+}

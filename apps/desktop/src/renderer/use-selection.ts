@@ -1,5 +1,11 @@
 import { matchesEventScope } from '@bkb/protocol';
-import { resolveSelectedProject, rememberWorkspaceContext } from './workspace-context';
+import {
+  resolveRuntime,
+  resolveSelectedProject,
+  rememberWorkspaceContext,
+  runtimeCandidates,
+  runtimeDevice,
+} from './workspace-context';
 import type { WorkspaceContext } from './workspace-context';
 import { usePresentation } from './use-presentation';
 import { useMemo, useEffect } from 'react';
@@ -14,19 +20,21 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
       update((previous) => ({ ...previous, workspaceId: project.workspaceId }));
   }, [project?.workspaceId, workspaceId, error]);
   const owner = project?.workspaceId ?? workspaceId;
-  const { deviceId, targetId, metroEndpoint } = preferences.contexts.find(
-    (entry) => entry.workspaceId === owner,
-  ) ?? {
+  const stored = preferences.contexts.find((entry) => entry.workspaceId === owner) ?? {
     deviceId: 'all',
     targetId: 'all',
     metroEndpoint: 'all',
   };
+  const { deviceId, metroEndpoint } = stored;
+  const targets = snapshot?.targets ?? [];
+  const runtimes = runtimeCandidates(targets, owner, deviceId, metroEndpoint);
+  const targetId = resolveRuntime(targets, runtimes, stored.targetId);
   const updateContext = (next: Partial<WorkspaceContext>): void =>
     update((previous) => ({
       ...previous,
       contexts: rememberWorkspaceContext(previous.contexts, owner, {
         deviceId,
-        targetId,
+        targetId: stored.targetId,
         metroEndpoint,
         ...next,
       }),
@@ -34,10 +42,17 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
   const events = useMemo(
     () =>
       (snapshot?.events ?? []).filter((event) => {
+        // Events sent before device binding carry no device ID; attribute them through
+        // their runtime's binding so they stay visible after the device is verified.
+        const bound =
+          !event.deviceId &&
+          targets.some(
+            (target) => target.id === event.targetId && runtimeDevice(target) === deviceId,
+          );
         return matchesEventScope(event, {
           workspaceId: project?.workspaceId ?? '',
           targetId,
-          deviceId,
+          deviceId: bound ? 'all' : deviceId,
           metroEndpoint,
           layer: event.source === 'native' ? 'native' : 'console',
         });
@@ -50,6 +65,7 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
     events,
     deviceId,
     targetId,
+    runtimes,
     metroEndpoint,
     selectProject: (id: string): void => {
       update((previous) => ({ ...previous, workspaceId: id }));

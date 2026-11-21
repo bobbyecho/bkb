@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 
 const require = createRequire(import.meta.url);
@@ -192,7 +192,7 @@ async function run() {
   await navigateTo(page, 'Images');
   await expect(page.getByRole('heading', { name: 'Select one app / runtime' })).toBeVisible();
   const session = await connect(page);
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(session.scope.targetId);
+  await chooseRuntime(page, session.scope.targetId);
   await expect(
     page.getByRole('button', { name: 'Start image capture', exact: true }),
   ).toBeEnabled();

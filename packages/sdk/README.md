@@ -8,6 +8,24 @@ Build the repository and run `pnpm test:sdk` to create and verify a local packag
 archive under `.bkb-local/artifacts`. Install that archive in the target application
 using its existing package manager. Do not install the desktop workspace into the app.
 
+## Quick start
+
+Connect the project in BKB first; it writes `bkb.local.json` with the detected native
+application ID. Then import this before the app registers its root component:
+
+```ts
+import * as ReactNative from 'react-native';
+import { startBkb } from '@bkb/sdk/auto';
+import configuration from './bkb.local.json';
+
+startBkb(configuration, ReactNative);
+```
+
+`startBkb` creates the logger with the element inspector, finds the root view through
+`AppRegistry.setWrapperComponentProvider` (replacing any wrapper provider set earlier),
+and registers `DevSettings.reload()` for Refresh. It stays inert outside `__DEV__` and
+returns the same logger on repeated calls. Use the APIs below for manual control.
+
 ## Generic logging contract
 
 ```ts

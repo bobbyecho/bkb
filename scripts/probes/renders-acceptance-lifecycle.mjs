@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { resolve } from 'node:path';
 import { waitFor } from './process.mjs';
-import { navigateTo } from '../desktop-navigation.mjs';
+import { navigateTo, chooseRuntime } from '../desktop-navigation.mjs';
 export async function verifyRenderLifecycle(context) {
   const { agent, step } = context,
     page = agent.page,
@@ -44,7 +44,7 @@ async function verifyContextSwitches(context) {
   const switched = await step('inspect');
   assert.equal(switched.payload.boxes.length, 0);
   await page.getByLabel('Device', { exact: true }).selectOption('android:' + serial);
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(original.targetId);
+  await chooseRuntime(page, original.targetId);
   await agent.start();
   await step('geometryTick');
   const other = await agent.request({
@@ -64,7 +64,7 @@ async function verifyContextSwitches(context) {
   assert.equal(projectSwitch.payload.boxes.length, 0);
   await page.getByLabel('Project', { exact: true }).selectOption(original.workspaceId);
   await page.getByLabel('Device', { exact: true }).selectOption('android:' + serial);
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(original.targetId);
+  await chooseRuntime(page, original.targetId);
   await agent.start();
   await step('geometryTick');
 }
@@ -119,7 +119,7 @@ async function verifyReload(context) {
     }),
   );
   await page.getByLabel('Device', { exact: true }).selectOption('all');
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(context.session.targetId);
+  await chooseRuntime(page, context.session.targetId);
   await agent.start();
   const fresh = await step('hook');
   assert.equal(fresh.events.find((event) => event.displayName === 'HookLeaf')?.renderCount, 1);

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, chooseRuntime, selectedRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 const require = createRequire(import.meta.url);
@@ -44,20 +44,20 @@ try {
   const alphaId = targets.find((target) => target.name === 'Alpha').id;
   const betaId = targets.find((target) => target.name === 'Beta').id;
   await page.getByLabel('Project', { exact: true }).selectOption(left.workspaceId);
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(alphaId);
+  await chooseRuntime(page, alphaId);
   await search(page).fill('alpha');
   await page.getByLabel('Log channel').selectOption('redux');
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(betaId);
+  await chooseRuntime(page, betaId);
   await expect(search(page)).toHaveValue('');
   await search(page).fill('beta');
-  await page.getByLabel('App / runtime', { exact: true }).selectOption(alphaId);
+  await chooseRuntime(page, alphaId);
   await expect(search(page)).toHaveValue('alpha');
   await expect(page.getByLabel('Log channel')).toHaveValue('redux');
   await page.getByLabel('Project', { exact: true }).selectOption(right.workspaceId);
   await expect(search(page)).toHaveValue('');
   await search(page).fill('gamma');
   await page.getByLabel('Project', { exact: true }).selectOption(left.workspaceId);
-  await expect(page.getByLabel('App / runtime', { exact: true })).toHaveValue(alphaId);
+  await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', alphaId);
   await expect(search(page)).toHaveValue('alpha');
   await navigateTo(page, 'Native Logs');
   await search(page).fill('native-only');
@@ -77,10 +77,8 @@ try {
   application = undefined;
   page = await launch();
   await expect(page.getByLabel('Project', { exact: true })).toHaveValue(left.workspaceId);
-  await expect(page.getByLabel('App / runtime', { exact: true })).toHaveValue(alphaId);
-  await expect(
-    page.getByLabel('App / runtime', { exact: true }).locator('option:checked'),
-  ).toHaveText('Unavailable runtime');
+  // A runtime that disappeared is never replaced by a different app.
+  await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', 'all');
   await expect(search(page)).toHaveValue('alpha');
   await expect(page.getByLabel('Log channel').locator('option:checked')).toHaveText(
     'Unavailable channel',
