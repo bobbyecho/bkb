@@ -106,7 +106,7 @@ async function checkProjectSwitching(application, page, directory) {
   await connectProject(application, page, second);
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'second-app' });
   await expect(page.getByText('SELECT products', { exact: true })).toHaveCount(0);
-  await page.getByLabel('Device', { exact: true }).selectOption('unbound');
+  await expect(page.getByLabel('Device', { exact: true })).toHaveValue('all');
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'mobile-app' });
   await expect(page.getByLabel('Device', { exact: true })).toHaveValue('all');
   // Console opens at the newest row; search for the older SQL event.
@@ -116,7 +116,7 @@ async function checkProjectSwitching(application, page, directory) {
   const target = await selectedRuntime(page).getAttribute('data-runtime-id');
   if (!target || target === 'all') throw new Error('The single SDK runtime was not followed.');
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'second-app' });
-  await expect(page.getByLabel('Device', { exact: true })).toHaveValue('unbound');
+  await expect(page.getByLabel('Device', { exact: true })).toHaveValue('all');
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'mobile-app' });
   await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', target);
   await navigateTo(page, 'Preferences');

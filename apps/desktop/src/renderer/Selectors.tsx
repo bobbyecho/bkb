@@ -91,9 +91,10 @@ function DeviceSelector(props: SelectorProps): React.JSX.Element {
         value={props.deviceId}
         onChange={(event) => props.selectDevice(event.target.value)}
       >
-        <option value="all">All devices (logs)</option>
-        <option value="unbound">Unbound runtimes</option>
-        {!['all', 'unbound'].includes(props.deviceId) &&
+        <option value="all" disabled>
+          Select device
+        </option>
+        {props.deviceId !== 'all' &&
           !props.snapshot.devices.some((entry) => entry.id === props.deviceId) && (
             <option value={props.deviceId}>Unavailable device</option>
           )}

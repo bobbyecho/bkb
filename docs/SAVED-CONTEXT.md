@@ -14,8 +14,10 @@ workspace remains. BKB does not silently move to that remaining workspace.
 
 Restoration preserves the chosen IDs and endpoint. A missing device/runtime or
 forgotten Metro stays selected as **Unavailable**. A discovered disconnected or
-unauthorized device keeps its explicit status. Existing **Unbound runtimes** and
-**No Metro binding** choices remain distinct from missing selections.
+unauthorized device keeps its explicit status. The header offers real devices only;
+the former **Unbound runtimes** and **No Metro binding** choices are gone, and a saved
+`unbound` device reads as no device selected (**Select device**). With exactly one
+connected device, it is selected automatically.
 
 Selection is a view preference, not connection evidence. Restoring it does not
 attach Metro, start Native Logs, reconnect a LAN lease, or restore an OS process

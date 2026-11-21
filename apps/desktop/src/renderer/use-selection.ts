@@ -33,7 +33,8 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
     targetId: 'all',
     metroEndpoint: 'all',
   };
-  const { deviceId } = stored;
+  // "unbound" was a device choice in earlier versions; it now means no device selected.
+  const deviceId = stored.deviceId === 'unbound' ? 'all' : stored.deviceId;
   const metroPort = snapshot?.pairingFiles?.find((state) => state.workspaceId === owner)?.metroPort;
   const { metroEndpoint, metroTarget } = metroScope(project?.metroEndpoints ?? [], metroPort);
   const targets = snapshot?.targets ?? [];
@@ -49,6 +50,11 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
         ...next,
       }),
     }));
+  const onlyDevice = singleConnectedDevice(snapshot);
+  useEffect(() => {
+    if (owner && deviceId === 'all' && onlyDevice && !error)
+      updateContext({ deviceId: onlyDevice, targetId: 'all' });
+  }, [owner, deviceId, onlyDevice, error]);
   const events = useMemo(
     () =>
       scopedEvents(
@@ -76,6 +82,12 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
     },
     selectTarget: (targetId: string): void => updateContext({ targetId }),
   };
+}
+
+// With exactly one connected device there is nothing to choose: it is selected for you.
+function singleConnectedDevice(snapshot: AgentSnapshot | undefined): string | undefined {
+  const connected = snapshot?.devices.filter((device) => device.status === 'connected') ?? [];
+  return connected.length === 1 ? connected[0]?.id : undefined;
 }
 
 // There is no Metro selector: logs are not filtered by Metro, and Assets/Refresh use the

@@ -39,20 +39,17 @@ export async function checkSavedMetros(page, evidence) {
     await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
     await attach(page, second.endpoint);
     await navigateTo(page, 'Console');
-    await page.getByLabel('Metro', { exact: true }).selectOption(second.endpoint);
-    await expect(page.getByText('SELECT products', { exact: true })).toHaveCount(0);
-    await page.getByLabel('Metro', { exact: true }).selectOption('unbound');
+    // There is no Metro selector: logs are never filtered by Metro.
+    await expect(page.getByLabel('Metro', { exact: true })).toHaveCount(0);
     // Console opens at the newest row; search for the older SQL event.
     await page.getByRole('searchbox', { name: 'Search logs' }).fill('SELECT products');
     await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
     await page.getByRole('searchbox', { name: 'Search logs' }).fill('');
-    await page.getByLabel('Metro', { exact: true }).selectOption(first.endpoint);
     await openSetup(page, 'Metro');
     await page.getByRole('button', { name: `Forget ${first.endpoint}`, exact: true }).click();
     await expect(
       page.getByRole('button', { name: `Reconnect ${first.endpoint}`, exact: true }),
     ).toHaveCount(0);
-    // One Metro left: the selector hides and logs are no longer filtered by Metro.
     await expect(page.getByLabel('Metro', { exact: true })).toHaveCount(0);
     await navigateTo(page, 'Console');
     await page.getByRole('searchbox', { name: 'Search logs' }).fill('SELECT products');
