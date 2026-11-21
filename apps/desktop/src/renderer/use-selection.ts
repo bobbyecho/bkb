@@ -34,7 +34,8 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
     metroEndpoint: 'all',
   };
   const { deviceId } = stored;
-  const { metroEndpoint, metroTarget } = metroScope(project?.metroEndpoints ?? [], stored);
+  const metroPort = snapshot?.pairingFiles?.find((state) => state.workspaceId === owner)?.metroPort;
+  const { metroEndpoint, metroTarget } = metroScope(project?.metroEndpoints ?? [], metroPort);
   const targets = snapshot?.targets ?? [];
   const runtimes = runtimeCandidates(targets, owner, deviceId, metroEndpoint);
   const targetId = resolveRuntime(targets, runtimes, stored.targetId);
@@ -74,21 +75,20 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
       updateContext({ deviceId: id, targetId: 'all' });
     },
     selectTarget: (targetId: string): void => updateContext({ targetId }),
-    selectMetro: (endpoint: string): void => {
-      updateContext({ metroEndpoint: endpoint, targetId: 'all' });
-    },
   };
 }
 
-// With one registered Metro the header hides the Metro selector: logs are not filtered by
-// Metro, and Assets/Refresh use that endpoint implicitly. Several Metros need a choice.
+// There is no Metro selector: logs are not filtered by Metro, and Assets/Refresh use the
+// project's own Metro (the port in its pairing file) or else its first registered endpoint.
 function metroScope(
   endpoints: string[],
-  stored: { metroEndpoint: string },
+  port: number | undefined,
 ): { metroEndpoint: string; metroTarget: string } {
-  if (endpoints.length > 1)
-    return { metroEndpoint: stored.metroEndpoint, metroTarget: stored.metroEndpoint };
-  return { metroEndpoint: 'all', metroTarget: endpoints[0] ?? stored.metroEndpoint };
+  const own = `http://127.0.0.1:${port}`;
+  return {
+    metroEndpoint: 'all',
+    metroTarget: endpoints.includes(own) ? own : (endpoints[0] ?? 'all'),
+  };
 }
 
 // Console events for the header selection. Events without a device ID (sent before binding,

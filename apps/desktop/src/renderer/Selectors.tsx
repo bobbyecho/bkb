@@ -9,8 +9,6 @@ interface SelectorProps {
   workspaceId: string;
   deviceId: string;
   targetId: string;
-  metroEndpoint: string;
-  selectMetro: (endpoint: string) => void;
   selectProject: (id: string) => void;
   selectDevice: (id: string) => void;
   selectTarget: (id: string) => void;
@@ -50,7 +48,6 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
           <Icon name="folder" />
         </IconButton>
       </div>
-      <MetroSelector {...props} />
       <DeviceSelector {...props} />
       {props.runtimes.length > 1 && <AppSelector {...props} />}
     </div>
@@ -76,35 +73,6 @@ function AppSelector(props: SelectorProps): React.JSX.Element {
             {props.runtimes.filter((entry) => entry.name === target.name).length > 1
               ? ' · ' + target.runtimeInstanceId.slice(0, 8)
               : ''}
-          </option>
-        ))}
-      </SelectField>
-    </Field>
-  );
-}
-
-function MetroSelector(props: SelectorProps): React.JSX.Element | null {
-  const endpoints = props.project?.metroEndpoints ?? [];
-  const isUnavailable = !['all', 'unbound', ...endpoints].includes(props.metroEndpoint);
-  if (endpoints.length < 2) return null;
-  return (
-    <Field>
-      Metro
-      <SelectField
-        compact
-        aria-label="Metro"
-        disabled={!props.project}
-        value={props.metroEndpoint}
-        onChange={(event) => props.selectMetro(event.target.value)}
-      >
-        <option value="all">All Metros (logs)</option>
-        <option value="unbound">No Metro binding</option>
-        {isUnavailable && (
-          <option value={props.metroEndpoint}>Unavailable: {props.metroEndpoint}</option>
-        )}
-        {endpoints.map((endpoint) => (
-          <option value={endpoint} key={endpoint}>
-            {endpoint}
           </option>
         ))}
       </SelectField>

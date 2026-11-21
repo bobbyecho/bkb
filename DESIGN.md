@@ -197,8 +197,8 @@ ESLint rejects raw button/input/select/label elements outside the primitive dire
 Target 1440 x 900; also verify 1280 x 800 and 960 x 640.
 
 - **Header**: logo, then labelled columns (label above the control): Project select with
-  a folder icon button ("Add project") beside it, Device select (Metro only when the
-  project has several registered Metros; App only when several live runtimes match),
+  a folder icon button ("Add project") beside it, Device select (no Metro
+  select: Metro is the project's own; App only when several live runtimes match),
   then Refresh and the command trigger. The trigger reads like a search field: search
   icon, muted "Search or run a command" text and a bold `⌘K` keycap. Connect (success
   variant) starts the project's Metro and opens the installed development build on the

@@ -36,7 +36,8 @@ separate explicit control.
 
 ## Consequences
 
-- The Metro selector stays hidden unless a project registers several Metros manually.
+- There is no Metro selector. Refresh and Assets use the project's own Metro (the port in
+  `bkb.local.json`), or its first registered endpoint when that one is not registered.
 - Node and Android/iOS toolchains are discovered, not installed; missing tools are shown
   in Setup with the fix.
 - Tasks: BKB-109 (port in config), BKB-110 (managed Metro), BKB-111 (Connect launch),
