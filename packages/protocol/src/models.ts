@@ -159,6 +159,7 @@ export interface DesktopApi {
   removeMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
   pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<AgentSnapshot>;
   metroProcess(projectId: string, action: 'start' | 'stop'): Promise<AgentSnapshot>;
+  launchApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   copyText(text: string): Promise<void>;
 }
 

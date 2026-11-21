@@ -172,6 +172,8 @@ const api: DesktopApi = {
   refreshDevices: () => snapshot('bkb:refresh-devices'),
   addMetro: (workspaceId, endpoint) =>
     snapshot('bkb:add-metro', { projectId: workspaceId, endpoint }),
+  launchApp: (workspaceId, deviceId) =>
+    snapshot('bkb:launch-app', { projectId: workspaceId, deviceId }),
   metroProcess: (workspaceId, action) =>
     snapshot('bkb:metro-process', { projectId: workspaceId, action }),
   pairingFile: (workspaceId, action) =>

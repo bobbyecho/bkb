@@ -9,7 +9,7 @@ import {
 import type { WorkspaceContext } from './workspace-context';
 import { usePresentation } from './use-presentation';
 import { useMemo, useEffect } from 'react';
-import type { AgentSnapshot } from '@bkb/protocol';
+import type { AgentSnapshot, LogEvent, Target } from '@bkb/protocol';
 
 export function useSelection(snapshot: AgentSnapshot | undefined) {
   const { preferences, update, error } = usePresentation();
@@ -50,23 +50,13 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
     }));
   const events = useMemo(
     () =>
-      (snapshot?.events ?? []).filter((event) => {
-        // Events sent before device binding carry no device ID; attribute them through
-        // their runtime's binding so they stay visible after the device is verified.
-        const bound =
-          !event.deviceId &&
-          targets.some(
-            (target) => target.id === event.targetId && runtimeDevice(target) === deviceId,
-          );
-        return matchesEventScope(event, {
-          workspaceId: project?.workspaceId ?? '',
-          targetId,
-          deviceId: bound ? 'all' : deviceId,
-          metroEndpoint,
-          layer: event.source === 'native' ? 'native' : 'console',
-        });
-      }),
-    [snapshot, project, deviceId, targetId, metroEndpoint],
+      scopedEvents(
+        snapshot,
+        project?.workspaceId ?? '',
+        { deviceId, targetId, metroEndpoint },
+        runtimes,
+      ),
+    [snapshot, project, deviceId, targetId, metroEndpoint, runtimes],
   );
   return {
     project,
@@ -99,4 +89,32 @@ function metroScope(
   if (endpoints.length > 1)
     return { metroEndpoint: stored.metroEndpoint, metroTarget: stored.metroEndpoint };
   return { metroEndpoint: 'all', metroTarget: endpoints[0] ?? stored.metroEndpoint };
+}
+
+// Console events for the header selection. Events without a device ID (sent before binding,
+// or from a runtime that never reported one) belong to the device when their runtime is
+// offered for it; Metro output is combined with the selected runtime's logs.
+function scopedEvents(
+  snapshot: AgentSnapshot | undefined,
+  workspaceId: string,
+  scope: { deviceId: string; targetId: string; metroEndpoint: string },
+  runtimes: Target[],
+): LogEvent[] {
+  const targets = snapshot?.targets ?? [];
+  return (snapshot?.events ?? []).filter((event) => {
+    const attributed =
+      !event.deviceId &&
+      targets.some(
+        (target) =>
+          target.id === event.targetId &&
+          (runtimeDevice(target) === scope.deviceId || runtimes.includes(target)),
+      );
+    return matchesEventScope(event, {
+      workspaceId,
+      targetId: event.source === 'metro' ? 'all' : scope.targetId,
+      deviceId: attributed ? 'all' : scope.deviceId,
+      metroEndpoint: scope.metroEndpoint,
+      layer: event.source === 'native' ? 'native' : 'console',
+    });
+  });
 }

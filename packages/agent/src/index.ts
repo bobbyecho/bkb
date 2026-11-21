@@ -2,7 +2,7 @@ import { RefreshService } from './refresh';
 import { drainNativeStreams } from './native/platform';
 import { NativeService } from './native/service';
 import { MetroOutputService } from './metro-output';
-import type { AgentCommand } from '@bkb/protocol';
+import type { AgentCommand, MetroProcessState } from '@bkb/protocol';
 import { agentRequestSchema } from '@bkb/protocol';
 import { SessionStore } from './store';
 import { inspectProject, loadProjects, saveProjects } from './projects';
@@ -10,6 +10,7 @@ import { androidDevices, refreshDevices } from './devices';
 import { PortForwarding, forwardedPorts } from './port-forwarding';
 import { findTool } from './tool-paths';
 import { MetroProcessService } from './metro-process';
+import { expoScheme, launchApp } from './app-launch';
 import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
 import { startLocalListener } from './local-listener';
 import { LanPairing } from './lan-pairing';
@@ -54,6 +55,7 @@ async function command(command: AgentCommand): Promise<void> {
   }
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
   if (command.type === 'metro-process') return metroProcess(command.projectId, command.action);
+  if (command.type === 'launch-app') return launchProject(command.projectId, command.deviceId);
   if (command.type === 'attach-metro-output')
     return output.attach(command.workspaceId, command.endpoint, command.file);
   if (command.type === 'detach-metro-output') {
@@ -167,6 +169,7 @@ async function start(): Promise<void> {
       (request.data.command.type === 'storage' ||
         request.data.command.type === 'native-action' ||
         request.data.command.type === 'refresh' ||
+        request.data.command.type === 'launch-app' ||
         request.data.command.type === 'inspector')
     ) {
       void receive(message);
@@ -206,6 +209,33 @@ async function metroProcess(projectId: string, action: 'start' | 'stop'): Promis
   }
   if (!port) throw new Error('bkb.local.json belongs to another pairing; no Metro port is set.');
   await metroProcesses.start(project, port);
+}
+
+// Connect: Metro first (started or attached), then the installed development build on the
+// device, pointed at that Metro.
+async function launchProject(projectId: string, deviceId: string): Promise<void> {
+  const project = store.projects.get(projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  await metroProcess(projectId, 'start');
+  const state = await metroReady(projectId);
+  const appId = store.pairingFiles.get(projectId)?.appId;
+  if (!appId) throw new Error('Set app.id in bkb.local.json to the native application ID.');
+  if (!store.devices.some((device) => device.id === deviceId)) await refreshDevices(store);
+  const device = store.devices.find((entry) => entry.id === deviceId);
+  if (!device) throw new Error('The selected device is not connected.');
+  await launchApp(device, { appId, port: state.port, expoScheme: await expoScheme(project) });
+  await syncForwarding();
+}
+
+async function metroReady(projectId: string): Promise<MetroProcessState> {
+  for (let attempt = 0; attempt < 120; attempt++) {
+    const state = store.metroProcesses.get(projectId);
+    if (state?.status === 'running' || state?.status === 'external') return state;
+    if (state?.status === 'error' || state?.status === 'stopped')
+      throw new Error(state.message ?? 'Metro stopped before it was ready.');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error('Metro did not become ready within 60 seconds. See Console for its output.');
 }
 
 // Connect project writes the pairing file; Setup can rewrite it or add it to .gitignore.

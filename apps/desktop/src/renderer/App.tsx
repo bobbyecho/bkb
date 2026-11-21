@@ -10,6 +10,7 @@ import type { View } from './WorkspaceChrome';
 import { Button } from './ui/Button';
 import { Logo } from './ui/Logo';
 import { Icon } from './ui/Icon';
+import { ConnectButton } from './ConnectButton';
 import { useEffect, useRef, useState } from 'react';
 import { useSystemTheme } from './use-theme';
 import { useAgent } from './use-agent';
@@ -70,6 +71,7 @@ export function App(): React.JSX.Element {
             selection={selection}
             refresh={refresh}
             palette={() => toggle('palette')}
+            run={run}
             connect={() => {
               void run(() => window.bkb.addProject());
             }}
@@ -153,18 +155,21 @@ function AppHeader({
   refresh,
   palette,
   connect,
+  run,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   refresh: ReturnType<typeof useRefresh>;
   palette: () => void;
   connect: () => void;
+  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
   return (
     <header className="app-toolbar">
       <Logo className="wordmark" />
       <Selectors snapshot={snapshot} {...selection} addProject={connect} />
       <ActionGroup className="toolbar-actions">
+        <ConnectButton snapshot={snapshot} selection={selection} run={run} />
         <RefreshControl state={refresh} />
         <Button size="compact" className="command-trigger" onClick={palette}>
           <Icon name="search" />

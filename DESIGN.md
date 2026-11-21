@@ -200,8 +200,9 @@ Target 1440 x 900; also verify 1280 x 800 and 960 x 640.
   a folder icon button ("Add project") beside it, Device select (Metro only when the
   project has several registered Metros; App only when several live runtimes match),
   then Refresh and the command trigger. The trigger reads like a search field: search
-  icon, muted "Search or run a command" text and a bold `⌘K` keycap. The Connect action
-  (run Metro and the app) joins this row when it ships. Below 1200px the actions move to
+  icon, muted "Search or run a command" text and a bold `⌘K` keycap. Connect (success
+  variant) starts the project's Metro and opens the installed development build on the
+  selected device. Below 1200px the actions move to
   the first row and the selects wrap below.
 - **Sidebar**: 208px, grouped as Inspect, Logs, Runtime data and Build, with
   Connections and Preferences at the bottom. Current destination marked by fill,

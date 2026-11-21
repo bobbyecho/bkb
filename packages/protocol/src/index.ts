@@ -122,6 +122,11 @@ export const metroProcessStateSchema = z.object({
 
 export const agentCommandSchema = z.discriminatedUnion('type', [
   z.object({
+    type: z.literal('launch-app'),
+    projectId: identifier,
+    deviceId: z.string().min(1).max(256),
+  }),
+  z.object({
     type: z.literal('metro-process'),
     projectId: identifier,
     action: z.enum(['start', 'stop']),

@@ -1,3 +1,4 @@
+import { registerProjectIpc } from './project-ipc';
 import { registerLiveIpc } from './live-ipc';
 import { registerPreviewIpc } from './preview-ipc';
 import { registerRendersIpc } from './renders-ipc';
@@ -73,20 +74,7 @@ export function registerIpc(
     return agent.request({ type: 'remove-project', projectId });
   });
   handle('bkb:refresh-devices', () => agent.request({ type: 'refresh-devices' }));
-  handle('bkb:metro-process', (input) => {
-    const fields = z
-      .object({ projectId: z.string().min(1).max(256), action: z.enum(['start', 'stop']) })
-      .strict()
-      .parse(input);
-    return agent.request({ type: 'metro-process', ...fields });
-  });
-  handle('bkb:pairing-file', (input) => {
-    const fields = z
-      .object({ projectId: z.string().min(1).max(256), action: z.enum(['write', 'ignore']) })
-      .strict()
-      .parse(input);
-    return agent.request({ type: 'pairing-file', ...fields });
-  });
+  registerProjectIpc(handle, agent);
   for (const type of ['add-metro', 'remove-metro'] as const) {
     handle(`bkb:${type}`, (input) => {
       const fields = z
@@ -123,6 +111,7 @@ function removeWindowHandlers(window: BrowserWindow): void {
       'refresh-devices',
       'pairing-file',
       'metro-process',
+      'launch-app',
       'add-metro',
       'remove-metro',
       'copy',
