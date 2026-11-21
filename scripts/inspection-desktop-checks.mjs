@@ -47,7 +47,7 @@ export async function checkInspectionPane(application, page, logger, evidence) {
   await row.click();
   await checkDivider(page);
   const offset = await stream.evaluate((element) => element.scrollTop);
-  await navigateTo(page, 'Connections');
+  await navigateTo(page, 'Setup');
   await navigateTo(page, 'Console');
   await expect(page.getByRole('searchbox', { name: 'Search logs' })).toHaveValue(
     'Inspection event',

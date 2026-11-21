@@ -10,6 +10,7 @@ import type {
   NavigationPreferences,
 } from '@bkb/protocol';
 import { Button } from './ui/Button';
+import { InfoPopover } from './ui/InfoPopover';
 import { ActionGroup, PanelSection, Stack } from './ui/Layout';
 export function ElementInspector({
   request,
@@ -35,21 +36,22 @@ export function ElementInspector({
         >
           Capture inspection frame
         </Button>
+        <InfoPopover title="Inspector shortcuts" label="Shortcuts">
+          {bindings.preferences && (
+            <p>
+              {describeSourceShortcut(bindings.preferences.sourceShortcut)} opens source. Keyboard
+              alternative: {describeSourceShortcut(bindings.preferences.keyboardShortcut)}. Enter or
+              Space inspects the image center.
+            </p>
+          )}
+          <p>
+            Frames expire after 15 seconds; component details are read live. Capture again after
+            scrolling or app updates.
+          </p>
+        </InfoPopover>
       </ActionGroup>
       <p role="status">
-        {busy
-          ? 'Inspecting the selected runtime…'
-          : 'Capture a frame, then choose a point in the app. Enter or Space inspects the image center.'}
-      </p>
-      {bindings.preferences && (
-        <p>
-          {describeSourceShortcut(bindings.preferences.sourceShortcut)} opens source. Keyboard
-          alternative: {describeSourceShortcut(bindings.preferences.keyboardShortcut)}.
-        </p>
-      )}
-      <p>
-        Inspection frames expire after 15 seconds. Component details are read live; content may
-        change after capture. Capture again after scrolling or app updates.
+        {busy ? 'Inspecting the selected runtime…' : 'Capture a frame, then click a component.'}
       </p>
       {error && <p role="alert">{error}</p>}
       {bindings.error && <p role="alert">{bindings.error}</p>}

@@ -28,7 +28,6 @@ function BundleWorkspace({ project }: { project: Project }): React.JSX.Element {
       <PanelHeader>
         <div>
           <h1>Bundle Analysis</h1>
-          <p>{project.name} / workspace build artifacts</p>
         </div>
         <ActionGroup>
           <Button

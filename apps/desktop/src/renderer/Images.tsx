@@ -4,6 +4,7 @@ import { Button } from './ui/Button';
 import { ActionGroup, PanelHeader, PanelSection, Disclosure } from './ui/Layout';
 import { Field, SelectField } from './ui/Fields';
 import { ImageBrowser } from './ImageBrowser';
+import { SetupLink } from './navigation';
 
 export function Images({
   sessions,
@@ -27,14 +28,11 @@ export function Images({
             {targetId === 'all' ? 'Select one app / runtime' : 'Image integration not connected'}
           </h2>
           <p>
-            Use the App / runtime selector to choose a runtime with the optional BKB image
-            integration. All-runtime views are reserved for logs.
+            {targetId === 'all'
+              ? 'Images are captured per app. Select one in the header.'
+              : 'This app has no BKB image integration.'}
           </p>
-          <p>
-            Install @bkb/sdk/images/babel in Babel and register @bkb/sdk/images/automatic before the
-            first app render. RN Image/ImageBackground and Expo Image use the same setup. Explicit
-            wrappers remain a fallback. Expo Go is unsupported.
-          </p>
+          {targetId !== 'all' && <SetupLink />}
         </PanelSection>
       ) : (
         <>
@@ -67,27 +65,28 @@ function ImageHeader({
     <PanelHeader>
       <div>
         <h1>Images</h1>
-        <p>Image lifecycle in the selected app runtime</p>
       </div>
       <ActionGroup>
-        <Button
-          variant="success"
-          disabled={!session || !['idle', 'error'].includes(session.status)}
-          onClick={() => {
-            void operate('start');
-          }}
-        >
-          Start image capture
-        </Button>
-        <Button
-          variant="danger"
-          disabled={!session || !['starting', 'active'].includes(session.status)}
-          onClick={() => {
-            void operate('stop');
-          }}
-        >
-          Stop image capture
-        </Button>
+        {session && ['starting', 'active'].includes(session.status) ? (
+          <Button
+            variant="danger"
+            onClick={() => {
+              void operate('stop');
+            }}
+          >
+            Stop image capture
+          </Button>
+        ) : (
+          <Button
+            variant="success"
+            disabled={!session || !['idle', 'error'].includes(session.status)}
+            onClick={() => {
+              void operate('start');
+            }}
+          >
+            Start image capture
+          </Button>
+        )}
         <Button
           variant="danger"
           disabled={!session?.loads.length}

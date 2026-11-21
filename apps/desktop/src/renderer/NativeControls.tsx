@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AgentSnapshot, NativeAction } from '@bkb/protocol';
 import { Button } from './ui/Button';
+import { InfoPopover } from './ui/InfoPopover';
 import { PanelSection, ActionGroup } from './ui/Layout';
 export function NativeControls({
   snapshot,
@@ -56,7 +57,7 @@ export function NativeControls({
       <p role="status">
         {session?.reason ??
           (!target || !device
-            ? 'Choose one SDK app/runtime and one connected device in the toolbar.'
+            ? 'Select a device and app in the header.'
             : (target.capabilities?.nativeBinding?.reason ??
               'Update the SDK to enable native process verification.'))}
       </p>
@@ -72,11 +73,6 @@ export function NativeControls({
           {session.droppedLines} native lines were skipped by parsing or buffer limits.
         </p>
       )}
-      <p className="muted">
-        A one-time SDK challenge verifies the selected app process. Restart, disconnect or process
-        replacement requires verification again. Physical iOS devices are not supported by this
-        collector.
-      </p>
     </PanelSection>
   );
 }
@@ -99,42 +95,51 @@ function NativeActions({
   action,
   refresh,
 }: NativeActionsProps): React.JSX.Element {
+  const capturing = !bindingOnly && (status === 'active' || status === 'verifying');
   return (
     <ActionGroup>
-      <Button
-        variant="success"
-        disabled={!available || pending || (!bindingOnly && status === 'active')}
-        onClick={() => {
-          void action(bindingOnly ? 'verify' : 'start');
-        }}
-      >
-        {pending
-          ? 'Verifying…'
-          : bindingOnly
-            ? 'Verify device binding'
-            : 'Verify and start native logs'}
-      </Button>
-      {!bindingOnly && (
+      {capturing ? (
         <Button
           variant="danger"
-          disabled={!pending && status !== 'active' && status !== 'verifying'}
           onClick={() => {
             void action('stop');
           }}
         >
           Stop native logs
         </Button>
+      ) : (
+        <Button
+          variant="success"
+          disabled={!available || pending}
+          onClick={() => {
+            void action(bindingOnly ? 'verify' : 'start');
+          }}
+        >
+          {pending
+            ? 'Verifying…'
+            : bindingOnly
+              ? 'Verify device binding'
+              : 'Verify and start native logs'}
+        </Button>
       )}
-      <Button
-        variant="danger"
-        disabled={!bound || pending}
-        onClick={() => {
-          void action('unbind');
-        }}
-      >
-        Unbind device
-      </Button>
+      {bound && (
+        <Button
+          variant="danger"
+          disabled={pending}
+          onClick={() => {
+            void action('unbind');
+          }}
+        >
+          Unbind device
+        </Button>
+      )}
       {!bindingOnly && <Button onClick={refresh}>Refresh devices</Button>}
+      <InfoPopover title="About device binding" label="About">
+        <p>
+          A one-time SDK challenge verifies the selected app process. Restarting, disconnecting or
+          replacing the process requires verification again. Physical iOS devices are not supported.
+        </p>
+      </InfoPopover>
     </ActionGroup>
   );
 }

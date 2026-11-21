@@ -1,7 +1,8 @@
 import type { ComponentPropsWithRef } from 'react';
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
-  variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'ghost' | 'navigation' | 'image';
+  variant?:
+    'primary' | 'secondary' | 'success' | 'danger' | 'info' | 'ghost' | 'navigation' | 'image';
   size?: 'default' | 'compact';
 }
 

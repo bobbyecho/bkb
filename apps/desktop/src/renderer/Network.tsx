@@ -1,3 +1,4 @@
+import { SetupLink } from './navigation';
 import { useState } from 'react';
 import { networkRows } from '@bkb/protocol';
 import type { LogEvent, Target, NetworkRow, NetworkCoverage } from '@bkb/protocol';
@@ -39,7 +40,6 @@ export function Network({
       <PanelHeader>
         <div>
           <h1>Network</h1>
-          <p>HTTP requests in the selected app runtime</p>
         </div>
         <ActionGroup>
           <Button disabled={!target} onClick={() => setFrozen(frozen ? null : events)}>
@@ -105,10 +105,7 @@ function NetworkContent({
       {!target ? (
         <PanelSection>
           <h2>Select one app / runtime</h2>
-          <p>
-            Choose an exact project, Metro, device and runtime. All-runtime views are reserved for
-            logs.
-          </p>
+          <p>Requests are captured per app. Select one in the header.</p>
         </PanelSection>
       ) : (
         <>
@@ -118,8 +115,7 @@ function NetworkContent({
                 ? 'Runtime disconnected. Retained history is read-only.'
                 : frozen
                   ? 'View paused. Application capture continues.'
-                  : 'Waiting for and displaying request events.'}{' '}
-              History is bounded and temporary; newest 200 requests are shown.
+                  : 'Live. Showing the newest 200 requests.'}
             </p>
             <NetworkCoverageDetails coverage={result.coverage} />
             {filters}
@@ -127,10 +123,8 @@ function NetworkContent({
           {!result.rows.length && (
             <PanelSection>
               <h2>No request events retained</h2>
-              <p>
-                Install @bkb/sdk/network, forward events with createNetworkReporter(logger), then
-                report javascriptCoverage(capture). Expo Go is unsupported.
-              </p>
+              <p>No requests yet. Network capture needs the BKB network integration.</p>
+              <SetupLink />
             </PanelSection>
           )}
           {!!result.rows.length && (

@@ -160,12 +160,13 @@ can grow at 200% zoom.
 | Info      | Open setup guide, explain a limitation (outlined)                   |
 | Toggle    | Pause/Resume, Inspect on/off; `aria-pressed`                        |
 
-Implemented in `ui/Button.tsx`: primary, secondary, success, danger, ghost, navigation
-and image, plus the `aria-pressed` toggle state. Info is added with its first real
-consumer, the Setup guide links in BKB-101. One primary per view. Disabled is one
-treatment for every variant: 45% opacity; border style does not change. BKB-101 adds
-the reason tooltip and merges Start/Stop pairs into one control whose label and
-variant follow the current state. Loading replaces the icon slot without changing width.
+Implemented in `ui/Button.tsx`: primary, secondary, success, danger, info, ghost,
+navigation and image, plus the `aria-pressed` toggle state. Info is used by the
+Setup guide links in empty states. One primary per view. Disabled is one treatment
+for every variant: 45% opacity; border style does not change; a tooltip states the
+reason where the owning view knows it (Refresh today). Start/Stop pairs are one
+control whose label and variant follow the current state (Preview, Native Logs,
+Images). Loading replaces the icon slot without changing width.
 
 ## 6. Reusable primitives: DRY and KISS
 
@@ -240,7 +241,10 @@ menus fit the viewport, handle Escape and return focus.
   Console and Re-renders. See [ELEMENT-INSPECTOR.md](docs/ELEMENT-INSPECTOR.md).
 - **Network, Assets, Images, Storage, Re-renders**: aligned tables, details in the
   shared list/detail pane, existing data and safety rules unchanged.
-- **Setup**: checklist with one line and one action per item; details collapsed.
+- **Setup** (sidebar label; view id `connections`): checklist rows for Project, SDK,
+  App, Device and Metro, each with a Done/To do/Optional badge and at most one action.
+  Connected apps, tool coverage, integration examples, Metro, devices, LAN pairing and
+  project details sit below in collapsed disclosures.
 
 Every data region has loading, empty, error, disconnected/limited and populated
 states. Empty states use one sentence saying why, one action, and a Setup link when

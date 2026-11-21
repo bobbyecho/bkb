@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { navigateTo } from './desktop-navigation.mjs';
+import { openSetup } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 const require = createRequire(import.meta.url);
@@ -30,7 +30,7 @@ try {
   }, root);
   await page.getByRole('button', { name: 'Connect project', exact: true }).click();
   await expect.poll(async () => (await snapshot(page)).projects.length).toBe(1);
-  await navigateTo(page, 'Connections');
+  await openSetup(page, 'LAN pairing');
   const panel = page.getByRole('region', { name: 'LAN pairing', exact: true });
   await expect(panel.getByText(/unencrypted WebSocket/)).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Copy LAN setup' })).toBeDisabled();

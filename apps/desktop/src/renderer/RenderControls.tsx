@@ -1,3 +1,4 @@
+import { SetupLink } from './navigation';
 import type { Target, RenderSession } from '@bkb/protocol';
 import type { useRenders } from './use-renders';
 import { Button } from './ui/Button';
@@ -22,7 +23,6 @@ export function RenderControls({
       <PanelHeader>
         <div>
           <h1>Re-renders</h1>
-          <p>Committed component updates in the selected app runtime</p>
         </div>
         <ActionGroup>
           <Button
@@ -50,13 +50,14 @@ export function RenderControls({
         {controller.error && <p role="alert">{controller.error}</p>}
         <p role="status">
           {!target
-            ? 'Select one app / runtime. All-runtime views are reserved for logs.'
+            ? 'Re-renders are tracked per app. Select one in the header.'
             : !session
-              ? 'Register @bkb/sdk/renders with the paired logger to enable tracking.'
+              ? 'This app has no BKB re-render observer.'
               : target.status !== 'connected'
                 ? 'Runtime disconnected. Retained history is read-only.'
                 : session.state.reason}
         </p>
+        {target && !session && <SetupLink />}
         {session && <HistoryLimits />}
         <Disclosure label="On-device highlights">
           <HighlightSettings

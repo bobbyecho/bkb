@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { navigateTo } from './desktop-navigation.mjs';
+import { openSetup } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 const require = createRequire(import.meta.url);
@@ -51,7 +51,7 @@ try {
   await expect
     .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).registry.runtimes.length)
     .toBe(2);
-  await navigateTo(page, 'Connections');
+  await openSetup(page, 'Connected apps');
   const runtime = page
     .locator('.runtime-connections > li')
     .filter({ has: page.getByText('Registry logger', { exact: true }) });

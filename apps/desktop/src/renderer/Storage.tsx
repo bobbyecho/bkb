@@ -1,3 +1,5 @@
+import { SetupLink } from './navigation';
+import { InfoPopover } from './ui/InfoPopover';
 import { useState } from 'react';
 import type { StorageSession } from '@bkb/protocol/storage-workbench';
 import type { StorageKey } from '@bkb/protocol/storage-provider';
@@ -30,7 +32,6 @@ export function Storage({
       <PanelHeader>
         <div>
           <h1>Storage</h1>
-          <p>Read-only keys and values in the selected app runtime</p>
         </div>
       </PanelHeader>
       {error && (
@@ -44,9 +45,11 @@ export function Storage({
             {targetId === 'all' ? 'Select one app / runtime' : 'Storage integration not connected'}
           </h2>
           <p>
-            Register a development provider with @bkb/sdk/storage, then select its exact
-            app/runtime. Device and Metro ownership are not inferred.
+            {targetId === 'all'
+              ? 'Storage is read per app. Select one in the header.'
+              : 'This app has no BKB storage provider.'}
           </p>
+          {targetId !== 'all' && <SetupLink />}
         </PanelSection>
       ) : (
         <>
@@ -205,12 +208,14 @@ function StorageFilters({
           <Button onClick={refresh}>Refresh keys</Button>
         </ActionGroup>
       </FieldGrid>
-      <p>
-        {session.provider.enumeration === 'native-all-keys'
-          ? 'This provider enumerates all native keys before applying the 1,000-key desktop limit.'
-          : 'Provider-paged enumeration; the desktop retains at most 1,000 keys.'}{' '}
-        Values are fetched only when selected. Reads are best effort, not an atomic snapshot.
-      </p>
+      <InfoPopover title="About storage reads" label="About">
+        <p>
+          {session.provider.enumeration === 'native-all-keys'
+            ? 'This provider enumerates all native keys before applying the 1,000-key desktop limit.'
+            : 'Provider-paged enumeration; the desktop retains at most 1,000 keys.'}{' '}
+          Values are fetched only when selected. Reads are best effort, not an atomic snapshot.
+        </p>
+      </InfoPopover>
       {keys.loading && <p role="status">Loading storage keys…</p>}
       {keys.error && <p role="alert">{keys.error}</p>}
       <p>

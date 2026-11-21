@@ -58,6 +58,7 @@ export function useRefresh({
     disabled: !selection.request || inFlight.current,
     pending: current?.pending ?? false,
     message: current?.message || selection.label,
+    active: !!current?.message,
     error: current?.error ?? false,
     label: selection.label,
   };
@@ -80,7 +81,11 @@ export function RefreshControl({ state }: { state: RefreshState }): React.JSX.El
 }
 export function RefreshStatus({ state }: { state: RefreshState }): React.JSX.Element {
   return (
-    <p id="refresh-status" className="refresh-status" role={state.error ? 'alert' : 'status'}>
+    <p
+      id="refresh-status"
+      className={state.active ? 'refresh-status' : 'visually-hidden'}
+      role={state.error ? 'alert' : 'status'}
+    >
       {state.message}
     </p>
   );

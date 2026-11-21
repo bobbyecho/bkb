@@ -49,7 +49,7 @@ export const destinationGroups: { label: string; items: { view: View; label: str
   },
 ];
 const settingsDestinations: { view: View; label: string }[] = [
-  { view: 'connections', label: 'Connections' },
+  { view: 'connections', label: 'Setup' },
   { view: 'preferences', label: 'Preferences' },
 ];
 export const toolDestinations = destinationGroups.flatMap((group) => group.items);
@@ -173,7 +173,6 @@ export function Preferences({
       <h1>Preferences</h1>
       <PanelSection>
         <h2>Appearance</h2>
-        <p>Choose a theme. Text remains at least 14px in every view.</p>
         <Field>
           Theme
           <SelectField

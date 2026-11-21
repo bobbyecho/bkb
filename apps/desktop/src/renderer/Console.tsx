@@ -1,3 +1,4 @@
+import { SetupLink } from './navigation';
 import { Button } from './ui/Button';
 import { ActionGroup, PanelHeader } from './ui/Layout';
 import { InspectionPane } from './ui/InspectionPane';
@@ -46,7 +47,6 @@ export function Console({
     <section className="logs-view">
       <LogHeader
         title={title}
-        caption={project?.name ?? 'Connect a project to capture application events.'}
         paused={paused !== null}
         toggle={() => setPaused(paused ? null : source)}
         canClear={!!project && !!source.length}
@@ -125,16 +125,16 @@ function ConsoleEmpty({ query, native }: { query: string; native: boolean }): Re
         {query
           ? 'Adjust your search or filters.'
           : native
-            ? 'Verify a device and SDK runtime, then start native capture. ReactNativeJS labels the platform’s JS relay.'
-            : 'Connect the custom SDK, attach a Metro runtime, or attach build output from Connections.'}
+            ? 'Verify the device binding above, then start native logs.'
+            : 'No logs yet. Open the app with the BKB SDK, or attach Metro in Setup.'}
       </p>
+      {!query && !native && <SetupLink />}
     </div>
   );
 }
 
 interface LogHeaderProps {
   title: string;
-  caption: string;
   paused: boolean;
   toggle: () => void;
   canClear: boolean;
@@ -143,7 +143,6 @@ interface LogHeaderProps {
 }
 function LogHeader({
   title,
-  caption,
   paused,
   toggle,
   canClear,
@@ -154,7 +153,6 @@ function LogHeader({
     <PanelHeader>
       <div>
         <h1>{title}</h1>
-        <p>{caption}</p>
       </div>
       <ActionGroup>
         {history}

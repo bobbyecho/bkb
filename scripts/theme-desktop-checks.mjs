@@ -207,7 +207,7 @@ export async function checkThemeLayout(application, page, logger, evidence) {
   const geometry = [];
   for (const width of [1440, 1280, 960]) {
     await resize(application, page, width, 1000);
-    for (const view of ['Connections', 'Preferences', 'Console']) {
+    for (const view of ['Setup', 'Preferences', 'Console']) {
       await navigateTo(page, view);
       geometry.push({ width, view, controls: await verifyGeometry(page) });
     }

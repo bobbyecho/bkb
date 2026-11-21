@@ -1,4 +1,4 @@
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, openSetup } from './desktop-navigation.mjs';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { expect } from '@playwright/test';
@@ -33,7 +33,7 @@ export async function checkSavedMetros(page, evidence) {
   let second;
   try {
     second = await startEmptyMetro(true);
-    await navigateTo(page, 'Connections');
+    await openSetup(page, 'Metro');
     await attach(page, first.endpoint);
     await expect(page.getByRole('alert')).toBeVisible();
     await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
@@ -44,7 +44,7 @@ export async function checkSavedMetros(page, evidence) {
     await page.getByLabel('Metro', { exact: true }).selectOption('unbound');
     await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
     await page.getByLabel('Metro', { exact: true }).selectOption(first.endpoint);
-    await navigateTo(page, 'Connections');
+    await openSetup(page, 'Metro');
     await page.getByRole('button', { name: `Forget ${first.endpoint}`, exact: true }).click();
     await expect(
       page.getByRole('button', { name: `Reconnect ${first.endpoint}`, exact: true }),
@@ -57,12 +57,12 @@ export async function checkSavedMetros(page, evidence) {
     await expect(page.getByText('SELECT products', { exact: true })).toHaveCount(0);
     await page.getByLabel('Metro', { exact: true }).selectOption('all');
     await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
-    await navigateTo(page, 'Connections');
+    await openSetup(page, 'Metro');
     await page.getByRole('button', { name: `Reconnect ${second.endpoint}`, exact: true }).click();
     await page.screenshot({ path: join(evidence, 'multi-metro-connections.png') });
     await page.reload();
     await expect(page.getByLabel('Metro', { exact: true }).locator('option')).toHaveCount(3);
-    await navigateTo(page, 'Connections');
+    await openSetup(page, 'Metro');
     await expect(
       page.getByRole('button', { name: `Reconnect ${second.endpoint}`, exact: true }),
     ).toBeVisible();

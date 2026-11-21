@@ -119,6 +119,15 @@ pre {
 .toolbar-actions {
   flex-wrap: nowrap;
 }
+.error-banner > p {
+  flex: 1;
+  color: var(--danger);
+}
+.error-banner .ui-disclosure {
+  flex-basis: 100%;
+  order: 2;
+  border: 0;
+}
 .retention-lost {
   color: var(--warning);
 }
@@ -450,6 +459,7 @@ dd {
 }
 .error-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
@@ -738,4 +748,32 @@ dd {
   .app-body {
     min-block-size: 60dvh;
   }
+}
+
+.setup-checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-end: var(--border-thin) solid var(--divider);
+}
+.setup-checklist li {
+  display: grid;
+  grid-template-columns: 6rem 6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--space-12);
+  padding: var(--space-2) var(--gutter);
+  border-block-start: var(--border-thin) solid var(--divider);
+}
+.setup-checklist .ui-badge {
+  justify-self: start;
+}
+.setup-detail {
+  min-inline-size: 0;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+.connection-view > .ui-disclosure > .ui-section {
+  border-block-start: 0;
+  padding-block-start: 0;
 }

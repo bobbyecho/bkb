@@ -215,7 +215,7 @@ async function verifyCapture(page) {
     )
     .toBeGreaterThanOrEqual(2);
   await page.getByRole('button', { name: 'Pause preview', exact: true }).click();
-  await expect(page.getByText(/Preview paused/)).toBeVisible();
+  await expect(page.getByText(/^Paused\./)).toBeVisible();
   const paused = await screen.getAttribute('src');
   await page.waitForTimeout(1200);
   assert.equal(await screen.getAttribute('src'), paused);

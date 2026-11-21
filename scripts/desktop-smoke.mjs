@@ -1,4 +1,4 @@
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, openSetup } from './desktop-navigation.mjs';
 import { _electron as electron, expect } from '@playwright/test';
 import electronPath from 'electron';
 import { createRequire } from 'node:module';
@@ -84,13 +84,14 @@ async function checkLogInteractions(page) {
 
 async function checkConnections(application, page) {
   await checkAssetExplorerBridge(page);
-  await navigateTo(page, 'Connections');
+  await openSetup(page, 'Connected apps', 'Tool coverage', 'Integration examples');
   await checkGuidedSetup(application, page);
   await page.getByRole('button', { name: 'Copy SDK setup' }).click();
   const copied = await application.evaluate(({ clipboard }) => clipboard.readText());
   const setup = JSON.parse(copied);
   expect(setup.connection.endpoint).toMatch(/^ws:\/\/127\.0\.0\.1:/);
   expect(setup.connection.token.length).toBeGreaterThan(20);
+  await openSetup(page, 'Devices', 'Metro');
   await page.getByRole('button', { name: 'Refresh devices' }).click();
   await page.getByLabel('Metro endpoint').fill('https://example.invalid');
   await page.getByRole('button', { name: 'Attach runtime' }).click();

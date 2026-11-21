@@ -5,6 +5,7 @@ import type { useSelection } from './use-selection';
 import { NativeControls } from './NativeControls';
 import { usePreview } from './use-preview';
 import { Button } from './ui/Button';
+import { InfoPopover } from './ui/InfoPopover';
 import { ActionGroup, PanelHeader, PanelSection, Stack, Disclosure } from './ui/Layout';
 export function Preview({
   snapshot,
@@ -66,11 +67,7 @@ export function Preview({
         />
       ) : (
         <PanelSection>
-          <p role="status">
-            Choose one connected app/runtime and device, then verify device binding to start
-            preview. Android emulator and physical devices, and booted Apple Simulators are
-            supported.
-          </p>
+          <p role="status">Select a device and app in the header, then verify the binding.</p>
         </PanelSection>
       )}
     </section>
@@ -104,38 +101,36 @@ function PreviewScreen({
     <PanelSection aria-label="Screen capture">
       <ActionGroup>
         <Button onClick={inspect}>Inspect element</Button>
-        <Button variant="success" disabled={preview.running} onClick={preview.start}>
-          {preview.paused ? 'Resume preview' : 'Start preview'}
-        </Button>
-        <Button disabled={!preview.running} onClick={preview.pause}>
-          Pause preview
-        </Button>
-        <Button
-          variant="danger"
-          disabled={!preview.running && !preview.frame && !preview.error}
-          onClick={preview.stop}
-        >
-          Stop preview
-        </Button>
+        {preview.running ? (
+          <Button onClick={preview.pause}>Pause preview</Button>
+        ) : (
+          <Button variant="success" onClick={preview.start}>
+            {preview.paused ? 'Resume preview' : 'Start preview'}
+          </Button>
+        )}
+        {(preview.running || preview.frame || preview.error) && (
+          <Button variant="danger" onClick={preview.stop}>
+            Stop preview
+          </Button>
+        )}
+        <InfoPopover title="About preview" label="About">
+          <p>
+            Screen of {name}, captured about once per second. It is read-only, can include other
+            apps and system UI, and protected content may be blank.
+          </p>
+        </InfoPopover>
       </ActionGroup>
-      <p>
-        Device screen · {name} · Read-only preview. The screen can include other apps and system UI.
-      </p>
       <p role="status">
         {preview.running
           ? preview.frame
-            ? 'Preview updating. Captures run sequentially with a one-second interval.'
+            ? 'Live'
             : 'Capturing the device screen…'
           : preview.paused
-            ? 'Preview paused. The last captured frame may be outdated.'
-            : 'Preview stopped. Start when you are ready to capture the screen.'}
+            ? 'Paused. The last frame may be outdated.'
+            : 'Stopped.'}
       </p>
       {preview.error && <p role="alert">{preview.error}</p>}
       {preview.frame && <ScreenFrame frame={preview.frame} failed={preview.imageFailed} />}
-      <p className="muted">
-        Preview does not forward taps or keyboard input to the device. Use Inspect element to select
-        components and open their source in your configured editor. Protected content may be blank.
-      </p>
     </PanelSection>
   );
 }
@@ -168,7 +163,6 @@ function PreviewHeader({ refresh }: { refresh: () => void }): React.JSX.Element 
     <PanelHeader>
       <Stack>
         <h1>Preview</h1>
-        <p>Periodic screen capture from the selected device.</p>
       </Stack>
       <Button onClick={refresh}>Refresh devices</Button>
     </PanelHeader>

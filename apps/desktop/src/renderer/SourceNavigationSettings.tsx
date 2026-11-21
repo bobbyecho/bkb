@@ -26,14 +26,7 @@ export function SourceNavigationSettings(): React.JSX.Element {
   return (
     <PanelSection aria-label="Source navigation settings">
       <h2>Source navigation and Refresh</h2>
-      <p>
-        Choose the global editor and source-navigation shortcuts. Saved project editor overrides
-        take precedence.
-      </p>
-      <p className="muted">
-        Console source navigation uses these shortcuts on resolved source buttons. The live
-        element-inspector panel remains under development.
-      </p>
+      <p>Project editor overrides below take precedence over these settings.</p>
       <fieldset className="navigation-settings" disabled={settings.saving}>
         <legend className="visually-hidden">Editor and shortcuts</legend>
         <EditorSettings

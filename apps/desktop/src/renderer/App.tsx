@@ -18,10 +18,11 @@ import { Connections } from './Connections';
 import { LogTools } from './LogTools';
 import { Preferences, Sidebar, StatusBar, toolDestinations } from './WorkspaceChrome';
 import { Workbench } from './Workbench';
+import { NavigationContext } from './navigation';
 import { useWorkbenchLayout, useWorkbenchShortcuts } from './use-workbench';
 import { CommandPalette } from './ui/CommandPalette';
 import type { Command } from './ui/CommandPalette';
-import { ActionGroup } from './ui/Layout';
+import { ActionGroup, Disclosure } from './ui/Layout';
 
 export function App(): React.JSX.Element {
   useSystemTheme();
@@ -53,51 +54,53 @@ export function App(): React.JSX.Element {
   const snapshot = agent.snapshot;
   const tools = { snapshot, selection, run, report };
   return (
-    <div className="app-shell">
-      <header className="app-toolbar">
-        <Logo className="wordmark" />
-        <Selectors snapshot={snapshot} {...selection} />
-        <RefreshControl state={refresh} />
-        <ActionGroup className="toolbar-actions">
-          <Button size="compact" variant="ghost" onClick={() => toggle('palette')}>
-            Commands <kbd>⌘K</kbd>
-          </Button>
-          <Button
-            size="compact"
-            variant="success"
-            onClick={() => {
-              void run(() => window.bkb.addProject());
-            }}
-          >
-            Connect project
-          </Button>
-        </ActionGroup>
-      </header>
-      <div className="app-body">
-        {layout.sidebar && <Sidebar view={view} dock={layout.dock} select={select} />}
-        <Workbench
-          layout={layout}
-          update={update}
-          mainTab={view}
-          main={
-            <main className="main-workspace">
-              <RefreshStatus state={refresh} />
-              <PresentationStatus />
-              <WorkspaceError error={error} dismiss={() => report('')} />
-              <WorkspaceContent view={view} {...tools} />
-            </main>
-          }
-          drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
-          dock={<Preview snapshot={snapshot} selection={selection} run={run} />}
+    <NavigationContext.Provider value={select}>
+      <div className="app-shell">
+        <header className="app-toolbar">
+          <Logo className="wordmark" />
+          <Selectors snapshot={snapshot} {...selection} />
+          <RefreshControl state={refresh} />
+          <ActionGroup className="toolbar-actions">
+            <Button size="compact" variant="ghost" onClick={() => toggle('palette')}>
+              Commands <kbd>⌘K</kbd>
+            </Button>
+            <Button
+              size="compact"
+              variant="success"
+              onClick={() => {
+                void run(() => window.bkb.addProject());
+              }}
+            >
+              Connect project
+            </Button>
+          </ActionGroup>
+        </header>
+        <div className="app-body">
+          {layout.sidebar && <Sidebar view={view} dock={layout.dock} select={select} />}
+          <Workbench
+            layout={layout}
+            update={update}
+            mainTab={view}
+            main={
+              <main className="main-workspace">
+                <RefreshStatus state={refresh} />
+                <PresentationStatus />
+                <WorkspaceError error={error} dismiss={() => report('')} />
+                <WorkspaceContent view={view} {...tools} />
+              </main>
+            }
+            drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
+            dock={<Preview snapshot={snapshot} selection={selection} run={run} />}
+          />
+        </div>
+        <StatusBar snapshot={snapshot} />
+        <CommandPalette
+          open={layout.palette}
+          commands={commands}
+          close={() => update({ palette: false })}
         />
       </div>
-      <StatusBar snapshot={snapshot} />
-      <CommandPalette
-        open={layout.palette}
-        commands={commands}
-        close={() => update({ palette: false })}
-      />
-    </div>
+    </NavigationContext.Provider>
   );
 }
 
@@ -113,7 +116,7 @@ function workbenchCommands(
   }));
   return [
     ...tools,
-    { id: 'connections', label: 'Go to Connections', run: () => select('connections') },
+    { id: 'connections', label: 'Go to Setup', run: () => select('connections') },
     { id: 'preferences', label: 'Go to Preferences', run: () => select('preferences') },
     { id: 'drawer', label: 'Toggle drawer', hint: '⌘J', run: () => toggle('drawer') },
     { id: 'dock', label: 'Toggle device dock', hint: '⌥⌘B', run: () => toggle('dock') },
@@ -128,12 +131,30 @@ function WorkspaceError({
   error: string;
   dismiss: () => void;
 }): React.JSX.Element | null {
-  return error ? (
-    <p className="error-banner" role="alert">
-      {error}
+  if (!error) return null;
+  const message = describeError(error);
+  return (
+    <div className="error-banner" role="alert">
+      <p>{message.summary}</p>
+      {message.detail && (
+        <Disclosure label="Details">
+          <pre>{message.detail}</pre>
+        </Disclosure>
+      )}
       <Button onClick={dismiss}>Dismiss</Button>
-    </p>
-  ) : null;
+    </div>
+  );
+}
+
+// Device tooling errors carry the raw command; show a readable sentence first.
+function describeError(error: string): { summary: string; detail?: string } {
+  if (/^Command failed:/.test(error))
+    return {
+      summary: 'A device command failed. Check that the device is connected and the app is open.',
+      detail: error,
+    };
+  const [first = error, ...rest] = error.split('\n');
+  return rest.length ? { summary: first, detail: error } : { summary: error };
 }
 
 function PresentationStatus(): React.JSX.Element | null {
