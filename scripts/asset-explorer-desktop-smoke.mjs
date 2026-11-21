@@ -15,8 +15,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createAssetFixture } from './assets-test-fixture.mjs';
 import { navigateTo } from './desktop-navigation.mjs';
-import { captureWindow, verifySelectGeometry } from './sticker-desktop-smoke.mjs';
-import { verifyRenderedContrast } from './sticker-control-smoke.mjs';
+import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
+import { verifyRenderedContrast } from './theme-control-checks.mjs';
 
 const evidence = resolve('.bkb-local/evidence/asset-explorer-desktop');
 async function prepare(directory) {
@@ -33,7 +33,7 @@ async function prepare(directory) {
     });
   }
   const font = join(fixture.root, 'sample.woff2');
-  await copyFile(resolve('assets/fonts/SofiaSans-Latin.woff2'), font);
+  await copyFile(resolve('assets/fonts/Geist-Variable.woff2'), font);
   entries.push({ name: 'sample', type: 'woff2', files: [font], scales: [1] });
   const svg = join(fixture.root, 'active.svg');
   await writeFile(

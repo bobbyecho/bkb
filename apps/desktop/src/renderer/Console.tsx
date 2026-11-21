@@ -144,7 +144,7 @@ function LogHeader({
       <ActionGroup>
         <Button onClick={toggle}>{paused ? 'Resume live' : 'Pause view'}</Button>
         {clear && (
-          <Button disabled={!canClear} onClick={clear}>
+          <Button variant="danger" disabled={!canClear} onClick={clear}>
             Clear scope
           </Button>
         )}

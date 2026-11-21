@@ -45,7 +45,8 @@ export default tseslint.config(
   {
     files: [
       'scripts/*desktop-smoke.mjs',
-      'scripts/sticker-control-smoke.mjs',
+      'scripts/theme-desktop-checks.mjs',
+      'scripts/theme-control-checks.mjs',
       'scripts/asset-explorer-desktop-checks.mjs',
       'scripts/element-inspector-checks.mjs',
       'scripts/inspector-editor-checks.mjs',

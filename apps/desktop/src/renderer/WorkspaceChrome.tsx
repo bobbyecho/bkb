@@ -72,7 +72,7 @@ export function Sidebar(props: NavigationProps): React.JSX.Element {
       <div className="nav-compact">
         <IconButton
           label="Debugging tools"
-          variant="quiet"
+          variant="ghost"
           className="tools-trigger"
           popoverTarget="debugging-tools-menu"
         >
@@ -155,6 +155,7 @@ function ProjectPreference({
         preserved.
       </p>
       <Button
+        variant="danger"
         disabled={!project}
         onClick={() => {
           if (project) void run(() => window.bkb.removeProject(project.workspaceId));

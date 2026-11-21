@@ -132,6 +132,7 @@ function LanControls({
           {pending ? 'Updating LAN pairing…' : active ? 'Replace LAN pairing' : 'Start LAN pairing'}
         </Button>
         <Button
+          variant="danger"
           disabled={pending || !active}
           onClick={() => {
             void action('stop');

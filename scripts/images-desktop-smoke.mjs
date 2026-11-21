@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
-import { captureWindow } from './sticker-desktop-smoke.mjs';
+import { captureWindow } from './theme-desktop-checks.mjs';
 
 const require = createRequire(import.meta.url);
 const { createImageDiagnostics, ImageLoadObserver } = require('../packages/sdk/dist/images.cjs');

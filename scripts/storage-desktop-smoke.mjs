@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
-import { captureWindow, verifySelectGeometry } from './sticker-desktop-smoke.mjs';
+import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 const require = createRequire(import.meta.url);
 const {
   createStorageDiagnostics,

@@ -6,8 +6,8 @@ import { expect } from '@playwright/test';
 import { join } from 'node:path';
 import { execute } from './probes/process.mjs';
 import { emulator } from './probes/android.mjs';
-import { captureWindow, verifySelectGeometry } from './sticker-desktop-smoke.mjs';
-import { verifyRenderedContrast } from './sticker-control-smoke.mjs';
+import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
+import { verifyRenderedContrast } from './theme-control-checks.mjs';
 export async function verifyElementInspector(page, fixture, serial, directory, application, ios) {
   const label = fixture.name === 'rn-062' ? 'React Native 0.62.3 / JSC' : 'Inspect this component';
   const tree = ios

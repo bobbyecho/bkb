@@ -81,7 +81,7 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
           <p>Connect a Community CLI or Expo development-build project.</p>
           <p>Expo Go is excluded.</p>
           <Button
-            variant="primary"
+            variant="success"
             onClick={() => {
               void run(() => window.bkb.addProject());
             }}

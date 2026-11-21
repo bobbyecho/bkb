@@ -108,7 +108,7 @@ muted 4.97 on canvas and 4.63 on subtle fill; off-white on success/danger/info f
 | Secondary | Ordinary actions                | surface + strong border / text                                              |
 | Ghost     | Toolbar and row actions         | transparent / text, subtle fill on hover                                    |
 | Success   | Connect, Start capture, Verify  | `#15803D` / `#FBFBFA`                                                       |
-| Danger    | Disconnect, Stop, Clear history | `#C62828` / `#FBFBFA`; ghost-danger for low-risk clears                     |
+| Danger    | Disconnect, Stop, Clear history | outlined `#C62828` text and border; filled `#C62828` / `#FBFBFA` on hover   |
 | Info      | Open setup guide, Learn why     | `#1D4ED8` / `#FBFBFA`; usually the ghost-info form                          |
 | Toggle    | Pause/Resume, Inspect on/off    | secondary with `aria-pressed`, pressed state uses subtle fill + text weight |
 

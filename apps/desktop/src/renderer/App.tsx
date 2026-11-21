@@ -8,6 +8,7 @@ import { Assets } from './Assets';
 import { BundleAnalysis } from './BundleAnalysis';
 import type { View } from './WorkspaceChrome';
 import { Button } from './ui/Button';
+import { Logo } from './ui/Logo';
 import { useState } from 'react';
 import { useSystemTheme } from './use-theme';
 import { useAgent } from './use-agent';
@@ -33,11 +34,11 @@ export function App(): React.JSX.Element {
   return (
     <div className="app-shell">
       <header className="app-toolbar">
-        <span className="wordmark">BKB</span>
+        <Logo className="wordmark" />
         <Selectors snapshot={agent.snapshot} {...selection} />
         <RefreshControl state={refresh} />
         <Button
-          variant="primary"
+          variant="success"
           onClick={() => {
             void run(() => window.bkb.addProject());
           }}
@@ -88,7 +89,9 @@ function PresentationStatus(): React.JSX.Element | null {
 function Startup({ error }: { error: string }): React.JSX.Element {
   return (
     <main className="startup">
-      <h1>BKB</h1>
+      <h1>
+        <Logo className="wordmark" />
+      </h1>
       <p role="status">{error || 'Starting the local debugging agent…'}</p>
     </main>
   );

@@ -1,4 +1,4 @@
-import { captureWindow } from './sticker-desktop-smoke.mjs';
+import { captureWindow } from './theme-desktop-checks.mjs';
 import { _electron as electron, expect } from '@playwright/test';
 import electronPath from 'electron';
 import { mkdtemp, mkdir, readFile, writeFile, rm, realpath, chmod } from 'node:fs/promises';

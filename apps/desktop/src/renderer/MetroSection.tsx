@@ -50,6 +50,7 @@ function SavedMetros({ project, snapshot, run }: MetroProps): React.JSX.Element 
                 Reconnect
               </Button>
               <Button
+                variant="danger"
                 aria-label={`Forget ${endpoint}`}
                 onClick={() => {
                   void run(() => window.bkb.removeMetro(project.workspaceId, endpoint));

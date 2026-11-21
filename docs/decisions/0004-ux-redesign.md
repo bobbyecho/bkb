@@ -36,8 +36,8 @@ does not depend on the shell `PATH`.
 
 ## Consequences
 
-- [DESIGN.md](../../DESIGN.md) now specifies Graphite. The renderer still ships Sticker
-  until the theme migration task is delivered; Sticker evidence stays historical.
+- [DESIGN.md](../../DESIGN.md) now specifies Graphite. BKB-099 migrated the renderer;
+  Sticker evidence stays historical.
 - [DESKTOP-DX.md](../DESKTOP-DX.md), [ELEMENT-INSPECTOR.md](../ELEMENT-INSPECTOR.md)
   and [PREVIEW.md](../PREVIEW.md) carry revision notes that point to the new plan.
 - New unchecked tasks BKB-099 through BKB-107 track delivery in [TODO.md](../../TODO.md).

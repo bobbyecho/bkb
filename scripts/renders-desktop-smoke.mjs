@@ -6,8 +6,8 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
-import { captureWindow, verifySelectGeometry } from './sticker-desktop-smoke.mjs';
-import { verifyRenderedContrast } from './sticker-control-smoke.mjs';
+import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
+import { verifyRenderedContrast } from './theme-control-checks.mjs';
 const require = createRequire(import.meta.url);
 const { createLogger } = require('../packages/sdk/dist/index.cjs');
 const { createRenderObserver, createRenderOverlay } = require('../packages/sdk/dist/renders.cjs');

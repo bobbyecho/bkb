@@ -70,6 +70,7 @@ export function AssetSnapshots({
       </Field>
       <ActionGroup>
         <Button
+          variant="danger"
           disabled={!selected}
           onClick={() => {
             void assets.forget();

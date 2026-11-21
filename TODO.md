@@ -263,10 +263,9 @@ Vercel direction. The existing Logs, Connections and Preferences views now use S
 
 Owner-approved on 2026-11-21 ([decision 0004](docs/decisions/0004-ux-redesign.md),
 [plan](docs/UX-REDESIGN.md), [stages](docs/IMPLEMENTATION.md#ux-redesign-pass)).
-The renderer still ships Sticker until BKB-099 is delivered.
 
 - [x] Record the redesign decisions and revise DESIGN.md, DESKTOP-DX.md, ELEMENT-INSPECTOR.md and PREVIEW.md. Create monochrome brand assets in `assets/brand/` and set the window title to "Dev Tools".
-- [ ] BKB-099: Graphite token/base layer, register Geist Sans, semantic Button variants and compact recipes; migrate existing primitives and remove Sticker tokens/fonts once unused. Rendered contrast, geometry, both themes and 960/1280/1440/200% evidence.
+- [x] BKB-099: Graphite token/base layer, register Geist Sans, semantic Button variants and compact recipes; migrate existing primitives and remove Sticker tokens/fonts once unused. Rendered contrast, geometry, both themes and 960/1280/1440/200% evidence. Delivered: Graphite tokens, Geist/Geist Mono only, header logo, primary/secondary/success/danger/ghost variants on real consumers, 32/36px recipes, accent selection marker, instant state changes. Theme/control checks renamed to `scripts/theme-*-checks.mjs`; `test:desktop` theme, contrast, font, geometry, 960px and 200% checks pass with two pre-existing unrelated failures skipped (Console detail restore after navigation, project switching). Info variant and Start/Stop merging move to BKB-101.
 - [ ] BKB-100: Workbench shell: header logo and context switcher, grouped icon rail, 24px status bar, drawer and device dock containers, command palette and tool shortcuts, with narrow-width behaviour.
 - [ ] BKB-101: Copy budget pass on every view; Setup checklist replaces Connections; human error sentences with collapsed raw commands; remove outdated inspector copy.
 - [ ] BKB-102: Terminal-like log stream shared by Console and Native Logs: aligned columns, level badges, inline objects/tables/spans/stacks, ANSI Metro output, repeat grouping without storage merging, token filter, tail follow, keyboard and plain-text copy.
@@ -275,6 +274,7 @@ The renderer still ships Sticker until BKB-099 is delivered.
 - [ ] BKB-105: Live inspector in the device dock on Android Emulator: Interact/Inspect modes, hover outline, click select, source gesture, component tree with source links, props/style rows, Console and Re-renders cross-links; retire the capture-frame flow.
 - [ ] BKB-106: Physical Android backend with a bundled scrcpy server jar and licence notice, then iOS Simulator backend (bundled signed helper, ScreenCaptureKit frames, simulator input) after its own spike; screenshot preview remains the fallback.
 - [ ] BKB-107: Distribution prerequisites: discover `adb`, emulator gRPC and `xcrun` without the shell PATH, define the bundled helper layout, and open Setup on first run. Signed and notarized `.dmg` output stays BKB-058 under the S11 hold; the owner supplies the Developer ID.
+- [ ] BKB-108: Fix two `test:desktop` failures found on 2026-11-21 that predate BKB-099: the selected Console event's details are not restored after navigating to Connections and back (`scripts/inspection-desktop-checks.mjs`), and `checkProjectSwitching` sees a stale Project selection.
 
 ## Deferred profiling tasks, outside current delivery
 

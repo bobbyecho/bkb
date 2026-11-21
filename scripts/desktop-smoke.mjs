@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, writeFile, rm, realpath, readFile, symlink } from 'node
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { checkSavedMetros } from './metro-desktop-smoke.mjs';
-import { checkStickerLayout } from './sticker-desktop-smoke.mjs';
+import { checkThemeLayout } from './theme-desktop-checks.mjs';
 import { checkAssetExplorerBridge } from './asset-explorer-desktop-checks.mjs';
 import { checkInspectionPane, checkGuidedSetup } from './inspection-desktop-checks.mjs';
 
@@ -149,10 +149,7 @@ async function checkThemeAndLayout(application, page) {
     return {
       minFont: Math.min(...sizes),
       overflow: document.documentElement.scrollWidth > window.innerWidth,
-      fontLoaded:
-        document.fonts.check('16px "Sofia Sans"') &&
-        document.fonts.check('28px "Bowlby One SC"') &&
-        document.fonts.check('14px "Geist Mono"'),
+      fontLoaded: document.fonts.check('14px "Geist"') && document.fonts.check('14px "Geist Mono"'),
       nodeExposed: typeof window.require !== 'undefined',
     };
   });
@@ -279,7 +276,7 @@ async function main() {
     await expect(page.getByRole('button', { name: 'Export logs' })).toHaveCount(0);
     expect(await page.evaluate(() => 'exportLogs' in window.bkb)).toBe(false);
     const measurements = await checkThemeAndLayout(application, page);
-    await checkStickerLayout(application, page, logger, evidence);
+    await checkThemeLayout(application, page, logger, evidence);
     await checkProjectSwitching(application, page, directory);
     await checkSourcePreferences(application, page, directory);
     expect(errors).toEqual([]);

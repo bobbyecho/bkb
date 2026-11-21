@@ -1,9 +1,9 @@
 # BKB visual design: Graphite
 
 Status: owner-approved direction on 2026-11-21 ([decision 0004](docs/decisions/0004-ux-redesign.md)).
-Not implemented yet. The renderer still ships the previous Hallmark Sticker theme
-until BKB-099 migrates tokens and primitives. Sticker validation evidence in
-[VALIDATION.md](docs/VALIDATION.md) is historical and does not validate Graphite.
+BKB-099 implements the tokens, fonts, logo and button variants in the renderer; the
+workbench layout (section 7) and log stream (section 8) arrive with BKB-100 and
+BKB-102. Sticker evidence in [VALIDATION.md](docs/VALIDATION.md) is historical.
 The full redesign plan, observations and phases are in [UX-REDESIGN.md](docs/UX-REDESIGN.md).
 
 ## 1. Direction
@@ -93,8 +93,9 @@ Radius: controls 6px, popovers/dialogs 8px, small tags 4px, adjoining panes 0px.
 Shadow only on popovers, menus and dialogs: `0 4px 16px rgb(0 0 0 / 0.12)` light,
 `0 4px 16px rgb(0 0 0 / 0.5)` dark. Draw shared dividers once.
 
-Focus appears instantly: 2px accent outline with 2px offset, never clipped. Controls
-may transition colour or opacity over 120ms. No hover movement, page reveal, animated
+Focus appears instantly: 2px accent outline with 2px offset, never clipped. Control
+state changes are instant, without colour transitions, so theme switches and hover
+feedback never show intermediate colours. No hover movement, page reveal, animated
 row insertion or continuous pulse. Respect reduced motion. Re-render outlines remain
 functional feedback with explicit controls and a non-flashing alternative.
 
@@ -149,20 +150,22 @@ can grow at 200% zoom.
 
 ### Button variants
 
-| Variant   | Use                                                              |
-| --------- | ---------------------------------------------------------------- |
-| Primary   | The single main action of a view                                 |
-| Secondary | Ordinary actions                                                 |
-| Ghost     | Toolbar and row actions                                          |
-| Success   | Connect, start capture, verify                                   |
-| Danger    | Disconnect, stop, clear history (ghost form for low-risk clears) |
-| Info      | Open setup guide, explain a limitation (usually ghost form)      |
-| Toggle    | Pause/Resume, Inspect on/off; `aria-pressed`                     |
+| Variant   | Use                                                                 |
+| --------- | ------------------------------------------------------------------- |
+| Primary   | The single main action of a view                                    |
+| Secondary | Ordinary actions                                                    |
+| Ghost     | Toolbar and row actions                                             |
+| Success   | Connect, start capture, verify (filled)                             |
+| Danger    | Disconnect, stop, forget, clear history (outlined; filled on hover) |
+| Info      | Open setup guide, explain a limitation (outlined)                   |
+| Toggle    | Pause/Resume, Inspect on/off; `aria-pressed`                        |
 
-One primary per view. Disabled is one treatment for every variant: 45% opacity and a
-tooltip with the reason; border style does not change. A Start/Stop pair is one
-control whose label and variant follow the current state. Loading replaces the icon
-slot without changing width.
+Implemented in `ui/Button.tsx`: primary, secondary, success, danger, ghost, navigation
+and image, plus the `aria-pressed` toggle state. Info is added with its first real
+consumer, the Setup guide links in BKB-101. One primary per view. Disabled is one
+treatment for every variant: 45% opacity; border style does not change. BKB-101 adds
+the reason tooltip and merges Start/Stop pairs into one control whose label and
+variant follow the current state. Loading replaces the icon slot without changing width.
 
 ## 6. Reusable primitives: DRY and KISS
 
@@ -258,6 +261,8 @@ A documentation update cannot establish zero layout defects.
 - [Brand assets](assets/brand/) and [font assets](assets/fonts/README.md).
 - [Desktop workflow requirements](docs/DESKTOP-DX.md).
 - [Engineering standards](docs/ENGINEERING.md) and [active TODO](TODO.md).
-- Current implementation (Sticker, to be migrated): [tokens](apps/desktop/src/renderer/tokens.css),
+- Implementation: [tokens](apps/desktop/src/renderer/tokens.css),
   [primitive recipes](apps/desktop/src/renderer/ui/primitives.css),
-  [Electron layout checks](scripts/sticker-desktop-smoke.mjs).
+  [logo](apps/desktop/src/renderer/ui/Logo.tsx),
+  [Electron theme checks](scripts/theme-desktop-checks.mjs) and
+  [control state checks](scripts/theme-control-checks.mjs).

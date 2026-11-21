@@ -19,7 +19,7 @@ Apply these standards to human and AI contributions.
 
 The owner-approved 2026-11-19 workflow revision is [docs/DESKTOP-DX.md](docs/DESKTOP-DX.md).
 The 2026-11-21 [UX redesign](docs/UX-REDESIGN.md) ([decision 0004](docs/decisions/0004-ux-redesign.md))
-replaces Sticker with Graphite; the renderer migrates under BKB-099. S7 artifact analysis and S8 explicit wrappers are baselines,
+replaces Sticker with Graphite (renderer migrated in BKB-099). S7 artifact analysis and S8 explicit wrappers are baselines,
 not completion of visual Asset Explorer/automatic Images DX. Complete BKB-089 through
 BKB-098 before moving to S9. Console evolves Logs and combines JS/Metro/custom SDK
 sources; Native Logs is separate. No Metro Output destination. Planned Refresh and

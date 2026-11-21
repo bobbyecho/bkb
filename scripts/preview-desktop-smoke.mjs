@@ -20,8 +20,8 @@ import { execute, startProcess, waitFor, assertPortAvailable } from './probes/pr
 import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
 import { fixtureInputHashes } from './native-logs-setup.mjs';
 import { navigateTo } from './desktop-navigation.mjs';
-import { captureWindow, verifySelectGeometry } from './sticker-desktop-smoke.mjs';
-import { verifyRenderedContrast } from './sticker-control-smoke.mjs';
+import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
+import { verifyRenderedContrast } from './theme-control-checks.mjs';
 const ios = process.argv[2] === 'ios';
 const serial = ios ? process.env.BKB_IOS_UDID : process.env.BKB_ANDROID_SERIAL;
 if (!serial) throw new Error('Select BKB_IOS_UDID or BKB_ANDROID_SERIAL explicitly.');

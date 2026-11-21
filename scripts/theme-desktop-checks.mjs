@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { navigateTo } from './desktop-navigation.mjs';
-import { verifyControlStates, verifyRenderedContrast } from './sticker-control-smoke.mjs';
+import { verifyControlStates, verifyRenderedContrast } from './theme-control-checks.mjs';
 
 async function measureControls(page) {
   return page.locator('.ui-control').evaluateAll((elements) =>
@@ -31,14 +31,14 @@ async function verifyGeometry(page) {
   expect(controls.length).toBeGreaterThan(4);
   for (const control of controls) {
     expect(control.insideViewport, control.label).toBe(true);
-    expect(control.height, control.label).toBeGreaterThanOrEqual(control.compact ? 40 : 48);
-    expect(control.blockInset, control.label).toBe(control.compact ? 10 : 12);
+    expect(control.height, control.label).toBeGreaterThanOrEqual(control.compact ? 32 : 36);
+    expect(control.blockInset, control.label).toBe(control.compact ? 6 : 8);
     if (control.line !== null) {
-      expect(control.blockInset * 2 + control.line, control.label).toBe(control.compact ? 40 : 48);
+      expect(control.blockInset * 2 + control.line, control.label).toBe(control.compact ? 32 : 36);
     } else {
-      expect(control.height, control.label).toBe(control.compact ? 40 : 48);
+      expect(control.height, control.label).toBe(control.compact ? 32 : 36);
     }
-    if (!control.icon) expect(control.inlineInset, control.label).toBe(16);
+    if (!control.icon) expect(control.inlineInset, control.label).toBe(12);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
     false,
@@ -76,16 +76,16 @@ export async function verifySelectGeometry(page) {
       }),
   );
   for (const arrow of arrows) {
-    expect(arrow.inset).toBe(16);
+    expect(arrow.inset).toBe(12);
     expect(arrow.width).toBe(16);
     expect(arrow.centered).toBeLessThanOrEqual(1);
-    expect(arrow.reserved).toBeGreaterThanOrEqual(40);
+    expect(arrow.reserved).toBeGreaterThanOrEqual(36);
   }
 }
 
 async function verifyFonts(page) {
   const fonts = await page.evaluate(async () => {
-    const required = ['16px "Sofia Sans"', '28px "Bowlby One SC"', '14px "Geist Mono"'];
+    const required = ['14px "Geist"', '14px "Geist Mono"'];
     const loaded = await Promise.all(required.map((font) => document.fonts.load(font, 'BKB Ą')));
     return loaded.map((faces) =>
       faces.map((face) => ({ family: face.family, status: face.status })),
@@ -189,7 +189,7 @@ export async function captureWindow(application, page, path) {
   await writeFile(path, Buffer.from(png, 'base64'));
 }
 
-export async function checkStickerLayout(application, page, logger, evidence) {
+export async function checkThemeLayout(application, page, logger, evidence) {
   const fonts = await verifyFonts(page);
   await verifySystemTheme(page);
   const states = await verifyControlStates(page);
@@ -214,7 +214,7 @@ export async function checkStickerLayout(application, page, logger, evidence) {
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   const rows = await verifyVirtualRows(page, logger);
-  await page.screenshot({ path: join(evidence, 'sticker-wrapped-logs.png') });
+  await page.screenshot({ path: join(evidence, 'theme-wrapped-logs.png') });
   await resize(application, page, 1440, 1000, 2);
   await navigateTo(page, 'Preferences');
   geometry.push({ zoom: 2, controls: await verifyGeometry(page) });
@@ -227,7 +227,7 @@ export async function checkStickerLayout(application, page, logger, evidence) {
   expect(saveButton.y + saveButton.height).toBeLessThanOrEqual(
     zoomViewport.y + zoomViewport.height + 1,
   );
-  await captureWindow(application, page, join(evidence, 'sticker-200-percent.png'));
+  await captureWindow(application, page, join(evidence, 'theme-200-percent.png'));
   await resize(application, page, 1440, 900);
   await navigateTo(page, 'Console');
   await page.getByLabel('Captured events', { exact: true }).evaluate((element) => {
@@ -235,7 +235,7 @@ export async function checkStickerLayout(application, page, logger, evidence) {
   });
   await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
   await writeFile(
-    join(evidence, 'sticker-layout.json'),
+    join(evidence, 'theme-layout.json'),
     JSON.stringify(
       {
         fonts,

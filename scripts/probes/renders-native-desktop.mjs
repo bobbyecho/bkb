@@ -3,7 +3,7 @@ import { _electron as electron, expect } from '@playwright/test';
 import electronPath from 'electron';
 import { join } from 'node:path';
 import { navigateTo } from '../desktop-navigation.mjs';
-import { captureWindow } from '../sticker-desktop-smoke.mjs';
+import { captureWindow } from '../theme-desktop-checks.mjs';
 export async function startRenderDesktop(directory, cleanup) {
   const application = await electron.launch({
     executablePath: electronPath,

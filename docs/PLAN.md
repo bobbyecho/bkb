@@ -60,7 +60,7 @@ see [coverage and limits](RENDERS-ACCEPTANCE.md). S11 hardening remains open.
 | Storage / keys and values     | Read-only provider/namespace/key/value inspection; AsyncStorage first and a project-defined provider contract; search, refresh and bounded text/JSON details                                                        |
 | Re-renders                    | On-device highlight boxes, observed render reasons, before/after prop/state values, component-instance counts sorted descending and source navigation                                                               |
 | Sessions and data controls    | Temporary target-scoped in-memory history, bounded retention, search, Clear, redaction and visible data loss/incomplete states                                                                                      |
-| Application preferences       | Graphite Light/Dark with System mode (Sticker until BKB-099); Geist Sans/Geist Mono; minimum 14px text, keyboard/focus and saved preferences                                                                        |
+| Application preferences       | Graphite Light/Dark with System mode; Geist Sans/Geist Mono; minimum 14px text, keyboard/focus and saved preferences                                                                                                |
 
 The desktop workflow and acceptance criteria are owned by [DESKTOP-DX.md](DESKTOP-DX.md).
 Buoy is the DX/workflow reference; Graphite styling per decision 0004. Header branding is BKB

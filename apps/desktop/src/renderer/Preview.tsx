@@ -104,13 +104,14 @@ function PreviewScreen({
     <PanelSection aria-label="Screen capture">
       <ActionGroup>
         <Button onClick={inspect}>Inspect element</Button>
-        <Button variant="primary" disabled={preview.running} onClick={preview.start}>
+        <Button variant="success" disabled={preview.running} onClick={preview.start}>
           {preview.paused ? 'Resume preview' : 'Start preview'}
         </Button>
         <Button disabled={!preview.running} onClick={preview.pause}>
           Pause preview
         </Button>
         <Button
+          variant="danger"
           disabled={!preview.running && !preview.frame && !preview.error}
           onClick={preview.stop}
         >

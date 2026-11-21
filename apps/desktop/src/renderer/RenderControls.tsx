@@ -41,7 +41,7 @@ export function RenderControls({
           >
             Reset baseline
           </Button>
-          <Button disabled={!session || controller.busy} onClick={clear}>
+          <Button variant="danger" disabled={!session || controller.busy} onClick={clear}>
             Clear history
           </Button>
         </ActionGroup>

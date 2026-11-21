@@ -71,7 +71,7 @@ function ImageHeader({
       </div>
       <ActionGroup>
         <Button
-          variant="primary"
+          variant="success"
           disabled={!session || !['idle', 'error'].includes(session.status)}
           onClick={() => {
             void operate('start');
@@ -80,6 +80,7 @@ function ImageHeader({
           Start image capture
         </Button>
         <Button
+          variant="danger"
           disabled={!session || !['starting', 'active'].includes(session.status)}
           onClick={() => {
             void operate('stop');
@@ -88,6 +89,7 @@ function ImageHeader({
           Stop image capture
         </Button>
         <Button
+          variant="danger"
           disabled={!session?.loads.length}
           onClick={() => {
             void operate('clear');

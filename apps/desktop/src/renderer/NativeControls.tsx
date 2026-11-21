@@ -102,7 +102,7 @@ function NativeActions({
   return (
     <ActionGroup>
       <Button
-        variant="primary"
+        variant="success"
         disabled={!available || pending || (!bindingOnly && status === 'active')}
         onClick={() => {
           void action(bindingOnly ? 'verify' : 'start');
@@ -116,6 +116,7 @@ function NativeActions({
       </Button>
       {!bindingOnly && (
         <Button
+          variant="danger"
           disabled={!pending && status !== 'active' && status !== 'verifying'}
           onClick={() => {
             void action('stop');
@@ -125,6 +126,7 @@ function NativeActions({
         </Button>
       )}
       <Button
+        variant="danger"
         disabled={!bound || pending}
         onClick={() => {
           void action('unbind');

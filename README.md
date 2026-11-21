@@ -162,9 +162,9 @@ Development fixture projects are limited to RN 0.70, the latest pinned Expo/curr
 and RN 0.62. Other version combinations remain unverified; no additional fixtures
 are scheduled without a new request.
 
-The existing views implement the previous Hallmark Sticker theme: Sheet/Vinyl themes,
-local Sofia Sans/Bowlby/Geist Mono fonts and reusable primitives following DRY/KISS.
-The approved replacement is [Graphite](DESIGN.md); see the [UX redesign plan](docs/UX-REDESIGN.md).
+The views implement the [Graphite](DESIGN.md) theme (light/dark, Geist and Geist Mono,
+semantic button variants) through reusable primitives following DRY/KISS; see the
+[UX redesign plan](docs/UX-REDESIGN.md) for the remaining workbench phases.
 Controls share border-compensated insets; wrapped log rows use measured heights.
 Electron checks cover 960/1280/1440 widths, keyboard focus and 200% zoom.
 

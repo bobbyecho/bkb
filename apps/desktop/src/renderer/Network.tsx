@@ -46,6 +46,7 @@ export function Network({
             {frozen ? 'Resume view' : 'Pause view'}
           </Button>
           <Button
+            variant="danger"
             disabled={!target || !result.rows.length}
             onClick={() => {
               select('');
