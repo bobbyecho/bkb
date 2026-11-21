@@ -6,7 +6,7 @@ import type { AgentCommand, Device, MetroProcessState } from '@bkb/protocol';
 import { agentRequestSchema } from '@bkb/protocol';
 import { SessionStore } from './store';
 import { inspectProject, loadProjects, saveProjects } from './projects';
-import { androidDevices, refreshDevices } from './devices';
+import { refreshDevices } from './devices';
 import { PortForwarding, forwardedPorts } from './port-forwarding';
 import { findTool } from './tool-paths';
 import { MetroProcessService, metroEndpointListening } from './metro-process';
@@ -41,7 +41,7 @@ const metroProcesses = new MetroProcessService(store, async (project, port) => {
 const appBuilds = new AppBuildService(store, (project, deviceId) =>
   launchProject(project.workspaceId, deviceId),
 );
-const DEVICE_SYNC_MS = 15000;
+const DEVICE_SYNC_MS = 5000;
 const directory = process.argv[2];
 if (!directory) throw new Error('Agent requires an explicit data directory.');
 let closeServer: (() => Promise<void>) | undefined;
@@ -301,12 +301,10 @@ function watchDevices(): void {
   const tick = (): void => {
     if (running) return;
     running = true;
-    // Reads Android devices only for forwarding; the shared device list and notices
-    // change only on explicit discovery.
-    void androidDevices()
-      .then((devices) =>
-        forwarding.sync(devices, forwardedPorts(store.endpoint, store.projects.values())),
-      )
+    // Keeps the device list current (Android and Simulators) and the `adb reverse` mappings
+    // in step with it, so devices appear without an explicit refresh.
+    void refreshDevices(store)
+      .then(syncForwarding)
       .catch(() => undefined)
       .finally(() => {
         running = false;
