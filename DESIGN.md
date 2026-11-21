@@ -196,14 +196,13 @@ ESLint rejects raw button/input/select/label elements outside the primitive dire
 
 Target 1440 x 900; also verify 1280 x 800 and 960 x 640.
 
-- **Header**, 40px single row at 1200px and wider: logo, inline compact context
-  selects (Project and Device; Metro only when the project has several registered Metro
-  endpoints, otherwise the single Metro is used implicitly for Assets and Refresh and
-  logs are not filtered by Metro), Refresh, Commands (Cmd+K) and Connect project. The runtime follows the selection: an explicit live choice, else
-  the only live app runtime, else the live replacement of a reloaded app (same app ID),
-  else all runtimes; a disappeared runtime is never replaced by a different app. The
-  App selector appears only when the project and device have more than one live app
-  runtime. Below 1200px the selects wrap to a second row.
+- **Header**: logo, then labelled columns (label above the control): Project select with
+  a folder icon button ("Add project") beside it, Device select (Metro only when the
+  project has several registered Metros; App only when several live runtimes match),
+  then Refresh and the command trigger. The trigger reads like a search field: search
+  icon, muted "Search or run a command" text and a bold `⌘K` keycap. The Connect action
+  (run Metro and the app) joins this row when it ships. Below 1200px the actions move to
+  the first row and the selects wrap below.
 - **Sidebar**: 208px, grouped as Inspect, Logs, Runtime data and Build, with
   Connections and Preferences at the bottom. Current destination marked by fill,
   weight and the accent marker. Cmd+B hides or shows it; below 1200px it becomes the

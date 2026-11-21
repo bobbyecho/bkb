@@ -97,7 +97,7 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
               void run(() => window.bkb.addProject());
             }}
           >
-            Connect project
+            Add project
           </Button>
         </div>
       )}

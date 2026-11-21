@@ -1,4 +1,6 @@
 import { Field, SelectField } from './ui/Fields';
+import { IconButton } from './ui/Button';
+import { Icon } from './ui/Icon';
 import type { AgentSnapshot, Project, Target } from '@bkb/protocol';
 
 interface SelectorProps {
@@ -13,35 +15,41 @@ interface SelectorProps {
   selectDevice: (id: string) => void;
   selectTarget: (id: string) => void;
   runtimes: Target[];
+  addProject: () => void;
 }
 
 export function Selectors(props: SelectorProps): React.JSX.Element {
   return (
     <div className="context-selectors" data-runtime-id={props.targetId}>
-      <Field inline>
-        Project
-        <SelectField
-          compact
-          aria-label="Project"
-          value={props.workspaceId}
-          onChange={(event) => props.selectProject(event.target.value)}
-        >
-          <option value="" disabled>
-            Select project
-          </option>
-          {props.workspaceId && !props.project && (
-            <option value={props.workspaceId}>Unavailable project</option>
-          )}
-          {props.snapshot.projects.map((project) => (
-            <option key={project.workspaceId} value={project.workspaceId}>
-              {project.name}
-              {props.snapshot.projects.filter((entry) => entry.name === project.name).length > 1
-                ? ` (${project.root})`
-                : ''}
+      <div className="context-project">
+        <Field>
+          Project
+          <SelectField
+            compact
+            aria-label="Project"
+            value={props.workspaceId}
+            onChange={(event) => props.selectProject(event.target.value)}
+          >
+            <option value="" disabled>
+              Select project
             </option>
-          ))}
-        </SelectField>
-      </Field>
+            {props.workspaceId && !props.project && (
+              <option value={props.workspaceId}>Unavailable project</option>
+            )}
+            {props.snapshot.projects.map((project) => (
+              <option key={project.workspaceId} value={project.workspaceId}>
+                {project.name}
+                {props.snapshot.projects.filter((entry) => entry.name === project.name).length > 1
+                  ? ` (${project.root})`
+                  : ''}
+              </option>
+            ))}
+          </SelectField>
+        </Field>
+        <IconButton label="Add project" size="compact" onClick={props.addProject}>
+          <Icon name="folder" />
+        </IconButton>
+      </div>
       <MetroSelector {...props} />
       <DeviceSelector {...props} />
       {props.runtimes.length > 1 && <AppSelector {...props} />}
@@ -53,7 +61,7 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
 // otherwise the runtime follows the selection automatically.
 function AppSelector(props: SelectorProps): React.JSX.Element {
   return (
-    <Field inline>
+    <Field>
       App
       <SelectField
         compact
@@ -80,7 +88,7 @@ function MetroSelector(props: SelectorProps): React.JSX.Element | null {
   const isUnavailable = !['all', 'unbound', ...endpoints].includes(props.metroEndpoint);
   if (endpoints.length < 2) return null;
   return (
-    <Field inline>
+    <Field>
       Metro
       <SelectField
         compact
@@ -106,7 +114,7 @@ function MetroSelector(props: SelectorProps): React.JSX.Element | null {
 
 function DeviceSelector(props: SelectorProps): React.JSX.Element {
   return (
-    <Field inline>
+    <Field>
       Device
       <SelectField
         compact

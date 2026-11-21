@@ -90,7 +90,7 @@ async function connectProjects(page) {
     await application.evaluate(({ dialog }, root) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [root] });
     }, root);
-    await page.getByRole('button', { name: 'Connect project', exact: true }).click();
+    await page.getByRole('button', { name: 'Add project', exact: true }).first().click();
   }
   return (await snapshot(page)).projects;
 }

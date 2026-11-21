@@ -30,7 +30,7 @@ try {
   await application.evaluate(({ dialog }, root) => {
     dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [root] });
   }, root);
-  await page.getByRole('button', { name: 'Connect project', exact: true }).click();
+  await page.getByRole('button', { name: 'Add project', exact: true }).first().click();
   await expect
     .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).projects.length)
     .toBe(1);

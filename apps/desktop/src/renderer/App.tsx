@@ -9,6 +9,7 @@ import { BundleAnalysis } from './BundleAnalysis';
 import type { View } from './WorkspaceChrome';
 import { Button } from './ui/Button';
 import { Logo } from './ui/Logo';
+import { Icon } from './ui/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useSystemTheme } from './use-theme';
 import { useAgent } from './use-agent';
@@ -162,14 +163,13 @@ function AppHeader({
   return (
     <header className="app-toolbar">
       <Logo className="wordmark" />
-      <Selectors snapshot={snapshot} {...selection} />
-      <RefreshControl state={refresh} />
+      <Selectors snapshot={snapshot} {...selection} addProject={connect} />
       <ActionGroup className="toolbar-actions">
-        <Button size="compact" variant="ghost" onClick={palette}>
-          Commands <kbd>⌘K</kbd>
-        </Button>
-        <Button size="compact" variant="success" onClick={connect}>
-          Connect project
+        <RefreshControl state={refresh} />
+        <Button size="compact" className="command-trigger" onClick={palette}>
+          <Icon name="search" />
+          <span>Search or run a command</span>
+          <kbd>⌘K</kbd>
         </Button>
       </ActionGroup>
     </header>

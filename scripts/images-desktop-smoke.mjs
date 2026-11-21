@@ -39,7 +39,7 @@ async function connect(page) {
   await application.evaluate(({ dialog }, root) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [root] });
   }, root);
-  await page.getByRole('button', { name: 'Connect project', exact: true }).click();
+  await page.getByRole('button', { name: 'Add project', exact: true }).first().click();
   await expect.poll(async () => (await snapshot(page)).projects.length).toBe(1);
   const initial = await snapshot(page);
   const project = initial.projects[0];
@@ -188,7 +188,7 @@ async function run() {
   const page = await application.firstWindow();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await expect(page.getByRole('button', { name: 'Connect project', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add project', exact: true })).toBeVisible();
   await navigateTo(page, 'Images');
   await expect(page.getByRole('heading', { name: 'Select one app / runtime' })).toBeVisible();
   const session = await connect(page);

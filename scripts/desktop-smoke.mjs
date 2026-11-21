@@ -28,7 +28,7 @@ async function connectProject(application, page, root) {
   await application.evaluate(({ dialog }, path) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] });
   }, root);
-  await page.getByRole('button', { name: 'Connect project', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Add project', exact: true }).first().click();
   await expect
     .poll(
       async () =>

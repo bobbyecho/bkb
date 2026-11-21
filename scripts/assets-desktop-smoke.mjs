@@ -24,7 +24,7 @@ async function connect(application, page, fixture, node) {
     },
     { ...fixture, node },
   );
-  await page.getByRole('button', { name: 'Connect project', exact: true }).click();
+  await page.getByRole('button', { name: 'Add project', exact: true }).first().click();
   await expect
     .poll(() => page.evaluate(() => window.bkb.snapshot().then((state) => state.projects.length)))
     .toBe(1);

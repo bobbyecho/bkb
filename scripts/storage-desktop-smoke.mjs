@@ -35,7 +35,7 @@ async function setup(page) {
   await application.evaluate(({ dialog }, directory) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [directory] });
   }, directory);
-  await page.getByRole('button', { name: 'Connect project', exact: true }).click();
+  await page.getByRole('button', { name: 'Add project', exact: true }).first().click();
   const snapshot = await page.evaluate(() => window.bkb.snapshot());
   const project = snapshot.projects[0];
   client = createStorageDiagnostics(

@@ -94,9 +94,9 @@ pre {
 }
 .app-toolbar {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--gutter);
+  align-items: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--gutter);
   border-block-end: var(--border-thin) solid var(--divider);
   background: var(--canvas);
 }
@@ -112,9 +112,48 @@ pre {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+  align-items: end;
+  gap: var(--space-4);
   flex: 1;
   min-inline-size: 0;
+}
+.context-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.wordmark {
+  margin-block-end: var(--space-1);
+}
+.ui-icon {
+  flex: 0 0 auto;
+  display: block;
+}
+.ui-icon-button .ui-icon {
+  margin-inline: auto;
+}
+.command-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 16rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.command-trigger > span {
+  flex: 1;
+  text-align: start;
+}
+.command-trigger > kbd {
+  padding: 0 var(--space-1);
+  border: var(--border-thin) solid var(--control);
+  border-block-end-width: var(--border-marker);
+  border-radius: var(--radius-tag);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
 }
 .toolbar-actions {
   flex-wrap: nowrap;
@@ -134,7 +173,8 @@ pre {
 kbd {
   font-family: var(--font-mono);
   font-size: var(--text-small);
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--secondary);
 }
 .app-body {
   display: flex;
