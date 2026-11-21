@@ -9,14 +9,18 @@ import { inspectProject, loadProjects, saveProjects } from './projects';
 import { androidDevices, refreshDevices } from './devices';
 import { PortForwarding, forwardedPorts } from './port-forwarding';
 import { findTool } from './tool-paths';
-import { MetroProcessService } from './metro-process';
+import { MetroProcessService, metroEndpointListening } from './metro-process';
 import { expoScheme, launchApp } from './app-launch';
 import { AppBuildService } from './app-build';
 import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
 import { startLocalListener } from './local-listener';
 import { LanPairing } from './lan-pairing';
 import { MetroConnections } from './metro';
-import { attachRegisteredMetro, forgetRegisteredMetro } from './metro-registration';
+import {
+  attachRegisteredMetro,
+  forgetRegisteredMetro,
+  pruneIdleMetros,
+} from './metro-registration';
 import { parentPort } from './parent-port';
 
 const port = parentPort();
@@ -161,6 +165,7 @@ async function receive(message: unknown): Promise<void> {
 
 async function start(): Promise<void> {
   await loadProjects(directory ?? '', store);
+  await pruneIdleMetros(directory ?? '', store, metroEndpointListening);
   closeServer = await startLocalListener(store, directory ?? '');
   const adb = findTool('adb', process.env.PATH);
   const xcrun = findTool('xcrun', process.env.PATH);

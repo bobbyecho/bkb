@@ -7,6 +7,13 @@ export function refreshSelection(
 ): { request?: RefreshRequest; label: string } {
   const project = snapshot.projects.find((project) => project.workspaceId === workspaceId);
   if (!project) return { label: 'Connect a project to Refresh.' };
+  const connected = snapshot.targets.some(
+    (target) =>
+      target.workspaceId === workspaceId &&
+      target.kind !== 'bundler' &&
+      target.status === 'connected',
+  );
+  if (!connected) return { label: 'No app is connected. Press Connect to open it.' };
   if (targetId !== 'all') {
     const target = snapshot.targets.find(
       (target) => target.id === targetId && target.workspaceId === workspaceId,

@@ -62,3 +62,26 @@ export async function forgetRegisteredMetro(
   );
   connections.closeEndpoint(workspaceId, endpoint);
 }
+
+// Registered endpoints nothing listens on any more (Metros from earlier sessions) are
+// forgotten at startup; Connect registers the project's own Metro again when it runs.
+export async function pruneIdleMetros(
+  directory: string,
+  store: SessionStore,
+  listening: (endpoint: string) => Promise<boolean>,
+): Promise<void> {
+  let changed = false;
+  for (const project of store.projects.values()) {
+    const checks = await Promise.all(
+      project.metroEndpoints.map(async (endpoint) => ({
+        endpoint,
+        live: await listening(endpoint),
+      })),
+    );
+    const live = checks.filter((check) => check.live).map((check) => check.endpoint);
+    if (live.length === project.metroEndpoints.length) continue;
+    project.metroEndpoints = live;
+    changed = true;
+  }
+  if (changed) await saveProjects(directory, store);
+}

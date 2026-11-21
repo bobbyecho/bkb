@@ -14,8 +14,12 @@ interface Running {
 }
 
 export async function metroListening(port: number): Promise<boolean> {
+  return metroEndpointListening(`http://127.0.0.1:${port}`);
+}
+
+export async function metroEndpointListening(endpoint: string): Promise<boolean> {
   try {
-    const response = await fetch(`http://127.0.0.1:${port}/status`, {
+    const response = await fetch(new URL('/status', endpoint), {
       signal: AbortSignal.timeout(1000),
     });
     return (await response.text()).includes('packager-status:running');

@@ -136,6 +136,20 @@ it('preserves platform defaults, rejects source conflicts and never broadens a r
   ).toBeUndefined();
 });
 
+it('disables Refresh while no app is connected', () => {
+  const { store, project, target } = setup();
+  project.metroEndpoints = ['http://127.0.0.1:8081'];
+  store.targets.set(target.id, { ...target, status: 'disconnected' });
+  const selection = refreshSelection(
+    store.snapshot(),
+    project.workspaceId,
+    'all',
+    'http://127.0.0.1:8081',
+  );
+  expect(selection.request).toBeUndefined();
+  expect(selection.label).toContain('Connect');
+});
+
 it('invalidates an in-flight broadcast when endpoint registration is replaced', async () => {
   const { project, service } = setup();
   const server = new WebSocketServer({ port: 0, host: '127.0.0.1' });
