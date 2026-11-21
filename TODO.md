@@ -281,7 +281,7 @@ Owner-approved on 2026-11-21 ([decision 0004](docs/decisions/0004-ux-redesign.md
 Owner-approved on 2026-11-21 ([decision 0005](docs/decisions/0005-managed-metro.md)).
 
 - [x] BKB-109: One Metro per project: the pairing file stores `metro.port` (saved port, else a registered loopback Metro, else the first free port from 8081 not claimed by another project) and Setup shows it.
-- [ ] BKB-110: Start/Stop the project's Metro from BKB with the project's Node version (nvm, fnm, Volta, asdf, Homebrew), output in Console, attach to a Metro already on the port, stop on quit.
+- [x] BKB-110: Start/Stop the project's Metro from BKB with the project's Node version (nvm, fnm, Volta, asdf, Homebrew), output in Console, attach to a Metro already on the port, stop on quit. Delivered: Setup Metro row with Start/Stop and status; verified on the RN 0.70 fixture (Node 16.20.2 from .nvmrc, running in 1-3 s on port 8081, banner lines in Console, endpoint registered automatically, Stop and quitting BKB end the process group). Expo start is implemented but not yet run.
 - [ ] BKB-111: Connect: start Metro when needed and launch the installed development build on the selected device pointed at it (Android debug host or Expo dev-client link; Simulator launch argument or link).
 - [ ] BKB-112: Build & install the development app on the selected device through the project's own run-android/run-ios (or expo run) with output in Console.
 

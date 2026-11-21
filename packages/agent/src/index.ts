@@ -9,6 +9,7 @@ import { inspectProject, loadProjects, saveProjects } from './projects';
 import { androidDevices, refreshDevices } from './devices';
 import { PortForwarding, forwardedPorts } from './port-forwarding';
 import { findTool } from './tool-paths';
+import { MetroProcessService } from './metro-process';
 import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
 import { startLocalListener } from './local-listener';
 import { LanPairing } from './lan-pairing';
@@ -25,6 +26,12 @@ const refresh = new RefreshService(store);
 const native = new NativeService(store);
 const output = new MetroOutputService(store);
 const forwarding = new PortForwarding();
+const metroProcesses = new MetroProcessService(store, async (project, port) => {
+  const endpoint = `http://127.0.0.1:${port}`;
+  if (!project.metroEndpoints.includes(endpoint))
+    await attachRegisteredMetro(directory ?? '', store, metro, project.workspaceId, endpoint);
+  await syncForwarding();
+});
 const DEVICE_SYNC_MS = 15000;
 const directory = process.argv[2];
 if (!directory) throw new Error('Agent requires an explicit data directory.');
@@ -46,6 +53,7 @@ async function command(command: AgentCommand): Promise<void> {
     return;
   }
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
+  if (command.type === 'metro-process') return metroProcess(command.projectId, command.action);
   if (command.type === 'attach-metro-output')
     return output.attach(command.workspaceId, command.endpoint, command.file);
   if (command.type === 'detach-metro-output') {
@@ -185,6 +193,21 @@ async function addProject(root: string): Promise<void> {
   await syncForwarding();
 }
 
+// Start uses the port from the project's pairing file, writing the file first if needed.
+async function metroProcess(projectId: string, action: 'start' | 'stop'): Promise<void> {
+  const project = store.projects.get(projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  if (action === 'stop') return metroProcesses.stop(projectId);
+  let port = store.pairingFiles.get(projectId)?.metroPort;
+  if (!port) {
+    const state = await writePairingFile(project, store.endpoint, takenPorts(projectId));
+    store.pairingFiles.set(projectId, state);
+    port = state.metroPort;
+  }
+  if (!port) throw new Error('bkb.local.json belongs to another pairing; no Metro port is set.');
+  await metroProcesses.start(project, port);
+}
+
 // Connect project writes the pairing file; Setup can rewrite it or add it to .gitignore.
 async function pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<void> {
   const project = store.projects.get(projectId);
@@ -238,6 +261,7 @@ function watchDevices(): void {
 }
 
 async function closeAgent(): Promise<void> {
+  metroProcesses.close();
   await forwarding.release();
   native.close();
   output.close();

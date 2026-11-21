@@ -73,6 +73,13 @@ export function registerIpc(
     return agent.request({ type: 'remove-project', projectId });
   });
   handle('bkb:refresh-devices', () => agent.request({ type: 'refresh-devices' }));
+  handle('bkb:metro-process', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256), action: z.enum(['start', 'stop']) })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'metro-process', ...fields });
+  });
   handle('bkb:pairing-file', (input) => {
     const fields = z
       .object({ projectId: z.string().min(1).max(256), action: z.enum(['write', 'ignore']) })
@@ -115,6 +122,7 @@ function removeWindowHandlers(window: BrowserWindow): void {
       'remove-project',
       'refresh-devices',
       'pairing-file',
+      'metro-process',
       'add-metro',
       'remove-metro',
       'copy',

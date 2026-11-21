@@ -112,7 +112,20 @@ export const pairingFileStateSchema = z.object({
   metroPort: z.number().int().min(1024).max(65535).optional(),
 });
 
+export const metroProcessStateSchema = z.object({
+  workspaceId: identifier,
+  port: z.number().int().min(1024).max(65535),
+  status: z.enum(['starting', 'running', 'external', 'stopped', 'error']),
+  node: z.string().max(64).optional(),
+  message: z.string().max(512).optional(),
+});
+
 export const agentCommandSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('metro-process'),
+    projectId: identifier,
+    action: z.enum(['start', 'stop']),
+  }),
   z.object({
     type: z.literal('pairing-file'),
     projectId: identifier,
@@ -230,6 +243,7 @@ export const snapshotSchema = z.object({
   metroOutputs: z.array(metroOutputSchema).max(8).optional(),
   images: z.array(imageSessionSchema).max(16).default([]),
   pairingFiles: z.array(pairingFileStateSchema).max(64).optional(),
+  metroProcesses: z.array(metroProcessStateSchema).max(64).optional(),
   tools: z
     .object({ adb: z.string().max(4096).optional(), xcrun: z.string().max(4096).optional() })
     .optional(),

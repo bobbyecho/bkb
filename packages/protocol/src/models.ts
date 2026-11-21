@@ -93,6 +93,7 @@ export interface AgentSnapshot {
   metroOutputs?: MetroOutput[] | undefined;
   images?: ImageSession[];
   pairingFiles?: PairingFileState[] | undefined;
+  metroProcesses?: MetroProcessState[] | undefined;
   // Resolved device tool paths; absent entries were not found.
   tools?: { adb?: string | undefined; xcrun?: string | undefined } | undefined;
 }
@@ -157,6 +158,7 @@ export interface DesktopApi {
   addMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
   removeMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
   pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<AgentSnapshot>;
+  metroProcess(projectId: string, action: 'start' | 'stop'): Promise<AgentSnapshot>;
   copyText(text: string): Promise<void>;
 }
 
@@ -177,4 +179,13 @@ export type LiveInput =
 export interface LiveHover {
   name: string;
   bounds: { x: number; y: number; width: number; height: number };
+}
+
+// Metro for a project: started by BKB, already running on the port (external), or ended.
+export interface MetroProcessState {
+  workspaceId: string;
+  port: number;
+  status: 'starting' | 'running' | 'external' | 'stopped' | 'error';
+  node?: string | undefined;
+  message?: string | undefined;
 }

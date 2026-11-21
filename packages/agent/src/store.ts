@@ -4,7 +4,12 @@ import { renderEventSchema } from '@bkb/protocol/diagnostics';
 import { updateNetworkCapability } from './network-capability';
 import { EventBuffer } from './event-buffer';
 import type { WebSocket } from 'ws';
-import type { LanPairingSession, LanInterface, PairingFileState } from '@bkb/protocol';
+import type {
+  LanPairingSession,
+  LanInterface,
+  MetroProcessState,
+  PairingFileState,
+} from '@bkb/protocol';
 import { buildIdentityRegistry } from './identity-registry';
 import { ImageRegistry } from './images/registry';
 import { AssetExplorer } from './assets/explorer';
@@ -50,6 +55,7 @@ export class SessionStore {
   metroOutputs: MetroOutput[] = [];
   devices: Device[] = [];
   readonly pairingFiles = new Map<string, PairingFileState>();
+  readonly metroProcesses = new Map<string, MetroProcessState>();
   tools: { adb?: string; xcrun?: string } = {};
   endpoint = '';
   private readonly buffer: EventBuffer;
@@ -158,6 +164,7 @@ export class SessionStore {
       nativeLogs: this.nativeLogs.map((session) => ({ ...session })),
       metroOutputs: this.metroOutputs.map((output) => ({ ...output })),
       pairingFiles: [...this.pairingFiles.values()],
+      metroProcesses: [...this.metroProcesses.values()],
       tools: { ...this.tools },
     };
   }

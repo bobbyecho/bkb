@@ -1,12 +1,14 @@
 import { useContext } from 'react';
 import type { ReactNode } from 'react';
-import type { AgentSnapshot, PairingFileState, Project } from '@bkb/protocol';
+import type { AgentSnapshot, MetroProcessState, PairingFileState, Project } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { StatusBadge } from './ui/StatusBadge';
 import { NavigationContext } from './navigation';
 import { useCopySdkSetup } from './ConnectionSections';
 
 interface SetupActions {
+  startMetro: ReactNode;
+  stopMetro: ReactNode;
   copySetup: ReactNode;
   verifyDevice: ReactNode;
   writeConfig: ReactNode;
@@ -39,6 +41,9 @@ export function SetupChecklist({
 }): React.JSX.Element {
   const navigate = useContext(NavigationContext);
   const sdk = useCopySdkSetup(project, snapshot, report);
+  const metroAction = (action: 'start' | 'stop'): void => {
+    void run(() => window.bkb.metroProcess(project.workspaceId, action));
+  };
   const pairing = (action: 'write' | 'ignore'): void => {
     void run(() => window.bkb.pairingFile(project.workspaceId, action));
   };
@@ -51,6 +56,16 @@ export function SetupChecklist({
     verifyDevice: (
       <Button size="compact" onClick={() => navigate('preview')}>
         Verify in Preview
+      </Button>
+    ),
+    startMetro: (
+      <Button size="compact" variant="success" onClick={() => metroAction('start')}>
+        Start Metro
+      </Button>
+    ),
+    stopMetro: (
+      <Button size="compact" variant="danger" onClick={() => metroAction('stop')}>
+        Stop Metro
       </Button>
     ),
     writeConfig: (
@@ -84,7 +99,6 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
   );
   const live = targets.filter((target) => target.status === 'connected');
   const bound = live.find((target) => target.binding);
-  const metros = project.metroEndpoints ?? [];
   const pairing = snapshot.pairingFiles?.find((state) => state.workspaceId === project.workspaceId);
   return [
     { name: 'Project', state: 'done', detail: <code className="path">{project.root}</code> },
@@ -114,19 +128,11 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
           detail: 'Verify the app process to enable Preview and Native Logs.',
           action: live.length ? actions.verifyDevice : undefined,
         },
-    metros.length
-      ? { name: 'Metro', state: 'done', detail: metros.join(', ') }
-      : pairing?.metroPort
-        ? {
-            name: 'Metro',
-            state: 'optional',
-            detail: `Port ${pairing.metroPort} (from bkb.local.json).`,
-          }
-        : {
-            name: 'Metro',
-            state: 'optional',
-            detail: 'Attach Metro below for bundler output and runtime console logs.',
-          },
+    metroItem(
+      snapshot.metroProcesses?.find((state) => state.workspaceId === project.workspaceId),
+      pairing?.metroPort,
+      actions,
+    ),
   ];
 }
 
@@ -160,5 +166,36 @@ function configItem(state: PairingFileState | undefined, actions: SetupActions):
     state: 'needed',
     detail: 'Write the pairing file to the project root.',
     action: actions.writeConfig,
+  };
+}
+
+function metroItem(
+  state: MetroProcessState | undefined,
+  port: number | undefined,
+  actions: SetupActions,
+): SetupItem {
+  const name = 'Metro';
+  const where = port ? `port ${port}` : 'its port';
+  if (state?.status === 'running')
+    return {
+      name,
+      state: 'done',
+      detail: `Running on port ${state.port}${state.node ? ` with Node ${state.node}` : ''}.`,
+      action: actions.stopMetro,
+    };
+  if (state?.status === 'starting')
+    return {
+      name,
+      state: 'optional',
+      detail: `Starting on port ${state.port}…`,
+      action: actions.stopMetro,
+    };
+  if (state?.status === 'external')
+    return { name, state: 'done', detail: `Already running on port ${state.port}, outside BKB.` };
+  return {
+    name,
+    state: state?.status === 'error' ? 'needed' : 'optional',
+    detail: state?.message ?? `BKB runs the project's Metro on ${where}.`,
+    action: actions.startMetro,
   };
 }
