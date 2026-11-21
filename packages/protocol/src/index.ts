@@ -229,6 +229,9 @@ export const snapshotSchema = z.object({
   metroOutputs: z.array(metroOutputSchema).max(8).optional(),
   images: z.array(imageSessionSchema).max(16).default([]),
   pairingFiles: z.array(pairingFileStateSchema).max(64).optional(),
+  tools: z
+    .object({ adb: z.string().max(4096).optional(), xcrun: z.string().max(4096).optional() })
+    .optional(),
 });
 
 export { matchesEventScope } from './event-scope';

@@ -3,9 +3,14 @@ import { app, BrowserWindow, Menu, net, protocol, session } from 'electron';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { AgentClient } from './agent-client';
+import { withToolPath } from '../../../../packages/agent/src/tool-paths';
 import { registerIpc } from './ipc';
 import { NavigationSettingsStore } from './navigation-settings';
 import { AssetsWorkbench } from '../../../../packages/agent/src/assets/workbench';
+
+// Finder/.dmg launches get launchd's minimal PATH; add Android SDK tool locations once so
+// this process and the agent (which inherits the environment) resolve `adb`.
+process.env.PATH = withToolPath(process.env);
 
 const dataDirectoryOverride = process.env.BKB_DATA_DIR;
 if (dataDirectoryOverride) {

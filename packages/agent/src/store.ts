@@ -50,6 +50,7 @@ export class SessionStore {
   metroOutputs: MetroOutput[] = [];
   devices: Device[] = [];
   readonly pairingFiles = new Map<string, PairingFileState>();
+  tools: { adb?: string; xcrun?: string } = {};
   endpoint = '';
   private readonly buffer: EventBuffer;
   private notices: string[] = [];
@@ -157,6 +158,7 @@ export class SessionStore {
       nativeLogs: this.nativeLogs.map((session) => ({ ...session })),
       metroOutputs: this.metroOutputs.map((output) => ({ ...output })),
       pairingFiles: [...this.pairingFiles.values()],
+      tools: { ...this.tools },
     };
   }
 

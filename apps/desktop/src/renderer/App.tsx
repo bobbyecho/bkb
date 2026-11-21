@@ -9,7 +9,7 @@ import { BundleAnalysis } from './BundleAnalysis';
 import type { View } from './WorkspaceChrome';
 import { Button } from './ui/Button';
 import { Logo } from './ui/Logo';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSystemTheme } from './use-theme';
 import { useAgent } from './use-agent';
 import { useSelection } from './use-selection';
@@ -40,6 +40,7 @@ export function App(): React.JSX.Element {
   const select = (next: View): void =>
     next === 'preview' ? update({ dock: true }) : setView(next);
   const [logRequest, setLogRequest] = useState<LogRequest>();
+  useFirstRunView(agent.snapshot, view, setView);
   const showLogs = (query: string): void => {
     setView('console');
     setLogRequest({ query, nonce: Date.now() });
@@ -120,6 +121,29 @@ function workbenchCommands(
     { id: 'dock', label: 'Toggle device dock', hint: '⌥⌘B', run: () => toggle('dock') },
     { id: 'sidebar', label: 'Toggle sidebar', hint: '⌘B', run: () => toggle('sidebar') },
   ];
+}
+
+// First launch without projects opens Setup; when the first app connects during that
+// onboarding, Console follows so the developer sees its logs.
+function useFirstRunView(
+  snapshot: AgentSnapshot | undefined,
+  view: View,
+  setView: (view: View) => void,
+): void {
+  const onboarding = useRef<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (!snapshot) return;
+    if (onboarding.current === undefined) {
+      onboarding.current = snapshot.projects.length === 0;
+      if (onboarding.current) setView('connections');
+      return;
+    }
+    if (!onboarding.current) return;
+    if (snapshot.targets.some((target) => target.status === 'connected')) {
+      onboarding.current = false;
+      if (view === 'connections') setView('console');
+    }
+  }, [snapshot, view, setView]);
 }
 
 function AppHeader({

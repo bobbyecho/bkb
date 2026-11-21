@@ -364,8 +364,8 @@ delegated to the implementer and settled here.
 | `xcrun simctl`        | Xcode, required for any iOS work  | `xcode-select -p`                                                                        |
 
 A `.dmg`-launched app does not inherit the shell `PATH` (launchd gives
-`/usr/bin:/bin:/usr/sbin:/sbin`). Today BKB finds `adb` only through `PATH`, so the
-packaged app would not find it. Explicit discovery above fixes that. `adb` is not
+`/usr/bin:/bin:/usr/sbin:/sbin`). BKB-107 appends the discovered Android SDK locations
+at startup; see [DISTRIBUTION.md](DISTRIBUTION.md). `adb` is not
 bundled because the Android SDK licence restricts redistribution.
 
 ### One-time macOS prompts

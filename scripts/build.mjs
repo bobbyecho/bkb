@@ -1,3 +1,4 @@
+import { checkBundle } from './check-bundle.mjs';
 import { buildDarwinProcess } from './build-darwin-process.mjs';
 import { build } from 'esbuild';
 import { build as buildRenderer } from 'vite';
@@ -67,3 +68,4 @@ execFileSync('pnpm', ['exec', 'tsc', '-p', 'packages/sdk/tsconfig.build.json'], 
 });
 await cp('assets/fonts', 'apps/desktop/dist/licenses/fonts', { recursive: true });
 await buildRenderer();
+await checkBundle('apps/desktop/dist');

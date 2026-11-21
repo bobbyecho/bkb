@@ -91,6 +91,14 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
       snapshot.pairingFiles?.find((state) => state.workspaceId === project.workspaceId),
       actions,
     ),
+    snapshot.tools?.adb
+      ? { name: 'Tools', state: 'done', detail: <code className="path">{snapshot.tools.adb}</code> }
+      : {
+          name: 'Tools',
+          state: 'needed',
+          detail:
+            'adb was not found. Install Android platform-tools or set ANDROID_HOME, then restart BKB.',
+        },
     live.length
       ? { name: 'App', state: 'done', detail: live.map((target) => target.name).join(', ') }
       : { name: 'App', state: 'needed', detail: 'Open the development build on a device.' },

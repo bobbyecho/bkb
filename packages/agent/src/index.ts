@@ -8,6 +8,7 @@ import { SessionStore } from './store';
 import { inspectProject, loadProjects, saveProjects } from './projects';
 import { androidDevices, refreshDevices } from './devices';
 import { PortForwarding, forwardedPorts } from './port-forwarding';
+import { findTool } from './tool-paths';
 import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
 import { startLocalListener } from './local-listener';
 import { LanPairing } from './lan-pairing';
@@ -153,6 +154,9 @@ async function receive(message: unknown): Promise<void> {
 async function start(): Promise<void> {
   await loadProjects(directory ?? '', store);
   closeServer = await startLocalListener(store, directory ?? '');
+  const adb = findTool('adb', process.env.PATH);
+  const xcrun = findTool('xcrun', process.env.PATH);
+  store.tools = { ...(adb ? { adb } : {}), ...(xcrun ? { xcrun } : {}) };
   watchDevices();
   await loadPairingStates();
   const enqueue = (message: unknown): void => {

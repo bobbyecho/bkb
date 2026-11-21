@@ -93,6 +93,8 @@ export interface AgentSnapshot {
   metroOutputs?: MetroOutput[] | undefined;
   images?: ImageSession[];
   pairingFiles?: PairingFileState[] | undefined;
+  // Resolved device tool paths; absent entries were not found.
+  tools?: { adb?: string | undefined; xcrun?: string | undefined } | undefined;
 }
 
 export interface PairingFileState {
