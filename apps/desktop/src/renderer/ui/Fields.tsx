@@ -2,9 +2,12 @@ import type { ComponentPropsWithRef } from 'react';
 
 export function Field({
   className = '',
+  inline = false,
   ...props
-}: ComponentPropsWithRef<'label'>): React.JSX.Element {
-  return <label {...props} className={`ui-field ${className}`} />;
+}: ComponentPropsWithRef<'label'> & { inline?: boolean }): React.JSX.Element {
+  return (
+    <label {...props} className={`ui-field ${inline ? 'ui-field--inline' : ''} ${className}`} />
+  );
 }
 
 export function TextField({
@@ -22,12 +25,16 @@ export function TextField({
 
 export function SelectField({
   className = '',
+  compact = false,
   ...props
-}: ComponentPropsWithRef<'select'>): React.JSX.Element {
+}: ComponentPropsWithRef<'select'> & { compact?: boolean }): React.JSX.Element {
   const menu = !props.multiple && (!props.size || props.size <= 1);
   return (
     <span className={`ui-select-shell ${menu ? 'ui-select-shell--menu' : ''}`}>
-      <select {...props} className={`ui-control ui-select ${className}`} />
+      <select
+        {...props}
+        className={`ui-control ui-select ${compact ? 'ui-control--compact' : ''} ${className}`}
+      />
       {menu && (
         <svg
           className="ui-select-chevron"

@@ -38,23 +38,21 @@ export function LogTools({
       clear={() => {
         void run(() => window.bkb.clearEvents(scope));
       }}
+      history={
+        <EventRetention
+          state={snapshot.eventRetention?.find((state) => state.workspaceId === scope.workspaceId)}
+        />
+      }
       toolbar={
-        <>
-          <EventRetention
-            state={snapshot.eventRetention?.find(
-              (state) => state.workspaceId === scope.workspaceId,
-            )}
+        layer === 'native' ? (
+          <NativeControls
+            snapshot={snapshot}
+            workspaceId={scope.workspaceId}
+            targetId={scope.targetId}
+            deviceId={scope.deviceId}
+            run={run}
           />
-          {layer === 'native' ? (
-            <NativeControls
-              snapshot={snapshot}
-              workspaceId={scope.workspaceId}
-              targetId={scope.targetId}
-              deviceId={scope.deviceId}
-              run={run}
-            />
-          ) : null}
-        </>
+        ) : null
       }
     />
   );

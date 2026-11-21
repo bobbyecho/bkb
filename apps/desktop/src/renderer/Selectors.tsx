@@ -29,9 +29,10 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
   );
   return (
     <div className="context-selectors">
-      <Field>
+      <Field inline>
         Project
         <SelectField
+          compact
           aria-label="Project"
           value={props.workspaceId}
           onChange={(event) => props.selectProject(event.target.value)}
@@ -54,9 +55,10 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
       </Field>
       <MetroSelector {...props} />
       <DeviceSelector {...props} />
-      <Field>
+      <Field inline>
         App / runtime
         <SelectField
+          compact
           aria-label="App / runtime"
           disabled={!props.project}
           value={props.targetId}
@@ -68,9 +70,11 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
           )}
           {targets.map((target) => (
             <option key={target.id} value={target.id}>
-              {target.name} ({target.source}, {target.status},{' '}
-              {target.runtimeInstanceId.slice(0, 8)}
-              {target.deviceId ? '' : ', unbound'})
+              {target.name} · {target.status}
+              {targets.filter((entry) => entry.name === target.name).length > 1
+                ? ' · ' + target.runtimeInstanceId.slice(0, 8)
+                : ''}
+              {target.deviceId ? '' : ' · unbound'}
             </option>
           ))}
         </SelectField>
@@ -84,9 +88,10 @@ function MetroSelector(props: SelectorProps): React.JSX.Element | null {
   const isUnavailable = !['all', 'unbound', ...endpoints].includes(props.metroEndpoint);
   if (!endpoints.length && !isUnavailable) return null;
   return (
-    <Field>
+    <Field inline>
       Metro
       <SelectField
+        compact
         aria-label="Metro"
         disabled={!props.project}
         value={props.metroEndpoint}
@@ -109,9 +114,10 @@ function MetroSelector(props: SelectorProps): React.JSX.Element | null {
 
 function DeviceSelector(props: SelectorProps): React.JSX.Element {
   return (
-    <Field>
+    <Field inline>
       Device
       <SelectField
+        compact
         aria-label="Device"
         disabled={!props.project}
         value={props.deviceId}
@@ -125,7 +131,8 @@ function DeviceSelector(props: SelectorProps): React.JSX.Element {
           )}
         {props.snapshot.devices.map((device) => (
           <option key={device.id} value={device.id}>
-            {device.name} ({device.platform}, {device.status})
+            {device.name}
+            {device.status === 'connected' ? '' : ' · ' + device.status}
             {props.snapshot.devices.filter((entry) => entry.name === device.name).length > 1
               ? ' · ' + device.id
               : ''}

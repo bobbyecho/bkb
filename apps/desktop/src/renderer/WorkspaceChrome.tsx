@@ -22,52 +22,106 @@ export type View =
   | 'connections'
   | 'preferences';
 
-const destinations: { view: View; label: string }[] = [
-  { view: 'preview', label: 'Preview' },
-  { view: 'console', label: 'Console' },
-  { view: 'native-logs', label: 'Native Logs' },
-  { view: 'network', label: 'Network' },
-  { view: 'renders', label: 'Re-renders' },
-  { view: 'assets', label: 'Assets' },
-  { view: 'images', label: 'Images' },
-  { view: 'storage', label: 'Storage' },
-  { view: 'bundle-analysis', label: 'Bundle Analysis' },
+export const destinationGroups: { label: string; items: { view: View; label: string }[] }[] = [
+  { label: 'Inspect', items: [{ view: 'preview', label: 'Preview' }] },
+  {
+    label: 'Logs',
+    items: [
+      { view: 'console', label: 'Console' },
+      { view: 'native-logs', label: 'Native Logs' },
+    ],
+  },
+  {
+    label: 'Runtime data',
+    items: [
+      { view: 'network', label: 'Network' },
+      { view: 'renders', label: 'Re-renders' },
+      { view: 'images', label: 'Images' },
+      { view: 'storage', label: 'Storage' },
+    ],
+  },
+  {
+    label: 'Build',
+    items: [
+      { view: 'assets', label: 'Assets' },
+      { view: 'bundle-analysis', label: 'Bundle Analysis' },
+    ],
+  },
+];
+const settingsDestinations: { view: View; label: string }[] = [
   { view: 'connections', label: 'Connections' },
   { view: 'preferences', label: 'Preferences' },
 ];
+export const toolDestinations = destinationGroups.flatMap((group) => group.items);
 
-type NavigationProps = { view: View; select: (view: View) => void };
+type NavigationProps = { view: View; dock: boolean; select: (view: View) => void };
+
+function NavigationItem({
+  destination,
+  view,
+  dock,
+  select,
+  compact,
+}: NavigationProps & {
+  destination: { view: View; label: string };
+  compact: boolean;
+}): React.JSX.Element {
+  const isDock = destination.view === 'preview';
+  return (
+    <Button
+      variant="navigation"
+      aria-current={!isDock && view === destination.view ? 'page' : undefined}
+      aria-expanded={isDock ? dock : undefined}
+      aria-controls={isDock ? 'device-dock' : undefined}
+      popoverTarget={compact ? 'debugging-tools-menu' : undefined}
+      popoverTargetAction={compact ? 'hide' : undefined}
+      onClick={() => select(destination.view)}
+    >
+      {destination.label}
+    </Button>
+  );
+}
 
 function NavigationItems({
-  view,
-  select,
   compact = false,
+  ...props
 }: NavigationProps & { compact?: boolean }): React.JSX.Element {
   return (
     <>
-      {destinations.map((destination) => (
-        <Button
-          key={destination.view}
-          variant="navigation"
-          aria-current={view === destination.view ? 'page' : undefined}
-          popoverTarget={compact ? 'debugging-tools-menu' : undefined}
-          popoverTargetAction={compact ? 'hide' : undefined}
-          onClick={() => select(destination.view)}
-        >
-          {destination.label}
-        </Button>
+      {destinationGroups.map((group) => (
+        <div key={group.label} className="nav-group" role="group" aria-label={group.label}>
+          <span className="nav-label" aria-hidden="true">
+            {group.label}
+          </span>
+          {group.items.map((destination) => (
+            <NavigationItem
+              key={destination.view}
+              destination={destination}
+              compact={compact}
+              {...props}
+            />
+          ))}
+        </div>
       ))}
+      <div className="nav-group nav-bottom">
+        {settingsDestinations.map((destination) => (
+          <NavigationItem
+            key={destination.view}
+            destination={destination}
+            compact={compact}
+            {...props}
+          />
+        ))}
+      </div>
     </>
   );
 }
 
 export function Sidebar(props: NavigationProps): React.JSX.Element {
   return (
-    <nav aria-label="Debugging tools">
+    <nav aria-label="Debugging tools" id="debugging-tools">
       <div className="nav-desktop">
-        <span className="nav-label">Workspace</span>
         <NavigationItems {...props} />
-        <span className="muted nav-label">Development build</span>
       </div>
       <div className="nav-compact">
         <IconButton
@@ -87,6 +141,7 @@ export function Sidebar(props: NavigationProps): React.JSX.Element {
 }
 
 export function StatusBar({ snapshot }: { snapshot: AgentSnapshot }): React.JSX.Element {
+  const notice = snapshot.notices.at(-1) ?? 'Capture is scoped to each project and runtime.';
   return (
     <footer className="status-bar">
       <StatusBadge tone="success">Local agent ready</StatusBadge>
@@ -94,7 +149,9 @@ export function StatusBar({ snapshot }: { snapshot: AgentSnapshot }): React.JSX.
         {snapshot.targets.filter((target) => target.status === 'connected').length} runtimes;{' '}
         {snapshot.droppedEvents} dropped events
       </span>
-      <span>{snapshot.notices.at(-1) ?? 'Capture is scoped to each project and runtime.'}</span>
+      <span className="status-notice" title={notice}>
+        {notice}
+      </span>
     </footer>
   );
 }

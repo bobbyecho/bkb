@@ -1,6 +1,7 @@
-import { useId, useRef } from 'react';
-import type { ReactNode, RefObject } from 'react';
+import { useId } from 'react';
+import type { ReactNode } from 'react';
 import { Button } from './Button';
+import { Splitter } from './Splitter';
 import { useInspectionLayout } from './use-inspection-layout';
 
 export function InspectionPane({
@@ -52,12 +53,10 @@ export function InspectionPane({
       {selectedId && (
         <>
           {pane.wide && (
-            <PaneDivider
+            <InspectionSplitter
               label={label}
               controls={id + '-list ' + id + '-detail'}
-              root={pane.root}
-              ratio={pane.ratio}
-              resize={pane.resize}
+              pane={pane}
             />
           )}
           <div
@@ -78,62 +77,30 @@ export function InspectionPane({
     </div>
   );
 }
-function PaneDivider({
+
+function InspectionSplitter({
   label,
   controls,
-  root,
-  ratio,
-  resize,
+  pane,
 }: {
   label: string;
   controls: string;
-  root: RefObject<HTMLDivElement | null>;
-  ratio: number;
-  resize: (ratio: number) => void;
+  pane: ReturnType<typeof useInspectionLayout>;
 }): React.JSX.Element {
-  const pointer = useRef<number | null>(null);
   return (
-    <div
-      className="ui-pane-divider"
-      role="separator"
-      tabIndex={0}
-      aria-label={label + ' pane width'}
-      aria-orientation="vertical"
-      aria-controls={controls}
-      aria-valuemin={35}
-      aria-valuemax={65}
-      aria-valuenow={Math.round(ratio)}
-      aria-valuetext={`${Math.round(ratio)}% list`}
-      onKeyDown={(event) => {
-        const changes: Record<string, number> = {
-          ArrowLeft: ratio - 2,
-          ArrowRight: ratio + 2,
-          Home: 35,
-          End: 65,
-        };
-        const next = changes[event.key];
-        if (next === undefined) return;
-        event.preventDefault();
-        resize(next);
+    <Splitter
+      label={label + ' pane width'}
+      controls={controls}
+      orientation="vertical"
+      value={pane.ratio}
+      min={35}
+      max={65}
+      valueText={`${Math.round(pane.ratio)}% list`}
+      fromPointer={(event) => {
+        const bounds = pane.root.current?.getBoundingClientRect();
+        return bounds?.width ? ((event.clientX - bounds.left) / bounds.width) * 100 : undefined;
       }}
-      onPointerDown={(event) => {
-        pointer.current = event.pointerId;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        event.preventDefault();
-        event.currentTarget.focus();
-      }}
-      onPointerMove={(event) => {
-        if (pointer.current !== event.pointerId) return;
-        const bounds = root.current?.getBoundingClientRect();
-        if (bounds?.width) resize(((event.clientX - bounds.left) / bounds.width) * 100);
-      }}
-      onPointerUp={(event) => {
-        pointer.current = null;
-        event.currentTarget.releasePointerCapture(event.pointerId);
-      }}
-      onPointerCancel={() => {
-        pointer.current = null;
-      }}
+      change={pane.resize}
     />
   );
 }

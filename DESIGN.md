@@ -174,11 +174,13 @@ One shared primitive owns each repeated interaction, inside
 site, and move existing consumers in the same change. Do not scaffold unused
 components.
 
-Existing primitives to migrate to Graphite recipes: Button/IconButton, Field,
-TextField, SelectField, Stack, ActionGroup, PanelHeader, PanelSection, StatusBadge,
-SelectableRow, DataTable, TableAction, InspectionPane and StatusNote.
-Planned primitives, each added only with its first real consumer: ContextSwitcher,
-ToolHeader, LogStream, Drawer, DeviceDock, CommandPalette and SetupChecklist.
+Implemented primitives: Button/IconButton, Field (stacked or inline), TextField,
+SelectField (default or compact), Stack, ActionGroup, PanelHeader, PanelSection,
+StatusBadge, SelectableRow, DataTable, TableAction, InspectionPane, StatusNote, Logo,
+Splitter (shared by InspectionPane, drawer and dock), CommandPalette and InfoPopover
+(secondary details such as retention limits). The drawer and dock live in
+`Workbench.tsx` as shell composition. Planned, each with its first real consumer:
+ToolHeader, LogStream and SetupChecklist.
 
 Each primitive exposes a small typed semantic API: named variant and size, native
 attributes, accessible label and callbacks. No universal style objects or unbounded
@@ -193,23 +195,32 @@ ESLint rejects raw button/input/select/label elements outside the primitive dire
 
 Target 1440 x 900; also verify 1280 x 800 and 960 x 640.
 
-- **Header**, 44px: logo, ContextSwitcher (`Project > Device > App runtime`, short
-  labels, internal IDs in tooltips), Refresh, connection status, Setup.
-- **Sidebar**: icon rail with an expand toggle (`aria-expanded`), 208px expanded.
-  Groups: Inspect, Logs, Runtime data, Build; Setup and Preferences at the bottom.
-  Current destination marked by fill and weight. Tools without their integration
-  stay reachable and show a "not set up" marker with the reason.
+- **Header**, 40px single row at 1200px and wider: logo, inline compact context
+  selects (Project, Metro when present, Device, App / runtime with short option
+  labels; runtime IDs appear only to separate duplicates), Refresh, Commands (Cmd+K)
+  and Connect project. Below 1200px the selects wrap to a second row.
+- **Sidebar**: 208px, grouped as Inspect, Logs, Runtime data and Build, with
+  Connections and Preferences at the bottom. Current destination marked by fill,
+  weight and the accent marker. Cmd+B hides or shows it; below 1200px it becomes the
+  compact menu. An icon rail is not used: BKB has no tool icon set, and inventing one
+  is not justified by this change. A "not set up" marker arrives with BKB-101.
 - **Main**: ToolHeader plus tool content, list/detail via the existing InspectionPane
   rules (35-65% split, 12px divider hit area, keyboard resizing, narrow Back with
   focus and scroll restoration).
-- **Device dock**: persistent right pane, resizable and collapsible, available from
-  every tool; holds live preview and inspector.
-- **Drawer**: bottom pane with Console, Network and Re-renders tabs, toggled with
-  Cmd+J, so logs stay visible while inspecting.
-- **Status bar**, 24px: connection, event drops, capture state.
-- **Keyboard**: Cmd+K command palette, Cmd+1..9 tools, `I` inspect, Esc leaves inspect.
-- **Narrow**: below 1200px the dock becomes an overlay sheet; below 960px the drawer
-  becomes a tab of the main area. No horizontal shell overflow at any width.
+- **Device dock**: right pane (320-720px, default 420px), resizable with pointer or
+  arrow keys, closed by default. The Preview destination opens it instead of
+  replacing the main tool, so preview and inspector stay visible with any tool.
+  Cmd+Alt+B toggles it.
+- **Drawer**: bottom pane (160-640px, default 280px) with Console, Network and
+  Re-renders tabs; the tab matching the main tool is hidden. Cmd+J toggles it.
+- **Status bar**, 24px single line: agent state, runtime and drop counts, latest
+  notice truncated with its full text in a tooltip.
+- **Keyboard**: Cmd+K command palette (Escape closes, focus returns), Cmd+1..9 tools,
+  Cmd+B sidebar, Cmd+J drawer, Cmd+Alt+B dock. Shortcuts are ignored while a shortcut
+  recorder is active. `I` inspect and Esc leave-inspect arrive with BKB-105.
+- **Narrow**: below 1200px the dock overlays the workbench as a sheet. Layout sizes
+  are session presentation state and are not persisted. No horizontal shell overflow
+  at any width.
 
 Long names truncate with an accessible full value. Invalid, unavailable or
 disconnected selections stay explicit; switching panels never changes event or

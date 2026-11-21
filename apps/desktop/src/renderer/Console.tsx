@@ -16,6 +16,7 @@ interface ConsoleProps {
   report: (message: string) => void;
   layer?: 'console' | 'native';
   toolbar?: ReactNode;
+  history?: ReactNode;
   clear?: () => void;
 }
 export function Console({
@@ -25,6 +26,7 @@ export function Console({
   scope,
   layer = 'console',
   toolbar,
+  history,
   clear,
 }: ConsoleProps): React.JSX.Element {
   const [state, setState] = useConsolePreferences(scope);
@@ -36,6 +38,7 @@ export function Console({
   );
   const change = (next: Partial<LogFilterState>): void =>
     setState((previous) => ({ ...previous, ...next, selectedId: '' }));
+  const closeDetail = (): void => change({});
   const filtered = source.filter((event) => matchesLogFilter(event, state));
   const selected = filtered.find((event) => logEventKey(event) === state.selectedId);
   const title = layer === 'native' ? 'Native Logs' : 'Console';
@@ -47,12 +50,13 @@ export function Console({
         paused={paused !== null}
         toggle={() => setPaused(paused ? null : source)}
         canClear={!!project && !!source.length}
+        history={history}
         clear={
           clear
             ? () => {
                 clear();
                 setPaused(null);
-                setState((previous) => ({ ...previous, selectedId: '' }));
+                closeDetail();
               }
             : undefined
         }
@@ -71,7 +75,7 @@ export function Console({
         scope={layer + ':' + scope}
         label={title}
         selectedId={state.selectedId}
-        close={() => setState((previous) => ({ ...previous, selectedId: '' }))}
+        close={closeDetail}
         list={
           filtered.length ? (
             <EventList
@@ -85,17 +89,26 @@ export function Console({
             <ConsoleEmpty query={state.query} native={layer === 'native'} />
           )
         }
-        detail={
-          selected ? (
-            <LogEventDetail event={selected} events={source} report={report} />
-          ) : (
-            <p className="ui-inspection-unavailable" role="status">
-              This event is no longer retained in this context.
-            </p>
-          )
-        }
+        detail={<ConsoleDetail selected={selected} source={source} report={report} />}
       />
     </section>
+  );
+}
+function ConsoleDetail({
+  selected,
+  source,
+  report,
+}: {
+  selected: LogEvent | undefined;
+  source: LogEvent[];
+  report: (message: string) => void;
+}): React.JSX.Element {
+  return selected ? (
+    <LogEventDetail event={selected} events={source} report={report} />
+  ) : (
+    <p className="ui-inspection-unavailable" role="status">
+      This event is no longer retained in this context.
+    </p>
   );
 }
 function ConsoleEmpty({ query, native }: { query: string; native: boolean }): React.JSX.Element {
@@ -126,6 +139,7 @@ interface LogHeaderProps {
   toggle: () => void;
   canClear: boolean;
   clear: (() => void) | undefined;
+  history: ReactNode;
 }
 function LogHeader({
   title,
@@ -134,6 +148,7 @@ function LogHeader({
   toggle,
   canClear,
   clear,
+  history,
 }: LogHeaderProps): React.JSX.Element {
   return (
     <PanelHeader>
@@ -142,6 +157,7 @@ function LogHeader({
         <p>{caption}</p>
       </div>
       <ActionGroup>
+        {history}
         <Button onClick={toggle}>{paused ? 'Resume live' : 'Pause view'}</Button>
         {clear && (
           <Button variant="danger" disabled={!canClear} onClick={clear}>

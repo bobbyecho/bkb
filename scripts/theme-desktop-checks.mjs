@@ -48,9 +48,13 @@ async function verifyGeometry(page) {
       .filter((element) => element.getBoundingClientRect().height > 0)
       .map((element) => {
         const input = element.querySelector('.ui-control');
-        return input
-          ? Math.round(input.getBoundingClientRect().left - element.getBoundingClientRect().left)
-          : 0;
+        if (!input) return 0;
+        const field = element.getBoundingClientRect();
+        const control = input.getBoundingClientRect();
+        // Inline fields place the label before the control; it must stay inside the field.
+        if (element.classList.contains('ui-field--inline'))
+          return control.left > field.left && control.right <= field.right + 1 ? 0 : -1;
+        return Math.round(control.left - field.left);
       }),
   );
   expect(fields.every((offset) => offset === 0)).toBe(true);

@@ -145,6 +145,11 @@
   font-weight: 500;
   color: var(--secondary);
 }
+.ui-field--inline {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
 .ui-actions {
   display: flex;
   flex-wrap: wrap;
@@ -344,26 +349,40 @@
 .ui-inspection[data-wide='true'] .ui-inspection-detail {
   border-block-start: 0;
 }
-.ui-pane-divider {
-  cursor: col-resize;
-  touch-action: none;
+.ui-splitter {
   position: relative;
-  background: var(--surface);
+  touch-action: none;
+  background: transparent;
 }
-.ui-pane-divider::before {
+.ui-splitter--vertical {
+  cursor: col-resize;
+  inline-size: var(--splitter-hit);
+}
+.ui-splitter--horizontal {
+  cursor: row-resize;
+  block-size: var(--splitter-hit);
+}
+.ui-splitter::before {
   content: '';
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(50% - 1px);
-  inline-size: var(--border-control);
-  background: var(--control);
+  background: var(--divider);
 }
-.ui-pane-divider:focus-visible {
+.ui-splitter--vertical::before {
+  inset-block: 0;
+  inset-inline-start: calc(50% - var(--border-thin) / 2);
+  inline-size: var(--border-thin);
+}
+.ui-splitter--horizontal::before {
+  inset-inline: 0;
+  inset-block-start: calc(50% - var(--border-thin) / 2);
+  block-size: var(--border-thin);
+}
+.ui-splitter:focus-visible {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: calc(-1 * var(--focus-width));
 }
-.ui-pane-divider:hover::before,
-.ui-pane-divider:focus-visible::before {
+.ui-splitter:hover::before,
+.ui-splitter:focus-visible::before {
   background: var(--focus);
 }
 
@@ -449,4 +468,21 @@
   padding: var(--space-2) var(--gutter);
   font-size: var(--text-small);
   line-height: var(--line-small);
+}
+
+.ui-popover {
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+  margin: var(--space-1) 0;
+  inline-size: min(360px, calc(100vw - var(--space-8)));
+  padding: var(--space-3);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-popover);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-popover);
+}
+.ui-popover:popover-open {
+  display: grid;
+  gap: var(--space-3);
 }

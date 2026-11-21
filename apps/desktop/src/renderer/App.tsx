@@ -16,7 +16,12 @@ import { useSelection } from './use-selection';
 import { Selectors } from './Selectors';
 import { Connections } from './Connections';
 import { LogTools } from './LogTools';
-import { Preferences, Sidebar, StatusBar } from './WorkspaceChrome';
+import { Preferences, Sidebar, StatusBar, toolDestinations } from './WorkspaceChrome';
+import { Workbench } from './Workbench';
+import { useWorkbenchLayout, useWorkbenchShortcuts } from './use-workbench';
+import { CommandPalette } from './ui/CommandPalette';
+import type { Command } from './ui/CommandPalette';
+import { ActionGroup } from './ui/Layout';
 
 export function App(): React.JSX.Element {
   useSystemTheme();
@@ -29,41 +34,91 @@ export function App(): React.JSX.Element {
     endpoint: selection.metroEndpoint,
   });
   const [view, setView] = useState<View>('console');
+  const { layout, update, toggle } = useWorkbenchLayout();
+  const select = (next: View): void =>
+    next === 'preview' ? update({ dock: true }) : setView(next);
+  const commands = workbenchCommands(select, toggle);
+  useWorkbenchShortcuts({
+    palette: () => toggle('palette'),
+    sidebar: () => toggle('sidebar'),
+    drawer: () => toggle('drawer'),
+    dock: () => toggle('dock'),
+    tool: (index) => {
+      const destination = toolDestinations[index];
+      if (destination) select(destination.view);
+    },
+  });
   if (!agent.snapshot) return <Startup error={agent.error} />;
   const { run, report, error } = agent;
+  const snapshot = agent.snapshot;
+  const tools = { snapshot, selection, run, report };
   return (
     <div className="app-shell">
       <header className="app-toolbar">
         <Logo className="wordmark" />
-        <Selectors snapshot={agent.snapshot} {...selection} />
+        <Selectors snapshot={snapshot} {...selection} />
         <RefreshControl state={refresh} />
-        <Button
-          variant="success"
-          onClick={() => {
-            void run(() => window.bkb.addProject());
-          }}
-        >
-          Connect project
-        </Button>
+        <ActionGroup className="toolbar-actions">
+          <Button size="compact" variant="ghost" onClick={() => toggle('palette')}>
+            Commands <kbd>⌘K</kbd>
+          </Button>
+          <Button
+            size="compact"
+            variant="success"
+            onClick={() => {
+              void run(() => window.bkb.addProject());
+            }}
+          >
+            Connect project
+          </Button>
+        </ActionGroup>
       </header>
       <div className="app-body">
-        <Sidebar view={view} select={setView} />
-        <main className="main-workspace">
-          <RefreshStatus state={refresh} />
-          <PresentationStatus />
-          <WorkspaceError error={error} dismiss={() => report('')} />
-          <WorkspaceContent
-            view={view}
-            snapshot={agent.snapshot}
-            selection={selection}
-            run={run}
-            report={report}
-          />
-        </main>
+        {layout.sidebar && <Sidebar view={view} dock={layout.dock} select={select} />}
+        <Workbench
+          layout={layout}
+          update={update}
+          mainTab={view}
+          main={
+            <main className="main-workspace">
+              <RefreshStatus state={refresh} />
+              <PresentationStatus />
+              <WorkspaceError error={error} dismiss={() => report('')} />
+              <WorkspaceContent view={view} {...tools} />
+            </main>
+          }
+          drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
+          dock={<Preview snapshot={snapshot} selection={selection} run={run} />}
+        />
       </div>
-      <StatusBar snapshot={agent.snapshot} />
+      <StatusBar snapshot={snapshot} />
+      <CommandPalette
+        open={layout.palette}
+        commands={commands}
+        close={() => update({ palette: false })}
+      />
     </div>
   );
+}
+
+function workbenchCommands(
+  select: (view: View) => void,
+  toggle: (key: 'sidebar' | 'dock' | 'drawer' | 'palette') => void,
+): Command[] {
+  const tools = toolDestinations.map((destination, index) => ({
+    id: destination.view,
+    label: 'Go to ' + destination.label,
+    hint: '⌘' + String(index + 1),
+    run: () => select(destination.view),
+  }));
+  return [
+    ...tools,
+    { id: 'connections', label: 'Go to Connections', run: () => select('connections') },
+    { id: 'preferences', label: 'Go to Preferences', run: () => select('preferences') },
+    { id: 'drawer', label: 'Toggle drawer', hint: '⌘J', run: () => toggle('drawer') },
+    { id: 'dock', label: 'Toggle device dock', hint: '⌥⌘B', run: () => toggle('dock') },
+    { id: 'sidebar', label: 'Toggle sidebar', hint: '⌘B', run: () => toggle('sidebar') },
+  ];
 }
 
 function WorkspaceError({
@@ -112,7 +167,6 @@ function WorkspaceContent({
 }): React.JSX.Element {
   return (
     <>
-      {view === 'preview' && <Preview snapshot={snapshot} selection={selection} run={run} />}
       {(view === 'images' || view === 'storage' || view === 'network' || view === 'renders') && (
         <RuntimeTools view={view} snapshot={snapshot} selection={selection} run={run} />
       )}

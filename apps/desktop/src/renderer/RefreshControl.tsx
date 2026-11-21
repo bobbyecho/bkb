@@ -66,6 +66,7 @@ type RefreshState = ReturnType<typeof useRefresh>;
 export function RefreshControl({ state }: { state: RefreshState }): React.JSX.Element {
   return (
     <Button
+      size="compact"
       disabled={state.disabled}
       onClick={() => {
         void state.refresh();

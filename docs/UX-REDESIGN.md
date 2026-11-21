@@ -284,7 +284,9 @@ with identity carried automatically instead of by hand.
 4. **Automatic port forwarding.** When an Android device is selected, BKB runs
    `adb reverse` for its SDK port and the project's Metro port, and removes the
    mappings it created when the device or project is released.
-5. **Automatic selection.** If a project has one connected runtime it is selected.
+5. **Automatic selection.** The header shows Project and Device only. The runtime
+   follows that pair automatically, including after app reloads, and an App selector
+   appears only when the pair has more than one live app runtime. If a project has one connected runtime it is selected.
    Reconnects of the same app on the same device replace the old entry instead of
    adding a disconnected row. Device binding is verified automatically when the SDK
    challenge is unambiguous; manual verification remains for ambiguous cases.

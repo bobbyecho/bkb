@@ -69,9 +69,7 @@ try {
   await expect
     .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).events.length)
     .toBe(0);
-  await expect(page.getByRole('status', { name: 'Workspace event retention' })).toContainText(
-    '0 retained',
-  );
+  await expect(page.getByRole('button', { name: /^History 0\b/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Late event/ })).toHaveCount(0);
   await navigateTo(page, 'Native Logs');
   await expect(page.getByRole('button', { name: 'Verify and start native logs' })).toBeDisabled();
@@ -139,7 +137,5 @@ async function verifyRetentionAndCopy(page, logger) {
   assert(!copied.includes('retention-private-value'));
   assert(copied.includes('[redacted]'));
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('status', { name: 'Workspace event retention' })).toContainText(
-    '5 retained',
-  );
+  await expect(page.getByRole('button', { name: /^History 5\b/ })).toBeVisible();
 }
