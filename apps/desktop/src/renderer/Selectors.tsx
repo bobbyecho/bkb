@@ -78,7 +78,7 @@ function AppSelector(props: SelectorProps): React.JSX.Element {
 function MetroSelector(props: SelectorProps): React.JSX.Element | null {
   const endpoints = props.project?.metroEndpoints ?? [];
   const isUnavailable = !['all', 'unbound', ...endpoints].includes(props.metroEndpoint);
-  if (!endpoints.length && !isUnavailable) return null;
+  if (endpoints.length < 2) return null;
   return (
     <Field inline>
       Metro

@@ -52,19 +52,17 @@ export async function checkSavedMetros(page, evidence) {
     await expect(
       page.getByRole('button', { name: `Reconnect ${first.endpoint}`, exact: true }),
     ).toHaveCount(0);
-    await expect(page.getByLabel('Metro', { exact: true })).toHaveValue(first.endpoint);
-    await expect(page.getByLabel('Metro', { exact: true }).locator('option:checked')).toContainText(
-      'Unavailable',
-    );
+    // One Metro left: the selector hides and logs are no longer filtered by Metro.
+    await expect(page.getByLabel('Metro', { exact: true })).toHaveCount(0);
     await navigateTo(page, 'Console');
-    await expect(page.getByText('SELECT products', { exact: true })).toHaveCount(0);
-    await page.getByLabel('Metro', { exact: true }).selectOption('all');
+    await page.getByRole('searchbox', { name: 'Search logs' }).fill('SELECT products');
     await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Search logs' }).fill('');
     await openSetup(page, 'Metro');
     await page.getByRole('button', { name: `Reconnect ${second.endpoint}`, exact: true }).click();
     await page.screenshot({ path: join(evidence, 'multi-metro-connections.png') });
     await page.reload();
-    await expect(page.getByLabel('Metro', { exact: true }).locator('option')).toHaveCount(3);
+    await expect(page.getByLabel('Metro', { exact: true })).toHaveCount(0);
     await openSetup(page, 'Metro');
     await expect(
       page.getByRole('button', { name: `Reconnect ${second.endpoint}`, exact: true }),

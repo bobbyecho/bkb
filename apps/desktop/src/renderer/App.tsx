@@ -33,7 +33,7 @@ export function App(): React.JSX.Element {
     snapshot: agent.snapshot,
     workspaceId: selection.project?.workspaceId ?? '',
     targetId: selection.targetId,
-    endpoint: selection.metroEndpoint,
+    endpoint: selection.metroTarget,
   });
   const [view, setView] = useState<View>('console');
   const { layout, update, toggle } = useWorkbenchLayout();
@@ -248,7 +248,7 @@ function WorkspaceContent({
       {view === 'assets' && (
         <Assets
           project={selection.project}
-          metroEndpoint={selection.metroEndpoint}
+          metroEndpoint={selection.metroTarget}
           platform={
             snapshot.devices.find((device) => device.id === selection.deviceId)?.platform ??
             'android'

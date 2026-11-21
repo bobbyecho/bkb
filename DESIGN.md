@@ -197,8 +197,9 @@ ESLint rejects raw button/input/select/label elements outside the primitive dire
 Target 1440 x 900; also verify 1280 x 800 and 960 x 640.
 
 - **Header**, 40px single row at 1200px and wider: logo, inline compact context
-  selects (Project, Metro when present, Device), Refresh, Commands (Cmd+K) and
-  Connect project. The runtime follows the selection: an explicit live choice, else
+  selects (Project and Device; Metro only when the project has several registered Metro
+  endpoints, otherwise the single Metro is used implicitly for Assets and Refresh and
+  logs are not filtered by Metro), Refresh, Commands (Cmd+K) and Connect project. The runtime follows the selection: an explicit live choice, else
   the only live app runtime, else the live replacement of a reloaded app (same app ID),
   else all runtimes; a disappeared runtime is never replaced by a different app. The
   App selector appears only when the project and device have more than one live app

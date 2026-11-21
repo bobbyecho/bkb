@@ -33,7 +33,8 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
     targetId: 'all',
     metroEndpoint: 'all',
   };
-  const { deviceId, metroEndpoint } = stored;
+  const { deviceId } = stored;
+  const { metroEndpoint, metroTarget } = metroScope(project?.metroEndpoints ?? [], stored);
   const targets = snapshot?.targets ?? [];
   const runtimes = runtimeCandidates(targets, owner, deviceId, metroEndpoint);
   const targetId = resolveRuntime(targets, runtimes, stored.targetId);
@@ -43,7 +44,7 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
       contexts: rememberWorkspaceContext(previous.contexts, owner, {
         deviceId,
         targetId: stored.targetId,
-        metroEndpoint,
+        metroEndpoint: stored.metroEndpoint,
         ...next,
       }),
     }));
@@ -75,6 +76,7 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
     targetId,
     runtimes,
     metroEndpoint,
+    metroTarget,
     selectProject: (id: string): void => {
       update((previous) => ({ ...previous, workspaceId: id }));
     },
@@ -86,4 +88,15 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
       updateContext({ metroEndpoint: endpoint, targetId: 'all' });
     },
   };
+}
+
+// With one registered Metro the header hides the Metro selector: logs are not filtered by
+// Metro, and Assets/Refresh use that endpoint implicitly. Several Metros need a choice.
+function metroScope(
+  endpoints: string[],
+  stored: { metroEndpoint: string },
+): { metroEndpoint: string; metroTarget: string } {
+  if (endpoints.length > 1)
+    return { metroEndpoint: stored.metroEndpoint, metroTarget: stored.metroEndpoint };
+  return { metroEndpoint: 'all', metroTarget: endpoints[0] ?? stored.metroEndpoint };
 }
