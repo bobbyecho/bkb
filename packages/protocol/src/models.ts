@@ -102,6 +102,7 @@ export interface PairingFileState {
   status: 'current' | 'needs-app-id' | 'missing' | 'foreign';
   appId?: string | undefined;
   ignored?: boolean | undefined;
+  metroPort?: number | undefined;
 }
 
 export interface DesktopApi {

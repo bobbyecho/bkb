@@ -276,6 +276,15 @@ Owner-approved on 2026-11-21 ([decision 0004](docs/decisions/0004-ux-redesign.md
 - [x] BKB-107: Distribution prerequisites: discover `adb`, emulator gRPC and `xcrun` without the shell PATH, define the bundled helper layout, and open Setup on first run. Signed and notarized `.dmg` output stays BKB-058 under the S11 hold; the owner supplies the Developer ID. Delivered: startup PATH discovery for Android platform-tools with the resolved `adb`/`xcrun` shown in Setup (verified with a launchd-only PATH), the runtime bundle layout with a build-time check (required files and the scrcpy hash) in docs/DISTRIBUTION.md, and first-run Setup that switches to Console when the first app connects. Unit tests in `tests/tool-paths.test.ts`.
 - [x] BKB-108: Fix two `test:desktop` failures found on 2026-11-21 that predate BKB-099: the selected Console event's details are not restored after navigating to Connections and back (`scripts/inspection-desktop-checks.mjs`), and `checkProjectSwitching` sees a stale Project selection. Fixed: Console selection is kept in the bounded session view state across tool navigation; the virtual log list ignores zero-height measurements from a hidden list and re-announces its scroll position on resize (a stale window rendered blank rows after closing details); removing the selected project clears it so the remaining project is selected. Smoke checks now search for the older SQL event because Console opens at the newest row. Full `pnpm test:desktop` passes twice in a row without skipped steps; device-dependent smoke scripts were not rerun.
 
+## Managed Metro and Connect
+
+Owner-approved on 2026-11-21 ([decision 0005](docs/decisions/0005-managed-metro.md)).
+
+- [x] BKB-109: One Metro per project: the pairing file stores `metro.port` (saved port, else a registered loopback Metro, else the first free port from 8081 not claimed by another project) and Setup shows it.
+- [ ] BKB-110: Start/Stop the project's Metro from BKB with the project's Node version (nvm, fnm, Volta, asdf, Homebrew), output in Console, attach to a Metro already on the port, stop on quit.
+- [ ] BKB-111: Connect: start Metro when needed and launch the installed development build on the selected device pointed at it (Android debug host or Expo dev-client link; Simulator launch argument or link).
+- [ ] BKB-112: Build & install the development app on the selected device through the project's own run-android/run-ios (or expo run) with output in Console.
+
 ## Deferred profiling tasks, outside current delivery
 
 The following IDs preserve historical proposals; they are not scheduled, completed,

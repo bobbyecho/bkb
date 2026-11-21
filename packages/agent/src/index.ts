@@ -60,15 +60,8 @@ async function command(command: AgentCommand): Promise<void> {
       await refreshDevices(store);
       await syncForwarding();
       return;
-    case 'add-project': {
-      if ([...store.projects.values()].some((project) => project.root === command.root)) return;
-      const project = await inspectProject(command.root);
-      store.projects.set(project.workspaceId, project);
-      await saveProjects(directory ?? '', store);
-      store.pairingFiles.set(project.workspaceId, await writePairingFile(project, store.endpoint));
-      await syncForwarding();
-      return;
-    }
+    case 'add-project':
+      return addProject(command.root);
     case 'remove-project':
       await lan.closeWorkspace(command.projectId);
       native.closeWorkspace(command.projectId);
@@ -180,6 +173,18 @@ async function start(): Promise<void> {
   send({ type: 'ready', protocolVersion: 1 });
 }
 
+async function addProject(root: string): Promise<void> {
+  if ([...store.projects.values()].some((project) => project.root === root)) return;
+  const project = await inspectProject(root);
+  store.projects.set(project.workspaceId, project);
+  await saveProjects(directory ?? '', store);
+  store.pairingFiles.set(
+    project.workspaceId,
+    await writePairingFile(project, store.endpoint, takenPorts(project.workspaceId)),
+  );
+  await syncForwarding();
+}
+
 // Connect project writes the pairing file; Setup can rewrite it or add it to .gitignore.
 async function pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<void> {
   const project = store.projects.get(projectId);
@@ -188,8 +193,17 @@ async function pairingFile(projectId: string, action: 'write' | 'ignore'): Promi
   store.pairingFiles.set(
     projectId,
     action === 'write'
-      ? await writePairingFile(project, store.endpoint)
+      ? await writePairingFile(project, store.endpoint, takenPorts(projectId))
       : await readPairingState(project),
+  );
+}
+
+// Metro ports other projects already claim in their pairing files.
+function takenPorts(workspaceId: string): Set<number> {
+  return new Set(
+    [...store.pairingFiles.values()]
+      .filter((state) => state.workspaceId !== workspaceId)
+      .flatMap((state) => (state.metroPort ? [state.metroPort] : [])),
   );
 }
 

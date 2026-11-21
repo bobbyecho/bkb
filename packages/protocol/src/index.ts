@@ -109,6 +109,7 @@ export const pairingFileStateSchema = z.object({
   status: z.enum(['current', 'needs-app-id', 'missing', 'foreign']),
   appId: z.string().max(256).optional(),
   ignored: z.boolean().optional(),
+  metroPort: z.number().int().min(1024).max(65535).optional(),
 });
 
 export const agentCommandSchema = z.discriminatedUnion('type', [

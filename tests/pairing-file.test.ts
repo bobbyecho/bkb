@@ -56,6 +56,7 @@ describe('pairing file', () => {
       projectId: 'project-id',
       connection: { endpoint: 'ws://127.0.0.1:61478', token: 'token-value-long-enough' },
       app: { id: 'com.orders', name: 'Orders' },
+      metro: { port: expect.any(Number) as number },
     });
   });
 
@@ -70,5 +71,15 @@ describe('pairing file', () => {
     });
     expect((await writePairingFile(foreign, 'ws://127.0.0.1:1')).status).toBe('foreign');
     expect((await read(foreign)).projectId).toBe('someone-else');
+  });
+});
+
+describe('metro port', () => {
+  it('keeps a saved port, then a registered loopback Metro, then the first free port', async () => {
+    const { chooseMetroPort } = await import('../packages/agent/src/metro-port');
+    const free = (port: number): Promise<boolean> => Promise.resolve(port !== 8082);
+    expect(await chooseMetroPort(8088, [], new Set(), free)).toBe(8088);
+    expect(await chooseMetroPort(undefined, ['http://127.0.0.1:8090'], new Set(), free)).toBe(8090);
+    expect(await chooseMetroPort(undefined, [], new Set([8081]), free)).toBe(8083);
   });
 });

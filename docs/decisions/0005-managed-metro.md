@@ -1,0 +1,39 @@
+# 0005: BKB runs Metro and launches the development app
+
+Status: owner-approved on 2026-11-21.
+
+## Context
+
+The header still exposed Metro selection, Refresh failed against a stale endpoint, and
+connecting meant running Metro in a terminal, reversing ports and pointing the app at
+the right bundler by hand. The owner asked for Metro to follow the project and for a
+Connect action that runs the development app and Metro inside BKB.
+
+## Decision
+
+1. One Metro per project. Its port lives in `bkb.local.json` (`metro.port`), chosen when
+   BKB writes the pairing file and kept on later rewrites.
+2. **Start/Stop Metro** runs the project's own bundler from its `node_modules`
+   (`react-native start` or `expo start --dev-client`) on that port with the Node
+   version the project declares (`.nvmrc`, `.node-version`), found through nvm, fnm,
+   Volta, asdf or Homebrew without a login shell. Output goes to Console as the Metro
+   source. A Metro already listening on that port is attached instead of replaced.
+3. **Connect** starts Metro when needed, then launches the installed development build
+   on the selected device pointed at that Metro (Android debug host or Expo dev-client
+   link; Simulator launch argument or dev-client link).
+4. **Build & install** runs the project's own `run-android`/`run-ios` (or `expo run:*`)
+   for the selected device with its output in Console.
+5. Project scripts run only on these explicit actions, never on registration. Metro and
+   builds started by BKB stop when BKB quits.
+
+This supersedes the earlier rules that BKB never executes project scripts and that
+Refresh never restarts Metro: Refresh still only reloads clients; Start/Stop is the
+separate explicit control.
+
+## Consequences
+
+- The Metro selector stays hidden unless a project registers several Metros manually.
+- Node and Android/iOS toolchains are discovered, not installed; missing tools are shown
+  in Setup with the fix.
+- Tasks: BKB-109 (port in config), BKB-110 (managed Metro), BKB-111 (Connect launch),
+  BKB-112 (build and install).

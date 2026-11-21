@@ -85,12 +85,10 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
   const live = targets.filter((target) => target.status === 'connected');
   const bound = live.find((target) => target.binding);
   const metros = project.metroEndpoints ?? [];
+  const pairing = snapshot.pairingFiles?.find((state) => state.workspaceId === project.workspaceId);
   return [
     { name: 'Project', state: 'done', detail: <code className="path">{project.root}</code> },
-    configItem(
-      snapshot.pairingFiles?.find((state) => state.workspaceId === project.workspaceId),
-      actions,
-    ),
+    configItem(pairing, actions),
     snapshot.tools?.adb
       ? { name: 'Tools', state: 'done', detail: <code className="path">{snapshot.tools.adb}</code> }
       : {
@@ -118,11 +116,17 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
         },
     metros.length
       ? { name: 'Metro', state: 'done', detail: metros.join(', ') }
-      : {
-          name: 'Metro',
-          state: 'optional',
-          detail: 'Attach Metro below for bundler output and runtime console logs.',
-        },
+      : pairing?.metroPort
+        ? {
+            name: 'Metro',
+            state: 'optional',
+            detail: `Port ${pairing.metroPort} (from bkb.local.json).`,
+          }
+        : {
+            name: 'Metro',
+            state: 'optional',
+            detail: 'Attach Metro below for bundler output and runtime console logs.',
+          },
   ];
 }
 

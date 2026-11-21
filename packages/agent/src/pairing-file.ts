@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { PairingFileState, Project } from '@bkb/protocol';
 import { parseJsonFrame } from '@bkb/protocol';
+import { chooseMetroPort } from './metro-port';
 
 export const PAIRING_FILE = 'bkb.local.json';
 const PLACEHOLDER_PROJECT = 'replace-with-local-pairing';
@@ -32,6 +33,7 @@ export async function detectAppId(root: string): Promise<string | undefined> {
 export async function writePairingFile(
   project: Project,
   endpoint: string,
+  takenPorts: Set<number> = new Set(),
 ): Promise<PairingFileState> {
   const path = join(project.root, PAIRING_FILE);
   const existing = await readJson(path);
@@ -40,32 +42,38 @@ export async function writePairingFile(
     existing.projectId === project.id ||
     existing.projectId === PLACEHOLDER_PROJECT ||
     existing.enabled === false;
-  if (!owned) return pairingState(project, 'foreign', undefined);
+  if (!owned) return pairingState(project, 'foreign', undefined, undefined);
   const previousApp = typeof existing?.app?.id === 'string' ? existing.app.id : undefined;
   const appId =
     previousApp && previousApp !== PLACEHOLDER_APP && APP_ID.test(previousApp)
       ? previousApp
       : await detectAppId(project.root);
+  const savedPort = typeof existing?.metro?.port === 'number' ? existing.metro.port : undefined;
+  const port = await chooseMetroPort(savedPort, project.metroEndpoints, takenPorts);
   const setup = {
     enabled: true,
     projectId: project.id,
     connection: { endpoint, token: project.token },
     app: { id: appId ?? PLACEHOLDER_APP, name: project.name },
+    metro: { port },
   };
   await writeFile(path, JSON.stringify(setup, null, 2) + '\n', { mode: 0o600 });
   await chmod(path, 0o600);
-  return pairingState(project, appId ? 'current' : 'needs-app-id', appId);
+  return pairingState(project, appId ? 'current' : 'needs-app-id', appId, port);
 }
 
 export async function readPairingState(project: Project): Promise<PairingFileState> {
   const existing = await readJson(join(project.root, PAIRING_FILE));
-  if (!existing) return pairingState(project, 'missing', undefined);
-  if (existing.projectId !== project.id) return pairingState(project, 'foreign', undefined);
+  if (!existing) return pairingState(project, 'missing', undefined, undefined);
+  if (existing.projectId !== project.id)
+    return pairingState(project, 'foreign', undefined, undefined);
   const appId = typeof existing.app?.id === 'string' ? existing.app.id : undefined;
+  const port = typeof existing.metro?.port === 'number' ? existing.metro.port : undefined;
   return pairingState(
     project,
     appId && appId !== PLACEHOLDER_APP ? 'current' : 'needs-app-id',
     appId,
+    port,
   );
 }
 
@@ -81,12 +89,14 @@ async function pairingState(
   project: Project,
   status: PairingFileState['status'],
   appId: string | undefined,
+  metroPort: number | undefined,
 ): Promise<PairingFileState> {
   const ignored = await gitIgnored(project.root);
   return {
     workspaceId: project.workspaceId,
     status,
     ...(appId ? { appId } : {}),
+    ...(metroPort ? { metroPort } : {}),
     ...(ignored === undefined ? {} : { ignored }),
   };
 }
@@ -108,6 +118,7 @@ interface PairingJson {
   enabled?: unknown;
   projectId?: unknown;
   app?: { id?: unknown };
+  metro?: { port?: unknown };
 }
 
 async function readJson(path: string): Promise<PairingJson | undefined> {
