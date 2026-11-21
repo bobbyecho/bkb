@@ -202,8 +202,9 @@ Target 1440 x 900; also verify 1280 x 800 and 960 x 640.
   then Refresh and the command trigger. The trigger reads like a search field: search
   icon, muted "Search or run a command" text and a bold `⌘K` keycap. Connect (success
   variant) starts the project's Metro and opens the installed development build on the
-  selected device. Below 1200px the actions move to
-  the first row and the selects wrap below.
+  selected device; while a Build & install runs it reads "Building…". Build & install is
+  a command palette and Setup action, not a header button. Below 1200px the actions move
+  to the first row and the selects wrap below.
 - **Sidebar**: 208px, grouped as Inspect, Logs, Runtime data and Build, with
   Connections and Preferences at the bottom. Current destination marked by fill,
   weight and the accent marker. Cmd+B hides or shows it; below 1200px it becomes the

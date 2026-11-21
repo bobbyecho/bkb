@@ -21,8 +21,12 @@ Connect action that runs the development app and Metro inside BKB.
 3. **Connect** starts Metro when needed, then launches the installed development build
    on the selected device pointed at that Metro (Android debug host or Expo dev-client
    link; Simulator launch argument or dev-client link).
-4. **Build & install** runs the project's own `run-android`/`run-ios` (or `expo run:*`)
-   for the selected device with its output in Console.
+4. **Build & install** runs the project's own tools for the selected device with their
+   output in Console: `expo run:android`/`run:ios` for Expo, `run-ios` for RN CLI
+   Simulators, and for RN CLI Android the Gradle task `run-android` itself runs
+   (`android/gradlew installDebug` with `ANDROID_SERIAL`), because older RN CLIs build
+   every variant, release included, when given a device. Connect follows a successful
+   build.
 5. Project scripts run only on these explicit actions, never on registration. Metro and
    builds started by BKB stop when BKB quits.
 

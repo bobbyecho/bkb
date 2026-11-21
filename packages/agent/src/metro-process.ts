@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
 import type { MetroProcessState, Project, Target } from '@bkb/protocol';
+import { captureOutput, killGroup, processTarget } from './process-output';
 import type { SessionStore } from './store';
 import { resolveNode } from './node-runtime';
 
@@ -68,7 +68,7 @@ export class MetroProcessService {
         EXPO_NO_TELEMETRY: '1',
       },
     });
-    const target = this.bundlerTarget(project, port);
+    const target = processTarget(project, 'Metro', `http://127.0.0.1:${port}`);
     const state: MetroProcessState = {
       workspaceId: project.workspaceId,
       port,
@@ -78,7 +78,7 @@ export class MetroProcessService {
     this.running.set(project.workspaceId, { child, target, state });
     this.store.targets.set(target.id, target);
     this.publish(project.workspaceId, state);
-    this.capture(project, target, child);
+    captureOutput(this.store, project, target, child);
     child.once('exit', (code) => this.exited(project.workspaceId, code));
     void this.waitUntilReady(project, port);
   }
@@ -106,37 +106,6 @@ export class MetroProcessService {
     }
   }
 
-  private capture(project: Project, target: Target, child: ChildProcess): void {
-    let pending = '';
-    const read = (chunk: Buffer): void => {
-      const lines = (pending + chunk.toString('utf8')).split(/\r?\n/);
-      pending = lines.pop() ?? '';
-      for (const line of lines) if (line.trim()) this.event(project, target, line);
-    };
-    child.stdout?.on('data', read);
-    child.stderr?.on('data', read);
-  }
-
-  private event(project: Project, target: Target, line: string): void {
-    const plain = line.replace(new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g'), '');
-    this.store.addEvent({
-      eventId: randomUUID(),
-      sequence: 0,
-      timestamp: Date.now(),
-      channel: 'metro',
-      name: line.slice(0, 512),
-      kind: 'log',
-      level: /\berror\b|failed/i.test(plain) ? 'error' : /\bwarn/i.test(plain) ? 'warn' : 'info',
-      payload: null,
-      tags: {},
-      projectId: project.id,
-      workspaceId: project.workspaceId,
-      targetId: target.id,
-      runtimeInstanceId: target.runtimeInstanceId,
-      source: 'metro',
-    });
-  }
-
   private exited(workspaceId: string, code: number | null): void {
     const entry = this.running.get(workspaceId);
     if (!entry) return;
@@ -155,38 +124,4 @@ export class MetroProcessService {
     if (entry) entry.state = state;
     this.store.metroProcesses.set(workspaceId, state);
   }
-
-  private bundlerTarget(project: Project, port: number): Target {
-    return {
-      id: 'metro-process:' + randomUUID(),
-      kind: 'bundler',
-      projectId: project.id,
-      workspaceId: project.workspaceId,
-      runtimeInstanceId: randomUUID(),
-      appId: 'metro',
-      name: 'Metro',
-      source: 'metro',
-      status: 'connected',
-      metroEndpoint: `http://127.0.0.1:${port}`,
-      capabilities: {
-        console: { status: 'available', reason: 'Output of the Metro process BKB started.' },
-      },
-    };
-  }
-}
-
-// Metro spawns watchers and workers; stop the whole process group.
-function killGroup(pid: number): void {
-  try {
-    process.kill(-pid, 'SIGTERM');
-  } catch {
-    return;
-  }
-  setTimeout(() => {
-    try {
-      process.kill(-pid, 'SIGKILL');
-    } catch {
-      // Already exited.
-    }
-  }, 4000).unref();
 }

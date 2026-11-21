@@ -120,7 +120,19 @@ export const metroProcessStateSchema = z.object({
   message: z.string().max(512).optional(),
 });
 
+export const appBuildStateSchema = z.object({
+  workspaceId: identifier,
+  deviceId: z.string().min(1).max(256),
+  status: z.enum(['building', 'installed', 'failed']),
+  message: z.string().max(512).optional(),
+});
+
 export const agentCommandSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('build-app'),
+    projectId: identifier,
+    deviceId: z.string().min(1).max(256),
+  }),
   z.object({
     type: z.literal('launch-app'),
     projectId: identifier,
@@ -249,6 +261,7 @@ export const snapshotSchema = z.object({
   images: z.array(imageSessionSchema).max(16).default([]),
   pairingFiles: z.array(pairingFileStateSchema).max(64).optional(),
   metroProcesses: z.array(metroProcessStateSchema).max(64).optional(),
+  appBuilds: z.array(appBuildStateSchema).max(64).optional(),
   tools: z
     .object({ adb: z.string().max(4096).optional(), xcrun: z.string().max(4096).optional() })
     .optional(),

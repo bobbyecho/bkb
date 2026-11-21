@@ -94,6 +94,7 @@ export interface AgentSnapshot {
   images?: ImageSession[];
   pairingFiles?: PairingFileState[] | undefined;
   metroProcesses?: MetroProcessState[] | undefined;
+  appBuilds?: AppBuildState[] | undefined;
   // Resolved device tool paths; absent entries were not found.
   tools?: { adb?: string | undefined; xcrun?: string | undefined } | undefined;
 }
@@ -160,6 +161,7 @@ export interface DesktopApi {
   pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<AgentSnapshot>;
   metroProcess(projectId: string, action: 'start' | 'stop'): Promise<AgentSnapshot>;
   launchApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
+  buildApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   copyText(text: string): Promise<void>;
 }
 
@@ -188,5 +190,13 @@ export interface MetroProcessState {
   port: number;
   status: 'starting' | 'running' | 'external' | 'stopped' | 'error';
   node?: string | undefined;
+  message?: string | undefined;
+}
+
+// Build & install for a project; `installed` means the build finished and BKB opened the app.
+export interface AppBuildState {
+  workspaceId: string;
+  deviceId: string;
+  status: 'building' | 'installed' | 'failed';
   message?: string | undefined;
 }

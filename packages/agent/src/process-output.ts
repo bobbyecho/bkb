@@ -1,0 +1,78 @@
+import type { ChildProcess } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import type { Project, Target } from '@bkb/protocol';
+import type { SessionStore } from './store';
+
+const ANSI_COLOR = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g');
+
+// Output of a project process BKB started (Metro, a build): one Metro-source Console
+// event per non-empty line, attributed to the process's bundler target.
+export function captureOutput(
+  store: SessionStore,
+  project: Project,
+  target: Target,
+  child: ChildProcess,
+): void {
+  let pending = '';
+  const read = (chunk: Buffer): void => {
+    const lines = (pending + chunk.toString('utf8')).split(/\r?\n/);
+    pending = lines.pop() ?? '';
+    for (const line of lines) if (line.trim()) addOutputEvent(store, project, target, line);
+  };
+  child.stdout?.on('data', read);
+  child.stderr?.on('data', read);
+}
+
+function addOutputEvent(store: SessionStore, project: Project, target: Target, line: string): void {
+  const plain = line.replace(ANSI_COLOR, '');
+  store.addEvent({
+    eventId: randomUUID(),
+    sequence: 0,
+    timestamp: Date.now(),
+    channel: target.appId,
+    name: line.slice(0, 512),
+    kind: 'log',
+    level: /\berror\b|failed/i.test(plain) ? 'error' : /\bwarn/i.test(plain) ? 'warn' : 'info',
+    payload: null,
+    tags: {},
+    projectId: project.id,
+    workspaceId: project.workspaceId,
+    targetId: target.id,
+    runtimeInstanceId: target.runtimeInstanceId,
+    source: 'metro',
+  });
+}
+
+export function processTarget(project: Project, name: string, metroEndpoint: string): Target {
+  return {
+    id: 'process:' + randomUUID(),
+    kind: 'bundler',
+    projectId: project.id,
+    workspaceId: project.workspaceId,
+    runtimeInstanceId: randomUUID(),
+    appId: name.toLowerCase(),
+    name,
+    source: 'metro',
+    status: 'connected',
+    metroEndpoint,
+    capabilities: {
+      console: { status: 'available', reason: `Output of the ${name} process BKB started.` },
+    },
+  };
+}
+
+// Metro and Gradle/Xcode spawn workers; stop the whole process group.
+export function killGroup(pid: number): void {
+  try {
+    process.kill(-pid, 'SIGTERM');
+  } catch {
+    return;
+  }
+  setTimeout(() => {
+    try {
+      process.kill(-pid, 'SIGKILL');
+    } catch {
+      // Already exited.
+    }
+  }, 4000).unref();
+}

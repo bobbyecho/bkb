@@ -11,6 +11,7 @@ import { Button } from './ui/Button';
 import { Logo } from './ui/Logo';
 import { Icon } from './ui/Icon';
 import { ConnectButton } from './ConnectButton';
+import { buildApp, launchDevice } from './launch-target';
 import { useEffect, useRef, useState } from 'react';
 import { useSystemTheme } from './use-theme';
 import { useAgent } from './use-agent';
@@ -47,7 +48,7 @@ export function App(): React.JSX.Element {
     setView('console');
     setLogRequest({ query, nonce: Date.now() });
   };
-  const commands = workbenchCommands(select, toggle);
+  const commands = [...workbenchCommands(select, toggle), ...projectCommands(agent, selection)];
   useWorkbenchShortcuts({
     palette: () => toggle('palette'),
     sidebar: () => toggle('sidebar'),
@@ -123,6 +124,22 @@ function workbenchCommands(
     { id: 'drawer', label: 'Toggle drawer', hint: '⌘J', run: () => toggle('drawer') },
     { id: 'dock', label: 'Toggle device dock', hint: '⌥⌘B', run: () => toggle('dock') },
     { id: 'sidebar', label: 'Toggle sidebar', hint: '⌘B', run: () => toggle('sidebar') },
+  ];
+}
+
+function projectCommands(
+  { snapshot, run }: ReturnType<typeof useAgent>,
+  selection: ReturnType<typeof useSelection>,
+): Command[] {
+  const project = selection.project;
+  const device = snapshot && launchDevice(snapshot, selection.deviceId);
+  if (!project || !device) return [];
+  return [
+    {
+      id: 'build-app',
+      label: `Build & install on ${device.name}`,
+      run: () => buildApp(run, project.workspaceId, device.id),
+    },
   ];
 }
 

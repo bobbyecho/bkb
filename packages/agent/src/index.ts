@@ -2,7 +2,7 @@ import { RefreshService } from './refresh';
 import { drainNativeStreams } from './native/platform';
 import { NativeService } from './native/service';
 import { MetroOutputService } from './metro-output';
-import type { AgentCommand, MetroProcessState } from '@bkb/protocol';
+import type { AgentCommand, Device, MetroProcessState } from '@bkb/protocol';
 import { agentRequestSchema } from '@bkb/protocol';
 import { SessionStore } from './store';
 import { inspectProject, loadProjects, saveProjects } from './projects';
@@ -11,6 +11,7 @@ import { PortForwarding, forwardedPorts } from './port-forwarding';
 import { findTool } from './tool-paths';
 import { MetroProcessService } from './metro-process';
 import { expoScheme, launchApp } from './app-launch';
+import { AppBuildService } from './app-build';
 import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
 import { startLocalListener } from './local-listener';
 import { LanPairing } from './lan-pairing';
@@ -33,6 +34,9 @@ const metroProcesses = new MetroProcessService(store, async (project, port) => {
     await attachRegisteredMetro(directory ?? '', store, metro, project.workspaceId, endpoint);
   await syncForwarding();
 });
+const appBuilds = new AppBuildService(store, (project, deviceId) =>
+  launchProject(project.workspaceId, deviceId),
+);
 const DEVICE_SYNC_MS = 15000;
 const directory = process.argv[2];
 if (!directory) throw new Error('Agent requires an explicit data directory.');
@@ -56,6 +60,7 @@ async function command(command: AgentCommand): Promise<void> {
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
   if (command.type === 'metro-process') return metroProcess(command.projectId, command.action);
   if (command.type === 'launch-app') return launchProject(command.projectId, command.deviceId);
+  if (command.type === 'build-app') return buildProject(command.projectId, command.deviceId);
   if (command.type === 'attach-metro-output')
     return output.attach(command.workspaceId, command.endpoint, command.file);
   if (command.type === 'detach-metro-output') {
@@ -220,11 +225,27 @@ async function launchProject(projectId: string, deviceId: string): Promise<void>
   const state = await metroReady(projectId);
   const appId = store.pairingFiles.get(projectId)?.appId;
   if (!appId) throw new Error('Set app.id in bkb.local.json to the native application ID.');
+  const device = await connectedDevice(deviceId);
+  await launchApp(device, { appId, port: state.port, expoScheme: await expoScheme(project) });
+  await syncForwarding();
+}
+
+// Build & install: Metro first so the port is known, then the project's own run command.
+// Connect follows when the build succeeds.
+async function buildProject(projectId: string, deviceId: string): Promise<void> {
+  const project = store.projects.get(projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  await metroProcess(projectId, 'start');
+  const port = store.metroProcesses.get(projectId)?.port;
+  if (!port) throw new Error('Metro did not start. See Console for its output.');
+  await appBuilds.start(project, await connectedDevice(deviceId), port);
+}
+
+async function connectedDevice(deviceId: string): Promise<Device> {
   if (!store.devices.some((device) => device.id === deviceId)) await refreshDevices(store);
   const device = store.devices.find((entry) => entry.id === deviceId);
   if (!device) throw new Error('The selected device is not connected.');
-  await launchApp(device, { appId, port: state.port, expoScheme: await expoScheme(project) });
-  await syncForwarding();
+  return device;
 }
 
 async function metroReady(projectId: string): Promise<MetroProcessState> {
@@ -292,6 +313,7 @@ function watchDevices(): void {
 
 async function closeAgent(): Promise<void> {
   metroProcesses.close();
+  appBuilds.close();
   await forwarding.release();
   native.close();
   output.close();

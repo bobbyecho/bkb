@@ -1,12 +1,21 @@
 import { useContext } from 'react';
 import type { ReactNode } from 'react';
-import type { AgentSnapshot, MetroProcessState, PairingFileState, Project } from '@bkb/protocol';
+import type {
+  AgentSnapshot,
+  AppBuildState,
+  MetroProcessState,
+  PairingFileState,
+  Project,
+  Target,
+} from '@bkb/protocol';
+import { appBuild, buildApp, launchDevice } from './launch-target';
 import { Button } from './ui/Button';
 import { StatusBadge } from './ui/StatusBadge';
 import { NavigationContext } from './navigation';
 import { useCopySdkSetup } from './ConnectionSections';
 
 interface SetupActions {
+  buildApp: ReactNode;
   startMetro: ReactNode;
   stopMetro: ReactNode;
   copySetup: ReactNode;
@@ -30,11 +39,13 @@ const badges = {
 
 export function SetupChecklist({
   project,
+  deviceId,
   snapshot,
   report,
   run,
 }: {
   project: Project;
+  deviceId: string;
   snapshot: AgentSnapshot;
   report: (message: string) => void;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
@@ -47,7 +58,18 @@ export function SetupChecklist({
   const pairing = (action: 'write' | 'ignore'): void => {
     void run(() => window.bkb.pairingFile(project.workspaceId, action));
   };
+  const device = launchDevice(snapshot, deviceId);
   const items = setupItems(project, snapshot, {
+    buildApp: device && (
+      <Button
+        size="compact"
+        variant="info"
+        title={`Build with the project's own tools and install on ${device.name}.`}
+        onClick={() => buildApp(run, project.workspaceId, device.id)}
+      >
+        Build & install
+      </Button>
+    ),
     copySetup: (
       <Button size="compact" onClick={sdk.copy}>
         {sdk.copied ? 'Setup copied' : 'Copy SDK setup'}
@@ -111,9 +133,7 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
           detail:
             'adb was not found. Install Android platform-tools or set ANDROID_HOME, then restart BKB.',
         },
-    live.length
-      ? { name: 'App', state: 'done', detail: live.map((target) => target.name).join(', ') }
-      : { name: 'App', state: 'needed', detail: 'Open the development build on a device.' },
+    appItem(live, appBuild(snapshot, project.workspaceId), snapshot, actions),
     bound?.binding
       ? {
           name: 'Device',
@@ -134,6 +154,31 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
       actions,
     ),
   ];
+}
+
+function appItem(
+  live: Target[],
+  build: AppBuildState | undefined,
+  snapshot: AgentSnapshot,
+  actions: SetupActions,
+): SetupItem {
+  const name = 'App';
+  if (live.length)
+    return { name, state: 'done', detail: live.map((target) => target.name).join(', ') };
+  const device =
+    snapshot.devices.find((entry) => entry.id === build?.deviceId)?.name ?? build?.deviceId;
+  if (build?.status === 'building')
+    return { name, state: 'optional', detail: `Building for ${device}. Output is in Console.` };
+  if (build?.status === 'failed')
+    return { name, state: 'needed', detail: build.message, action: actions.buildApp };
+  return {
+    name,
+    state: 'needed',
+    detail: actions.buildApp
+      ? 'Press Connect to open the installed app, or build and install it first.'
+      : 'Select a device in the header to build and install the app.',
+    action: actions.buildApp,
+  };
 }
 
 function configItem(state: PairingFileState | undefined, actions: SetupActions): SetupItem {

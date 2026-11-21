@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { AgentClient } from './agent-client';
 
 // Project actions that touch the project folder or run its tools: pairing file, Metro and
-// launching the development app. Each input is validated before reaching the agent.
+// building, installing and launching the development app. Each input is validated before reaching the agent.
 export function registerProjectIpc(
   handle: (channel: string, operation: (input: unknown) => unknown) => void,
   agent: AgentClient,
@@ -13,6 +13,13 @@ export function registerProjectIpc(
       .strict()
       .parse(input);
     return agent.request({ type: 'launch-app', ...fields });
+  });
+  handle('bkb:build-app', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256), deviceId: z.string().min(1).max(256) })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'build-app', ...fields });
   });
   handle('bkb:metro-process', (input) => {
     const fields = z

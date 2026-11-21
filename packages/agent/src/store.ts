@@ -7,6 +7,7 @@ import type { WebSocket } from 'ws';
 import type {
   LanPairingSession,
   LanInterface,
+  AppBuildState,
   MetroProcessState,
   PairingFileState,
 } from '@bkb/protocol';
@@ -56,6 +57,7 @@ export class SessionStore {
   devices: Device[] = [];
   readonly pairingFiles = new Map<string, PairingFileState>();
   readonly metroProcesses = new Map<string, MetroProcessState>();
+  readonly appBuilds = new Map<string, AppBuildState>();
   tools: { adb?: string; xcrun?: string } = {};
   endpoint = '';
   private readonly buffer: EventBuffer;
@@ -165,6 +167,7 @@ export class SessionStore {
       metroOutputs: this.metroOutputs.map((output) => ({ ...output })),
       pairingFiles: [...this.pairingFiles.values()],
       metroProcesses: [...this.metroProcesses.values()],
+      appBuilds: [...this.appBuilds.values()],
       tools: { ...this.tools },
     };
   }

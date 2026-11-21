@@ -49,7 +49,13 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
       </PanelHeader>
       {project ? (
         <>
-          <SetupChecklist project={project} snapshot={snapshot} report={report} run={run} />
+          <SetupChecklist
+            project={project}
+            deviceId={props.deviceId}
+            snapshot={snapshot}
+            report={report}
+            run={run}
+          />
           <Disclosure label="Connected apps">
             <RuntimeConnections project={project} snapshot={snapshot} />
           </Disclosure>
