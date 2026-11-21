@@ -159,11 +159,17 @@ async function verifyVirtualRows(page, logger) {
       };
     }),
   );
-  expect(rows.some((row) => row.height > 100)).toBe(true);
+  // Log rows are single-line terminal rows; the selected row expands in place.
+  expect(rows.every((row) => row.height <= 32)).toBe(true);
   rows.forEach((row, index) => {
     expect(row.scroll).toBeLessThanOrEqual(row.client + 1);
     if (index) expect(row.top).toBeGreaterThanOrEqual(rows[index - 1].bottom - 1);
   });
+  await page.getByRole('button', { name: /Layout 118: long/ }).click();
+  await expect(page.getByRole('region', { name: 'Console details', exact: true })).toContainText(
+    'Layout 118: long wrapped diagnostic content',
+  );
+  await page.getByRole('button', { name: /^(Close details|Back to Console)$/ }).click();
   return rows;
 }
 

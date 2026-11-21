@@ -230,11 +230,18 @@ menus fit the viewport, handle Escape and return focus.
 
 ## 8. Tool presentation and states
 
-- **Console / Native Logs**: terminal-like stream, one row per event, aligned columns
-  (level badge, time, source, channel, message, source link). Objects, tables, spans,
-  stacks and ANSI Metro output expand inline. Token filter (`level:`, `source:`,
-  `channel:`, `file:`), tail follow with a "new events" jump control that never moves
-  the view on its own, keyboard navigation and plain-text copy across rows.
+- **Console / Native Logs**: terminal-like stream, oldest at the top, one 28px Geist
+  Mono row per event with aligned columns (level badge ERR/WRN/INF/DBG, time with
+  milliseconds, source, channel, message with a one-line payload preview or span
+  duration). Error and warning rows carry a 6% semantic tint and secondary metadata
+  colour. ANSI colour codes in messages render as semantic tones. The selected row
+  wraps in place; full payloads, tables, spans and stacks open in the shared detail
+  pane. Consecutive identical events group into one row with a count (Group repeats
+  toggle, presentation only); gaps over 5 seconds show a divider. The search accepts
+  `level:`, `source:`, `channel:` and `file:` tokens with free text. Tail follow keeps
+  the newest row visible while the reader is at the bottom; otherwise a "N new" button
+  appears and the view never moves on its own. Up/Down or j/k move between rows, c
+  copies the focused event, and row text is selectable.
 - **Inspector**: live device mirror, Interact and Inspect modes, hover outline with
   the inspect box, click to select, middle click or remapped gesture to open source,
   component tree with source links, props/style as key/value rows, cross-links to

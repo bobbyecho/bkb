@@ -236,7 +236,7 @@
   color: var(--on-selected);
   box-shadow: inset var(--border-marker) 0 0 var(--accent);
 }
-.ui-row.selected :is(.event-meta, .level, time) {
+.ui-row.selected :is(.level, time) {
   color: var(--selected-secondary);
 }
 .ui-row:focus-visible {
@@ -489,4 +489,27 @@
 .ui-popover:popover-open {
   display: grid;
   gap: var(--space-3);
+}
+
+.ui-row--log {
+  grid-template-columns: 3ch 12ch 7ch 12ch minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: baseline;
+  min-block-size: 28px;
+  padding: var(--space-1) var(--gutter);
+  border-block-end: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--line-code);
+  user-select: text;
+}
+.ui-row--log > * {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ui-row--log.selected > .event-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

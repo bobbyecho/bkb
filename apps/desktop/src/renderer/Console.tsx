@@ -32,6 +32,7 @@ export function Console({
 }: ConsoleProps): React.JSX.Element {
   const [state, setState] = useConsolePreferences(scope);
   const [paused, setPaused] = useState<LogEvent[] | null>(null);
+  const [group, setGroup] = useState(true);
   const retained = new Set(events.map(logEventKey));
   const source = (paused ?? events).filter(
     (event) =>
@@ -69,6 +70,8 @@ export function Console({
         sources={layer === 'native' ? ['native'] : ['sdk', 'runtime', 'metro']}
         count={filtered.length}
         paused={paused !== null}
+        group={group}
+        toggleGroup={() => setGroup(!group)}
       />
       <InspectionPane
         key={scope}
@@ -81,6 +84,7 @@ export function Console({
             <EventList
               events={filtered}
               selectedId={state.selectedId}
+              group={group}
               select={(event) =>
                 setState((previous) => ({ ...previous, selectedId: logEventKey(event) }))
               }

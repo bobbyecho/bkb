@@ -315,6 +315,13 @@ nav {
   line-height: var(--line-small);
   padding-block: var(--space-3);
 }
+.event-stream-frame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
 .event-stream {
   flex: 1;
   overflow: auto;
@@ -325,39 +332,76 @@ nav {
   inline-size: 100%;
   position: relative;
 }
-.event-row {
+.event-item {
   position: absolute;
   top: 0;
   left: 0;
+  inline-size: 100%;
 }
-.event-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
+.log-level {
+  font-weight: 600;
+  color: var(--muted);
+}
+.log-level.info {
+  color: var(--info);
+}
+.log-level.warn {
+  color: var(--warning);
+}
+.log-level.error {
+  color: var(--danger);
+}
+.log-row--warn,
+.log-row--error {
+  --log-meta: var(--secondary);
+}
+.log-row--warn {
+  background: color-mix(in srgb, var(--warning) 6%, var(--surface));
+}
+.log-row--error {
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+}
+.ui-row--log :is(time, .log-source, .log-channel, .log-preview) {
+  color: var(--log-meta, var(--muted));
+}
+.ui-row--log.selected :is(time, .log-source, .log-channel, .log-preview) {
+  color: var(--selected-secondary);
+}
+.log-count {
+  font-weight: 600;
+  color: var(--secondary);
+}
+.log-gap {
+  padding: var(--space-1) var(--gutter) 0;
+  border-block-start: var(--border-thin) dashed var(--divider);
   color: var(--muted);
   font-size: var(--text-small);
   line-height: var(--line-small);
 }
-.event-meta time {
-  line-height: var(--line-small);
+.log-jump {
+  position: absolute;
+  inset-block-end: var(--space-3);
+  inset-inline-end: var(--gutter);
+  box-shadow: var(--shadow-popover);
 }
-.event-message {
-  min-inline-size: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  line-height: var(--line-code);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.ansi-danger {
+  color: var(--danger);
 }
-.level {
-  min-inline-size: var(--space-10);
-  font-weight: 600;
-}
-.level.warn {
+.ansi-warning {
   color: var(--warning);
 }
-.level.error,
+.ansi-success {
+  color: var(--success);
+}
+.ansi-info {
+  color: var(--info);
+}
+.ansi-muted {
+  color: var(--muted);
+}
+[data-bold] {
+  font-weight: 600;
+}
 .error-banner {
   color: var(--danger);
 }
