@@ -259,6 +259,23 @@ Vercel direction. The existing Logs, Connections and Preferences views now use S
 - [x] BKB-086: Apply shared shell/panel/field/action/row spacing recipes, derived border compensation, responsive context layout and measured virtual-row geometry; remove per-screen padding/gap patches. Table primitives await actual tool tables.
 - [x] BKB-087: Verify current-view primitive geometry, enabled/disabled size consistency, wrapped row bounds, both themes, local fonts, 14px text, 960/1280/1440 widths, 200% zoom, keyboard/focus and real Electron screenshots. See validation scope; future tool screens require their own checks.
 
+## UX redesign: Graphite workbench
+
+Owner-approved on 2026-11-21 ([decision 0004](docs/decisions/0004-ux-redesign.md),
+[plan](docs/UX-REDESIGN.md), [stages](docs/IMPLEMENTATION.md#ux-redesign-pass)).
+The renderer still ships Sticker until BKB-099 is delivered.
+
+- [x] Record the redesign decisions and revise DESIGN.md, DESKTOP-DX.md, ELEMENT-INSPECTOR.md and PREVIEW.md. Create monochrome brand assets in `assets/brand/` and set the window title to "Dev Tools".
+- [ ] BKB-099: Graphite token/base layer, register Geist Sans, semantic Button variants and compact recipes; migrate existing primitives and remove Sticker tokens/fonts once unused. Rendered contrast, geometry, both themes and 960/1280/1440/200% evidence.
+- [ ] BKB-100: Workbench shell: header logo and context switcher, grouped icon rail, 24px status bar, drawer and device dock containers, command palette and tool shortcuts, with narrow-width behaviour.
+- [ ] BKB-101: Copy budget pass on every view; Setup checklist replaces Connections; human error sentences with collapsed raw commands; remove outdated inspector copy.
+- [ ] BKB-102: Terminal-like log stream shared by Console and Native Logs: aligned columns, level badges, inline objects/tables/spans/stacks, ANSI Metro output, repeat grouping without storage merging, token filter, tail follow, keyboard and plain-text copy.
+- [ ] BKB-103: Connection automation: Connect project detects app IDs and writes `bkb.local.json` with a `.gitignore` offer, `@bkb/sdk/auto` entry, owned `adb reverse` mappings with cleanup, automatic single-runtime selection and reconnect de-duplication.
+- [ ] BKB-104: Device-stream spike on Android Emulator gRPC: discovery-file auth, frame stream, touch/key/text input, `inspectAt` hover hit-test throttling; measure latency in the three fixtures before setting targets.
+- [ ] BKB-105: Live inspector in the device dock on Android Emulator: Interact/Inspect modes, hover outline, click select, source gesture, component tree with source links, props/style rows, Console and Re-renders cross-links; retire the capture-frame flow.
+- [ ] BKB-106: Physical Android backend with a bundled scrcpy server jar and licence notice, then iOS Simulator backend (bundled signed helper, ScreenCaptureKit frames, simulator input) after its own spike; screenshot preview remains the fallback.
+- [ ] BKB-107: Distribution prerequisites: discover `adb`, emulator gRPC and `xcrun` without the shell PATH, define the bundled helper layout, and open Setup on first run. Signed and notarized `.dmg` output stays BKB-058 under the S11 hold; the owner supplies the Developer ID.
+
 ## Deferred profiling tasks, outside current delivery
 
 The following IDs preserve historical proposals; they are not scheduled, completed,

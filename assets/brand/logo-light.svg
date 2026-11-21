@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 120" width="512" height="120" color="#F7F7F5">
+  <title>BKB</title>
+  <defs><clipPath id="cap"><rect x="0" y="0" width="320" height="120"/></clipPath></defs>
+  <g transform="translate(0 0) scale(0.2113) translate(-228 -228)"><g fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="butt" stroke-linejoin="miter"><path d="M268 380V268H380M644 268H756V380M756 644V756H644M380 756H268V644"/><path stroke-width="48" d="M404 432L484 512L404 592"/></g><rect x="524" y="556" width="112" height="44" fill="currentColor"/></g>
+  <g transform="translate(152 0)"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linejoin="miter" clip-path="url(#cap)"><path d="M8 0V120M0 7.5H56A26.25 26.25 0 0 1 56 60H8M8 60H60A26.25 26.25 0 0 1 60 112.5H0"/><path d="M120 0V120M194 -12L124 70M147 49L200 132"/><path d="M230 0V120M222 7.5H278A26.25 26.25 0 0 1 278 60H230M230 60H282A26.25 26.25 0 0 1 282 112.5H222"/></g></g>
+</svg>

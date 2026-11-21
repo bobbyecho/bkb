@@ -1,5 +1,12 @@
 # Element inspector
 
+> Planned revision ([decision 0004](decisions/0004-ux-redesign.md)): a live inspector
+> in the device dock replaces the capture-frame workflow described below. It streams
+> the device, forwards input to the bound device in Interact mode, and outlines the
+> component under the pointer in Inspect mode. Until BKB-105/106 are delivered, this
+> document describes the implemented behaviour. Transport backends are specified in
+> [UX-REDESIGN.md](UX-REDESIGN.md#technical-plan).
+
 BKB-037 adds inspect mode inside Preview. It selects a native React Native view
 from a captured device image, displays its component hierarchy and bounded props,
 and reports development source metadata when available. BKB-038 adds source navigation
@@ -154,7 +161,8 @@ legacy route uses `UIManager.findSubviewIn` and the renderer's
 `getInspectorDataForViewTag`. Unsupported or ambiguous renderer configurations fail
 rather than guessing a component. Operations execute on a normal RN timer turn and
 are bounded by native callback timeouts. No CDP evaluation, Fiber export, profiling
-hook, duration recording or on-device input forwarding is added.
+hook or duration recording is added. The current implementation forwards no input;
+decision 0004 allows input forwarding to the bound device for the live inspector.
 
 Root position, size, screen dimensions, pixel ratio and active AppState are read
 from the paired app. Android also observes the selected app's `android:id/content`

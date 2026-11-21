@@ -1,5 +1,12 @@
 # Device preview
 
+> Planned revision ([decision 0004](decisions/0004-ux-redesign.md)): live streaming
+> with input forwarding replaces periodic capture as the primary preview. Android
+> Emulator uses the emulator gRPC endpoint, physical Android a bundled scrcpy server,
+> and iOS Simulator a bundled macOS helper. Periodic PNG capture, described below,
+> remains the fallback when streaming is unavailable. See
+> [UX-REDESIGN.md](UX-REDESIGN.md#technical-plan).
+
 BKB Preview displays periodic PNG screen captures inside the desktop application.
 It uses the selected project, app/runtime and device from the shared toolbar. It
 supports Android ADB devices (emulators and physical devices) and Apple Simulators

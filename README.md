@@ -162,8 +162,9 @@ Development fixture projects are limited to RN 0.70, the latest pinned Expo/curr
 and RN 0.62. Other version combinations remain unverified; no additional fixtures
 are scheduled without a new request.
 
-The existing views implement [Hallmark Sticker](DESIGN.md): Sheet/Vinyl themes,
+The existing views implement the previous Hallmark Sticker theme: Sheet/Vinyl themes,
 local Sofia Sans/Bowlby/Geist Mono fonts and reusable primitives following DRY/KISS.
+The approved replacement is [Graphite](DESIGN.md); see the [UX redesign plan](docs/UX-REDESIGN.md).
 Controls share border-compensated insets; wrapped log rows use measured heights.
 Electron checks cover 960/1280/1440 widths, keyboard focus and 200% zoom.
 

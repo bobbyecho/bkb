@@ -42,7 +42,7 @@ async function createWindow(): Promise<void> {
   agent = new AgentClient(directory);
   await agent.ready;
   const window = new BrowserWindow({
-    title: 'BKB',
+    title: 'Dev Tools',
     width: 1440,
     height: 900,
     minWidth: 960,
@@ -84,6 +84,7 @@ app
   .whenReady()
   .then(async () => {
     registerAssets();
+    if (process.platform === 'darwin') app.dock?.setIcon(join(__dirname, 'app-icon.png'));
     Menu.setApplicationMenu(
       Menu.buildFromTemplate([
         { role: 'appMenu' },

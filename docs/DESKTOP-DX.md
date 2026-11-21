@@ -4,9 +4,29 @@ Status: owner-approved product direction, 2026-11-19. Implementation tasks remai
 open unless explicitly verified in [TODO.md](../TODO.md).
 
 Buoy Desktop is the reference for installation effort, inspection workflows and
-information organization. Keep BKB's existing Hallmark Sticker theme, fonts,
-System/Light/Dark preferences and 14px minimum. The app header shows **BKB** without
-the previous descriptive subtitle. This decision does not authorize a new theme.
+information organization. System/Light/Dark preferences and the 14px minimum stay.
+
+## Revision 2026-11-21
+
+[Decision 0004](decisions/0004-ux-redesign.md) revises this document. Where the two
+conflict, [UX-REDESIGN.md](UX-REDESIGN.md) and [DESIGN.md](../DESIGN.md) win:
+
+- Theme: Graphite replaces Hallmark Sticker. Fonts: Geist Sans and Geist Mono.
+  Window title "Dev Tools"; the header shows the BKB logo.
+- Layout: the header becomes one context switcher; the sidebar becomes a grouped
+  icon rail; a persistent device dock and a bottom Console/Network/Re-renders drawer
+  are available from every tool. The list/detail and narrow Back rules below stay.
+- Console: terminal-like stream with inline structure and a token filter.
+- Inspector: live device mirror with Interact and Inspect modes and hover outline;
+  input is forwarded to the bound device only. The capture-frame flow is retired
+  once the live inspector is delivered.
+- Connection: Connections becomes Setup, a checklist. Connect project writes
+  `bkb.local.json`, the SDK offers one auto entry import, BKB manages `adb reverse`
+  and selects a single connected runtime automatically.
+- Copy: no descriptive subtitles or standing setup paragraphs on tool surfaces.
+
+Everything else in this document, including ownership, scope, retention and
+exclusions, still applies.
 
 ## Reference and evidence boundary
 

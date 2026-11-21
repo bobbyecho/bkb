@@ -78,6 +78,29 @@ gates. S11 remains a separate, currently held stage.
 | R4    | BKB-097/BKB-098 and relevant S4-S6 acceptance | Verify end-to-end setup/inspection and isolation in the three existing fixtures; apply Console/Native Logs naming, Metro source filtering and refresh boundaries |
 | Held  | S11, starting at BKB-053                      | Await explicit owner instruction; no S11 execution is authorized by this reconciliation                                                                          |
 
+### UX redesign pass
+
+Owner-approved on 2026-11-21 ([decision 0004](decisions/0004-ux-redesign.md)). The
+full plan and phase rationale are in [UX-REDESIGN.md](UX-REDESIGN.md). This pass is
+separate from the S11 hold; the signed release `.dmg` stays BKB-058 under that hold.
+
+| Order | Tasks   | Deliverable and exit gate                                                                                            | Depends on |
+| ----- | ------- | -------------------------------------------------------------------------------------------------------------------- | ---------- |
+| U0    | none    | Decisions recorded; DESIGN.md, DESKTOP-DX.md, ELEMENT-INSPECTOR.md and PREVIEW.md revised                            | none       |
+| U1    | BKB-099 | Graphite tokens, Geist Sans, button variants, compact recipes; existing primitives migrated with rendered checks     | U0         |
+| U2    | BKB-100 | Shell: context switcher, grouped icon rail, status bar, drawer and dock containers, command palette                  | U1         |
+| U3    | BKB-101 | Copy budget across all views; Setup checklist replaces Connections                                                   | U2         |
+| U4    | BKB-102 | Terminal-like log stream for Console and Native Logs                                                                 | U1         |
+| U5    | BKB-103 | Connection automation: config writing, SDK auto entry, adb reverse ownership, auto selection, runtime de-duplication | U0         |
+| U6    | BKB-104 | Device-stream spike on Android Emulator gRPC: frames, input, hover hit-test latency in the three fixtures            | U0         |
+| U7    | BKB-105 | Live inspector in the dock on Android Emulator with tree/props and Console/Re-renders cross-links                    | U2, U6     |
+| U8    | BKB-106 | Physical Android backend (bundled scrcpy server), then iOS Simulator backend after its spike                         | U7         |
+| U9    | BKB-107 | Distribution prerequisites: tool discovery without shell PATH, bundled helper layout, first-run Setup                | U0         |
+
+U4, U5, U6 and U9 can run in parallel with U1 to U3. Each order ends with Electron
+screenshots at 1440/1280/960 widths, both themes, 200% zoom, a keyboard pass and the
+antislop Delivery Gate.
+
 BKB-017 records physical Android binding/log proof for the tested phone. Other platform/API gaps
 remain attached to their recorded feature coverage; the scoped S3-S6 implementation
 tickets are delivered. Native-dependent evidence still requires a verified target.

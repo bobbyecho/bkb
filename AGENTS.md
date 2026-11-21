@@ -18,7 +18,8 @@ for Android/iOS/macOS, device tooling, native modules, and overlay work.
 Apply these standards to human and AI contributions.
 
 The owner-approved 2026-11-19 workflow revision is [docs/DESKTOP-DX.md](docs/DESKTOP-DX.md).
-Keep Sticker styling. S7 artifact analysis and S8 explicit wrappers are baselines,
+The 2026-11-21 [UX redesign](docs/UX-REDESIGN.md) ([decision 0004](docs/decisions/0004-ux-redesign.md))
+replaces Sticker with Graphite; the renderer migrates under BKB-099. S7 artifact analysis and S8 explicit wrappers are baselines,
 not completion of visual Asset Explorer/automatic Images DX. Complete BKB-089 through
 BKB-098 before moving to S9. Console evolves Logs and combines JS/Metro/custom SDK
 sources; Native Logs is separate. No Metro Output destination. Planned Refresh and
@@ -42,7 +43,7 @@ Keep the full RN range as a support target; three fixtures do not verify every m
 Recorded capability gaps do not prevent independent S3/product implementation.
 
 Before planning or changing UI, read [`DESIGN.md`](DESIGN.md). It defines the
-owner-requested Hallmark Sticker direction, required fonts, themes, and interaction
+owner-approved Graphite direction, required fonts, themes, and interaction
 requirements. All BKB-authored text must be at least 14 CSS px at the default scale,
 including technical data, tooltips, chart labels, and metadata. Preserve that minimum
 in density and zoom settings; use reflow and pane management instead of smaller text.
