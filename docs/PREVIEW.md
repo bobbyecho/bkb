@@ -1,12 +1,12 @@
 # Device preview
 
-> Live preview (BKB-105, [decision 0004](decisions/0004-ux-redesign.md)): on the Android
-> Emulator the dock streams the screen over the emulator's local gRPC endpoint (token
-> from its discovery file, scaled RGBA frames, at most 30 fps to the canvas) and forwards
-> touches and keys to the bound device only, re-validating ownership at most once per
-> second and keeping inputs in order. Physical Android and Apple Simulators keep the
-> periodic capture below until BKB-106. `BKB_LIVE_PREVIEW=0` forces the capture path for
-> checks. Measurements: [DEVICE-STREAM-SPIKE.md](DEVICE-STREAM-SPIKE.md).
+> Live preview (BKB-105/106, [decision 0004](decisions/0004-ux-redesign.md)): the dock
+> mirrors Android Emulators over their local gRPC endpoint (scaled RGBA, up to 30 fps),
+> physical Android over the bundled scrcpy server v5.0.1 (H.264 decoded with WebCodecs),
+> and Apple Simulators view-only through sequential `simctl` JPEG screenshots (about
+> 8 fps; no input). Touches and keys reach only the bound device, in order, with
+> ownership re-validated at most once per second. `BKB_LIVE_PREVIEW=0` forces the
+> periodic capture described below. Measurements: [DEVICE-STREAM-SPIKE.md](DEVICE-STREAM-SPIKE.md).
 
 BKB Preview displays periodic PNG screen captures inside the desktop application.
 It uses the selected project, app/runtime and device from the shared toolbar. It

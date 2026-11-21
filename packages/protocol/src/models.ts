@@ -157,15 +157,18 @@ export interface DesktopApi {
   copyText(text: string): Promise<void>;
 }
 
-export type LiveStart =
-  | { available: true; device: { width: number; height: number } }
-  | { available: false; reason: string };
-export interface LiveFrame {
-  sequence: number;
-  width: number;
-  height: number;
+// input=false: view-only mirror (Simulator); Inspect still works through the SDK.
+export type LiveStart = { available: true; input: boolean } | { available: false; reason: string };
+export interface LiveVideoPacket {
+  key: boolean;
+  config: boolean;
   data: Uint8Array;
 }
+// Emulator frames arrive as scaled RGBA; physical Android as ordered H.264 packets.
+export type LiveFrame =
+  | { kind: 'rgba'; sequence: number; width: number; height: number; data: Uint8Array }
+  | { kind: 'jpeg'; sequence: number; width: number; height: number; data: Uint8Array }
+  | { kind: 'h264'; sequence: number; width: number; height: number; packets: LiveVideoPacket[] };
 export type LiveInput =
   { type: 'touch'; x: number; y: number; pressure: 0 | 1 } | { type: 'key'; key: string };
 export interface LiveHover {

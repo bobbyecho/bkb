@@ -1,14 +1,14 @@
 # Element inspector
 
-> Live inspector (BKB-105): on the Android Emulator, Inspect mode in the dock outlines
+> Live inspector (BKB-105/106): on Android emulators and phones and on Apple Simulators, Inspect mode in the dock outlines
 > the component under the pointer with no capture step. A live session validates
 > ownership and reads the content origin and root geometry once; each hover then calls
 > only the renderer hit test (latest wins, one in flight; about 10-90 ms measured on the
 > RN 0.70 fixture). A click runs the full validated selection described below, and the
 > configured gesture opens source. The hierarchy is a vertical ancestry list with host
-> views dimmed and per-node source; props show as key/value rows; "Logs from <file>"
-> opens Console filtered by `file:` and "Re-renders" opens that tool. Other devices keep
-> the capture-frame flow below until BKB-106.
+> views dimmed and per-node source; props show as key/value rows; "Search logs for <file>"
+> opens Console with a `file:` search and "Re-renders" opens that tool. The capture-frame
+> flow below remains for `BKB_LIVE_PREVIEW=0`.
 
 BKB-037 adds inspect mode inside Preview. It selects a native React Native view
 from a captured device image, displays its component hierarchy and bounded props,

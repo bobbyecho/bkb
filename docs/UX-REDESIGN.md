@@ -187,7 +187,7 @@ frame step, no visible expiry.
   `file:line` shown as a link on each node that has one.
 - Props and style as key/value rows with copy, layout box (size, margin, padding)
   when measured.
-- Cross-links: "Logs from this file" opens the drawer's Console filtered by source;
+- Cross-links: "Search logs for <file>" opens Console with a `file:` search;
   "Re-renders of this component" opens Re-renders filtered to the instance.
 
 ### Technical plan

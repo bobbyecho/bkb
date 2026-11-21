@@ -87,8 +87,8 @@ function PreviewSession({
   ) : (
     <PreviewScreen request={request} name={name} inspect={() => setInspecting(true)} />
   );
-  // The Android Emulator streams live over gRPC; other devices keep screenshot preview.
-  return request.deviceId.startsWith('android:emulator-') ? (
+  // Android streams live (emulator gRPC, physical scrcpy); Simulators keep screenshots.
+  return request.deviceId.startsWith('android:') ? (
     <LivePreview request={request} name={name} fallback={screenshot} />
   ) : (
     screenshot

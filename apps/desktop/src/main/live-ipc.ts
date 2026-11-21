@@ -3,11 +3,13 @@ import type { BrowserWindow } from 'electron';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { previewRequestSchema } from '@bkb/protocol';
-import type { AgentSnapshot, LiveStart, PreviewRequest } from '@bkb/protocol';
+import type { AgentSnapshot, LiveFrame, LiveStart, PreviewRequest } from '@bkb/protocol';
 import type { AgentClient } from './agent-client';
 import { currentPreview } from './preview-service';
 import { EmulatorSession, findEmulator } from './emulator-stream';
-import type { LiveFrame } from './emulator-stream';
+import { ScrcpySession } from './scrcpy-session';
+import { SimulatorSession } from './simulator-stream';
+import { SCRCPY_VERSION } from './scrcpy-protocol';
 
 const inputSchema = z.discriminatedUnion('type', [
   z.strictObject({
@@ -19,43 +21,106 @@ const inputSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('key'), key: z.string().min(1).max(32) }),
 ]);
 
-// Live device mirror for the dock. Input only reaches the device bound to the selected
-// runtime, checked on start and before every input with the preview ownership rules.
+interface LiveBackend {
+  frame(after: number): LiveFrame | null;
+  touch(x: number, y: number, pressure: number): Promise<void>;
+  key(key: string): Promise<void>;
+  resize(width: number): void;
+  close(): void;
+}
+
+async function emulatorBackend(
+  serial: string,
+  protoDirectory: string,
+  width: number,
+): Promise<LiveBackend | undefined> {
+  const endpoint = await findEmulator(serial);
+  if (!endpoint) return undefined;
+  const emulator = await EmulatorSession.open(endpoint, protoDirectory);
+  emulator.start(width);
+  return {
+    frame: (after) => emulator.frame(after),
+    touch: (x, y, pressure) => emulator.touch(x, y, pressure),
+    key: (key) => emulator.key(key),
+    resize: (next) => emulator.start(next),
+    close: () => emulator.close(),
+  };
+}
+
+async function scrcpyBackend(serial: string, jar: string, width: number): Promise<LiveBackend> {
+  // max_size bounds the longer side; phones are taller than wide.
+  const session = await ScrcpySession.open(serial, jar, Math.round(width * 2.25));
+  return {
+    frame: (after) => {
+      const next = session.packetsAfter(after);
+      const { width: frameWidth, height } = session.size;
+      return next && frameWidth && height
+        ? {
+            kind: 'h264',
+            sequence: next.sequence,
+            width: frameWidth,
+            height,
+            packets: next.packets,
+          }
+        : null;
+    },
+    touch: (x, y, pressure) => session.touch(x, y, pressure),
+    key: (key) => session.key(key),
+    resize: () => undefined,
+    close: () => session.close(),
+  };
+}
+
+function simulatorBackend(udid: string): LiveBackend {
+  const simulator = new SimulatorSession(udid);
+  const unsupported = (): Promise<void> =>
+    Promise.reject(new Error('Simulator input is not available.'));
+  return {
+    frame: (after) => simulator.frame(after),
+    touch: unsupported,
+    key: unsupported,
+    resize: () => undefined,
+    close: () => simulator.close(),
+  };
+}
+
+// Live device mirror for the dock: Android Emulator over gRPC, physical Android over the
+// bundled scrcpy server. Input only reaches the device bound to the selected runtime,
+// checked on start and re-checked at most once per second, in order.
 export class LiveService {
-  private session: { scope: PreviewRequest; emulator: EmulatorSession } | undefined;
+  private session: { scope: PreviewRequest; backend: LiveBackend } | undefined;
   private queue: Promise<void> = Promise.resolve();
   private validatedAt = 0;
 
   constructor(
     private readonly snapshot: () => Promise<AgentSnapshot>,
-    private readonly protoDirectory: string,
+    private readonly files: { protos: string; scrcpy: string },
   ) {}
 
   async start(scope: PreviewRequest, width: number): Promise<LiveStart> {
     this.stop();
     const { device } = currentPreview(await this.snapshot(), scope);
-    const serial = device.id.startsWith('android:') ? device.id.slice('android:'.length) : '';
     // BKB_LIVE_PREVIEW=0 keeps the screenshot preview, for checks that cover that path.
-    const enabled = process.env.BKB_LIVE_PREVIEW !== '0';
-    const endpoint =
-      enabled && serial.startsWith('emulator-') ? await findEmulator(serial) : undefined;
-    if (!endpoint)
-      return {
-        available: false,
-        reason: 'Live preview supports the Android Emulator. This device uses screenshots.',
-      };
-    const emulator = await EmulatorSession.open(endpoint, this.protoDirectory);
-    emulator.start(width);
-    this.session = { scope: { ...scope }, emulator };
-    return { available: true, device: emulator.device };
+    if (process.env.BKB_LIVE_PREVIEW === '0')
+      return { available: false, reason: 'This device uses screenshot preview.' };
+    if (device.platform === 'ios') {
+      this.session = { scope: { ...scope }, backend: simulatorBackend(device.id.slice(4)) };
+      return { available: true, input: false };
+    }
+    const serial = device.id.slice('android:'.length);
+    const backend = serial.startsWith('emulator-')
+      ? await emulatorBackend(serial, this.files.protos, width)
+      : await scrcpyBackend(serial, this.files.scrcpy, width);
+    if (!backend) return { available: false, reason: 'The emulator gRPC endpoint was not found.' };
+    this.session = { scope: { ...scope }, backend };
+    return { available: true, input: true };
   }
 
   frame(after: number): LiveFrame | null {
-    return this.session?.emulator.frame(after) ?? null;
+    return this.session?.backend.frame(after) ?? null;
   }
 
   // Inputs run strictly in order (a touch-up must never overtake its touch-down).
-  // Ownership is re-validated at most once per second.
   input(raw: unknown): Promise<void> {
     const next = this.queue.then(() => this.send(raw));
     this.queue = next.catch(() => undefined);
@@ -70,17 +135,17 @@ export class LiveService {
       this.validatedAt = Date.now();
     }
     const input = inputSchema.parse(raw);
-    if (input.type === 'touch') await session.emulator.touch(input.x, input.y, input.pressure);
-    else await session.emulator.key(input.key);
+    if (input.type === 'touch') await session.backend.touch(input.x, input.y, input.pressure);
+    else await session.backend.key(input.key);
   }
 
   resize(width: number): void {
-    this.session?.emulator.start(width);
+    this.session?.backend.resize(width);
   }
 
   stop(): void {
     this.validatedAt = 0;
-    this.session?.emulator.close();
+    this.session?.backend.close();
     this.session = undefined;
   }
 }
@@ -90,10 +155,10 @@ export function registerLiveIpc(
   window: BrowserWindow,
   agent: AgentClient,
 ): void {
-  const live = new LiveService(
-    () => agent.request({ type: 'snapshot' }),
-    join(__dirname, 'protos'),
-  );
+  const live = new LiveService(() => agent.request({ type: 'snapshot' }), {
+    protos: join(__dirname, 'protos'),
+    scrcpy: join(__dirname, 'scrcpy', 'scrcpy-server-v' + SCRCPY_VERSION),
+  });
   const width = z.number().int().min(120).max(4096);
   handle('bkb:live-start', (input) => {
     const fields = z.strictObject({ scope: previewRequestSchema, width }).parse(input);

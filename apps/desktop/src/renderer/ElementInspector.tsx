@@ -123,7 +123,7 @@ export function SelectionDetails({
         <Button disabled={busy || selection.navigation.status !== 'available'} onClick={open}>
           Open in editor
         </Button>
-        {file && <Button onClick={() => showLogs('file:' + file)}>Logs from {file}</Button>}
+        {file && <Button onClick={() => showLogs('file:' + file)}>Search logs for {file}</Button>}
         <Button onClick={() => navigate('renders')}>Re-renders</Button>
       </ActionGroup>
       {selection.navigation.status === 'unavailable' && (

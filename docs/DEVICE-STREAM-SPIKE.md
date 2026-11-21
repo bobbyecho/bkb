@@ -82,3 +82,38 @@ The hit test itself is fast. The per-call UI Automator origin dominates, and wit
   all three fixtures.
 - Physical Android (scrcpy server) and iOS Simulator backends are BKB-106.
 - Measurements are from one machine and one emulator; they are not performance claims.
+
+## Physical Android and iOS Simulator (BKB-106)
+
+### Physical Android (scrcpy server v5.0.1)
+
+Measured on OPPO CPH2239, Android 11, RN 0.70 fixture with `startBkb`:
+
+- The bundled server starts in about 1.1 s (push, `adb forward`, `app_process`) and
+  streams H.264 at `max_size` 900 (404 x 900), decoded in the renderer with WebCodecs.
+- Three canvas taps produced the app's 12 events; hover inspection answered in
+  15-28 ms after the first call (193 ms); click selection resolved `App.js:41:5`.
+- With a forward tunnel the TCP connect succeeds before the server listens; the client
+  must read the dummy byte before treating the socket as ready.
+
+### iOS Simulator (iPhone 16 Pro, iOS 18.5)
+
+| `simctl io screenshot` (8 samples) | p50    | max    | Size   |
+| ---------------------------------- | ------ | ------ | ------ |
+| PNG                                | 338 ms | 391 ms | 3.3 MB |
+| JPEG                               | 163 ms | 335 ms | 290 KB |
+
+A sequential JPEG loop delivered about 8 frames per second (40 frames in 5 s at
+1206 x 2622). BKB uses it as a view-only live mirror: Inspect (hover, select, source)
+works through the SDK hit test; Interact is disabled.
+
+Not delivered, needs an owner decision:
+
+- **Simulator input.** `simctl` has no touch or key injection. The working approach
+  (as in idb) is a signed helper that loads the private CoreSimulator/SimulatorKit HID
+  client; private framework use can break with any Xcode release.
+- **Higher frame rate.** ScreenCaptureKit window capture of Simulator.app would be
+  smoother but requires the macOS Screen Recording permission prompt.
+
+The iOS path was verified at the frame-loop level only; an end-to-end Simulator run
+with an SDK runtime and binding is still pending.

@@ -15,18 +15,36 @@ import type { AgentSnapshot, DesktopApi } from '@bkb/protocol';
 
 const size = z.number().int().min(1).max(8192);
 const liveStartSchema = z.union([
-  z.strictObject({
-    available: z.literal(true),
-    device: z.strictObject({ width: size, height: size }),
-  }),
+  z.strictObject({ available: z.literal(true), input: z.boolean() }),
   z.strictObject({ available: z.literal(false), reason: z.string().max(512) }),
 ]);
-const liveFrameSchema = z.strictObject({
-  sequence: z.number().int().positive(),
-  width: size,
-  height: size,
-  data: z.instanceof(Uint8Array),
-});
+const liveFrameSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('jpeg'),
+    sequence: z.number().int().positive(),
+    width: size,
+    height: size,
+    data: z.instanceof(Uint8Array),
+  }),
+  z.strictObject({
+    kind: z.literal('rgba'),
+    sequence: z.number().int().positive(),
+    width: size,
+    height: size,
+    data: z.instanceof(Uint8Array),
+  }),
+  z.strictObject({
+    kind: z.literal('h264'),
+    sequence: z.number().int().positive(),
+    width: size,
+    height: size,
+    packets: z
+      .array(
+        z.strictObject({ key: z.boolean(), config: z.boolean(), data: z.instanceof(Uint8Array) }),
+      )
+      .max(512),
+  }),
+]);
 const liveInspectionSchema = z.strictObject({ id: z.uuid(), width: size, height: size });
 const unit = z.number().finite();
 const liveHoverSchema = z.strictObject({

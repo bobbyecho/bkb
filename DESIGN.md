@@ -245,11 +245,12 @@ menus fit the viewport, handle Escape and return focus.
   the newest row visible while the reader is at the bottom; otherwise a "N new" button
   appears and the view never moves on its own. Up/Down or j/k move between rows, c
   copies the focused event, and row text is selectable.
-- **Inspector**: live device mirror (Android Emulator today), Interact and Inspect
+- **Inspector**: live device mirror (Android emulators and phones; Apple Simulators
+  view-only), Interact and Inspect
   modes (Cmd+I toggles, Escape returns to Interact), hover outline with the inspect box
   and component name, click to select, middle click or remapped gesture to open source,
   ancestry list with dimmed host views and per-node source, props as key/value rows,
-  "Logs from <file>" and "Re-renders" cross-links. See [ELEMENT-INSPECTOR.md](docs/ELEMENT-INSPECTOR.md).
+  "Search logs for <file>" and "Re-renders" cross-links. See [ELEMENT-INSPECTOR.md](docs/ELEMENT-INSPECTOR.md).
 - **Network, Assets, Images, Storage, Re-renders**: aligned tables, details in the
   shared list/detail pane, existing data and safety rules unchanged.
 - **Setup** (sidebar label; view id `connections`): checklist rows for Project, SDK,

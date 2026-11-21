@@ -3,18 +3,12 @@ import * as protoLoader from '@grpc/proto-loader';
 import { readFile, readdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import type { LiveFrame } from '@bkb/protocol';
 
 export interface EmulatorEndpoint {
   serial: string;
   port: number;
   token: string;
-}
-
-export interface LiveFrame {
-  sequence: number;
-  width: number;
-  height: number;
-  data: Uint8Array;
 }
 
 // Emulators publish their gRPC port and token in a per-process discovery file.
@@ -129,6 +123,7 @@ export class EmulatorSession {
     let sequence = this.latest?.sequence ?? 0;
     stream.on('data', (image: ImageReply) => {
       this.latest = {
+        kind: 'rgba',
         sequence: ++sequence,
         width: image.format.width,
         height: image.format.height,

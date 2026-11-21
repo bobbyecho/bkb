@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode, RefObject } from 'react';
-import type { LiveFrame, LiveHover, LiveStart, PreviewRequest } from '@bkb/protocol';
+import type { LiveHover, LiveStart, PreviewRequest } from '@bkb/protocol';
+import { LiveDecoder } from './live-decoder';
 import { Button } from './ui/Button';
 import { InfoPopover } from './ui/InfoPopover';
 import { ActionGroup, PanelSection } from './ui/Layout';
@@ -56,21 +57,23 @@ export function LivePreview({
       </>
     );
   if (!start.available) return <>{fallback}</>;
-  return <LiveScreen request={scope} name={name} />;
+  return <LiveScreen request={scope} name={name} input={start.input} />;
 }
 
 function LiveScreen({
   request,
   name,
+  input,
 }: {
   request: PreviewRequest;
   name: string;
+  input: boolean;
 }): React.JSX.Element {
   const [mode, setMode] = useState<'interact' | 'inspect'>('interact');
   const canvas = useRef<HTMLCanvasElement>(null);
   const inspector = useLiveInspector(request, mode === 'inspect');
   const bindings = useSourceBindings();
-  const pointer = useLivePointer(canvas, mode, inspector, bindings.preferences);
+  const pointer = useLivePointer(canvas, input ? mode : 'view', inspector, bindings.preferences);
   useLiveFrames(canvas);
   useEffect(() => {
     const toggle = (event: KeyboardEvent): void => {
@@ -102,7 +105,9 @@ function LiveScreen({
       </ActionGroup>
       <p role="status">
         {mode === 'interact'
-          ? 'Live · Interact'
+          ? input
+            ? 'Live · Interact'
+            : 'Live · view only (Simulator input is not available)'
           : inspector.ready
             ? 'Inspect · hover a component, click to select'
             : 'Preparing the inspector…'}
@@ -151,6 +156,9 @@ function InspectBox({ hover }: { hover: LiveHover }): React.JSX.Element {
 
 function useLiveFrames(canvas: RefObject<HTMLCanvasElement | null>): void {
   useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    const decoder = new LiveDecoder(element);
     let active = true;
     let sequence = 0;
     let pending = false;
@@ -164,7 +172,9 @@ function useLiveFrames(canvas: RefObject<HTMLCanvasElement | null>): void {
         void window.bkb
           .liveFrame(sequence)
           .then((frame) => {
-            if (frame && canvas.current) sequence = draw(canvas.current, frame);
+            if (!frame || !active) return;
+            sequence = frame.sequence;
+            decoder.push(frame);
           })
           .catch(() => undefined)
           .finally(() => {
@@ -177,18 +187,9 @@ function useLiveFrames(canvas: RefObject<HTMLCanvasElement | null>): void {
     return () => {
       active = false;
       cancelAnimationFrame(handle);
+      decoder.close();
     };
   }, [canvas]);
-}
-
-function draw(canvas: HTMLCanvasElement, frame: LiveFrame): number {
-  if (canvas.width !== frame.width || canvas.height !== frame.height) {
-    canvas.width = frame.width;
-    canvas.height = frame.height;
-  }
-  const pixels = new Uint8ClampedArray(frame.data);
-  canvas.getContext('2d')?.putImageData(new ImageData(pixels, frame.width, frame.height), 0, 0);
-  return frame.sequence;
 }
 
 type Inspector = ReturnType<typeof useLiveInspector>;
@@ -205,7 +206,7 @@ function normalized(event: PointerEvent<HTMLCanvasElement> | React.MouseEvent<HT
 // hovers, selects on click and opens source on the configured gesture.
 function useLivePointer(
   canvas: RefObject<HTMLCanvasElement | null>,
-  mode: 'interact' | 'inspect',
+  mode: 'interact' | 'inspect' | 'view',
   inspector: Inspector,
   preferences: Parameters<typeof sourceMouseMatches>[0],
 ) {

@@ -10,7 +10,7 @@ import { LogEventDetail } from './LogEventDetail';
 import { LogFilters, matchesLogFilter } from './LogFilters';
 import type { LogFilterState } from './LogFilters';
 import type { LogEvent, Project } from '@bkb/protocol';
-// A search requested from elsewhere, such as the inspector's "Logs from file" link.
+// A search requested from elsewhere, such as the inspector's "Search logs for <file>" link.
 export interface LogRequest {
   query: string;
   nonce: number;
