@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "scope": "S7 offline artifact analysis; three approved fixtures; no native runtime/device claim",
+  "configurations": [
+    {
+      "fixture": "rn-070",
+      "passed": true,
+      "platform": "android",
+      "mode": "production",
+      "format": "javascript",
+      "baseline": {
+        "id": "baseline",
+        "scope": {
+          "kind": "artifact",
+          "projectId": "rn-070",
+          "workspaceId": "rn-070",
+          "artifactId": "baseline",
+          "buildId": "baseline",
+          "sha256": "58051c6b07eaeddd389f99fa150f09098a2fb6a7bd8326950cb8fd4e68a4edf0"
+        },
+        "build": {
+          "id": "baseline",
+          "label": "rn-070 / android",
+          "platform": "android",
+          "mode": "production",
+          "framework": "react-native",
+          "format": "javascript",
+          "configurationSha256": "d1f411c35461b10b8812d8435af227a805ef9b3628116abb4739980ceae46284",
+          "reactNativeVersion": "0.70.15"
+        },
+        "createdAt": "2026-11-18T15:06:43.356Z",
+        "summary": {
+          "kind": "assets.summary",
+          "measurement": {
+            "platform": "android",
+            "buildMode": "production",
+            "format": "javascript",
+            "basis": "file-bytes"
+          },
+          "bundleBytes": 741291,
+          "sourceMapBytes": 3330729,
+          "shippedAssetBytes": 1690,
+          "attribution": "approximate-generated-ranges",
+          "unattributedBytes": 21998
+        },
+        "gzipBytes": 197482,
+        "brotliBytes": 139631,
+        "manifestSha256": "58051c6b07eaeddd389f99fa150f09098a2fb6a7bd8326950cb8fd4e68a4edf0",
+        "bundleSha256": "c4a170073f69b8c93ec48a0c93d307ed07c7cf89f6405d48dc8a52c09865d341",
+        "sourceMapSha256": "2e1b90c931221550127f95b8d764868e5dbe960959536ac74c283ba07de8c99e",
+        "moduleCount": 389,
+        "assetCount": 4,
+        "assetCoverage": "cli-output",
+        "duplicateFileCount": 3,
+        "notices": [
+          "Module sizes approximate generated source-map ranges; unmapped bytes remain unattributed.",
+          "Asset inclusion follows the manifest. No unused-asset claim is made.",
+          "Checksums verify the declared artifact pair; compiler provenance is supplied by its producer."
+        ]
+      },
+      "changed": {
+        "id": "changed",
+        "scope": {
+          "kind": "artifact",
+          "projectId": "rn-070",
+          "workspaceId": "rn-070",
+          "artifactId": "changed",
+          "buildId": "changed",
+          "sha256": "81f369bd34586e0c32d9465e16c16678d627e72fb5274666e040490d32b03d5b"
+        },
+        "build": {
+          "id": "changed",
+          "label": "rn-070 / android",
+          "platform": "android",
+          "mode": "production",
+          "framework": "react-native",
+          "format": "javascript",
+          "configurationSha256": "d1f411c35461b10b8812d8435af227a805ef9b3628116abb4739980ceae46284",
+          "reactNativeVersion": "0.70.15"
+        },
+        "createdAt": "2026-11-18T15:06:45.183Z",
+        "summary": {
+          "kind": "assets.summary",
+          "measurement": {
+            "platform": "android",
+            "buildMode": "production",
+            "format": "javascript",
+            "basis": "file-bytes"
+          },
+          "bundleBytes": 741960,
+          "sourceMapBytes": 3331397,
+          "shippedAssetBytes": 18108,
+          "attribution": "approximate-generated-ranges",
+          "unattributedBytes": 21998
+        },
+        "gzipBytes": 197509,
+        "brotliBytes": 139734,
+        "manifestSha256": "81f369bd34586e0c32d9465e16c16678d627e72fb5274666e040490d32b03d5b",
+        "bundleSha256": "169a1cddefc6749af82286bb211a33169f07e1e074fb454f7195f2631cdca09d",
+        "sourceMapSha256": "595dc7c61bce830fb2dce51694cd5d076cf9d1042d76449b9224730f491b2e65",
+        "moduleCount": 389,
+        "assetCount": 4,
+        "assetCoverage": "cli-output",
+        "duplicateFileCount": 3,
+        "notices": [
+          "Module sizes approximate generated source-map ranges; unmapped bytes remain unattributed.",
+          "Asset inclusion follows the manifest. No unused-asset claim is made.",
+          "Checksums verify the declared artifact pair; compiler provenance is supplied by its producer."
+        ]
+      },
+      "changedEntries": 6,
+      "sourceAndConfigurationRestored": true,
+      "evidence": {
+        "path": ".bkb-local/evidence/assets-s7/1795014401581/rn-070/result.json",
+        "sha256": "94e782a18bef404e5a1823ba9c09e93d68cad609178330ea713650e4cb84a1c6"
+      }
+    },
+    {
+      "fixture": "expo-058",
+      "passed": true,
+      "platform": "android",
+      "mode": "production",
+      "format": "javascript",
+      "baseline": {
+        "id": "baseline",
+        "scope": {
+          "kind": "artifact",
+          "projectId": "expo-058",
+          "workspaceId": "expo-058",
+          "artifactId": "baseline",
+          "buildId": "baseline",
+          "sha256": "f6421db264c4d60f4081c9cacbf736f9ecb39e7804ebd30dcf45be286d4873b7"
+        },
+        "build": {
+          "id": "baseline",
+          "label": "expo-058 / android",
+          "platform": "android",
+          "mode": "production",
+          "framework": "expo",
+          "format": "javascript",
+          "configurationSha256": "2bc554a0b9b0275a89dd6fe2524d0409980e780aa77d8ef72c019ea2fdfd6b3e",
+          "reactNativeVersion": "0.88.1",
+          "expoVersion": "58.0.26"
+        },
+        "createdAt": "2026-11-18T15:06:47.483Z",
+        "summary": {
+          "kind": "assets.summary",
+          "measurement": {
+            "platform": "android",
+            "buildMode": "production",
+            "format": "javascript",
+            "basis": "file-bytes"
+          },
+          "bundleBytes": 966263,
+          "sourceMapBytes": 4522656,
+          "shippedAssetBytes": 1316,
+          "attribution": "approximate-generated-ranges",
+          "unattributedBytes": 91371
+        },
+        "gzipBytes": 244751,
+        "brotliBytes": 198231,
+        "manifestSha256": "f6421db264c4d60f4081c9cacbf736f9ecb39e7804ebd30dcf45be286d4873b7",
+        "bundleSha256": "96cad811abd708a280869119500402bfe4ff6f81d21f4176ab3a71f67db6b2c8",
+        "sourceMapSha256": "b077569a7520e94c9a6be309a70cb0729cc68166f354c993fe67979be319d999",
+        "moduleCount": 592,
+        "assetCount": 2,
+        "assetCoverage": "cli-output",
+        "duplicateFileCount": 0,
+        "notices": [
+          "Module sizes approximate generated source-map ranges; unmapped bytes remain unattributed.",
+          "Asset inclusion follows the manifest. No unused-asset claim is made.",
+          "Checksums verify the declared artifact pair; compiler provenance is supplied by its producer."
+        ]
+      },
+      "changed": {
+        "id": "changed",
+        "scope": {
+          "kind": "artifact",
+          "projectId": "expo-058",
+          "workspaceId": "expo-058",
+          "artifactId": "changed",
+          "buildId": "changed",
+          "sha256": "4016773fb05b84eadf88b3c90ea93df2f18981b0b47cba1d3bb77251cecd2eb2"
+        },
+        "build": {
+          "id": "changed",
+          "label": "expo-058 / android",
+          "platform": "android",
+          "mode": "production",
+          "framework": "expo",
+          "format": "javascript",
+          "configurationSha256": "2bc554a0b9b0275a89dd6fe2524d0409980e780aa77d8ef72c019ea2fdfd6b3e",
+          "reactNativeVersion": "0.88.1",
+          "expoVersion": "58.0.26"
+        },
+        "createdAt": "2026-11-18T15:06:49.387Z",
+        "summary": {
+          "kind": "assets.summary",
+          "measurement": {
+            "platform": "android",
+            "buildMode": "production",
+            "format": "javascript",
+            "basis": "file-bytes"
+          },
+          "bundleBytes": 966932,
+          "sourceMapBytes": 4523323,
+          "shippedAssetBytes": 17734,
+          "attribution": "approximate-generated-ranges",
+          "unattributedBytes": 91373
+        },
+        "gzipBytes": 244782,
+        "brotliBytes": 198319,
+        "manifestSha256": "4016773fb05b84eadf88b3c90ea93df2f18981b0b47cba1d3bb77251cecd2eb2",
+        "bundleSha256": "25fd6326c900a59be252d84883b1b0f5928a85095f9df56350dfa7009e383ccf",
+        "sourceMapSha256": "30281033b376d73567875667bf7868b5710071d7e3037d525d33ca70b89d4c7e",
+        "moduleCount": 592,
+        "assetCount": 2,
+        "assetCoverage": "cli-output",
+        "duplicateFileCount": 0,
+        "notices": [
+          "Module sizes approximate generated source-map ranges; unmapped bytes remain unattributed.",
+          "Asset inclusion follows the manifest. No unused-asset claim is made.",
+          "Checksums verify the declared artifact pair; compiler provenance is supplied by its producer."
+        ]
+      },
+      "changedEntries": 8,
+      "sourceAndConfigurationRestored": true,
+      "evidence": {
+        "path": ".bkb-local/evidence/assets-s7/1795014401581/expo-058/result.json",
+        "sha256": "3648458317a015c9c1f9685f4f56c3accde3787c22e8854f8a6cba42e94f57ce"
+      }
+    },
+    {
+      "fixture": "rn-062",
+      "passed": true,
+      "platform": "android",
+      "mode": "production",
+      "format": "javascript",
+      "baseline": {
+        "id": "baseline",
+        "scope": {
+          "kind": "artifact",
+          "projectId": "rn-062",
+          "workspaceId": "rn-062",
+          "artifactId": "baseline",
+          "buildId": "baseline",
+          "sha256": "f98f3b982d57a71de744604dec2178ccb7c5cbb8dd7180c7d354a2439c4f26cd"
+        },
+        "build": {
+          "id": "baseline",
+          "label": "rn-062 / android",
+          "platform": "android",
+          "mode": "production",
+          "framework": "react-native",
+          "format": "javascript",
+          "configurationSha256": "d796a39b14515535505b1cbe23b1edd1e8bfa1cafafe7abce21f23131389655d",
+          "reactNativeVersion": "0.62.3"
+        },
+        "createdAt": "2026-11-18T15:06:51.996Z",
+        "summary": {
+          "kind": "assets.summary",
+          "measurement": {
+            "platform": "android",
+            "buildMode": "production",
+            "format": "javascript",
+            "basis": "file-bytes"
+          },
+          "bundleBytes": 742229,
+          "sourceMapBytes": 3273202,
+          "shippedAssetBytes": 1942,
+          "attribution": "approximate-generated-ranges",
+          "unattributedBytes": 13658
+        },
+        "gzipBytes": 196863,
+        "brotliBytes": 139115,
+        "manifestSha256": "f98f3b982d57a71de744604dec2178ccb7c5cbb8dd7180c7d354a2439c4f26cd",
+        "bundleSha256": "f2353f00ee97613ec892a9d3bcde3921e6cab89a64cc3563b55407f5baa52e88",
+        "sourceMapSha256": "158d59512f23c6efb209e5f41a241c786944d7315ddf83879dea7698e33251d2",
+        "moduleCount": 430,
+        "assetCount": 6,
+        "assetCoverage": "cli-output",
+        "duplicateFileCount": 3,
+        "notices": [
+          "Module sizes approximate generated source-map ranges; unmapped bytes remain unattributed.",
+          "Asset inclusion follows the manifest. No unused-asset claim is made.",
+          "Checksums verify the declared artifact pair; compiler provenance is supplied by its producer."
+        ]
+      },
+      "changed": {
+        "id": "changed",
+        "scope": {
+          "kind": "artifact",
+          "projectId": "rn-062",
+          "workspaceId": "rn-062",
+          "artifactId": "changed",
+          "buildId": "changed",
+          "sha256": "7b7f3b629716a86653bc84c4f10ee84e7ac24693a96ebe0567f5ef4e80754c5f"
+        },
+        "build": {
+          "id": "changed",
+          "label": "rn-062 / android",
+          "platform": "android",
+          "mode": "production",
+          "framework": "react-native",
+          "format": "javascript",
+          "configurationSha256": "d796a39b14515535505b1cbe23b1edd1e8bfa1cafafe7abce21f23131389655d",
+          "reactNativeVersion": "0.62.3"
+        },
+        "createdAt": "2026-11-18T15:06:53.871Z",
+        "summary": {
+          "kind": "assets.summary",
+          "measurement": {
+            "platform": "android",
+            "buildMode": "production",
+            "format": "javascript",
+            "basis": "file-bytes"
+          },
+          "bundleBytes": 742898,
+          "sourceMapBytes": 3273870,
+          "shippedAssetBytes": 18360,
+          "attribution": "approximate-generated-ranges",
+          "unattributedBytes": 13658
+        },
+        "gzipBytes": 196891,
+        "brotliBytes": 139378,
+        "manifestSha256": "7b7f3b629716a86653bc84c4f10ee84e7ac24693a96ebe0567f5ef4e80754c5f",
+        "bundleSha256": "6a4a91bf9a78f2269f14f94bd43d48b1f779fa2709ae7ec0783f706d99b7d3a1",
+        "sourceMapSha256": "dd5f1db3bcb004f7598ee4e7ce1b51dd669377da1bea489b1ffb85d0ce48597f",
+        "moduleCount": 430,
+        "assetCount": 6,
+        "assetCoverage": "cli-output",
+        "duplicateFileCount": 3,
+        "notices": [
+          "Module sizes approximate generated source-map ranges; unmapped bytes remain unattributed.",
+          "Asset inclusion follows the manifest. No unused-asset claim is made.",
+          "Checksums verify the declared artifact pair; compiler provenance is supplied by its producer."
+        ]
+      },
+      "changedEntries": 6,
+      "sourceAndConfigurationRestored": true,
+      "evidence": {
+        "path": ".bkb-local/evidence/assets-s7/1795014401581/rn-062/result.json",
+        "sha256": "0c1839b70156ca914fa5849a8ec041c475fd910266ea5ddbb6fa2655ee7bf2e4"
+      }
+    }
+  ]
+}

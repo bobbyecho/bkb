@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-21",
+  "ticket": "BKB-040",
+  "status": "Complete for the optional global fetch/XHR lifecycle collector within recorded coverage.",
+  "checks": {
+    "project": "pnpm check passes: 210 tests in 52 files, formatting, typed lint, dependency/native rules, strict types, build and existing probe/asset/collector contracts.",
+    "focused": "10 tests cover fetch response/error identity, native Request metadata, real HTTP bodies/abort, synchronous fetch-to-XHR duplicate prevention, overlapping/reused XHR, reentrant load handlers, native exceptions, timeout, disposal, sink reentrancy/errors, ownership and bounded tracking.",
+    "artifact": "ES2015 CJS/ESM parsing, production-off isolation and TypeScript 3.8.3 packed declarations pass, including the optional network entry and legacy subpath package."
+  },
+  "native": [
+    {
+      "fixture": "rn-062",
+      "reactNative": "0.62.3",
+      "engine": "jsc",
+      "platform": "android-emulator",
+      "evidence": ".bkb-local/evidence/network/rn-062/1795196291840/result.json",
+      "configurationRestored": true
+    },
+    {
+      "fixture": "rn-070",
+      "reactNative": "0.70.15",
+      "engine": "hermes",
+      "platform": "android-emulator",
+      "evidence": ".bkb-local/evidence/network/rn-070/1795196249731/result.json",
+      "configurationRestored": true
+    },
+    {
+      "fixture": "expo-058",
+      "expo": "58.0.26",
+      "reactNative": "0.88.1",
+      "engine": "hermes",
+      "platform": "android-emulator-development-build",
+      "evidence": ".bkb-local/evidence/network/expo-058/1795196276838/result.json",
+      "configurationRestored": true
+    }
+  ],
+  "nativeAssertions": [
+    "Exactly four server requests produce four distinct IDs and eight lifecycle events.",
+    "Fetch uses one fetch lifecycle, without the underlying XHR duplicate.",
+    "Fetch, direct XHR and reset/reused XHR preserve response bodies.",
+    "A timer cancels a pending XHR and preserves the application abort callback.",
+    "Disposal restores the original global fetch and XHR open hooks.",
+    "The callback consumer forwards results through the paired SDK workspace, independent of desktop selection."
+  ],
+  "limits": [
+    "Callback collector only; no dedicated network agent protocol or Network UI yet.",
+    "Headers, request/response payloads and detailed timing remain BKB-041; native HTTP and per-API capability reporting remain BKB-042.",
+    "Fetch ends at headers and returns a chained promise; response/error identity is preserved, promise identity and microtask timing can differ.",
+    "Synchronous underlying XHR creation is deduplicated; deferred/custom polyfills and cached references are not covered.",
+    "Separately imported expo/fetch, native HTTP clients, WebSockets, Expo Go and custom thenables are not supported by this evidence.",
+    "Native iOS, physical devices and intermediate RN minors were not executed for this ticket.",
+    "Cancellation after fetch response headers/body stream failures are outside this lifecycle.",
+    "RN native XHR reuse requires abort/reset before reopening the completed instance; native constraints are preserved.",
+    "Failed setup and cancellation-scenario probes are retained as diagnostics, not compatibility evidence."
+  ]
+}

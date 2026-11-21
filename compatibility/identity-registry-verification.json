@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "ticket": "BKB-020",
+  "scope": "Versioned identity/capability contracts, current-owner registry projection, optional SDK metadata and registry-backed Connections UI. No new native platform proof.",
+  "sourcesSha256": {
+    "packages/protocol/src/identity.ts": "8eb301531e27bb1b478c762a8ef55b6793597f1ed77bc34bae8d1c0c5489b6e1",
+    "packages/protocol/src/native.ts": "47f71e57370e774afa2bf6e040a80eec594bbe4544d5c85ad79fcd29c636950d",
+    "packages/protocol/src/index.ts": "f25ee012a57c6ae7449cbe6402aa421215df023116b885c24092bc451399a20f",
+    "packages/protocol/src/models.ts": "fafb6bd9829f9ab20e945426398af23d2d5f413566ba5f67ef1f758cd805349c",
+    "packages/protocol/src/wire.ts": "1afef06c5a2814ccdc939a62a2a41be77890013ff13695e8b11ee2f968188ec9",
+    "packages/agent/src/identity-registry.ts": "007015e72a98402cc3ccc2be5c142b675e61abd0a151b1bfe5a22ae24b89d19a",
+    "packages/agent/src/registry-capabilities.ts": "726f33af4455a26120b0105084b9306d72911252da583bac7cb01177c9cd0f35",
+    "packages/agent/src/store.ts": "5c635972da52ef30aeefa7bac33aa79c982c892da342a51d064bfd3f16956048",
+    "packages/agent/src/storage.ts": "1a70cbad77209fd887e12a2e57e644ab7abfae4c2db60aa89732a3989ec0f38d",
+    "packages/agent/src/assets/explorer.ts": "7e2688f88bd9706f527bf90be1c08277871ae9dbe3a8ef51fe9171ce5856a2ef",
+    "packages/agent/src/sdk-server.ts": "824e4a1472ed5e6f48b170fac5afed76229273570a63795cc23ee294c3e12be5",
+    "packages/sdk/src/transport.ts": "5937e6b5c4ae0762c62bb1b372796b74d0fcbacee84a30e0c668f09ed938ff91",
+    "packages/sdk/src/types.ts": "d8eb0644c8607b3490b150d567aa796da0baeab2f79db82dcd19cd507208a552",
+    "packages/sdk/src/index.ts": "b008cc4305a349f1c869af2ee421206569c791a9e998c290ed0146a4885f5880",
+    "apps/desktop/src/renderer/RuntimeCapabilities.tsx": "14137e3714581658b2cb154da0de0484f3157454cc4c45244da0dbd3db9fba5a",
+    "apps/desktop/src/renderer/ConnectionCoverage.tsx": "68a9a6cf914aa535596ebf94dd6dc9bd913cb9726764978698ee9c97ae1a6919",
+    "apps/desktop/src/renderer/ConnectionGuide.tsx": "0be70c84d1d1f32c3d2845b764b561a431c7baf3dcc3617fb9ffabfa83c5f4f7",
+    "apps/desktop/src/renderer/ui/DataTable.tsx": "caee5cd0d5b8908f934517f3f299c5850b9c5e9ebd9e825c71b62aa66cb6d5bc",
+    "apps/desktop/src/renderer/ui/primitives.css": "cd5bb01c14f3a4994ac0145ad9a3cba35c30074ce1f3852369afa319f177ba57",
+    "tests/identity-registry.test.ts": "b91bc972d9f6b6c1c65840500a7d2f0c180a196dcd6f5a95622b4776331c4fd9",
+    "scripts/registry-desktop-smoke.mjs": "cee07ff8d416799c9fe2e4c308fc7709575fe817da05c89dd986a0c6dc1c0b75"
+  },
+  "verification": {
+    "requiredChecks": "pnpm check",
+    "tests": 136,
+    "testFiles": 34,
+    "focusedIdentityTests": 6,
+    "sdkArtifact": "ES2015 parsing, production-disabled isolation, packed installation, TypeScript 3.8 declarations",
+    "electron": [
+      "pnpm test:registry-desktop",
+      "pnpm test:refresh-desktop",
+      "pnpm test:desktop"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "windowWidths": [
+      1440,
+      960
+    ],
+    "zoom": 2,
+    "minimumTextCssPixels": 14
+  },
+  "screenshots": [
+    ".bkb-local/evidence/registry-light-1440.png",
+    ".bkb-local/evidence/registry-light-960.png",
+    ".bkb-local/evidence/registry-dark-1440.png",
+    ".bkb-local/evidence/registry-dark-960.png"
+  ],
+  "limits": [
+    "SDK metadata is declared, not observed native ownership or RN compatibility.",
+    "Configured Metro identity does not attest a server process.",
+    "Native OS proof remains the existing collector responsibility and validation interval.",
+    "No native fixture rerun or new iOS support claim. BKB-022 remains open."
+  ],
+  "fixtureSdkSync": {
+    "scope": "Only local BKB SDK files and SDK archive integrity were updated in the three existing fixtures; native apps were not rerun for this projection change.",
+    "lockfilesSha256": {
+      "rn-070": "185ee6c691eaa29d6b43db2ff5c797b79c64858b67f32fdbc36d6503b69a824a",
+      "expo-058": "6e4da5e22207aebbb2e062c9a9dccedf507edebe91953b09141b30157c7cb5e8",
+      "rn-062": "e6e3652079aa5a6a61ac2b361fc9d2de2f4a5be10e03aaf3e2d15f3fc2ff5f4e"
+    }
+  }
+}

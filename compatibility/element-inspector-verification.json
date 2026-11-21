@@ -1,0 +1,189 @@
+{
+  "date": "2026-11-20",
+  "ticket": "BKB-037",
+  "protocol": "optional inspector provider on the authenticated root logger connection; no second SDK socket",
+  "checks": {
+    "project": "pnpm check: 185 tests in 46 files, strict types, formatting, lint/import/native rules, build, probe/asset/collector contracts",
+    "focused": "8 inspector tests pass, including unavailable source and invalid selected indices",
+    "sdkArtifact": "ES2015 ESM/CJS, production-off callback isolation, packed installation and TypeScript 3.8.3 declarations pass",
+    "babel": "RN 0.70 and Expo development metadata and production/dependency exclusion pass",
+    "desktop": "Native point input, hierarchy/props, ancestor selection, actual JSX Text metadata, both themes at 1440/960px; inspector zoom/reflow checked in the final Android RN 0.70/0.62 routes"
+  },
+  "native": [
+    {
+      "evidence": ".bkb-local/evidence/preview/android/1795160182915/result.json",
+      "fixture": "expo-058",
+      "platform": "android-emulator",
+      "serial": "emulator-5554",
+      "dimensions": {
+        "width": 1280,
+        "height": 2856
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "inspector": {
+        "label": "Inspect this component",
+        "initialSource": "InspectorTarget.js:7:7",
+        "hierarchy": "withDevTools(App)\nApp\nInspectorTarget\nText\nRCTText",
+        "propsVisible": true,
+        "hierarchySelection": true,
+        "screenshotPointFromNativeAccessibility": true,
+        "editorLaunched": false
+      }
+    },
+    {
+      "evidence": ".bkb-local/evidence/preview/ios/1795160182717/result.json",
+      "fixture": "rn-070",
+      "platform": "ios-simulator",
+      "serial": "29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+      "dimensions": {
+        "width": 1206,
+        "height": 2622
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "inspector": {
+        "label": "Inspect this component",
+        "initialSource": "InspectorTarget.js:10:7",
+        "hierarchy": "App\nInspectorTarget\nText\nRCTText",
+        "propsVisible": true,
+        "hierarchySelection": true,
+        "screenshotPointFromNativeAccessibility": true,
+        "editorLaunched": false
+      }
+    },
+    {
+      "evidence": ".bkb-local/evidence/preview/android/1795160316949/result.json",
+      "fixture": "rn-070",
+      "platform": "android-emulator",
+      "serial": "emulator-5554",
+      "dimensions": {
+        "width": 1280,
+        "height": 2856
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "inspector": {
+        "label": "Inspect this component",
+        "initialSource": "InspectorTarget.js:10:7",
+        "hierarchy": "App\nInspectorTarget\nText\nRCTText",
+        "propsVisible": true,
+        "hierarchySelection": true,
+        "screenshotPointFromNativeAccessibility": true,
+        "editorLaunched": false
+      }
+    },
+    {
+      "evidence": ".bkb-local/evidence/preview/android/1795160357113/result.json",
+      "fixture": "rn-062",
+      "platform": "android-emulator",
+      "serial": "emulator-5554",
+      "dimensions": {
+        "width": 1280,
+        "height": 2856
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "inspector": {
+        "label": "React Native 0.62.3 / JSC",
+        "initialSource": "App.js:39:9",
+        "hierarchy": "App\nText\nTouchableText\nContext.Consumer\nRCTText",
+        "propsVisible": true,
+        "hierarchySelection": true,
+        "screenshotPointFromNativeAccessibility": true,
+        "editorLaunched": false
+      }
+    }
+  ],
+  "packedSdk": {
+    "archive": ".bkb-local/artifacts/bkb-sdk-0.1.0.tgz",
+    "archiveSha256": "422d97e0ff1bc7b684f176a06a5558901159f1f4c30349eec0974a88a404845a",
+    "installed": [
+      {
+        "fixture": "rn-062",
+        "packageIntegrityMatchesArchive": true,
+        "runtimeSha256": {
+          "index.js": "d53552afeb0a7b090d183c6ad11b8cf7a75b81f6a1f1779cd667f339f33e2174",
+          "inspector.js": "2798c93b58784fcf931ff8890837cb4cca957bbfc8336e4bb801c3103b83575f"
+        }
+      },
+      {
+        "fixture": "rn-070",
+        "packageIntegrityMatchesArchive": true,
+        "runtimeSha256": {
+          "index.js": "d53552afeb0a7b090d183c6ad11b8cf7a75b81f6a1f1779cd667f339f33e2174",
+          "inspector.js": "2798c93b58784fcf931ff8890837cb4cca957bbfc8336e4bb801c3103b83575f"
+        }
+      },
+      {
+        "fixture": "expo-058",
+        "packageIntegrityMatchesArchive": true,
+        "runtimeSha256": {
+          "index.js": "d53552afeb0a7b090d183c6ad11b8cf7a75b81f6a1f1779cd667f339f33e2174",
+          "inspector.js": "2798c93b58784fcf931ff8890837cb4cca957bbfc8336e4bb801c3103b83575f"
+        }
+      }
+    ]
+  },
+  "cleanup": {
+    "temporaryUiAutomatorFilesRemaining": [],
+    "ownedMetroPortsReleased": [
+      8087,
+      8089,
+      18088
+    ],
+    "preexistingMetroPreserved": {
+      "port": 8088,
+      "pid": 31681
+    },
+    "androidEmulatorLeftBooted": true,
+    "iosSimulatorReturnedToShutdown": true,
+    "orcaHelpersStopped": true
+  },
+  "limits": [
+    "Only the listed fixture/engine/platform combinations are verified; this does not establish every RN minor.",
+    "The fixture roots and native accessibility targets are portrait/static; arbitrary rotation, multi-window, modals, wrapped/virtualized content and monorepo source coverage remain BKB-038/039 acceptance.",
+    "Physical Android has no phone execution evidence; physical iOS and Expo Go are unsupported.",
+    "Source metadata is read-only data; preview-to-editor commands and gestures remain BKB-038.",
+    "Frames expire after 15 seconds. Live props/selection may differ from captured content even when root geometry is unchanged.",
+    "No profiling, props edits, Fiber export, input forwarding or user-facing diagnostic export is added."
+  ],
+  "sourceSha256": {
+    "packages/protocol/src/inspector-provider.ts": "c13f3f8ef7dd83d0c041fc94f42a30f7503d39a2672c71f23e1fb22dab631f5e",
+    "packages/protocol/src/inspector.ts": "d6887b328cafd219f015536fe23c3a863c79609cb3d0c4931515a0ab45f31bc2",
+    "packages/protocol/src/models.ts": "1bdd0bdf55b289d941e27d4b84c4247266cf3cbd49d0dfcc3df89d8e9d4f8b52",
+    "packages/protocol/src/index.ts": "f4937013b253f441940dfdb1a2a552817cca155d6d856db290072e585374b91a",
+    "packages/sdk/src/inspector-native.ts": "d4d4db295e7edfe882d69751a4e6351becdf03215b9cdc2430dda2685758b148",
+    "packages/sdk/src/inspector-channel.ts": "7408f1d6fbb279196863a2de78d87fb33926361c917f33ea1868368b70e41d7c",
+    "packages/sdk/src/inspector-values.ts": "9a4fe64c7550b9a512053e56c1b7cee5811d04c5bac9494706234e50835cd68d",
+    "packages/sdk/src/inspector-renderer.ts": "3344bafa3494ce9e3d6d5607c553da886600c87edb5bbbcb0a6d3282d1bee072",
+    "packages/sdk/src/inspector-error.ts": "aaab09f12b688da72824a51d2ff34d55098c9b0286f1be6c27c086d29f766bec",
+    "packages/sdk/src/index.ts": "ee50de81a360f8ec913fcd55289a0271550c15ed2da930acf0b56b04e2bdde76",
+    "packages/sdk/src/types.ts": "06dc01cfc7e07f546cc5aeac00bd02cdee10dd63f12977848e4be7623bc8d437",
+    "packages/sdk/inspector/babel.cjs": "d72f44d3fc75d12116b8bdadb532825986ff4c487d6efe2e7f7f96ab64ee517c",
+    "packages/sdk/inspector/package.json": "1bb5dd28c7e9598d9b71f6f461e3a899185677b35d702a790fac93ca1dfb3abf",
+    "packages/agent/src/inspector.ts": "397147371fd8e0fe7d8786388b48b16d217c63bdec0d971315231fa48fadb1a9",
+    "packages/agent/src/store.ts": "cc783ae503e491857f1e1d6beb95c806252afb0184ad52665b0b82b07ec44561",
+    "packages/agent/src/sdk-server.ts": "8946f4d75e5de7c1f8e0ee0551d49a4c8c43c2f9f10e265b4b455c369d6e02cd",
+    "packages/agent/src/index.ts": "1bee85b0f3e2477aee34b92fe5c5428449eb3b906066268e3d914d4d5abd48ab",
+    "apps/desktop/src/main/inspector-service.ts": "413bfb4deb21c8a9ec9f3e5bcb8adce544bf909b885b6eca43e6aca83db3b193",
+    "apps/desktop/src/main/inspector-geometry.ts": "564ff42c63a850ce1e75ae397858d5d92310f4634132afc288d03f64327d6301",
+    "apps/desktop/src/main/preview-ipc.ts": "59ee446dbd747a45d9aeffea2860314397312f58a7928d38a724db30d573daa5",
+    "apps/desktop/src/main/agent-client.ts": "af9185cb4facc0ba23e062a1cd5ac19b7c9fb0b1e22486b7459fc6275e78f20e",
+    "apps/desktop/src/preload/index.ts": "6141f8d2ab51bc6d47093085f55d2074f6ccd97b0b0fd6585cfce41c0341cc9b",
+    "apps/desktop/src/renderer/ElementInspector.tsx": "cc56ffdd8d57383e2cf5318d2d76aca8968d186381adacde699300a10ae9a2bb",
+    "apps/desktop/src/renderer/Preview.tsx": "4f5c87a2163b97a20f71144d8d57068ce83554bccb33fbcdd541517eb51bf593",
+    "apps/desktop/src/renderer/ui/Button.tsx": "16a9c8b0cd4e1cee86d29514856f07ce42a1dd8b3e1dbdbdd96ceee01858a4f3",
+    "apps/desktop/src/renderer/ui/primitives.css": "05517e4b701d1fad1cc26e5deaeea81123d52412000577f697177cd54343304a",
+    "apps/desktop/src/renderer/styles.css": "69a355dcea33649e3a5aa53ace8483577896ae76d324cbd0aad6bb3ff08492d5",
+    "tests/inspector.test.ts": "fbf8b5d741d0bf23fcb362ad6e1a497a6117cac265fc1cc4cc8e59ac1e808a01",
+    "tests/inspector-session.test.ts": "6504d241898fea00685d48eef449eef49182e03c751ac724a51c2c1b01244b7f",
+    "scripts/element-inspector-checks.mjs": "9c7d75dd487479d3abb4382de4f6002bffa3dd60060de0bed460bd4354c402e9",
+    "scripts/inspector-fixture.mjs": "09e57f59c32d416b11b5711615a020c515aa93f0e9832408c34ac5fa6fffb53a",
+    "scripts/element-inspector-desktop-smoke.mjs": "8e4e8c178eb1874d225e50e67c6bb1e34069fc835d6efc71ac9ba805a0c99d6f",
+    "scripts/preview-desktop-smoke.mjs": "a4afdbc83b1edafae08c8a7fc80de6b3f9690add6ef84043d90cb1669a0f3fa8",
+    "scripts/sdk-artifact.mjs": "961579d921c2d13e8c46d8afeda43bb4cf037796a17b56cc214294a796b25054",
+    "scripts/probes/source-metadata.cjs": "0eb4e5fc37a0f1e8ba08c976ae53c1a4cad4e6399d1c47c5c601d847dedc6219",
+    "scripts/probes/android.mjs": "637177378a88b7cdf8e9e2888d91cf26216b35481ee0725c63b422dda04e6c10"
+  }
+}

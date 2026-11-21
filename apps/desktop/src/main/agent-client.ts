@@ -1,0 +1,134 @@
+import type { InspectorAction, InspectorGeometry, InspectorSelection } from '@bkb/protocol';
+import { utilityProcess } from 'electron';
+import type { UtilityProcess } from 'electron';
+import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
+import { agentReplySchema, snapshotSchema } from '@bkb/protocol';
+import type { AgentCommand, AgentSnapshot } from '@bkb/protocol';
+import type { ExplorerAction, ExplorerResult } from '@bkb/protocol/asset-explorer';
+import type { StorageAction, StorageResult } from '@bkb/protocol/storage-workbench';
+
+type AgentResponse = {
+  snapshot: AgentSnapshot;
+  assetExplorer?: ExplorerResult;
+  storage?: StorageResult;
+  inspector?: InspectorGeometry | InspectorSelection;
+};
+
+type PendingRequest = {
+  resolve: (response: AgentResponse) => void;
+  reject: (error: Error) => void;
+  timer: ReturnType<typeof setTimeout>;
+};
+
+export class AgentClient {
+  private readonly process: UtilityProcess;
+  private stopped = false;
+  private readonly pending = new Map<string, PendingRequest>();
+  readonly ready: Promise<void>;
+
+  constructor(directory: string) {
+    this.process = utilityProcess.fork(join(__dirname, 'agent.cjs'), [directory], {
+      serviceName: 'BKB Agent',
+      stdio: 'pipe',
+    });
+    this.ready = new Promise((resolve, reject) => {
+      const deadline = setTimeout(() => reject(new Error('Agent startup timed out.')), 10000);
+      this.process.on('message', (message: unknown) => {
+        if (
+          typeof message === 'object' &&
+          message !== null &&
+          'type' in message &&
+          message.type === 'ready'
+        ) {
+          clearTimeout(deadline);
+          resolve();
+        } else this.receive(message);
+      });
+      this.process.once('exit', () => {
+        this.stopped = true;
+        clearTimeout(deadline);
+        reject(new Error('Agent stopped.'));
+        for (const request of this.pending.values()) {
+          clearTimeout(request.timer);
+          request.reject(new Error('Agent stopped.'));
+        }
+        this.pending.clear();
+      });
+    });
+  }
+
+  async request(command: AgentCommand): Promise<AgentSnapshot> {
+    return (await this.exchange(command)).snapshot;
+  }
+
+  async requestAssetExplorer(action: ExplorerAction): Promise<ExplorerResult> {
+    const response = await this.exchange({ type: 'asset-explorer', action });
+    if (!response.assetExplorer) throw new Error('Agent returned no asset inventory result.');
+    return response.assetExplorer;
+  }
+  async requestStorage(action: StorageAction): Promise<StorageResult> {
+    const response = await this.exchange({ type: 'storage', action });
+    if (!response.storage) throw new Error('Agent returned no storage result.');
+    return response.storage;
+  }
+
+  async inspect(action: InspectorAction): Promise<InspectorGeometry | InspectorSelection> {
+    const response = await this.exchange({ type: 'inspector', action });
+    if (!response.inspector) throw new Error('Agent returned no inspector result.');
+    return response.inspector;
+  }
+
+  private async exchange(command: AgentCommand): Promise<AgentResponse> {
+    if (this.stopped) throw new Error('Agent stopped. Restart BKB to reconnect.');
+    await this.ready;
+    if (this.stopped) throw new Error('Agent stopped. Restart BKB to reconnect.');
+    if (this.pending.size >= 64) throw new Error('Too many agent requests are pending.');
+    const id = randomUUID();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error('Agent request timed out.'));
+      }, 20000);
+      this.pending.set(id, { resolve, reject, timer });
+      try {
+        this.process.postMessage({ id, command });
+      } catch {
+        this.pending.delete(id);
+        clearTimeout(timer);
+        reject(new Error('Could not send the agent request.'));
+      }
+    });
+  }
+
+  async close(): Promise<void> {
+    if (this.stopped) return;
+    try {
+      await this.request({ type: 'shutdown' });
+    } catch {
+      if (!this.stopped) this.process.kill();
+    }
+  }
+
+  private receive(message: unknown): void {
+    const reply = agentReplySchema.safeParse(message);
+    if (!reply.success) return;
+    const request = this.pending.get(reply.data.id);
+    if (!request) return;
+    clearTimeout(request.timer);
+    this.pending.delete(reply.data.id);
+    if (!reply.data.ok) {
+      request.reject(new Error(reply.data.error));
+      return;
+    }
+    const snapshot = snapshotSchema.safeParse(reply.data.snapshot);
+    if (snapshot.success)
+      request.resolve({
+        snapshot: snapshot.data,
+        ...(reply.data.assetExplorer ? { assetExplorer: reply.data.assetExplorer } : {}),
+        ...(reply.data.storage ? { storage: reply.data.storage } : {}),
+        ...(reply.data.inspector ? { inspector: reply.data.inspector } : {}),
+      });
+    else request.reject(new Error('Agent returned an invalid snapshot.'));
+  }
+}

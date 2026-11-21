@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-21",
+  "ticket": "BKB-017",
+  "status": "passed within recorded physical Android native binding/log scope",
+  "evidence": ".bkb-local/evidence/native-phone/1795246439975/result.json",
+  "device": {
+    "model": "CPH2239",
+    "manufacturer": "OPPO",
+    "android": "11",
+    "api": 30,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "armeabi"
+    ]
+  },
+  "deviceIdentity": "Explicit physical ADB serial retained in local evidence; omitted from this public summary.",
+  "fixture": "rn-070",
+  "reactNative": "0.70.15",
+  "react": "18.1.0",
+  "engine": "hermes",
+  "appId": "com.bkbhermes",
+  "checksums": {
+    "apk": "3824a0ddb5a9c7e963312349aeb3c1c01e66e4fe6f53a21c2741216e52411b37",
+    "sdk": "97d487fe60a1f8971322232b2ebdb58d4dd417545aa7ba10b7461f15d00374c5",
+    "agent": "7018b5f68ff14f152bcb6fe14e7640bb11bb12a19c3545041b71cbb585aff063"
+  },
+  "checks": {
+    "sdkNonceAndPidUidBinding": true,
+    "nativeLogcatMarker": true,
+    "markerOrigin": "ReactNativeJS native JS relay, not a Java/Kotlin-origin marker",
+    "challengeMarkersExcluded": true,
+    "jsReloadRevoked": true,
+    "nativeRestartRevoked": true,
+    "staleRuntimeRejected": true,
+    "originsImmutable": true,
+    "deviceLossMethod": "Device-scoped ADB host USB detach/attach; no shared ADB-server restart or device setting change.",
+    "usbLossRevoked": true,
+    "usbRecoveryRebound": true,
+    "stop": true,
+    "unbind": true,
+    "configurationRestored": true,
+    "reverseMappingsRestored": true,
+    "installationRestored": true,
+    "temporaryFixtureRemoved": true
+  },
+  "documentation": "docs/PHYSICAL-ANDROID-NATIVE.md",
+  "command": "BKB_ANDROID_SERIAL=<phone-serial> pnpm test:native-phone",
+  "limits": [
+    "Exactly one physical OPPO/Android 11/RN 0.70.15 combination is verified; no every-phone, OS or RN-minor claim.",
+    "Native binding and PID-scoped Logcat only. Physical Preview, element inspection, LAN pairing, simultaneous multi-phone capture and long-session/load tests remain unverified.",
+    "USB loss is host detach/attach, not a physical cable pull or all power/USB failure modes.",
+    "Physical iOS remains unsupported. No profiling or native memory sampling.",
+    "S11/BKB-053 is not started and remains on owner hold."
+  ],
+  "setupAttempts": "Earlier setup failures are not compatibility evidence.",
+  "validation": "Passing actual phone integration plus focused ESLint/Prettier checks. No full release or S11 verification is claimed."
+}

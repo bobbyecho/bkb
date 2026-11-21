@@ -1,0 +1,6 @@
+{
+  "main": "../../dist/renders-react.cjs",
+  "module": "../../dist/renders-react.js",
+  "react-native": "../../dist/renders-react.js",
+  "types": "../../dist/sdk/src/renders/react.d.ts"
+}

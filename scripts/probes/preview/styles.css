@@ -1,0 +1,75 @@
+@font-face {
+  font-family: Geist;
+  src: url('../../../assets/fonts/Geist-Variable.woff2');
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #171717;
+  background: #fafafa;
+  font:
+    16px Geist,
+    sans-serif;
+}
+main {
+  padding: 24px;
+}
+h1 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+p {
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+#binding {
+  color: #525252;
+  font-size: 14px;
+}
+.workspace {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+#preview {
+  max-width: 55%;
+  max-height: calc(100vh - 210px);
+  width: auto;
+  height: auto;
+  cursor: crosshair;
+  border: 1px solid #737373;
+}
+aside {
+  flex: 1;
+  min-width: 0;
+}
+button {
+  border: 1px solid #737373;
+  border-radius: 6px;
+  padding: 10px 14px;
+  background: white;
+  color: #171717;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  color: #525252;
+}
+:focus-visible {
+  outline: 2px solid #0070f3;
+  outline-offset: 3px;
+}
+pre {
+  font:
+    14px/1.6 Geist,
+    sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

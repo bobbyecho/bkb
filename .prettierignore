@@ -1,0 +1,9 @@
+.codex/
+pnpm-lock.yaml
+compatibility/*.json
+assets/fonts/OFL.txt
+assets/fonts/LICENSE.txt
+node_modules/
+dist/
+test-results/
+fixtures/

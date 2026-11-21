@@ -1,0 +1,209 @@
+{
+  "date": "2026-11-20",
+  "ticket": "BKB-039",
+  "status": "Complete within recorded renderer/native coverage.",
+  "checks": {
+    "project": "pnpm check: 200 tests in 50 files, formatting, typed lint, imports/native rules, strict types, build and probe/asset/collector contracts pass.",
+    "focused": "10 root/session/source-navigation tests pass: stable/different opaque root identity, null roots, replaced roots, asynchronous root lookup errors and existing source ownership guards.",
+    "metadata": "RN 0.70 and Expo Babel presets pass development/production/dependency behavior; explicit shared directories annotate app-relative parent paths, while unlisted paths, dependencies and invalid configuration are excluded/rejected.",
+    "sdk": "ES2015 output, production-off root/native callbacks and TypeScript 3.8.3 declarations pass.",
+    "editor": "Actual recorder CLI arguments validate JSX file/line/column; app-local sources use the project editor and shared/modal sources use the global editor after override removal."
+  },
+  "native": [
+    {
+      "fixture": "expo-058",
+      "platform": "android-emulator",
+      "evidence": ".bkb-local/evidence/preview/android/1795183073766/result.json",
+      "scenarioVariant": "combined nested/wrapped",
+      "serial": "emulator-5554",
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "dimensions": {
+        "width": 1280,
+        "height": 2856
+      },
+      "checks": {
+        "nestedAndWrapped": true,
+        "ancestorHostPropsAndSource": true,
+        "virtualizedRowAfterScroll": 30,
+        "sharedMonorepoSource": true,
+        "projectAndGlobalEditors": true,
+        "modalActiveRoot": true,
+        "retiredRootRejected": true,
+        "unavailableRootRecovered": true,
+        "disconnectedRuntimeRejected": true,
+        "calls": [
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/InspectorAcceptance.js",
+            "line": "19",
+            "column": "5"
+          },
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/InspectorAcceptance.js",
+            "line": "27",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/packages/.bkb-inspector-1795183073776/SharedLeaf.js",
+            "line": "2",
+            "column": "10"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/InspectorAcceptance.js",
+            "line": "36",
+            "column": "7"
+          }
+        ]
+      },
+      "sourceSnapshots": {
+        "acceptance-source.js": "5e178f0adcb656e4aaee2b93f3d61081f9c17547e133fab53bb31e45f225d1e6",
+        "shared-source.js": "9b4ece3e8ba917b47946cd82859907487f6c03b1dea64fc56a4beaeda8233ca1"
+      }
+    },
+    {
+      "fixture": "rn-070",
+      "platform": "ios-simulator",
+      "evidence": ".bkb-local/evidence/preview/ios/1795183316667/result.json",
+      "scenarioVariant": "combined nested/wrapped",
+      "serial": "29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "dimensions": {
+        "width": 1206,
+        "height": 2622
+      },
+      "checks": {
+        "nestedAndWrapped": true,
+        "ancestorHostPropsAndSource": true,
+        "virtualizedRowAfterScroll": 30,
+        "sharedMonorepoSource": true,
+        "projectAndGlobalEditors": true,
+        "modalActiveRoot": true,
+        "retiredRootRejected": true,
+        "unavailableRootRecovered": true,
+        "disconnectedRuntimeRejected": true,
+        "calls": [
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorAcceptance.js",
+            "line": "19",
+            "column": "5"
+          },
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorAcceptance.js",
+            "line": "27",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/packages/.bkb-inspector-1795183316692/SharedLeaf.js",
+            "line": "2",
+            "column": "10"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorAcceptance.js",
+            "line": "36",
+            "column": "7"
+          }
+        ]
+      },
+      "sourceSnapshots": {
+        "acceptance-source.js": "35c71599fd8d441fa7e940935d1dbdfa7f6ff143c8dfb6c6a3058fbcdc0bf36f",
+        "shared-source.js": "9b4ece3e8ba917b47946cd82859907487f6c03b1dea64fc56a4beaeda8233ca1"
+      }
+    },
+    {
+      "fixture": "rn-062",
+      "platform": "android-emulator",
+      "evidence": ".bkb-local/evidence/preview/android/1795183769617/result.json",
+      "scenarioVariant": "separate nested and wrapped checks",
+      "serial": "emulator-5554",
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "dimensions": {
+        "width": 1280,
+        "height": 2856
+      },
+      "checks": {
+        "nestedAndWrapped": true,
+        "wrappedAncestorReported": false,
+        "ancestorHostPropsAndSource": true,
+        "virtualizedRowAfterScroll": 30,
+        "sharedMonorepoSource": true,
+        "projectAndGlobalEditors": true,
+        "modalActiveRoot": true,
+        "retiredRootRejected": true,
+        "unavailableRootRecovered": true,
+        "disconnectedRuntimeRejected": true,
+        "calls": [
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/InspectorAcceptance.js",
+            "line": "19",
+            "column": "5"
+          },
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/InspectorAcceptance.js",
+            "line": "10",
+            "column": "9"
+          },
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/InspectorAcceptance.js",
+            "line": "28",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/packages/.bkb-inspector-1795183769625/SharedLeaf.js",
+            "line": "2",
+            "column": "10"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/InspectorAcceptance.js",
+            "line": "37",
+            "column": "7"
+          }
+        ]
+      },
+      "sourceSnapshots": {
+        "acceptance-source.js": "f9837d6e9224cc976d152d0764c84672c619da4bbab799d59ac38e5822ac29d4",
+        "shared-source.js": "9b4ece3e8ba917b47946cd82859907487f6c03b1dea64fc56a4beaeda8233ca1"
+      }
+    }
+  ],
+  "limits": [
+    "Built-in renderer APIs return native view props and may return a native descendant source for composite selections; full composite component props/definitions are not claimed.",
+    "RN 0.62 owner hierarchy can stop at memo/forwardRef. Plain nested ancestor and wrapped leaf source navigation both pass; missing owners are not inferred.",
+    "Modal coverage is full-screen with an explicitly registered active native root. Automatic portal discovery, sheets and multiple native windows are unverified.",
+    "List checks recapture after scrolling. Unchanged geometry/root identity does not detect every visual content change or provide a frozen component tree.",
+    "Monorepo checks cover direct shared JSX outside the app under a declared workspace ancestor, with app-directed React resolution. Every package-manager, alias and symlink layout is not claimed.",
+    "Source gestures/zoom/orientation retain BKB-038 evidence; this acceptance suite focuses on layout and lifecycle cases.",
+    "No installed editor GUI, physical device, Expo Go, Expo iOS binary, every RN minor or all private renderer revisions are implied."
+  ],
+  "sha256": {
+    "packages/sdk/src/inspector-native.ts": "1107da7196b9eea3b91ff9262a60393dbab96a2517e49ac9e9f82eb63b43d1e9",
+    "packages/sdk/inspector/babel.cjs": "daf85b18402ca94546b99eb3da6287c49c01bb515d63370f99f3cfb5cfdb4a93",
+    "packages/protocol/src/inspector.ts": "4b00a5f282b70ffc65b72aa470ab2405776f6c9b160c31d91dbf1b158ffba0c5",
+    "packages/protocol/src/inspector-provider.ts": "babc25f0c5bb96d32b9a3b7df4416df52aa3878f4f4cf9eb1ed80187f3e131f7",
+    "apps/desktop/src/renderer/ElementInspector.tsx": "6de7f28d9a6182a9527a3bdec850d0af4964100a5af5363eb3028b5c08d18fc5",
+    "scripts/inspector-acceptance-fixture.mjs": "a6c831d72e68c9f58ddf9b66a82d5f4277272eab427115b11b21b11d92ee7eb8",
+    "scripts/inspector-acceptance-checks.mjs": "a52aaeaf16cad5813147748910009d3c45797002f33d923432a96686b9aa0356",
+    "scripts/probes/inspector-acceptance.js": "f8e5f5ef72b2266041ee75574f08b0c2802344713f06498d86ceb7a1e7a840c4",
+    "scripts/probes/inspector-shared.js": "9b4ece3e8ba917b47946cd82859907487f6c03b1dea64fc56a4beaeda8233ca1",
+    "scripts/preview-desktop-smoke.mjs": "c78126497947bf7f4386972b988d14808f4bc6ce4557af0689f841f4f04c36a2",
+    "scripts/inspector-fixture.mjs": "cd5c2db3d3e7774e7bd43d262c83e1f2ecb525a159374d3af97db8996f298ee3",
+    "scripts/inspector-editor-checks.mjs": "752ace78e8ca0f13ca146cfe0707f2d0869999d77b976768596d81a8c2a3b3de",
+    "scripts/inspector-babel.mjs": "0192a2e45172f918a308242e32d7fe1796743593fdef3a869c5e493de07b1e20",
+    "tests/inspector-roots.test.ts": "535af62923cd0ebb7ac0a24949785b12942bf19df30c59ec7250dd71ab20463c",
+    "tests/inspector-session.test.ts": "33758ca4180fc5e4032be7df530401715d7956a9c824ccaf34009a86b8fd1be1"
+  }
+}

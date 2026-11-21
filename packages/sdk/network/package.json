@@ -1,0 +1,6 @@
+{
+  "main": "../dist/network.cjs",
+  "module": "../dist/network.js",
+  "react-native": "../dist/network.js",
+  "types": "../dist/sdk/src/network/index.d.ts"
+}

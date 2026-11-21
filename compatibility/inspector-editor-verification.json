@@ -1,0 +1,294 @@
+{
+  "date": "2026-11-20",
+  "ticket": "BKB-038",
+  "status": "BKB-038 complete within recorded native coverage: Android landscape and both iOS Simulator landscape directions, configured source gestures/actions and desktop zoom.",
+  "checks": {
+    "project": "pnpm check: 197 tests in 49 files, formatting, typed lint, import/native checks, strict types, build and existing probe/asset/collector contracts pass. Added Expo contract script also passes focused lint.",
+    "console": "pnpm test:source-console-desktop passes after sharing input matching.",
+    "authorization": "Four focused source-navigation tests cover latest editor preferences, changed source/selection, retired handles, file URLs/spaces, symlink replacement and monorepo/sibling workspace boundaries.",
+    "desktop": "Default middle-click, visible action, keyboard at 200% zoom, Alt-click remapping, ignored unmatched gesture and project/global editor priority execute a real recorder CLI.",
+    "rotation": "RN 0.70 Android: stale portrait source rejected, fresh landscape source opened, portrait restoration and remaining preview/inspector lifecycle pass. Rotation-only mode avoids repeating the full shortcut matrix.",
+    "simulatorLimitation": "Superseded by the final optional-pod run: both landscape directions normalize pixels and open source. Without the pod, legacy portrait behavior remains and unsupported landscape requests installation.",
+    "sdkArtifact": "ES2015 ESM/CJS, production-off callbacks and TypeScript 3.8.3 declarations pass; final packed SDK installed offline in all three approved fixtures.",
+    "nativePod": "RN 0.70 iOS development app built and installed with BKBInspector; Clang syntax/method ranges enforce 80 lines and DEBUG=0 excludes the module.",
+    "expoPlugin": "Real Expo 58 Podfile mod passes setup preservation, idempotence, quoted path Ruby parsing, no Android modification and missing-target rejection. This is not an Expo iOS native binary run."
+  },
+  "native": [
+    {
+      "evidence": ".bkb-local/evidence/preview/android/1795174028789/result.json",
+      "fixture": "expo-058",
+      "platform": "android-emulator",
+      "serial": "emulator-5554",
+      "dimensions": {
+        "width": 1280,
+        "height": 2856
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "editor": {
+        "commandRecorderExecuted": true,
+        "installedEditorGuiOpened": false,
+        "defaultMiddleClick": true,
+        "keyboardAlternative": true,
+        "remappedAltClick": true,
+        "projectAndGlobalEditors": true,
+        "calls": [
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/InspectorTarget.js",
+            "line": "7",
+            "column": "7"
+          },
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/InspectorTarget.js",
+            "line": "7",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/InspectorTarget.js",
+            "line": "7",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/InspectorTarget.js",
+            "line": "7",
+            "column": "7"
+          }
+        ]
+      }
+    },
+    {
+      "evidence": ".bkb-local/evidence/preview/ios/1795174550935/result.json",
+      "fixture": "rn-070",
+      "platform": "ios-simulator",
+      "serial": "29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+      "dimensions": {
+        "width": 1206,
+        "height": 2622
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "editor": {
+        "commandRecorderExecuted": true,
+        "installedEditorGuiOpened": false,
+        "defaultMiddleClick": true,
+        "keyboardAlternative": true,
+        "remappedAltClick": true,
+        "projectAndGlobalEditors": true,
+        "calls": [
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          },
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          }
+        ],
+        "rotation": {
+          "verified": false,
+          "reason": "Simulator rotation request did not produce a landscape PNG; portrait navigation verified."
+        }
+      }
+    },
+    {
+      "evidence": ".bkb-local/evidence/preview/android/1795175204776/result.json",
+      "fixture": "rn-070",
+      "platform": "android-emulator",
+      "serial": "emulator-5554",
+      "dimensions": {
+        "width": 1280,
+        "height": 2856
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "editor": {
+        "commandRecorderExecuted": true,
+        "installedEditorGuiOpened": false,
+        "calls": [
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          }
+        ],
+        "rotation": {
+          "stalePortraitFrameRejected": true,
+          "landscapeSourceOpened": true,
+          "settingsRestored": true
+        }
+      }
+    },
+    {
+      "evidence": ".bkb-local/evidence/preview/ios/1795175686847/result.json",
+      "fixture": "rn-070",
+      "platform": "ios-simulator",
+      "serial": "29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+      "dimensions": {
+        "width": 1206,
+        "height": 2622
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "editor": {
+        "commandRecorderExecuted": false,
+        "installedEditorGuiOpened": false,
+        "calls": [],
+        "rotation": {
+          "stalePortraitFrameRejected": true,
+          "landscapeInspectionAvailable": false,
+          "limitationVisible": true,
+          "orientationRestored": true
+        }
+      },
+      "scope": "Unsupported landscape rejection and portrait recovery only; no editor command executed in this run."
+    },
+    {
+      "evidence": ".bkb-local/evidence/preview/ios/1795178895632/result.json",
+      "fixture": "rn-070",
+      "platform": "ios-simulator",
+      "serial": "29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+      "dimensions": {
+        "width": 1206,
+        "height": 2622
+      },
+      "sdkChallengeVerified": true,
+      "configurationRestored": true,
+      "editor": {
+        "commandRecorderExecuted": true,
+        "installedEditorGuiOpened": false,
+        "defaultMiddleClick": true,
+        "keyboardAlternative": true,
+        "remappedAltClick": true,
+        "projectAndGlobalEditors": true,
+        "calls": [
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          },
+          {
+            "owner": "project",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          },
+          {
+            "owner": "global",
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/InspectorTarget.js",
+            "line": "10",
+            "column": "7"
+          }
+        ],
+        "rotation": {
+          "stalePortraitFrameRejected": true,
+          "oppositeLandscapeFrameRejected": true,
+          "landscapeSourceOpened": true,
+          "directions": [
+            "landscape_left",
+            "landscape_right"
+          ],
+          "orientationRestored": true
+        }
+      },
+      "scope": "Final packed SDK: all editor gestures, keyboard at 200% zoom, remapping, project/global editors, both landscape directions and portrait recovery."
+    }
+  ],
+  "limits": [
+    "Recorder CLI execution verifies arguments; installed VS Code/Cursor/Windsurf GUI launches are not claimed.",
+    "Automatic Simulator inspect orientation requires the optional BKBInspector pod and a native rebuild. Periodic Preview still shows raw framebuffer captures. Native execution is verified for RN 0.70/iOS 18.5 Simulator; Expo iOS binary and other iOS architectures remain unverified.",
+    "Expo fixture is configured portrait-only; no landscape claim.",
+    "Earlier Android rotation failures were test ordering races: native selection must finish before rotation, and restoration must finish before recapture. The final isolated Android orientation run passes.",
+    "RN 0.62 native selection was verified in BKB-037; this change does not add a new legacy native editor run or verify every RN minor.",
+    "Native physical-device execution, modals, virtualized lists and broader layout/private-renderer coverage remain unverified.",
+    "Unchanged screen geometry and metadata cannot identify every content change. Capture again after scrolling or navigation.",
+    "The debug-only local pod is not a public Specs publication. Compiler/SDK production checks do not establish a release-binary size or every RN minor."
+  ],
+  "sha256": {
+    "apps/desktop/src/main/inspector-navigation.ts": "4823fefe9aa29995d3384919648055ee56c351f9db2417bcbd26af4f3da5aeb3",
+    "apps/desktop/src/main/inspector-service.ts": "b2de0ebce85da710b23b04add6d4eee317ab44b7cff9381ed813ce6af525c29c",
+    "apps/desktop/src/main/preview-ipc.ts": "1c0dc1bc2d5008748117fc2597a0c4924fd1853817f490bdea95d28d7c41ba4e",
+    "apps/desktop/src/renderer/ElementInspector.tsx": "e14c53bae6a9982881dc5b4d8b834aa8721f338c909828a84934be441c71f91b",
+    "apps/desktop/src/renderer/InspectionImage.tsx": "858039e88772163fb9a3f452cc142d16dd43458ddf208f486b282fd4845161d9",
+    "apps/desktop/src/renderer/use-inspector.ts": "e4f5ca1f5efad96c81f969d5c978f359b069701c301c16a2f6ff1b5cbb5b4b80",
+    "apps/desktop/src/renderer/source-input.ts": "e6ebcfab52cee4e8d100956115e3663ab2c48e7f20e63e67a8dcd64822014031",
+    "apps/desktop/src/renderer/LogSource.tsx": "75d6c82ffd2ed89c36c61dcb98184eb1493571c21e1b6edca5683f2409adf52c",
+    "apps/desktop/src/renderer/styles.css": "e4450e609ed9d3bad19a0d0e25aa38acc90dea9f72f808be8efadfbdd8954222",
+    "packages/protocol/src/inspector.ts": "aba45cd220212ce0df1e664a094349c3c5f418225c6eecb877229e28fe7fd987",
+    "tests/inspector-navigation.test.ts": "cdefdd1641d9ef8ba90496c9eb384fa24fd22ce7143bbc66156521d27274e6e1",
+    "scripts/inspector-editor-checks.mjs": "cb272f82e4d17ca9ad96ec46a1095468a53a37e3d840d487dc38575acac00122",
+    "scripts/element-inspector-checks.mjs": "135a49430c8825f041a0eb06917e30ab1dcdee87d1b0457a91fbec83f1c02691",
+    "apps/desktop/src/main/inspector-geometry.ts": "be458d013db515462f7ed3cc63328a105b80493cdf520071edc9e614232f5fe3",
+    "tests/inspector.test.ts": "48ca983d46703e7faf60ec7979b0127e6ae37533ff6123b5f504565fe5eca7c5",
+    "apps/desktop/src/main/inspector-image.ts": "e38a464e9caa19fb0e52f63c4a1e7650cae5503ea3b365b9096ad5d4b3392148",
+    "packages/sdk/src/inspector-native.ts": "99365af6973fe87d6249e474b5be4b575e8acc4d4c50332b6ddb694209392311",
+    "packages/sdk/src/inspector-orientation.ts": "d429821d5d6e68e8b83bb5d9841d22e46ea62d7e9c8a8770a3fa581b9790c2fa",
+    "packages/sdk/inspector/ios/BKBInspector.m": "334126f48c3c9d1bebf9b7e8e26759144d41a5e4fb3d99814c759ed9df440344",
+    "packages/sdk/inspector/BKBInspector.podspec": "0d0a9ec87eda14e563017c88b103f5d83fce89c6eb82a775e605a52e986be9de",
+    "packages/sdk/inspector/expo.cjs": "30c4292d2e65f2e69f6508b9c2a390ca80e145fe7b86db8a31eef0ff72978d92",
+    "packages/protocol/src/inspector-provider.ts": "c4355ae45e19d3185e6d9a9406082c44696d56b23b4e2a882a37c6098dfad5ea",
+    "tests/inspector-image.test.ts": "3edcfdb5591aa39b2c9013c25d4555e3f7060161b4474e93826395d394afceb8",
+    "tests/inspector-orientation.test.ts": "3e70376636ec15044cf885f6e0a1e8f9afdad7aac077b05f345bb3c934bef492",
+    "scripts/check-inspector-native.mjs": "fd8c5b8ab6fbdf987745643244ab0c8bc159dbee0faf7ac5b6c7ce2764c54146",
+    "scripts/inspector-expo-contracts.mjs": "d4ff1162b4c966f2b887523fd8f1287a72dbc7b3686a6ace664cbe17eeb86f70",
+    "fixtures/rn-070/ios/Podfile": "e7bcbef5f0c0d330888e22f93bfb71eb7aa67fae9b59bf52b9d4220d74038d7f",
+    "fixtures/rn-070/ios/Podfile.lock": "8b13f8133801c731a1d38c6861e3f8e232638e5746fa701a65b2767a2ef9b3c5"
+  },
+  "partialNativeAttempt": {
+    "evidence": ".bkb-local/evidence/preview/android/1795174597447/result.json",
+    "fixture": "rn-070",
+    "passed": false,
+    "editorRecorderCalls": 4,
+    "failure": "No landscape PNG observed after rotation request. Full native acceptance is not claimed.",
+    "configurationRestored": true,
+    "supersededBy": ".bkb-local/evidence/preview/android/1795175204776/result.json"
+  },
+  "latestNativeEvidence": {
+    "android": ".bkb-local/evidence/preview/android/1795175204776/result.json",
+    "ios": ".bkb-local/evidence/preview/ios/1795178895632/result.json"
+  },
+  "sdkArtifact": {
+    "path": ".bkb-local/artifacts/bkb-sdk-0.1.0.tgz",
+    "sha256": "7bc439854767b943dd226f4e51ff0bb8939cbedef5f5c883aff7bfaa96a4b0bb",
+    "nativeBuildLog": ".bkb-local/ios/rn-070/build.log"
+  }
+}

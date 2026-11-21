@@ -1,0 +1,19 @@
+{
+  "name": "@bkb/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./wire": "./src/wire.ts",
+    "./diagnostics": "./src/diagnostics/index.ts",
+    "./storage-provider": "./src/storage-provider.ts",
+    "./storage-workbench": "./src/storage-workbench.ts",
+    "./assets-workbench": "./src/assets-workbench.ts",
+    "./images-workbench": "./src/images-workbench.ts",
+    "./asset-explorer": "./src/asset-explorer.ts"
+  }
+}

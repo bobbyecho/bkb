@@ -1,0 +1,34 @@
+{
+  "source": "Google Fonts official CSS and versioned WOFF2 URLs",
+  "licenseRevision": "7af0d90b4d532ffa4b041937b560c6df4e7b1e95",
+  "files": {
+    "SofiaSans-Latin.woff2": {
+      "url": "https://fonts.gstatic.com/s/sofiasans/v20/Yq6R-LCVXSLy9uPBwlATrOF6kg.woff2",
+      "sha256": "2176b732b7e4e2bf32a38335a1ee0a127efef2478266d3ec2ed806edaf9671a8",
+      "bytes": 40372
+    },
+    "SofiaSans-LatinExt.woff2": {
+      "url": "https://fonts.gstatic.com/s/sofiasans/v20/Yq6R-LCVXSLy9uPBwlATrO96kigt.woff2",
+      "sha256": "7ede884f429171144daa296cbff1cd92044358bf758c31d183d89f56d9c76c61",
+      "bytes": 18468
+    },
+    "BowlbyOneSC-Latin.woff2": {
+      "url": "https://fonts.gstatic.com/s/bowlbyonesc/v27/DtVlJxerQqQm37tzN3wMug9P_g_2og.woff2",
+      "sha256": "c6860ffe6f98701c1b0cddad6f6cf7d57ec1b1226647c9f7ba45a3bf5ce1261a",
+      "bytes": 23708
+    },
+    "BowlbyOneSC-LatinExt.woff2": {
+      "url": "https://fonts.gstatic.com/s/bowlbyonesc/v27/DtVlJxerQqQm37tzN3wMug9P_gH2ojhN.woff2",
+      "sha256": "2064771ded2f06feb27ffa97ec63fd51d2dcb8f611e474e7bff1b92e90780c96",
+      "bytes": 10396
+    },
+    "SofiaSans-OFL.txt": {
+      "url": "https://raw.githubusercontent.com/google/fonts/7af0d90b4d532ffa4b041937b560c6df4e7b1e95/ofl/sofiasans/OFL.txt",
+      "sha256": "3e824d5099202de2c98cbd8e5ecba54da7d220c1ad851330726e65f3e60842d1"
+    },
+    "BowlbyOneSC-OFL.txt": {
+      "url": "https://raw.githubusercontent.com/google/fonts/7af0d90b4d532ffa4b041937b560c6df4e7b1e95/ofl/bowlbyonesc/OFL.txt",
+      "sha256": "f3ee3eb20a9d565bee2bbc0d616de382a113327d7506565b2f3d3bee5f489375"
+    }
+  }
+}

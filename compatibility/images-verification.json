@@ -1,0 +1,281 @@
+{
+  "scope": "S8 public component callback instrumentation in the three approved Android development builds. Other RN minors, iOS, physical devices, other Expo Image generations and third-party image libraries remain unverified; Expo Go is unsupported.",
+  "fixtures": [
+    {
+      "fixture": "rn-070",
+      "status": "verified-with-documented-limits",
+      "capturedAt": "2026-11-18T16:27:26.436Z",
+      "reactNative": "0.70.15",
+      "expo": null,
+      "metadata": {
+        "workflow": "community-cli",
+        "node": "v16.20.2",
+        "reactNative": "0.70.15",
+        "react": "18.1.0",
+        "sdk": "0.1.0",
+        "reactDevToolsBackend": "4.27.7",
+        "appSourceSha256": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+        "lockfileSha256": "7f85eb9fb44997ed74f316f9615915f7d36d06fdb1e5ae5aab314827e5e9d96c",
+        "installedSdkSha256": "8902921ff649c99f9afe96c8908973efb8a1789a01b192b5c6736d269f97100e",
+        "imageSdk": {
+          "images.js": "0fb5870a1a6ef0fc35430e97a05ec519c0236062f14339c337fb71866a9423f3",
+          "images-react.js": "38bdc2b495f83a17f580c18916de75ff5c4fc952068694a8bf01441a0cc951bc"
+        },
+        "imageScenario": "902376c5055946396b1b38c54ced4039b98b096dbcecf3bc43229f891027a95c",
+        "agent": "498334e1ef7251287e8961b0dde2305fce0c08f4cd81e5a8f59efb1bedafc1c6"
+      },
+      "device": {
+        "appId": "com.bkbhermes",
+        "pid": 18030,
+        "uid": 10263,
+        "startedTicks": "8155631",
+        "sdk": "36",
+        "abi": "arm64-v8a",
+        "fixtureConsoleObserved": false,
+        "preview": "android-preview.png"
+      },
+      "apk": {
+        "sha256": "ea09c75231a32a2324d943345156297ca2604277fea710b5a0e139f4fb7b53cf",
+        "reused": true
+      },
+      "providers": [
+        {
+          "provider": {
+            "providerId": "react-native-image",
+            "providerInstanceId": "mwmc3luj-sy2b8vcjoj",
+            "providerVersion": "0.70.15",
+            "coverage": [
+              "lifecycle",
+              "dimensions"
+            ]
+          },
+          "retainedLoads": 12,
+          "outcomes": {
+            "succeeded": 9,
+            "failed": 1,
+            "incomplete": 2
+          },
+          "observedCacheTypes": []
+        }
+      ],
+      "callbacks": {
+        "callbacks": {
+          "started": 12,
+          "succeeded": 9,
+          "failed": 1,
+          "ended": 9
+        },
+        "refObserved": true
+      },
+      "controlledHttpRequests": {
+        "/remote.png": 1,
+        "/control.png": 1,
+        "/missing.png": 1,
+        "/slow.png": 2,
+        "/replacement.png": 1,
+        "/list/2.png": 1,
+        "/list/0.png": 1,
+        "/list/3.png": 1,
+        "/list/1.png": 1
+      },
+      "reloadIsolated": true,
+      "configurationRestored": true,
+      "evidence": {
+        "path": ".bkb-local/evidence/images-s8/rn-070/1795019213954/result.json",
+        "sha256": "e76e41a7a080067ff0fc5862b1ba529386cb4d6c96da1191fbd4c12bedc1e420"
+      }
+    },
+    {
+      "fixture": "expo-058",
+      "status": "verified-with-documented-limits",
+      "capturedAt": "2026-11-18T16:27:53.646Z",
+      "reactNative": "0.88.1",
+      "expo": "58.0.26",
+      "metadata": {
+        "workflow": "expo-development-client-cng",
+        "node": "v22.17.0",
+        "reactNative": "0.88.1",
+        "react": "19.3.0",
+        "sdk": "0.1.0",
+        "reactDevToolsBackend": "6.1.5",
+        "appSourceSha256": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+        "lockfileSha256": "f57060b95b8fb6b315540af199edeeb7976bbcaaeccee1d55b4c34006173d6d8",
+        "installedSdkSha256": "8902921ff649c99f9afe96c8908973efb8a1789a01b192b5c6736d269f97100e",
+        "imageSdk": {
+          "images.js": "0fb5870a1a6ef0fc35430e97a05ec519c0236062f14339c337fb71866a9423f3",
+          "images-react.js": "38bdc2b495f83a17f580c18916de75ff5c4fc952068694a8bf01441a0cc951bc"
+        },
+        "imageScenario": "eb15c1940570895e63e0fd5bd5cd12f8c793642a2498b932fdc43bfe5a6480b5",
+        "agent": "498334e1ef7251287e8961b0dde2305fce0c08f4cd81e5a8f59efb1bedafc1c6"
+      },
+      "device": {
+        "appId": "dev.bkb.expo58",
+        "pid": 18192,
+        "uid": 10264,
+        "startedTicks": "8159047",
+        "sdk": "36",
+        "abi": "arm64-v8a",
+        "fixtureConsoleObserved": false,
+        "preview": "android-preview.png"
+      },
+      "apk": {
+        "sha256": "6de095a1cc2aa26e5b425adde1be32e27ea5755e985016062478c6e0e7e7870b",
+        "reused": true
+      },
+      "providers": [
+        {
+          "provider": {
+            "providerId": "react-native-image",
+            "providerInstanceId": "mwmc4bp6-mcguvx5yjh",
+            "providerVersion": "0.88.1",
+            "coverage": [
+              "lifecycle",
+              "dimensions"
+            ]
+          },
+          "retainedLoads": 12,
+          "outcomes": {
+            "succeeded": 9,
+            "failed": 1,
+            "incomplete": 2
+          },
+          "observedCacheTypes": []
+        },
+        {
+          "provider": {
+            "providerId": "expo-image",
+            "providerInstanceId": "mwmc4bp6-uzn24nxvvo",
+            "providerVersion": "58.0.18",
+            "coverage": [
+              "lifecycle",
+              "dimensions",
+              "progress",
+              "cache"
+            ]
+          },
+          "retainedLoads": 2,
+          "outcomes": {
+            "succeeded": 2,
+            "failed": 0,
+            "incomplete": 0
+          },
+          "observedCacheTypes": [
+            "disk"
+          ]
+        }
+      ],
+      "callbacks": {
+        "callbacks": {
+          "started": 14,
+          "succeeded": 11,
+          "failed": 1,
+          "ended": 11
+        },
+        "refObserved": true
+      },
+      "controlledHttpRequests": {
+        "/control.png": 1,
+        "/remote.png": 1,
+        "/control-expo.png": 1,
+        "/expo.png": 1,
+        "/missing.png": 1,
+        "/slow.png": 2,
+        "/replacement.png": 1,
+        "/list/2.png": 1,
+        "/list/1.png": 1,
+        "/list/0.png": 1,
+        "/list/3.png": 1
+      },
+      "reloadIsolated": true,
+      "configurationRestored": true,
+      "evidence": {
+        "path": ".bkb-local/evidence/images-s8/expo-058/1795019248646/result.json",
+        "sha256": "7d93ea4e95ec704943256c78bde7c5c4ff67221ade65cd2180524392b52f7cf8"
+      }
+    },
+    {
+      "fixture": "rn-062",
+      "status": "verified-with-documented-limits",
+      "capturedAt": "2026-11-18T16:28:26.315Z",
+      "reactNative": "0.62.3",
+      "expo": null,
+      "metadata": {
+        "workflow": "community-cli",
+        "node": "v14.21.3",
+        "reactNative": "0.62.3",
+        "react": "16.11.0",
+        "sdk": "0.1.0",
+        "reactDevToolsBackend": "4.28.5",
+        "appSourceSha256": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+        "lockfileSha256": "dcaaf8d45d0e1274264a122bf8ce019e71e705607b45da8eb6bcff6dc25ed203",
+        "installedSdkSha256": "8902921ff649c99f9afe96c8908973efb8a1789a01b192b5c6736d269f97100e",
+        "imageSdk": {
+          "images.js": "0fb5870a1a6ef0fc35430e97a05ec519c0236062f14339c337fb71866a9423f3",
+          "images-react.js": "38bdc2b495f83a17f580c18916de75ff5c4fc952068694a8bf01441a0cc951bc"
+        },
+        "imageScenario": "7fa8d2683de35ae4c4851a9a995683f0138e5ad60cc5c193425ef94bdc241f08",
+        "agent": "498334e1ef7251287e8961b0dde2305fce0c08f4cd81e5a8f59efb1bedafc1c6"
+      },
+      "device": {
+        "appId": "com.bkblegacy",
+        "pid": 18338,
+        "uid": 10262,
+        "startedTicks": "8161752",
+        "sdk": "36",
+        "abi": "arm64-v8a",
+        "fixtureConsoleObserved": false,
+        "preview": "android-preview.png"
+      },
+      "apk": {
+        "sha256": "e986a19a1f6fc173a34e4a353ad8451fae6fdc7efbaf6972de46843af4e8db81",
+        "reused": true
+      },
+      "providers": [
+        {
+          "provider": {
+            "providerId": "react-native-image",
+            "providerInstanceId": "mwmc4w8o-4ly38f0hji",
+            "providerVersion": "0.62.3",
+            "coverage": [
+              "lifecycle",
+              "dimensions"
+            ]
+          },
+          "retainedLoads": 12,
+          "outcomes": {
+            "succeeded": 9,
+            "failed": 1,
+            "incomplete": 2
+          },
+          "observedCacheTypes": []
+        }
+      ],
+      "callbacks": {
+        "callbacks": {
+          "started": 12,
+          "succeeded": 9,
+          "failed": 1,
+          "ended": 9
+        },
+        "refObserved": true
+      },
+      "controlledHttpRequests": {
+        "/control.png": 1,
+        "/remote.png": 1,
+        "/missing.png": 1,
+        "/slow.png": 2,
+        "/replacement.png": 1,
+        "/list/2.png": 1,
+        "/list/3.png": 1,
+        "/list/1.png": 1,
+        "/list/0.png": 1
+      },
+      "reloadIsolated": true,
+      "configurationRestored": true,
+      "evidence": {
+        "path": ".bkb-local/evidence/images-s8/rn-062/1795019275808/result.json",
+        "sha256": "032b21501d741a53e260224eb8a2bee33368dff4ac5d3c009095c19ab9d6e821"
+      }
+    }
+  ]
+}

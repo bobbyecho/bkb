@@ -1,0 +1,6 @@
+{
+  "main": "../dist/storage.cjs",
+  "module": "../dist/storage.js",
+  "react-native": "../dist/storage.js",
+  "types": "../dist/sdk/src/storage/index.d.ts"
+}

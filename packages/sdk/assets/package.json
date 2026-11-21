@@ -1,0 +1,6 @@
+{
+  "main": "../dist/assets.cjs",
+  "module": "../dist/assets.js",
+  "react-native": "../dist/assets.js",
+  "types": "../dist/sdk/src/assets.d.ts"
+}

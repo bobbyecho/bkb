@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "scope": "BKB-098 exact-runtime SDK callback and selected Metro broadcast. Native proof is Android only on the three approved fixtures.",
+  "sourcesSha256": {
+    "packages/agent/src/refresh.ts": "fd84843e31909917293306a4ff1a3d853f4a382696c6cdd3b7928bf57ea479fd",
+    "packages/agent/src/sdk-server.ts": "a433e98a06c3b68ed062b8823f0f743f8bdd2db25e4f2ea73086c27d80b56626",
+    "packages/agent/src/store.ts": "c790ed80239d42de675ab3f61b913dcddee444c8e5d6b8813c611ee49dc4ff22",
+    "packages/protocol/src/refresh.ts": "ff6f1185c233e8a14fd6915e475fb8803d06affdf4261ff0f481852da71e4cf8",
+    "packages/protocol/src/navigation.ts": "0abd6115c6662bc0f85a50c0d5fcf63157f38c30f02697b786e6841c2d4abb48",
+    "packages/sdk/src/runtime-reload.ts": "beef78181d56c11c0715f7d8f066c284c4994c7515b6228e12dbab7973af317f",
+    "packages/sdk/src/transport.ts": "28e0dc1f65c2961237f8a4f90f2f80d4bc9d400befef213c63739ab325614b96",
+    "apps/desktop/src/main/navigation-ipc.ts": "b83c7d2f96285b3e70535d802fc518725890f8a069c96538c474c63d0b4a2c41",
+    "apps/desktop/src/main/navigation-settings.ts": "6bd3482ecb844951d1d67a94d16b8e70a07fb6a0e354e4fba9120cfb585a11f3",
+    "apps/desktop/src/renderer/RefreshControl.tsx": "547fbf0548b5479654a213dbf5d0a3f47c92a16c5d7e8dcdc8505a710493aa14",
+    "apps/desktop/src/renderer/refresh-selection.ts": "4b9e4f1c701c05b353e42eb39377f3ca1f545b586300a34e94e7d01e6133f47e",
+    "apps/desktop/src/renderer/styles.css": "9d8468a27d2d2b292b200eec3909865f8ecef97ac3aa864b901b0dcd4237e2f6",
+    "scripts/refresh-native-probe.mjs": "5db259231e3e28762b24f2834b7323572050f41ef429c2fee3d8aa97aa3221f4"
+  },
+  "configurations": [
+    {
+      "fixture": "rn-070",
+      "evidence": ".bkb-local/evidence/refresh/rn-070/1795090109890",
+      "result": {
+        "passed": true,
+        "fixture": "rn-070",
+        "reactNative": "0.70.15",
+        "runtimeBefore": "mwnib50f-18fvgwbxfp",
+        "runtimeAfter": "mwnib6wf-us9vlvnl6i",
+        "targetedCallback": true,
+        "staleRuntimeRejected": true,
+        "metroBroadcastSent": true,
+        "broadcastClientCompletion": "unconfirmed",
+        "agent": "5e8d69d7dea7cdfc51430eafb622f172fee88a00aeab2690041b3d3cb4877027",
+        "sdk": "9ad473d88eca2efaa2d0ff8037aa2193276b9c4e3bb3f013d38cc2a289cad87e",
+        "originalInputs": {
+          "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+          "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+          "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+          "bkb.local.json": "ec36dafa895dc6076cabebe9105fd5cedc85962349fa28fd3b844abb5fac4693",
+          "package.json": "9a0f9042491f48ec4a19e14e34e77d762e02b8d6bf83733ecd8442c6c2ee78d0",
+          "package-lock.json": "1fa45d1f060789011e9025d1aa7fa92623fd53f5202efff2767bc8a7213823ff",
+          "index.js": "73cee189b48b611761947f366c374d8a4b7de12a3e82c208c3f12a14b4568ed3"
+        },
+        "restoredInputs": {
+          "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+          "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+          "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+          "bkb.local.json": "ec36dafa895dc6076cabebe9105fd5cedc85962349fa28fd3b844abb5fac4693",
+          "package.json": "9a0f9042491f48ec4a19e14e34e77d762e02b8d6bf83733ecd8442c6c2ee78d0",
+          "package-lock.json": "1fa45d1f060789011e9025d1aa7fa92623fd53f5202efff2767bc8a7213823ff",
+          "index.js": "73cee189b48b611761947f366c374d8a4b7de12a3e82c208c3f12a14b4568ed3"
+        },
+        "configurationRestored": true
+      }
+    },
+    {
+      "fixture": "expo-058",
+      "evidence": ".bkb-local/evidence/refresh/expo-058/1795090125092",
+      "result": {
+        "passed": true,
+        "fixture": "expo-058",
+        "reactNative": "0.88.1",
+        "runtimeBefore": "mwnibgzp-hsoro3ailh",
+        "runtimeAfter": "mwnibis1-6hne8sj0s5",
+        "targetedCallback": true,
+        "staleRuntimeRejected": true,
+        "metroBroadcastSent": true,
+        "broadcastClientCompletion": "unconfirmed",
+        "agent": "5e8d69d7dea7cdfc51430eafb622f172fee88a00aeab2690041b3d3cb4877027",
+        "sdk": "9ad473d88eca2efaa2d0ff8037aa2193276b9c4e3bb3f013d38cc2a289cad87e",
+        "originalInputs": {
+          "App.js": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+          "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+          "bkb.local.json": "6372779bee6078d6ac6e761aa11b9a3a961b70f278afd126e458a9cb03c172f8",
+          "package.json": "c0af6307315decd62404ada7d6b4564962be4521fbd6e1c8fc808c98d65a2fdc",
+          "package-lock.json": "622be56140727edee215d5199a3d30f17d4cc9a19a28e62a913fea230311cc8f",
+          "index.js": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42"
+        },
+        "restoredInputs": {
+          "App.js": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+          "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+          "bkb.local.json": "6372779bee6078d6ac6e761aa11b9a3a961b70f278afd126e458a9cb03c172f8",
+          "package.json": "c0af6307315decd62404ada7d6b4564962be4521fbd6e1c8fc808c98d65a2fdc",
+          "package-lock.json": "622be56140727edee215d5199a3d30f17d4cc9a19a28e62a913fea230311cc8f",
+          "index.js": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42"
+        },
+        "configurationRestored": true
+      }
+    },
+    {
+      "fixture": "rn-062",
+      "evidence": ".bkb-local/evidence/refresh/rn-062/1795090141323",
+      "result": {
+        "passed": true,
+        "fixture": "rn-062",
+        "reactNative": "0.62.3",
+        "runtimeBefore": "mwnibrtj-56lej49bl3",
+        "runtimeAfter": "mwnibsre-iduk22536p",
+        "targetedCallback": true,
+        "staleRuntimeRejected": true,
+        "metroBroadcastSent": true,
+        "broadcastClientCompletion": "unconfirmed",
+        "agent": "5e8d69d7dea7cdfc51430eafb622f172fee88a00aeab2690041b3d3cb4877027",
+        "sdk": "9ad473d88eca2efaa2d0ff8037aa2193276b9c4e3bb3f013d38cc2a289cad87e",
+        "originalInputs": {
+          "App.js": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+          "metro.config.js": "823b78cab8a246bd6471e2110db541008b3db1a0120fc24967aa0ee12bad90f7",
+          "babel.config.js": "682e71da2310210ebdbfef90de6870b1fcf5f947a42cd98c65eefaa5c60c045a",
+          "bkb.local.json": "75ae065ed902d8550821b205d3d12cccec5604401cd86bfbdbb7e2dc51dc4808",
+          "package.json": "2755a50d530852473580b8e57d193ed43c7d01dbe11fe44f4cd1c6d023838467",
+          "package-lock.json": "4f94161cd65e9c93fb2d38660bc39db634e1241625a97e93065d9216b9ce64a9",
+          "index.js": "73cee189b48b611761947f366c374d8a4b7de12a3e82c208c3f12a14b4568ed3"
+        },
+        "restoredInputs": {
+          "App.js": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+          "metro.config.js": "823b78cab8a246bd6471e2110db541008b3db1a0120fc24967aa0ee12bad90f7",
+          "babel.config.js": "682e71da2310210ebdbfef90de6870b1fcf5f947a42cd98c65eefaa5c60c045a",
+          "bkb.local.json": "75ae065ed902d8550821b205d3d12cccec5604401cd86bfbdbb7e2dc51dc4808",
+          "package.json": "2755a50d530852473580b8e57d193ed43c7d01dbe11fe44f4cd1c6d023838467",
+          "package-lock.json": "4f94161cd65e9c93fb2d38660bc39db634e1241625a97e93065d9216b9ce64a9",
+          "index.js": "73cee189b48b611761947f366c374d8a4b7de12a3e82c208c3f12a14b4568ed3"
+        },
+        "configurationRestored": true
+      }
+    }
+  ],
+  "checks": [
+    "130 tests in 33 files and required pnpm check pass.",
+    "SDK artifact parses as ES2015; packed installation and TS 3.8 pass.",
+    "Electron native key input proves remapping and no shell navigation.",
+    "Source conflicts, current-runtime consumption and stale Metro re-registration are checked.",
+    "Both themes, shared control/chevron geometry, 960/1440 widths and 200% zoom checked."
+  ],
+  "limits": [
+    "Metro sent status confirms a transport write, not client reload completion.",
+    "A selected runtime requires an explicitly registered SDK callback.",
+    "No Expo Go, external Metro restart, cache clear or CDP/private-native reload fallback.",
+    "Other RN minors and native iOS reload remain unverified."
+  ]
+}

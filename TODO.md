@@ -1,0 +1,323 @@
+# BKB implementation TODO
+
+Status: S0/S1 and scoped S3-S10 delivery have recorded evidence. S2 reconciliation
+closes BKB-014/016 using existing S5 records. BKB-017 now has physical Android
+binding/log evidence on OPPO CPH2239 / Android 11 with the RN 0.70 fixture. S11/BKB-053 is not started and must wait
+for an explicit owner instruction. See [reconciliation](docs/S2-RECONCILIATION.md)
+and [validation evidence](docs/VALIDATION.md).
+Execution order, dependencies, and exit gates: [implementation plan](docs/IMPLEMENTATION.md).
+Product scope: [technical plan](docs/PLAN.md). Expo scope: [Expo plan](docs/EXPO.md).
+
+Check items only after implementation and relevant verification. Existing documentation
+is tracked separately from runtime delivery. Task IDs remain stable as tasks evolve.
+
+Active scope revision: profiling is excluded for now. Assets, Images, read-only
+Storage and Re-renders replace that work. See [the detailed plan](docs/DEVELOPMENT-TOOLS.md).
+Task IDs BKB-018 and BKB-044 through BKB-052 are deferred, not completed or reassigned.
+Existing profiler evidence is historical and is not an active release requirement.
+
+## Existing planning baseline
+
+- [x] Define product scope, multi-project/Metro routing, device binding, and selectors.
+- [x] Define generic custom SDK interfaces; defer predefined library logging adapters.
+- [x] Define English-only engineering, TypeScript, and native rules with an 80-line function limit.
+- [x] Define the original Vercel theme/font baseline. The owner has replaced it with the Hallmark Sticker implementation below.
+- [x] Define Expo native/development workflows and explicitly exclude Expo Go.
+- [x] Document implementation stages, dependencies, acceptance gates, and this task list.
+
+## S0: Scope and compatibility inventory
+
+- [x] BKB-001: Enumerate every RN minor from 0.62 to the pinned stable 0.8x upper bound; map relevant Expo SDKs and pin fixture patches with source evidence.
+- [x] BKB-002: Inventory macOS/Android/iOS hardware, historical toolchains, and required permissions; record missing environments explicitly.
+- [x] BKB-003: Define isolated fixture installation/build instructions, independent lockfiles, and packed-SDK testing for old and modern environments.
+- [x] BKB-004: Record monorepo, four-package boundaries, agent-process transport, protocol/SDK release strategy, and initial fixture choices in a decision record.
+
+## S1: Minimal executable scaffold
+
+- [x] BKB-005: Create the pnpm workspace and initial desktop/agent/protocol/SDK packages with compatible pinned tools and a lockfile.
+- [x] BKB-006: Configure formatting, strict per-environment TS checking, typed lint, unused-symbol checks, and the exact 80-line function policy.
+- [x] BKB-007: Enforce package/import boundaries and dependency-cycle checks; keep desktop runtime dependencies out of SDK artifacts.
+- [x] BKB-008: Implement a runnable Electron main/preload/renderer and separate agent with a validated real handshake and owned shutdown.
+- [x] BKB-009: Connect local font assets and System/Light/Dark foundations without creating nonfunctional tool panels.
+- [x] BKB-010: Add meaningful protocol/IPC tests, real root check/build commands, CI, and clean-checkout setup instructions.
+
+## S2: Integration feasibility
+
+- [x] BKB-011: Build/run RN 0.62 JSC, transitional Hermes, and current RN fixtures; prove SDK artifact compatibility and actual log delivery.
+- [x] BKB-012: Prove current Expo development-build attach while preserving its configuration. Historical Expo fixture work is deferred by the owner-approved three-fixture scope.
+- [x] BKB-013: Probe runtime discovery/protocol differences, inspector client conflicts, and reconnect identity across fixture generations.
+- [x] BKB-014: Paper/Fabric and legacy RN renderer inspection, reported hierarchy/native props and source metadata are proven by BKB-037 through BKB-039 within their recorded fixture scope. The chosen SDK/native renderer integration supersedes the old full React DevTools frontend exploration; no full composite-props or universal renderer claim. See docs/S2-RECONCILIATION.md.
+- [x] BKB-015: Prove Android preview/hit-testing and real middle-click navigation to an external editor (captured-frame portrait probe on Paper RN 0.70 and Expo/Fabric RN 0.88; continuous preview remains S5 work).
+- [x] BKB-016: RN 0.70/iOS 18.5 Simulator capture/tooling prerequisites, scaling/zoom, both landscape directions and configured middle-click/keyboard/source actions have BKB-036/038/039 evidence. Capture uses simctl rather than a ScreenCaptureKit consent flow; automatic inspect orientation requires the optional debug pod. Wider OS/security-policy combinations remain unverified. See docs/S2-RECONCILIATION.md.
+- [x] BKB-017: Native binding/log feasibility is complete within recorded scope: the three Android emulator fixtures, RN 0.70/iOS 18.5 Simulator and physical OPPO CPH2239/Android 11 using RN 0.70.15/Hermes. Phone proof verifies nonce/PID/UID ownership, Logcat marker, reload/restart and host USB transport-loss invalidation, rebind, immutable origins, Stop/Unbind and restored setup/installation. Physical Preview/inspector/LAN and other combinations remain unverified; physical iOS is unsupported. See docs/PHYSICAL-ANDROID-NATIVE.md.
+- [x] BKB-019: Record the three-fixture evidence and integration decisions; preserve unresolved constraints and move to independent S3 work under the owner-approved fixture scope.
+
+S2's original observations remain in [feasibility findings](docs/S2-FEASIBILITY.md)
+and [feature observations](compatibility/verification.json). The current disposition
+is in [S2 reconciliation](docs/S2-RECONCILIATION.md). The Expo 58 fixture runs RN 0.88.1;
+Paper/Fabric/legacy inspector and selected Simulator feasibility are now covered by
+later S5 records. The original full React DevTools frontend exploration is superseded
+by the active SDK/native inspector path. Historical Expo and untested platform/minor
+combinations remain unverified. BKB-017 now closes the remaining physical Android
+binding/log gate for the recorded phone; no S2 ticket remains unchecked.
+
+Development fixture scope is fixed to RN 0.70, latest pinned Expo/current RN, and
+RN 0.62. No additional fixture projects are scheduled. The lower-bound rerun passed
+SDK logs/tables/spans, reload identity, native logs and screenshot capture.
+Earlier React callback/native-memory observations remain historical only. RN 0.62
+CDP remote inspection remains unverified; its SDK/native inspection path has separate
+BKB-037/039 evidence.
+
+## S3: Connection foundation
+
+- [x] BKB-020: Implement versioned handshake/event/capability schemas and typed project/workspace/Metro/device/app/runtime identities.
+      Delivered registry version 1 with typed identity edges, negotiated SDK metadata,
+      complete capability reports and registry-backed Connections coverage. Native
+      ownership still requires a current verified session; no new iOS support is claimed.
+      See docs/IDENTITY-REGISTRY.md and compatibility/identity-registry-verification.json.
+
+- [x] BKB-021: Implement persistent project roots, explicit multi-Metro registration, and Community CLI/Expo runtime discovery (loopback origins and explicit reconnect; native binding is implemented by BKB-022 within recorded platform limits).
+- [x] BKB-022: Implement Android and Apple device discovery, verified application/process binding, and manual resolution of ambiguous targets.
+      Verified explicit Simulator UDID/bundle/PID, installed executable, current-user UID
+      and microsecond process birth with SDK nonce proof. Stop/start, JS reload, native
+      restart, rebind and Simulator shutdown pass in the existing RN 0.70 fixture.
+      Ambiguous process lookup fails; same-name devices expose IDs. See
+      docs/SIMULATOR-BINDING.md and compatibility/simulator-binding-verification.json.
+
+- [x] BKB-023: Implement loopback/LAN pairing, token validation, target authorization, reconnect generations, and Expo Go exclusion handling.
+      Temporary private-interface LAN sessions use separate workspace/app-scoped tokens,
+      expire after 15 minutes and revoke on Stop/Replace/interface loss. Local ports survive
+      restart; listeners share runtime ownership and reject stale sockets. See docs/PAIRING.md.
+      Host LAN/SDK/Electron flows are verified; physical-device LAN coverage remains unverified.
+- [x] BKB-024: Implement bounded event routing, temporary in-memory history, Clear, retention/quotas, redaction and artifact ownership; exclude history export and cross-restart persistence.
+      Workspace/global quotas, 30-minute receipt-time expiry, visible loss counters,
+      replay-aware scoped Clear and pre-buffer redaction are implemented. Existing asset
+      ownership/cleanup contracts remain enforced. See docs/EVENT-RETENTION.md.
+- [x] BKB-025: Implement Project/Metro/Device/App selects, saved context, disconnected/unbound states, and target-scoped preferences.
+      Validated bounded presentation settings restore workspace selectors and scoped
+      Console/Native Logs filters. Missing choices stay unavailable; connections, bindings
+      and diagnostics are not restored. See docs/SAVED-CONTEXT.md.
+- [x] BKB-026: Verify two projects/two devices, worktrees, PID reuse, late responses, and reconnect cannot cross-route data or commands.
+      Automated matrix uses real SDK sockets and a controlled two-device adapter;
+      concurrent/late native proofs and cross-workspace Refresh cooldown isolation
+      have regression coverage. See docs/ROUTING-VERIFICATION.md for evidence and limits.
+
+S3 progress: saved offline Metro registrations, Reconnect/Forget controls, a Metro
+selector, endpoint ownership checks, independent connections and stale-response
+rejection are implemented. SDK runtime slots now have one current socket owner;
+replaced sockets and obsolete workspace registrations cannot publish events.
+SDK capability states and Android device/process challenge binding are implemented.
+Registry identities and canonical capability projection are delivered by BKB-020.
+The selected iOS Simulator binding path is verified. SDK reconnect policy and bounded
+event retention are delivered by BKB-023/BKB-024. Saved selection and scoped filters are delivered by BKB-025. BKB-026 closes the automated multi-project/device routing matrix. Other RN/iOS
+combinations and simultaneous physical-device networking remain outside current evidence.
+
+## S4: Console, Native Logs and generic custom SDK
+
+- [x] BKB-027: Finalize createLogger configuration and log/table/channel/span contracts, including failure, lifecycle, and wire serialization behavior.
+- [x] BKB-028: Implement generic SDK transport, safe bounded serialization, idempotent initialization, batching, reconnect, and event/drop tracking.
+- [x] BKB-029: Implement production-disabled SDK behavior and verify actual packed artifacts in legacy RN and Expo native fixtures.
+- [x] BKB-030: Capture runtime JS console events and compatible SDK fallbacks without duplicate wrappers or recursive logging.
+      BKB-027 through BKB-030 have API/transport/production-off artifact coverage and
+      final packed-SDK Android evidence in the three approved fixtures. Console fallback
+      is explicit, singleton and reversible; fresh CDP evidence is Expo-only. See
+      docs/SDK-LOGGING.md and compatibility/sdk-contract-verification.json.
+- [x] BKB-031: Ingest Metro/Expo CLI output into Console with a Metro source label through owned processes or explicit reporter/file integrations; retain server ownership and avoid duplicate forwarded JS events. No separate Metro Output tool.
+- [x] BKB-032: Implement Native Logs with Android Logcat and iOS Unified Logging labels, verified application/process scope, restart handling and explicit coverage; keep it separate from Console.
+      Android retains three-fixture evidence. RN 0.70 Hermes/Paper now verifies iOS 18.5
+      Simulator Unified Logging, process proof, JS/native replacement and shutdown.
+      Coverage is limited to Unified Logging; physical iOS remains unsupported.
+
+- [x] BKB-033: Evolve and rename Logs to Console for JS runtime, Metro output and custom SDK logs; add source/channel/level filters, expandable payloads, dedicated table/span details, pause/resume, scoped Clear, permitted copy and search in the shared list/detail layout. Do not mix native logs or create an overlapping JS/Metro destination.
+- [x] BKB-034: Implement source-map resolution and safe editor launching with global/project preferences and missing-source handling.
+- [x] BKB-035: Verify real multi-project log origins, SDK contracts, circular/oversized payloads, desktop failure, reload, and full queues.
+
+Source-navigation shortcuts are implemented globally: configurable mouse/key gesture
+(default middle-click), keyboard alternative, editor presets/custom CLI arguments,
+private persistence, recording/test controls and restore defaults. See
+[settings behavior](docs/SOURCE-NAVIGATION.md). BKB-034 adds per-project editor overrides and Console live-Metro/local stack navigation.
+Preview-to-editor wiring and BKB-038 orientation acceptance are delivered within recorded native coverage. See compatibility/source-console-verification.json
+for two-project desktop and Expo Android mapping evidence and explicit coverage limits.
+A shared validated editor launcher and fixture-only Android inspector route now have execution evidence.
+
+## S5: Preview and element inspector
+
+- [x] BKB-036: Implement Android and iOS Simulator previews from the proven approaches, including permission, frame, and process cleanup.
+- [x] BKB-037: Implement inspect mode, Paper/Fabric hit-testing, component hierarchy, props details, and source-metadata fallback.
+- [x] BKB-038: Configurable middle-click, keyboard/action editor routes, project/global editors and zoom-correct image coordinates are implemented. Android landscape and both iOS Simulator landscape directions pass native source-navigation acceptance. The optional debug-only iOS pod supplies authoritative orientation for normalized inspection PNGs; Expo CNG has an optional Podfile plugin. See compatibility/inspector-editor-verification.json for exact coverage and limits.
+- [x] BKB-039: Verify nested/wrapped components, FlatList after scroll, explicit active-root modals, shared monorepo sources, editor overrides, and disconnected/unavailable-root recovery in the three approved fixtures. Opaque root identity rejects replaced roots with identical bounds. Renderer host-props scope and RN 0.62 wrapper ancestry limits are explicit. See docs/INSPECTOR-ACCEPTANCE.md and compatibility/inspector-acceptance-verification.json.
+
+## S6: Network inspector
+
+- [x] BKB-040: Optional fetch/XHR SDK collector with typed start/end events, stable request correlation, cancellation, synchronous fetch-to-XHR duplicate prevention, bounded tracking and owned-hook cleanup. Native Android execution passes RN 0.62/JSC, RN 0.70/Hermes and Expo 58/RN 0.88 development build. See docs/NETWORK.md and compatibility/network-capture-verification.json for boundaries; BKB-041 through BKB-043 supply the subsequent transport/UI delivery.
+- [x] BKB-041: Bounded/redacted header and materialized text/JSON previews, monotonic elapsed duration, final URL/redirect metadata and omission reasons are implemented. Streams and binary bodies remain unread; no DNS/TLS breakdown is claimed. See docs/NETWORK.md.
+- [x] BKB-042: Optional debug-only Android OkHttp metadata interceptor and SDK bridge pass RN 0.70 native execution. Runtime-reported per-API coverage is projected in Connections/Network; global fetch/XHR passes the three approved fixtures. Native iOS, other native combinations and separately imported Expo APIs remain explicitly unverified. See compatibility/network-inspector-verification.json.
+- [x] BKB-043: Network request table/detail, URL/method and failure filters, duration sorting, pause/resume and isolated clear pass Electron acceptance against a real HTTP server through HTTP 503, connection failure, redirect, stream preservation, project/Metro/device filters, simultaneous runtimes, disconnection, themes and 200% zoom. History remains bounded and temporary; no export.
+
+## Scope transition and shared diagnostics contracts
+
+- [x] BKB-061: Remove React Profiler callbacks and CPU/heap/native-memory/energy capture from default native probe acceptance; preserve historical evidence and generic SDK log/table/span contracts. Version-2 recording and probe boundary tests are implemented; revised fixtures passed Babel transforms, without claiming a new native run.
+- [x] BKB-062: Define versioned Assets/Images/Storage/Re-renders capabilities, bounded events and commands, artifact/request/runtime ownership, redaction and cancellation semantics alongside S3. Internal schemas, pure correlation checks and a TS 3.8 provider consumer are verified. These contracts were a baseline; scoped dispatch, registration and collectors are delivered by the subsequent S3-S10 tickets, with platform gaps recorded separately.
+
+## S7: Assets and bundle size
+
+- [x] BKB-063: Import validated Community CLI/Expo bundle, source-map and asset/analysis artifacts with workspace/build provenance; keep device selection optional.
+- [x] BKB-064: Analyze actual artifact totals and module/package attribution with explicit approximation/unattributed bytes; distinguish source, bytecode, source maps and compression bases.
+- [x] BKB-065: Inventory referenced asset/platform/scale variants, known file bytes and duplicate content hashes without claiming unreferenced files are unused.
+- [x] BKB-066: Add searchable size rankings/details, source navigation and compatible snapshot comparisons with added/removed entries and deltas.
+- [x] BKB-067: Add explicit owned bundle generation with progress/cancellation while preserving existing Metro/Expo configuration; never execute scripts on folder discovery.
+- [x] BKB-068: Verify expected bytes/contributors/deltas, artifact mismatch rejection, monorepo paths, cleanup and context isolation inside the three approved fixture projects.
+
+S7 evidence and usage: [ASSETS.md](docs/ASSETS.md), [artifact verification](compatibility/assets-verification.json). Android production JS artifacts were verified in the three approved fixtures; Atlas/RAM import and bytecode-specific attribution remain unsupported.
+
+## S8: Images and image loads
+
+- [x] BKB-069: Implement optional RN Image/ImageBackground development instrumentation while preserving callbacks, refs, sources and original application exceptions.
+- [x] BKB-070: Implement a separate version-compatible Expo Image integration and advertise actual event/cache/byte/progress coverage.
+- [x] BKB-071: Correlate image instance/source revision/load lifecycle; settle completion once and distinguish failure, source change, unmount and confirmed cancellation.
+- [x] BKB-072: Add image load lists/details, duration/dimensions, repeated-load ranking, conditional metadata, source navigation and safe available thumbnails without extra image fetches.
+- [x] BKB-073: Verify local/remote/cached/error/repeated/source-switched/list/unmount cases, callback behavior, no duplicate loads and reload/context ownership in existing fixtures.
+
+## Desktop experience alignment
+
+Owner-approved requirements: [DESKTOP-DX.md](docs/DESKTOP-DX.md) and
+[decision 0003](docs/decisions/0003-desktop-dx-alignment.md). Keep Sticker styling.
+Completed S7/S8 items above describe their tested baseline; they do not complete
+these new workflows. BKB-033 and BKB-088 through BKB-098 record the subsequent
+Console, shared layout, collector/filter/structured-detail and Refresh delivery.
+
+- [x] BKB-088: Record the revised product plan, tool naming and acceptance gates; retain the current theme and remove the header subtitle so branding reads BKB alone.
+- [x] BKB-089: Implement a reusable resizable list/detail composition with real Console/Assets/Images consumers, narrow-layout Back navigation, focus/scroll restoration and shared spacing recipes.
+- [x] BKB-090: Add guided optional integration/setup and meaningful workspace/Metro/device/app ownership states; present app contexts coherently without merging transports by names or disguising unbound identity.
+- [x] BKB-091: Implement versioned, bounded Asset Explorer inventory from the development Metro graph and optional runtime asset registration, with explicit coverage, workspace/runtime generations and cancellation.
+- [x] BKB-092: Implement authorized bounded asset previews and known variant/size/dimension/font metadata; guard paths, origins and active formats; never fetch arbitrary authenticated image URLs for a preview.
+- [x] BKB-093: Add visual Asset Explorer as the Assets destination with search/kind/size filters and duplicate/source details; preserve S7 as Bundle Analysis and keep measurement/observation bases separate.
+      Owner clarification implemented: Assets automatically discovers/measures the selected
+      Metro bundle and exposes Refresh, with entry/platform in collapsed Bundle settings.
+      Bundle Analysis is a separate menu and stays available for review after the full
+      feature set is delivered. SDK registry APIs remain backend metadata, not an extra
+      inventory picker in the bundle list.
+
+- [x] BKB-094: Prove and implement safe automatic RN Image/ImageBackground registration by version/capability/import order; preserve callbacks/refs, app behavior and existing tooling, with explicit limited wrapper fallback where needed.
+- [x] BKB-095: Prove and implement the separate automatic Expo Image path in the approved app-specific development build; retain normal Metro/Babel/native setup and exclude Expo Go.
+- [x] BKB-096: Align Images with visual list/detail inspection, useful safe previews, outcomes, duration/repeated-load ranking and evidenced natural/display/DPR diagnostics; keep unavailable metadata honest.
+- [x] BKB-097: Verify revised setup, Console/Native Logs separation, Metro source filtering, Assets/Images, callbacks/refs, no duplicate loads, context/reload isolation, retention and config restoration in the three existing fixtures; check both themes, keyboard/focus, 14px text and 200% zoom. S9's owner-approved priority exception does not complete this gate.
+      Closed for the three approved Android fixtures using existing Assets/Images
+      evidence plus verified native process binding, Metro bundle errors, scoped Console,
+      runtime expiry and exact configuration restoration. Electron checks cover table/span,
+      filters, Clear, keyboard, themes, 14px text and zoom. See docs/CONSOLE-NATIVE.md and
+      compatibility/native-logs-verification.json. This does not claim untested Simulator,
+      physical iOS, every RN intermediate release, or completion of S3/S4 as a whole.
+- [x] BKB-098: Add visible development Refresh with remappable Cmd+R/Ctrl+R preferences, conflict handling, explicit selected-Metro/per-runtime reload scope, pending/error/capability states and stale/duplicate rejection; prevent Electron-shell reload and do not restart external Metro processes or clear caches. Verify broadcast scope and runtime replacement.
+      Delivered with explicit SDK callback runtime scope, selected-Metro broadcast,
+      saved shortcut recording/conflicts, retired runtime capability, stale registration
+      rejection and Electron shell reload prevention. Three Android fixture runtime
+      replacements and exact input restoration pass; see docs/REFRESH.md and
+      compatibility/refresh-verification.json. Broadcast sent does not mean every client reloaded.
+
+## S9: Read-only Storage
+
+Owner explicitly prioritized S9 on 2026-11-19. Storage's evidence remains distinct
+from the subsequently delivered desktop alignment and binding work. Evidence:
+[STORAGE.md](docs/STORAGE.md).
+
+- [x] BKB-074: Implement explicit development provider registration with provider/namespace identities and a bounded read-only listKeys/readValues contract.
+- [x] BKB-075: Implement an AsyncStorage inspector provider and project-defined provider extension; keep predefined custom-log adapters deferred and disclose enumeration/snapshot limits.
+- [x] BKB-076: Implement authenticated, generation-scoped key/value reads, batching, late-result rejection, redaction and provider disposal; expose no write/delete/clear commands.
+- [x] BKB-077: Use the shared provider/namespace/key list and selected-value detail layout; add search, on-demand bounded values, raw/JSON details, refresh/missing/error/truncation states and permitted copy.
+- [x] BKB-078: Verify expected values, Unicode, large stores, concurrent app changes, failed reads, redaction, no writes and target isolation in the three fixtures.
+
+## S10: Re-renders
+
+- [x] BKB-079: Optional versioned React 16/17/18/19 commit observers include representative real reconciler checks for React 16.11, 17.0.2 and 18.3.1. The three approved Android fixtures retain their recorded React 16/18/19 native proof, excluding memo/PureComponent bailouts and preserving DevTools callbacks. Exact-runtime SDK controls/events include RN 0.62/JSC. No profiling or durations. See compatibility/render-observer-verification.json.
+- [x] BKB-080: Bounded immutable prop/class-state/hook snapshots, supported React 18/19 context diffs, reference-only preview labels, source metadata and observed/possible/unknown causes are implemented. Legacy context/opaque or omitted values remain Unknown. Hoisted inspector metadata preserves memoization. Device highlights, the desktop workbench and scoped native acceptance are delivered by BKB-081 through BKB-083. See docs/RENDERS.md.
+- [x] BKB-081: Opt-in non-interactive on-device outline/flash host, Paper/Fabric host bounds, bounded/coalesced updates, highlight controls, reduced motion, lifecycle invalidation and instrumentation subtree exclusion. Three-fixture Android screenshot/touch/expiry evidence is recorded; application scroll/layout invalidation and geometry limits are explicit in docs/RENDERS.md.
+- [x] BKB-082: Desktop Re-renders workbench with descending instance counts, separate mounts, filtering/pagination, retained before/after commits, conservative causes, configured-editor navigation, baseline reset/Clear and bounded temporary history. Runtime/view cleanup, serialized target handover, stale-baseline protection, device-binding highlight gates and disconnected read-only history are implemented; Electron and paired-socket evidence is in docs/RENDERS.md.
+- [x] BKB-083: Native/Electron acceptance passes in RN 0.62/JSC, RN 0.70/Hermes and Expo 58/Fabric: controlled counts/reasons/values, memo/Pure/Strict Mode/batching, external stores, keyed lists, actual clipped boxes/taps/scroll/layout, native reduced motion, supported rotation, source editor, unmount, project/device-filter switching, runtime reload and disposal. Configuration/device settings are restored; exact evidence and platform/geometry limits are in docs/RENDERS-ACCEPTANCE.md. S10 is closed within this three-fixture scope.
+
+## S11: Active-feature hardening and release
+
+Owner hold: do not start S11, including BKB-053, until a new explicit instruction.
+All eight tickets below remain unchecked; this S2 reconciliation is not S11 execution.
+
+- [ ] BKB-053: Verify the active feature gates using only the three approved fixture projects; keep other RN/platform combinations unverified and do not add fixture versions automatically.
+- [ ] BKB-054: Validate active tools on the approved Expo development build, native rebuild/prebuild preservation and packed SDK installation; record other workflow gaps without adding fixtures.
+- [ ] BKB-055: Verify all interactive flows, both themes, offline fonts, 14px minimums, keyboard/focus, reduced motion, and narrow/enlarged-text layouts.
+- [ ] BKB-056: Run the 1,000-event/second load target and repeated long-session/reconnect tests; record hardware, resource growth, drop counts, and cleanup results.
+- [ ] BKB-057: Verify privileged IPC/process boundaries, payload validation/redaction, editor arguments, disabled SDK artifacts, and temporary history isolation/clearing; no diagnostic export endpoint.
+- [ ] BKB-058: Produce installable macOS desktop and SDK artifacts; verify native helper bundling, tool discovery, and available signing/notarization paths.
+- [ ] BKB-059: Publish the evidence-backed compatibility manifest and write setup, troubleshooting, SDK API, editor, device, and Expo-native onboarding documentation.
+- [ ] BKB-060: Run final scope/maintainability review and document release readiness, conditional features, and unresolved support gaps without publishing beyond authorization.
+
+## Sticker theme and reusable UI migration
+
+Design specification: [DESIGN.md](DESIGN.md). This intentionally replaces the old
+Vercel direction. The existing Logs, Connections and Preferences views now use Sticker.
+
+- [x] BKB-084: Pin/bundle Sofia Sans and Bowlby One SC with licenses, retain Geist Mono for technical content, and define the shared Sheet/Vinyl token/base layer.
+- [x] BKB-085: Extract reusable Button/IconButton, Field/TextField/SelectField and actually needed layout/status primitives; migrate existing consumers while preserving handlers, refs and accessibility. Apply DRY/KISS without an unused UI framework.
+- [x] BKB-086: Apply shared shell/panel/field/action/row spacing recipes, derived border compensation, responsive context layout and measured virtual-row geometry; remove per-screen padding/gap patches. Table primitives await actual tool tables.
+- [x] BKB-087: Verify current-view primitive geometry, enabled/disabled size consistency, wrapped row bounds, both themes, local fonts, 14px text, 960/1280/1440 widths, 200% zoom, keyboard/focus and real Electron screenshots. See validation scope; future tool screens require their own checks.
+
+## Deferred profiling tasks, outside current delivery
+
+The following IDs preserve historical proposals; they are not scheduled, completed,
+reused by replacement features, or required for release:
+
+- BKB-018: CPU/heap and physical-device energy feasibility.
+- BKB-044: Profiler recording lifecycle and raw profile artifacts.
+- BKB-045: React commit/duration/call-tree profiling.
+- BKB-046: Runtime CPU/heap profiling.
+- BKB-047: Native process-memory metrics.
+- BKB-048: Profile charts/workload validation.
+- BKB-049: Android battery/energy capture.
+- BKB-050: Apple Instruments/Power Profiler capture/import/export.
+- BKB-051: Energy views and device recording locks.
+- BKB-052: Physical energy trace validation.
+
+See [the archived plan](docs/archive/PROFILING-PLAN.md). A new scope request is
+required to reactivate this work.
+
+## Other later work, outside the current delivery
+
+- Predefined Redux, SQLite, and AsyncStorage custom logging adapters and time travel.
+- Storage writes/deletes/clear, predefined MMKV/SQLite/secure-storage inspection.
+- Third-party image component adapters and APK/IPA/native-library size analysis.
+- Windows/Linux desktop packages and full physical-iOS preview mirroring.
+- Request mocking, TLS proxy/certificate tooling, and cloud build orchestration.
+
+Expo Go has no implementation or compatibility backlog.
+
+## Current handoff and owner hold
+
+BKB-014/016 are reconciled against existing execution evidence. BKB-017 now has
+passing physical Android binding/log proof within the recorded phone/fixture scope. Await the owner's instruction before starting further work. S11/BKB-053 is
+specifically held, not an automatically authorized next step.
+
+S9 is delivered by explicit owner priority. BKB-089 through BKB-093 cover the primary
+Asset Explorer; S7 remains Bundle Analysis. BKB-094 through BKB-097 have evidence in
+the three approved Android fixtures. BKB-098 Refresh is delivered.
+
+S3 identity, Android/Simulator binding, pairing, retention, saved context and automated
+routing verification are delivered within their recorded limits. BKB-027 through
+BKB-030 SDK contracts, bounded transport, production guards and console fallback
+are delivered. BKB-034/035 add Console source navigation, project editor overrides and
+multi-project/failure acceptance. BKB-036 adds periodic Android/Apple Simulator
+preview with verified process ownership and explicit lifecycle controls. See
+[Preview](docs/PREVIEW.md) and compatibility/preview-verification.json. BKB-038 source
+navigation, desktop zoom and Android/Simulator orientation acceptance are delivered.
+iOS automatic orientation uses the optional BKBInspector pod. See
+compatibility/inspector-editor-verification.json. BKB-039 acceptance is delivered in
+the approved Fabric/Paper/legacy fixtures; see docs/INSPECTOR-ACCEPTANCE.md for scope
+and renderer limitations. BKB-040 global fetch/XHR capture is verified in the three
+Android fixtures. BKB-041–043 complete the scoped Network workbench, bounded
+previews/timing and optional Android native metadata path. See docs/NETWORK.md
+for setup and the per-API/platform limits.
+BKB-037 inspect mode now provides modern Paper/Fabric and legacy point selection,
+hierarchy, bounded props and source metadata. See docs/ELEMENT-INSPECTOR.md.
+Physical Android preview/inspection still needs phone verification.
+
+Do not add profiling, diagnostic export, deferred Buoy extras or fixture projects.
+BKB-079 through BKB-083 close S10 for the approved Android fixtures. S11 starts
+with BKB-053 only after the owner releases the hold. Existing wrappers/artifact evidence does not establish
+all revised DX gates or continuous RN/Expo compatibility.

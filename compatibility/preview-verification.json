@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-20",
+  "ticket": "BKB-036",
+  "captureMode": "sequential PNG sampling; one-second delay after each completed frame",
+  "checks": {
+    "project": "pnpm check: 177 tests in 44 files, build, formatting, lint, types, probe/asset/collector contracts",
+    "desktopNative": "Both platform routes pass at 1440/960px in light/dark with contrast, select geometry and 200% zoom"
+  },
+  "native": [
+    {
+      "evidence": ".bkb-local/evidence/preview/android/1795154786498/result.json",
+      "platform": "android-emulator",
+      "fixture": "expo-058",
+      "serial": "emulator-5554",
+      "dimensions": {
+        "width": 1280,
+        "height": 2856
+      },
+      "sdkChallengeVerified": true,
+      "previewLifecycle": true,
+      "configurationRestored": true
+    },
+    {
+      "evidence": ".bkb-local/evidence/preview/ios/1795154787766/result.json",
+      "platform": "ios-simulator",
+      "fixture": "rn-070",
+      "serial": "29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+      "dimensions": {
+        "width": 1206,
+        "height": 2622
+      },
+      "sdkChallengeVerified": true,
+      "previewLifecycle": true,
+      "configurationRestored": true
+    }
+  ],
+  "cleanup": {
+    "ownedMetrosStopped": [
+      8089,
+      18088
+    ],
+    "preexistingMetroPreserved": {
+      "port": 8088,
+      "pid": 31681
+    },
+    "androidEmulatorLeftBooted": true,
+    "iosSimulatorRestoredToShutdown": true,
+    "orcaHelpersStopped": true
+  },
+  "limits": [
+    "Physical Android shares the ADB route and command-contract test but has no phone execution evidence.",
+    "Physical iOS and Expo Go are unsupported.",
+    "The image includes the whole device screen, not an app-scoped crop or proof of foreground app.",
+    "No input forwarding, element selection, native coordinate mapping or preview-to-editor navigation is implemented in BKB-036.",
+    "New native preview evidence covers Expo/RN 0.88.1 Android and RN 0.70.15/iOS 18.5 Simulator; it does not verify every RN minor, RN 0.62 preview, device policy, orientation or OS.",
+    "PNG headers/limits and renderer decoding are checked; a permission restriction returning blank pixels cannot always be distinguished from an intentionally blank screen."
+  ],
+  "sha256": {
+    "packages/protocol/src/preview.ts": "2116db599c7281271e3b7ae03bb8e590337a6157f232821e62fa6daa8170565e",
+    "packages/protocol/src/models.ts": "ea3e2ac915da1cea48f30ecf88dec036c3072b5333da437ad3fb56c94e7a9519",
+    "apps/desktop/src/main/preview-capture.ts": "2cd5ffd238bd2b1e69191f10b2fdc4d6a41bf360749b01b9beed0f10d251369b",
+    "apps/desktop/src/main/preview-service.ts": "a405b575ab881681439bccbdd0949f37f706b910626ed82e49c0d00ac569e818",
+    "apps/desktop/src/main/preview-ipc.ts": "850bf62acb17294d06ebab4fe30be535e7778b0d1982ebe6a9770bc9a0c085e7",
+    "apps/desktop/src/preload/index.ts": "684f8f47da4648741e87daea0f48a2bc0f7a88f7a0f2c1994567e1b479ac8982",
+    "apps/desktop/src/renderer/Preview.tsx": "faf60a40306fa725c0851f9c962464eaa5042d2efe4d3a6fd8fc17564789d0f0",
+    "apps/desktop/src/renderer/use-preview.ts": "a55af6f5360ef118dc4a98eb9d60e048a96a1281cd14f6170eed81b58dbdd5cc",
+    "apps/desktop/src/renderer/App.tsx": "c715495fbf8ebdfa2cb662ec7b485354ca487e07a55a8fe11231f31c1229a9a8",
+    "packages/agent/src/native/simulator.ts": "56b49fdcabc4c6047d5d37f328b2a801ec1d5d379e1af5c246a15d8de8fb5d4f",
+    "scripts/probes/android.mjs": "073aefbe541c337e1c09062a91b4adbb96f46e7c73570a5a1a40a1929dd2875e",
+    "scripts/preview-desktop-smoke.mjs": "7341920278186d1d56fa2c60146ed5d892e84f8deb2057b1f846f2fd33a7d3b8",
+    "scripts/preview-tools.mjs": "b30d63e401248f01bd18724f7039127030db877cdee107303002c556ee8ea93b",
+    "tests/preview.test.ts": "3b0861f36f29f12b6896d7f682472701a47936d7669b59adbb38eaebcad1d318"
+  }
+}

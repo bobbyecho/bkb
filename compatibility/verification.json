@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "scope": "development feasibility; feature-specific observations",
+  "configurations": [
+    {
+      "fixture": "expo-058",
+      "capturedAt": "2026-11-18T06:33:30.244Z",
+      "metadata": {
+        "workflow": "expo-development-client-cng",
+        "node": "v22.17.0",
+        "reactNative": "0.88.1",
+        "react": "19.3.0",
+        "sdk": "0.1.0",
+        "reactDevToolsBackend": "6.1.5",
+        "appSourceSha256": "7ebe0d0d2df9fe2c7c27ec7dfe6aff5eaeedfbb9e82b5759b9d30451616edc7d",
+        "lockfileSha256": "b4a6c3ab71b7d6500963f8c672feacfe6c06a9db415d58f54a190ddd7d36db8d",
+        "installedSdkSha256": "62303ab0d1bb9b69791941df002425c45bbe974e156157763236b451698ff547",
+        "inspectorSources": {
+          "App.js": "7ebe0d0d2df9fe2c7c27ec7dfe6aff5eaeedfbb9e82b5759b9d30451616edc7d",
+          "InspectorTarget.js": "8bc4829f119adddcd026708cf56ecf6a0b1a81beb107d99e3ff685e21a9d3a3b",
+          "inspector-probe.js": "a2a3d6cd5d454cc3c4f22e8a09af73c23378c7f94ee14da631b17e6b68d7ad56",
+          "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+          "scripts/probes/source-metadata.cjs": "ac2182e3e312dc4f30620fba7a7be65a4c83c2d9c12f0702f38dc521d252fc5b",
+          "scripts/probes/inspector.mjs": "91b6bb7e5f85d063aaf7266c19f40bf8d72930cee84f1d3f8ce602ea8c0b2dd3",
+          "scripts/probes/preview.mjs": "be1b321b96be5f69ea208bec10813141a63a07df0bb3dddccee56c54bf1509e8",
+          "scripts/probes/preview/main.cjs": "e6b1a020cd2910be12948c8155df8f128ff4513d51ff8cd9213aa26294c20db9",
+          "scripts/probes/preview/renderer.js": "3d9cebab3ad029b4f589a4c4a7b479e874a969ae87e8830a8ff9ccaef197a3b5",
+          "scripts/probes/preview/index.html": "bce8236a80bd10de06e0efd4444f4c5b68f4652f3371af5be8a9605426595e85",
+          "scripts/probes/preview/styles.css": "d739b8313de84f23660d6d08f9ca6cb115dc4949b997cc1e1bd97ec033442a54",
+          "apps/desktop/dist/inspector-tools.cjs": "17da7c04d264eefeb8303575d4b32dc1b2837f0228e8b135c0c8dcc952115589"
+        }
+      },
+      "platform": "android",
+      "api": "36",
+      "abi": "arm64-v8a",
+      "engine": "hermes",
+      "architecture": "fabric",
+      "apkSha256": "d7fc6b80a76cd95fa9d21a4471d19a055d2f65fb7dff0a65f132af589b748da1",
+      "observations": {
+        "customSdk": {
+          "status": "verified",
+          "operations": [
+            "log",
+            "channel",
+            "table",
+            "span"
+          ],
+          "reloadIdentity": "verified"
+        },
+        "reactProfiler": {
+          "status": "limited",
+          "scope": "opt-in fixture subtree",
+          "unit": "milliseconds"
+        },
+        "runtimeConsole": {
+          "status": "verified"
+        },
+        "runtimeDiscovery": {
+          "status": "probed"
+        },
+        "jsHeapUsage": {
+          "status": "observed",
+          "result": {
+            "totalSize": 8388608,
+            "usedSize": 2385720
+          }
+        },
+        "cpuProfile": {
+          "status": "observed",
+          "callTreeNodes": 7
+        },
+        "nativeLogs": {
+          "status": "limited",
+          "source": "PID-scoped logcat"
+        },
+        "nativeMemory": {
+          "status": "limited",
+          "source": "dumpsys meminfo",
+          "scope": "one process sample",
+          "unit": "KiB"
+        },
+        "preview": {
+          "status": "limited",
+          "scope": "captured-frame native hit-testing; fixed portrait fixture; no continuous preview"
+        },
+        "elementInspector": {
+          "status": "limited",
+          "source": "opt-in development JSX opening-element metadata",
+          "selectedComponent": "InspectorTarget",
+          "location": {
+            "column": 7,
+            "file": "InspectorTarget.js",
+            "line": 7
+          },
+          "guards": {
+            "runtimeNonce": "observed",
+            "outsidePoint": "observed",
+            "staleGeometry": "observed"
+          },
+          "reactDevToolsFrontend": "unverified"
+        },
+        "sourceNavigation": {
+          "status": "limited",
+          "editor": "vscode",
+          "scope": "captured frame; fixed portrait fixture",
+          "routes": [
+            "middle click",
+            "remapped Alt+left click",
+            "remapped Alt+Shift+P",
+            "Open in editor action"
+          ],
+          "successfulCommands": 4
+        },
+        "energy": {
+          "status": "unverified",
+          "reason": "No physical-device energy trace was captured."
+        }
+      },
+      "evidence": {
+        "path": ".bkb-local/evidence/expo-058/1794983578407/result.json",
+        "sha256": "0ba75f6c69ce238ba104d30bdd53d0813051d621a950c4fc4410280822cd5cfe",
+        "cpuArtifact": ".bkb-local/evidence/expo-058/1794983578407/cpu.cpuprofile"
+      },
+      "excludedClaims": [
+        "other RN minors",
+        "iOS",
+        "physical devices",
+        "full-app React DevTools profiling",
+        "continuous preview and orientation changes",
+        "production inspector/device binding",
+        "network capture",
+        "energy measurement"
+      ]
+    },
+    {
+      "fixture": "rn-062",
+      "capturedAt": "2026-11-18T09:17:58.459Z",
+      "metadata": {
+        "workflow": "community-cli",
+        "node": "v14.21.3",
+        "reactNative": "0.62.3",
+        "react": "16.11.0",
+        "sdk": "0.1.0",
+        "reactDevToolsBackend": "4.28.5",
+        "appSourceSha256": "546de923eefdba24223ca69357874f9a8160387c35090dab736f1db65d93c832",
+        "lockfileSha256": "484fa20f27874eee8d6c106f677b199097f9bb3a42f0620eae6c221a8306a343",
+        "installedSdkSha256": "62303ab0d1bb9b69791941df002425c45bbe974e156157763236b451698ff547"
+      },
+      "platform": "android",
+      "api": "36",
+      "abi": "arm64-v8a",
+      "engine": "jsc",
+      "architecture": "paper",
+      "apkSha256": "e986a19a1f6fc173a34e4a353ad8451fae6fdc7efbaf6972de46843af4e8db81",
+      "observations": {
+        "customSdk": {
+          "status": "verified",
+          "operations": [
+            "log",
+            "channel",
+            "table",
+            "span"
+          ],
+          "reloadIdentity": "verified"
+        },
+        "reactProfiler": {
+          "status": "limited",
+          "scope": "opt-in fixture subtree",
+          "unit": "milliseconds"
+        },
+        "runtimeConsole": {
+          "status": "unverified"
+        },
+        "runtimeDiscovery": {
+          "status": "unbound",
+          "reason": "A unique debugger runtime is required."
+        },
+        "jsHeapUsage": {
+          "status": "unverified"
+        },
+        "cpuProfile": {
+          "status": "unverified"
+        },
+        "nativeLogs": {
+          "status": "limited",
+          "source": "PID-scoped logcat"
+        },
+        "nativeMemory": {
+          "status": "limited",
+          "source": "dumpsys meminfo",
+          "scope": "one process sample",
+          "unit": "KiB"
+        },
+        "preview": {
+          "status": "limited",
+          "scope": "one screenshot; no continuous preview or hit-testing"
+        },
+        "elementInspector": {
+          "status": "unverified"
+        },
+        "sourceNavigation": {
+          "status": "unverified"
+        },
+        "energy": {
+          "status": "unverified",
+          "reason": "No physical-device energy trace was captured."
+        }
+      },
+      "evidence": {
+        "path": ".bkb-local/evidence/rn-062/1794993462023/result.json",
+        "sha256": "70f2b33baf5e4008dd14e3932117bfdb9296269cda62dd7ba541f3a4e1124415"
+      },
+      "excludedClaims": [
+        "other RN minors",
+        "iOS",
+        "physical devices",
+        "full-app React DevTools profiling",
+        "component hit-testing",
+        "middle-click editor navigation",
+        "continuous preview and orientation changes",
+        "production inspector/device binding",
+        "network capture",
+        "energy measurement"
+      ]
+    },
+    {
+      "fixture": "rn-070",
+      "capturedAt": "2026-11-18T06:31:21.920Z",
+      "metadata": {
+        "workflow": "community-cli",
+        "node": "v16.20.2",
+        "reactNative": "0.70.15",
+        "react": "18.1.0",
+        "sdk": "0.1.0",
+        "reactDevToolsBackend": "4.27.7",
+        "appSourceSha256": "8923f0a686ea07aed28ff2f3c60ee1a105e5f15b473d834723da85fb27a09ebb",
+        "lockfileSha256": "89a424ab372f84656f8f8dad0203546d3e234a586377be90f630037f8e42afe6",
+        "installedSdkSha256": "62303ab0d1bb9b69791941df002425c45bbe974e156157763236b451698ff547",
+        "inspectorSources": {
+          "App.js": "8923f0a686ea07aed28ff2f3c60ee1a105e5f15b473d834723da85fb27a09ebb",
+          "InspectorTarget.js": "c558402b68e83df7fb8346dfce571a9b70fc67d3e4637c479f209fa2ae441fd3",
+          "inspector-probe.js": "4ce04d5e43e8aea903537e9bc9d8341182037a44670a732f213a7679e47cd846",
+          "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+          "scripts/probes/source-metadata.cjs": "ac2182e3e312dc4f30620fba7a7be65a4c83c2d9c12f0702f38dc521d252fc5b",
+          "scripts/probes/inspector.mjs": "91b6bb7e5f85d063aaf7266c19f40bf8d72930cee84f1d3f8ce602ea8c0b2dd3",
+          "scripts/probes/preview.mjs": "be1b321b96be5f69ea208bec10813141a63a07df0bb3dddccee56c54bf1509e8",
+          "scripts/probes/preview/main.cjs": "e6b1a020cd2910be12948c8155df8f128ff4513d51ff8cd9213aa26294c20db9",
+          "scripts/probes/preview/renderer.js": "3d9cebab3ad029b4f589a4c4a7b479e874a969ae87e8830a8ff9ccaef197a3b5",
+          "scripts/probes/preview/index.html": "bce8236a80bd10de06e0efd4444f4c5b68f4652f3371af5be8a9605426595e85",
+          "scripts/probes/preview/styles.css": "d739b8313de84f23660d6d08f9ca6cb115dc4949b997cc1e1bd97ec033442a54",
+          "apps/desktop/dist/inspector-tools.cjs": "17da7c04d264eefeb8303575d4b32dc1b2837f0228e8b135c0c8dcc952115589"
+        }
+      },
+      "platform": "android",
+      "api": "36",
+      "abi": "arm64-v8a",
+      "engine": "hermes",
+      "architecture": "paper",
+      "apkSha256": "ea09c75231a32a2324d943345156297ca2604277fea710b5a0e139f4fb7b53cf",
+      "observations": {
+        "customSdk": {
+          "status": "verified",
+          "operations": [
+            "log",
+            "channel",
+            "table",
+            "span"
+          ],
+          "reloadIdentity": "verified"
+        },
+        "reactProfiler": {
+          "status": "limited",
+          "scope": "opt-in fixture subtree",
+          "unit": "milliseconds"
+        },
+        "runtimeConsole": {
+          "status": "verified"
+        },
+        "runtimeDiscovery": {
+          "status": "probed"
+        },
+        "jsHeapUsage": {
+          "status": "observed",
+          "result": {
+            "usedSize": 1614728,
+            "totalSize": 8388608
+          }
+        },
+        "cpuProfile": {
+          "status": "unavailable",
+          "reason": "Unhandled Runtime kind."
+        },
+        "nativeLogs": {
+          "status": "limited",
+          "source": "PID-scoped logcat"
+        },
+        "nativeMemory": {
+          "status": "limited",
+          "source": "dumpsys meminfo",
+          "scope": "one process sample",
+          "unit": "KiB"
+        },
+        "preview": {
+          "status": "limited",
+          "scope": "captured-frame native hit-testing; fixed portrait fixture; no continuous preview"
+        },
+        "elementInspector": {
+          "status": "limited",
+          "source": "opt-in development JSX opening-element metadata",
+          "selectedComponent": "InspectorTarget",
+          "location": {
+            "file": "InspectorTarget.js",
+            "line": 10,
+            "column": 7
+          },
+          "guards": {
+            "runtimeNonce": "observed",
+            "outsidePoint": "observed",
+            "staleGeometry": "observed"
+          },
+          "reactDevToolsFrontend": "unverified"
+        },
+        "sourceNavigation": {
+          "status": "limited",
+          "editor": "vscode",
+          "scope": "captured frame; fixed portrait fixture",
+          "routes": [
+            "middle click",
+            "remapped Alt+left click",
+            "remapped Alt+Shift+P",
+            "Open in editor action"
+          ],
+          "successfulCommands": 4
+        },
+        "energy": {
+          "status": "unverified",
+          "reason": "No physical-device energy trace was captured."
+        }
+      },
+      "evidence": {
+        "path": ".bkb-local/evidence/rn-070/1794983446164/result.json",
+        "sha256": "db64a6d0163fd30588cd9facdd11050e0446ece002d5df029fd1d0e59ad5f33d"
+      },
+      "excludedClaims": [
+        "other RN minors",
+        "iOS",
+        "physical devices",
+        "full-app React DevTools profiling",
+        "continuous preview and orientation changes",
+        "production inspector/device binding",
+        "network capture",
+        "energy measurement"
+      ]
+    }
+  ],
+  "activeProductScope": {
+    "revision": "2026-11-18",
+    "profiling": "excluded for now; existing observations are historical",
+    "plannedReplacementTools": [
+      "assets-bundle-size",
+      "image-loads",
+      "read-only-storage",
+      "re-renders"
+    ],
+    "replacementToolVerification": "unverified",
+    "plan": "docs/DEVELOPMENT-TOOLS.md",
+    "diagnosticExport": "excluded",
+    "diagnosticHistory": "bounded temporary in-memory history; no cross-restart persistence"
+  }
+}

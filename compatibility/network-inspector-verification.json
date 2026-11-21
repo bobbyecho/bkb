@@ -1,0 +1,156 @@
+{
+  "date": "2026-11-21",
+  "tickets": [
+    "BKB-041",
+    "BKB-042",
+    "BKB-043"
+  ],
+  "status": "Complete within the recorded optional native and API coverage.",
+  "checks": {
+    "project": "pnpm check passes: 216 tests in 54 files, formatting, typed lint, dependency/native rules, strict types, build and existing probe/asset/collector contracts. The final row-focus integration fix passes focused lint, build and repeated Electron keyboard/zoom acceptance.",
+    "focused": "16 network tests cover lifecycle, privacy, non-consuming body policy, native adapter cleanup, correlation, bounded history and independent clear.",
+    "sdk": "ES2015 output, disabled production access and packed TypeScript 3.8 declarations.",
+    "nativeBuild": "RN 0.70 Android debug build with the optional native interceptor passes using the cached/pinned toolchain."
+  },
+  "native": [
+    {
+      "fixture": "rn-062",
+      "reactNative": "0.62.3",
+      "engine": "jsc",
+      "platform": "android-emulator",
+      "mode": "javascript",
+      "evidence": ".bkb-local/evidence/network/rn-062/1795198322345/result.json",
+      "sdk": "be2a610fc12bd157581a4821d2fd0664254ff1585e74b46c768e0393d877cb4e",
+      "configurationRestored": true,
+      "requestCount": 4,
+      "eventCount": 8
+    },
+    {
+      "fixture": "rn-070",
+      "reactNative": "0.70.15",
+      "engine": "hermes",
+      "platform": "android-emulator",
+      "mode": "javascript",
+      "evidence": ".bkb-local/evidence/network/rn-070/1795198290605/result.json",
+      "sdk": "be2a610fc12bd157581a4821d2fd0664254ff1585e74b46c768e0393d877cb4e",
+      "configurationRestored": true,
+      "requestCount": 4,
+      "eventCount": 8
+    },
+    {
+      "fixture": "expo-058",
+      "reactNative": "0.88.1",
+      "engine": "hermes",
+      "platform": "android-emulator",
+      "mode": "javascript",
+      "evidence": ".bkb-local/evidence/network/expo-058/1795198307160/result.json",
+      "sdk": "be2a610fc12bd157581a4821d2fd0664254ff1585e74b46c768e0393d877cb4e",
+      "configurationRestored": true,
+      "requestCount": 4,
+      "eventCount": 8
+    },
+    {
+      "fixture": "rn-070",
+      "reactNative": "0.70.15",
+      "engine": "hermes",
+      "platform": "android-emulator",
+      "mode": "android-okhttp",
+      "evidence": ".bkb-local/evidence/network/rn-070/native-1795198858100/result.json",
+      "sdk": "be2a610fc12bd157581a4821d2fd0664254ff1585e74b46c768e0393d877cb4e",
+      "configurationRestored": true,
+      "requestCount": 4,
+      "eventCount": 8
+    }
+  ],
+  "desktop": {
+    "evidence": ".bkb-local/evidence/network-desktop/result.json",
+    "passed": true,
+    "traffic": [
+      "JSON POST",
+      "HTTP 503",
+      "redirect",
+      "failed connection",
+      "stream"
+    ],
+    "isolation": [
+      "workspace",
+      "runtime",
+      "device filter",
+      "Metro filter"
+    ],
+    "pause": true,
+    "clearIsolated": true,
+    "themes": true,
+    "keyboard": true,
+    "zoom": 2,
+    "minimumFont": 14,
+    "hits": [
+      [
+        {
+          "method": "POST",
+          "path": "/json"
+        },
+        {
+          "method": "GET",
+          "path": "/error"
+        },
+        {
+          "method": "GET",
+          "path": "/redirect"
+        },
+        {
+          "method": "GET",
+          "path": "/json"
+        },
+        {
+          "method": "GET",
+          "path": "/fail"
+        },
+        {
+          "method": "GET",
+          "path": "/stream"
+        },
+        {
+          "method": "GET",
+          "path": "/json/list"
+        }
+      ],
+      [
+        {
+          "method": "POST",
+          "path": "/json"
+        },
+        {
+          "method": "GET",
+          "path": "/error"
+        },
+        {
+          "method": "GET",
+          "path": "/redirect"
+        },
+        {
+          "method": "GET",
+          "path": "/json"
+        },
+        {
+          "method": "GET",
+          "path": "/fail"
+        },
+        {
+          "method": "GET",
+          "path": "/stream"
+        }
+      ]
+    ]
+  },
+  "limits": [
+    "Response streams, binary bodies and oversized text are omitted, with reasons; no response cloning or reading.",
+    "Timing is elapsed collector time to headers/load; no DNS, TLS or full streamed-download timing.",
+    "Native interception is optional, debug-only and verified for configured RN 0.70 Android OkHttp clients only; metadata excludes headers and bodies.",
+    "Choose JS or native mode for the same HTTP path; native IDs do not provide cross-layer deduplication.",
+    "The native bridge caps events at 100 per second; SDK native tracking caps at 128 requests and high traffic can produce partial history.",
+    "Imported expo/fetch, Expo FileSystem/Image network APIs, native iOS HTTP, physical devices and intermediate RN minors remain unverified. Expo Go is unsupported.",
+    "Desktop acceptance uses authenticated SDK producers and controlled loopback HTTP/Metro servers; device filtering uses unbound test runtimes rather than a new physical-device claim.",
+    "Network history shares the bounded temporary event buffer, shows at most 200 request IDs and the first 50 filter matches, and has no export/persistence."
+  ]
+}

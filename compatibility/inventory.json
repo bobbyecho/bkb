@@ -1,0 +1,656 @@
+{
+  "capturedAt": "2026-11-17T19:25:25.960Z",
+  "rnUpperBound": "0.88.1",
+  "reactNative": [
+    {
+      "minor": "0.62",
+      "fixtureVersion": "0.62.3",
+      "react": "16.11.0",
+      "node": ">=8.3",
+      "source": "https://registry.npmjs.org/react-native/0.62.3",
+      "integrity": "sha512-b2/hDHDlO5Of2Zn1K5ZgvzOoUrvMEvlYU4miS9rcEBp5jK/9cRQn81HZ7NBmf4gzigGl8CxbSx1l10GUj1k8XQ==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.63",
+      "fixtureVersion": "0.63.5",
+      "react": "16.13.1",
+      "node": ">=10",
+      "source": "https://registry.npmjs.org/react-native/0.63.5",
+      "integrity": "sha512-unjHZOcHek2xxPkBbyqGO//2Z/AriKTwtDzGTT/ujGMRE3odDJk8wKtZregurQ9cpTUtu1Bj5R5bJv3gQIG5zw==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.64",
+      "fixtureVersion": "0.64.4",
+      "react": "17.0.1",
+      "node": ">=12",
+      "source": "https://registry.npmjs.org/react-native/0.64.4",
+      "integrity": "sha512-nxYt/NrTmGyW6+tOd+Hqp4O8uJ2LLZkN7ispMPDprAq7bwvLkF/GXmDQCZHAEyqXuhIztTtMX41KqFQ6UMCUJQ==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.65",
+      "fixtureVersion": "0.65.3",
+      "react": "17.0.2",
+      "node": ">=12",
+      "source": "https://registry.npmjs.org/react-native/0.65.3",
+      "integrity": "sha512-5N93fQ5EJkp9Ys5r2NDCp1x9pmrxPpyQSwLQ3uVwu01XxVSnzCuu4/OzFKr/kgqf0UOxadKl9IWU78XqDIxARA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.66",
+      "fixtureVersion": "0.66.5",
+      "react": "17.0.2",
+      "node": ">=12",
+      "source": "https://registry.npmjs.org/react-native/0.66.5",
+      "integrity": "sha512-dC5xmE1anT+m8eGU0N/gv2XUWZygii6TTqbwZPsN+uMhVvjxt4FsTqpZOFFvA5sxLPR/NDEz8uybTvItNBMClw==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.67",
+      "fixtureVersion": "0.67.5",
+      "react": "17.0.2",
+      "node": ">=12",
+      "source": "https://registry.npmjs.org/react-native/0.67.5",
+      "integrity": "sha512-/xEksthqImZGDfcqzEmbOw0KRkp9/x+cC8T8uTHhSKLLa8pOFLGdF190UOjnLammGmAmFy0+ZcJf0Ujm53IGeA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.68",
+      "fixtureVersion": "0.68.7",
+      "react": "17.0.2",
+      "node": ">=14",
+      "source": "https://registry.npmjs.org/react-native/0.68.7",
+      "integrity": "sha512-t7XvcwKyXhN9vR8GfgLUyEYYccwI390pG7debFSGns/5Vb0+/ZiGuSmVZGLNt1NVc3UH2zI2GGkDdSJR8Locig==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.69",
+      "fixtureVersion": "0.69.12",
+      "react": "18.0.0",
+      "node": ">=14",
+      "source": "https://registry.npmjs.org/react-native/0.69.12",
+      "integrity": "sha512-kHOj4V0wD/hvjyiiXPP96fMBSRNnx0MXGTTrL43KppsWvKnOtvnQ/qSTWR0d3s6Hi4n7mx3Un+NqCuBKsf+5yg==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.70",
+      "fixtureVersion": "0.70.15",
+      "react": "18.1.0",
+      "node": ">=14",
+      "source": "https://registry.npmjs.org/react-native/0.70.15",
+      "integrity": "sha512-pm2ZPpA+m0Kl0THAy2fptnp7B9+QPexpfad9fSXfqjPufrXG2alwW8kYCn2EO5ZUX6bomZjFEswz6RzdRN/p9A==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.71",
+      "fixtureVersion": "0.71.19",
+      "react": "18.2.0",
+      "node": ">=14",
+      "source": "https://registry.npmjs.org/react-native/0.71.19",
+      "integrity": "sha512-E6Rz4lpe4NC9ZR6zq9AWiB0MAoVeidr+aPu/pmwk5ezvVL/wbQ1Gdj70v7fKMC8Nz5wYFO1S0XUNPUKYaPhfeg==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.72",
+      "fixtureVersion": "0.72.17",
+      "react": "18.2.0",
+      "node": ">=16",
+      "source": "https://registry.npmjs.org/react-native/0.72.17",
+      "integrity": "sha512-k3dNe0XqoYCGGWTenbupWSj+ljW3GIfmYS5P4s3if4j0csx2YbenKgH1aJNWLp+UP7ONwfId6G+uBoUJfyMxXg==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.73",
+      "fixtureVersion": "0.73.11",
+      "react": "18.2.0",
+      "node": ">=18",
+      "source": "https://registry.npmjs.org/react-native/0.73.11",
+      "integrity": "sha512-yvQIX+ZXOHMFnhmwZ1fBpRI/53k+iLN8DxVf24Fx4ABU63RGAYfyCZC0/3W+5OUVx4KSIZUv4Tv+/NGIieBOwg==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.74",
+      "fixtureVersion": "0.74.7",
+      "react": "18.2.0",
+      "node": ">=18",
+      "source": "https://registry.npmjs.org/react-native/0.74.7",
+      "integrity": "sha512-7emqS5CcwFoIBNAtcFPhmFRKkDl6TI/Oe10QjAYEj0JJcN/7hyCGwnDTtpjnO4Ai5LRt8xKXhrUt8cKIQ5BQlQ==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.75",
+      "fixtureVersion": "0.75.5",
+      "react": "^18.2.0",
+      "node": ">=18",
+      "source": "https://registry.npmjs.org/react-native/0.75.5",
+      "integrity": "sha512-9vyUHhkmesL2A++b3dKuhprEq7Nh/1gKgB7MD0ybjCgI4ARob0+j6Myfphzes8fYRcVSAwuiNdp8H+N96+eXSA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.76",
+      "fixtureVersion": "0.76.9",
+      "react": "^18.2.0",
+      "node": ">=18",
+      "source": "https://registry.npmjs.org/react-native/0.76.9",
+      "integrity": "sha512-+LRwecWmTDco7OweGsrECIqJu0iyrREd6CTCgC/uLLYipiHvk+MH9nd6drFtCw/6Blz6eoKTcH9YTTJusNtrWg==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.77",
+      "fixtureVersion": "0.77.3",
+      "react": "^18.2.0",
+      "node": ">=18",
+      "source": "https://registry.npmjs.org/react-native/0.77.3",
+      "integrity": "sha512-fIYZ9+zX+iGcb/xGZA6oN3Uq9x46PdqVYtlyG+WmOIFQPVXgryaS9FJLdTvoTpsEA2JXGSGgNOdm640IdAW3cA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.78",
+      "fixtureVersion": "0.78.3",
+      "react": "^19.0.0",
+      "node": ">=18",
+      "source": "https://registry.npmjs.org/react-native/0.78.3",
+      "integrity": "sha512-e8fMZ/hUHWest9VUaM7tz8AghfekwfSEbZOBrrN2dVt+wYvzEMWYPY3RopUf3M1UhKUdIlNBuCX0eQ8VDhdXGA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.79",
+      "fixtureVersion": "0.79.7",
+      "react": "^19.0.0",
+      "node": ">=18",
+      "source": "https://registry.npmjs.org/react-native/0.79.7",
+      "integrity": "sha512-7B2FJt/P+qulrkjWNttofiQjpZ5czSnL00kr6kQ9GpiykF/agX6Z2GVX6e5ggpQq2jqtyLvRtHIiUnKPYM77+w==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.80",
+      "fixtureVersion": "0.80.3",
+      "react": "^19.1.0",
+      "node": ">=18",
+      "source": "https://registry.npmjs.org/react-native/0.80.3",
+      "integrity": "sha512-HLqcRHBsy8e/Za4IziKsEWKHhd7Gq2bn852vuH5SA2urNVSoZ8JuhlhQeGz3xr0m9GCpItIGNh45hgykTpbwGA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.81",
+      "fixtureVersion": "0.81.6",
+      "react": "^19.1.4",
+      "node": ">= 20.19.4",
+      "source": "https://registry.npmjs.org/react-native/0.81.6",
+      "integrity": "sha512-X/tI8GqfzVaa+zfbE4+lySNN5UzwBIAVRHVZPKymOny9Acc5GYYcjAcEVfG3AM4h920YALWoSl8favnDmQEWIg==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.82",
+      "fixtureVersion": "0.82.1",
+      "react": "^19.1.1",
+      "node": ">= 20.19.4",
+      "source": "https://registry.npmjs.org/react-native/0.82.1",
+      "integrity": "sha512-tFAqcU7Z4g49xf/KnyCEzI4nRTu1Opcx05Ov2helr8ZTg1z7AJR/3sr2rZ+AAVlAs2IXk+B0WOxXGmdD3+4czA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.83",
+      "fixtureVersion": "0.83.10",
+      "react": "^19.2.0",
+      "node": ">= 20.19.4",
+      "source": "https://registry.npmjs.org/react-native/0.83.10",
+      "integrity": "sha512-4gbmtAyfC0F4jU2hl/l/HZbRIfRl0d5RdHNpJLf7sT/0zhYDEhiFcFk7ii2utl7O8BIHRUmGe/anfWP3DNPTZw==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.84",
+      "fixtureVersion": "0.84.1",
+      "react": "^19.2.3",
+      "node": ">= 20.19.4",
+      "source": "https://registry.npmjs.org/react-native/0.84.1",
+      "integrity": "sha512-0PjxOyXRu3tZ8EobabxSukvhKje2HJbsZikR0U+pvS0pYZza2hXKjcSBiBdFN4h9D0S3v6a8kkrDK6WTRKMwzg==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.85",
+      "fixtureVersion": "0.85.3",
+      "react": "^19.2.3",
+      "node": "^20.19.4 || ^22.13.0 || ^24.3.0 || >= 25.0.0",
+      "source": "https://registry.npmjs.org/react-native/0.85.3",
+      "integrity": "sha512-HN/fGC+3nZVcDNcw7gfbM/DuqZAvI9Mz+/SxuhODaua4JY0BPzhfTzWXRyTR4mRgMHmShTPpH2PYMTxvZrsdZA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.86",
+      "fixtureVersion": "0.86.3",
+      "react": "^19.2.3",
+      "node": "^20.19.4 || ^22.13.0 || ^24.3.0 || >= 25.0.0",
+      "source": "https://registry.npmjs.org/react-native/0.86.3",
+      "integrity": "sha512-JR5s3bM9ezud+Mw24GlNXNfthqPIKwrQgPPJcam+L97t2sKjjEavhCzBn+fyqZZRcM5+XlhYxpTxVkK7e1n38Q==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.87",
+      "fixtureVersion": "0.87.1",
+      "react": "^19.2.3",
+      "node": "^22.13.0 || ^24.3.0 || >= 26.0.0",
+      "source": "https://registry.npmjs.org/react-native/0.87.1",
+      "integrity": "sha512-DJKG6ANoD7BtrE4z9DewiSD7/RxCX73lK5Pu49aUr85P3333Dm2roTiP0rRjQNDZdVizHSOmstWfwF/o9EjCRA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    {
+      "minor": "0.88",
+      "fixtureVersion": "0.88.1",
+      "react": "^19.3.0",
+      "node": "^22.13.0 || ^24.3.0 || >= 26.0.0",
+      "source": "https://registry.npmjs.org/react-native/0.88.1",
+      "integrity": "sha512-wajWcLZ93GCN7k4Uwh4CS4L2Ah8ohcvkOXnvIYmh4Yvuqho5j3APZ9qozK+nQrHWSgauq4h8D3HN5DKK84SrHA==",
+      "verification": "unverified",
+      "platforms": [
+        "android",
+        "ios"
+      ]
+    }
+  ],
+  "expo": [
+    {
+      "expoVersion": "38.0.11",
+      "reactNative": "0.62.2",
+      "react": "16.11.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-38.0.11.tgz",
+      "integrity": "sha512-obiO1ysPZBW3qPNxP3r2U027oep/NQff10xzE6BsfaWEVJGSVdAC4DrsnUyblzWC3HESuUOWwlhgvPaS3itJiA==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded",
+      "mappingSource": "https://exp.host/--/api/v2/versions",
+      "nativePackage": "https://github.com/expo/react-native/archive/sdk-38.0.3.tar.gz"
+    },
+    {
+      "expoVersion": "39.0.5",
+      "reactNative": "0.63.3",
+      "react": "16.13.1",
+      "source": "https://registry.npmjs.org/expo/-/expo-39.0.5.tgz",
+      "integrity": "sha512-uLywo0Gvx0SUz/Bso/2IMDeMr9Lvr4/4YB8yAYS3BW3872duFHKHVccKEqLzBN+q/5DuW5fmSNkOeQCThMFo/w==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded",
+      "mappingSource": "https://exp.host/--/api/v2/versions",
+      "nativePackage": "https://github.com/expo/react-native/archive/sdk-39.0.3.tar.gz"
+    },
+    {
+      "expoVersion": "40.0.1",
+      "reactNative": "0.63.4",
+      "react": "16.13.1",
+      "source": "https://registry.npmjs.org/expo/-/expo-40.0.1.tgz",
+      "integrity": "sha512-9NrhimvP44I1aDjGHMU4F0izCyfFTTYAQ6xZpWpuc+ZWRZqg8Zv62zNRlzBn+Ydaf1heSucnlJJ3Sp2gMdOEnQ==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded",
+      "mappingSource": "https://exp.host/--/api/v2/versions",
+      "nativePackage": "https://github.com/expo/react-native/archive/sdk-40.0.1.tar.gz"
+    },
+    {
+      "expoVersion": "41.0.1",
+      "reactNative": "0.63.4",
+      "react": "16.13.1",
+      "source": "https://registry.npmjs.org/expo/-/expo-41.0.1.tgz",
+      "integrity": "sha512-Lk4Xdst+OfsLgBNeu89hxk0qFrZnHwwXFmBbJkYLlZkdC3tvNJ8jgGHsKg6jYpsnal/z0uVc+uk2ev91qXQykg==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded",
+      "mappingSource": "https://exp.host/--/api/v2/versions",
+      "nativePackage": "https://github.com/expo/react-native/archive/sdk-41.0.0.tar.gz"
+    },
+    {
+      "expoVersion": "42.0.5",
+      "reactNative": "0.63.4",
+      "react": "16.13.1",
+      "source": "https://registry.npmjs.org/expo/-/expo-42.0.5.tgz",
+      "integrity": "sha512-geIJJYnZoSi7lrww+pQZpr94paGYac0xwU/kiAZ1EGkdXUFUGAx19aQhfVX5AWoeOFWvDvx63pdXEwie72jj7Q==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded",
+      "mappingSource": "https://exp.host/--/api/v2/versions",
+      "nativePackage": "https://github.com/expo/react-native/archive/sdk-42.0.0.tar.gz"
+    },
+    {
+      "expoVersion": "43.0.5",
+      "reactNative": "0.64.3",
+      "react": "17.0.1",
+      "source": "https://registry.npmjs.org/expo/-/expo-43.0.5.tgz",
+      "integrity": "sha512-GShSipvKxxIuG7EL196d5gscPV7t/bOFGTLVefRFk2wyfiNcnRflsVK5B3c0hh9j1n0VGy0n+pHkXWoLzyk9vg==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded",
+      "mappingSource": "https://exp.host/--/api/v2/versions",
+      "nativePackage": "https://github.com/expo/react-native/archive/sdk-43.0.0.tar.gz"
+    },
+    {
+      "expoVersion": "44.0.6",
+      "reactNative": "0.64.3",
+      "react": "17.0.1",
+      "source": "https://registry.npmjs.org/expo/-/expo-44.0.6.tgz",
+      "integrity": "sha512-iHnra6uD5kXZgdSUrvxZ3sLjg1FtgtA4p4uaSKVQ39IaMHJBngo8RKqFUJ+BF2kPDpBLJ251eLlhgYUlnAyuag==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded",
+      "mappingSource": "https://exp.host/--/api/v2/versions",
+      "nativePackage": "https://github.com/expo/react-native/archive/sdk-44.0.0.tar.gz"
+    },
+    {
+      "expoVersion": "45.0.8",
+      "reactNative": "0.68.2",
+      "react": "17.0.2",
+      "source": "https://registry.npmjs.org/expo/-/expo-45.0.8.tgz",
+      "integrity": "sha512-1dSMiodS7t44+1jijPL6ky1CRR/L2pPhrDoaSDo4WBS9ntEa1hEBhC+qa1Th5VkjqG9qkR73AGRgx4h8ozRvsA==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "46.0.21",
+      "reactNative": "0.69.9",
+      "react": "18.0.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-46.0.21.tgz",
+      "integrity": "sha512-leTI/GZXDN78xIThqimdK3Bk6uQ5dVkuWr+C0U/K0Ng5qDojQhJGtkM2lSS595KVTa3uYP6m0149MBg6Fp3fpA==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "47.0.14",
+      "reactNative": "0.70.8",
+      "react": "18.1.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-47.0.14.tgz",
+      "integrity": "sha512-WA6BbLI00R9TweBHRVm+kAFoYqkYOK4oMizNV2CmpxEJaRm8J4R9KI2+WnfkYVPiW6dzDTUR4bG6yAwgzSowEA==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "48.0.21",
+      "reactNative": "0.71.14",
+      "react": "18.2.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-48.0.21.tgz",
+      "integrity": "sha512-Z211SC4wZP4Xd5/RBJhEw4uwSgpfzAvMh6IVdzwEVAJAcV1s48CACcSmIUe+7QJjEPzmb3T5Yo4EJ/JJXJ2o9A==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "49.0.23",
+      "reactNative": "0.72.10",
+      "react": "18.2.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-49.0.23.tgz",
+      "integrity": "sha512-mFdBpWisPXBuocRGywC14nDai5vSUmvEyQpwvKH/xUo+m5/TUvfqV6YIewFpW22zn5WFGFiuJPhzNrqhBBinIw==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "50.0.21",
+      "reactNative": "0.73.6",
+      "react": "18.2.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-50.0.21.tgz",
+      "integrity": "sha512-lY+HJdQcsTUbEtPhgT3Y2+WwKZdJiYN0Zq5yAOT9293N1TbdLbHCNkOUtFfTmK0JjwgSKbbH4kRlue7a4MJflg==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "51.0.39",
+      "reactNative": "0.74.5",
+      "react": "18.2.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-51.0.39.tgz",
+      "integrity": "sha512-Cs/9xopyzJrpXWbyVUZnr37rprdFJorRgfSp6cdBfvbjxZeKnw2MEu7wJwV/s626i5lZTPGjZPHUF9uQvt51cg==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "52.0.49",
+      "reactNative": "0.76.9",
+      "react": "18.3.1",
+      "source": "https://registry.npmjs.org/expo/-/expo-52.0.49.tgz",
+      "integrity": "sha512-ge3gUnuyGEePWWKzPY7TQ7FsvtFTdmsdYDHeBVUjMr9KIoQig/gf8A03oH26p3UtTL6sUJcyOIg9vwIHGNPSUw==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "53.0.27",
+      "reactNative": "0.79.6",
+      "react": "19.0.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-53.0.27.tgz",
+      "integrity": "sha512-iQwe2uWLb88opUY4vBYEW1d2GUq3lsa43gsMBEdDV+6pw0Oek93l/4nDLe0ODDdrBRjIJm/rdhKqJC/ehHCUqw==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "54.0.38",
+      "reactNative": "0.81.5",
+      "react": "19.1.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-54.0.38.tgz",
+      "integrity": "sha512-W8ZpBjx6nKRbZ0xyE1klb8KSdHRCRgPDm4HHNL+p9AHbNQJD845gB9jcXfO9SRWsvkGtE52QsWoYQZpQEV9YVw==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "55.0.32",
+      "reactNative": "0.83.10",
+      "react": "19.2.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-55.0.32.tgz",
+      "integrity": "sha512-w0Y4tstI6+s67Icsrw8/EHnqLPJEtYAikQq2UlWLN0cSEWmQOD5KuxSwmJmNf+4m5aUuWKExwr4B9pw8vLnpHQ==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "56.0.24",
+      "reactNative": "0.85.3",
+      "react": "19.2.3",
+      "source": "https://registry.npmjs.org/expo/-/expo-56.0.24.tgz",
+      "integrity": "sha512-uy2pMBnehPKFLWOOIG34/9pWKs5xvwDO4zKyAX2gMH9hKm7LK3zMh0D60bX9XR9OqY6ZHBah8wFFHjfWpa+BsQ==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "57.0.33",
+      "reactNative": "0.86.3",
+      "react": "19.2.3",
+      "source": "https://registry.npmjs.org/expo/-/expo-57.0.33.tgz",
+      "integrity": "sha512-IbGSGrglkN55O1VhJT7CeCRchaFgPxUotC73jQ8/PB7LEob8r65dbDCV3aZeZUqIbVzslNHKcRjrrXdsNEp3WA==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    },
+    {
+      "expoVersion": "58.0.26",
+      "reactNative": "0.88.1",
+      "react": "19.3.0",
+      "source": "https://registry.npmjs.org/expo/-/expo-58.0.26.tgz",
+      "integrity": "sha512-6i4kqt5lbcQdxmtnkkJ3JR5sn+A3L+xO45duLhh2rndvrek/chX/GTysTYozl4oL3+txKD53pDlJd75XRYf9Ow==",
+      "verification": "unverified",
+      "workflows": [
+        "app-specific-native"
+      ],
+      "expoGo": "excluded"
+    }
+  ],
+  "developmentFixturePolicy": {
+    "approvedOn": "2026-11-18",
+    "scope": [
+      "rn-070",
+      "expo-058",
+      "rn-062"
+    ],
+    "additionalFixtures": "require a new owner request",
+    "rangeCoverage": "target only; untested combinations remain unverified",
+    "latestTagsCheckedOn": "2026-11-18",
+    "latestExpo": "58.0.26",
+    "latestReactNative": "0.88.1",
+    "sources": [
+      "https://registry.npmjs.org/expo/latest",
+      "https://registry.npmjs.org/react-native/latest"
+    ]
+  },
+  "activeProductScope": {
+    "revision": "2026-11-18",
+    "profiling": "excluded for now; existing observations are historical",
+    "plannedReplacementTools": [
+      "assets-bundle-size",
+      "image-loads",
+      "read-only-storage",
+      "re-renders"
+    ],
+    "replacementToolVerification": "unverified",
+    "plan": "docs/DEVELOPMENT-TOOLS.md",
+    "diagnosticExport": "excluded",
+    "diagnosticHistory": "bounded temporary in-memory history; no cross-restart persistence"
+  }
+}

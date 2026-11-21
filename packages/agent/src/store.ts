@@ -1,0 +1,187 @@
+import { InspectorRegistry } from './inspector';
+import { RenderRegistry } from './renders';
+import { renderEventSchema } from '@bkb/protocol/diagnostics';
+import { updateNetworkCapability } from './network-capability';
+import { EventBuffer } from './event-buffer';
+import type { WebSocket } from 'ws';
+import type { LanPairingSession, LanInterface } from '@bkb/protocol';
+import { buildIdentityRegistry } from './identity-registry';
+import { ImageRegistry } from './images/registry';
+import { AssetExplorer } from './assets/explorer';
+import { StorageRegistry } from './storage';
+import { randomUUID } from 'node:crypto';
+import type {
+  AgentSnapshot,
+  Device,
+  LogEvent,
+  Project,
+  Target,
+  NativeSession,
+  MetroOutput,
+  EventScope,
+} from '@bkb/protocol';
+import { PROTOCOL_VERSION } from '@bkb/protocol';
+import { redactPayload, redactText, redactTags } from './redact';
+
+export class SessionStore {
+  readonly sdkOwners = new Map<string, WebSocket>();
+  lanPairings: LanPairingSession[] = [];
+  lanInterfaces: LanInterface[] = [];
+  readonly reloadPeers = new Map<
+    string,
+    { target: Target; project: Project; send: (message: unknown) => void }
+  >();
+  readonly reloadReplies = new Map<
+    string,
+    { target: Target; receive: (message: unknown) => void }
+  >();
+  readonly images = new ImageRegistry();
+  readonly projects = new Map<string, Project>();
+  readonly targets = new Map<string, Target>();
+  readonly renders = new RenderRegistry(this.targets, this.projects);
+  readonly inspector = new InspectorRegistry(this.projects, this.targets, () => this.devices);
+  readonly assetExplorer = new AssetExplorer(this.projects, this.targets);
+  readonly storage = new StorageRegistry(this.projects, this.targets);
+  readonly nativePeers = new Map<
+    string,
+    { target: Target; project: Project; send: (message: unknown) => void }
+  >();
+  nativeLogs: NativeSession[] = [];
+  metroOutputs: MetroOutput[] = [];
+  devices: Device[] = [];
+  endpoint = '';
+  private readonly buffer: EventBuffer;
+  private notices: string[] = [];
+
+  constructor(clock?: () => number) {
+    this.buffer = new EventBuffer(clock);
+  }
+
+  addEvent(event: LogEvent): void {
+    if (event.channel === 'bkb.renders' && !renderEventSchema.safeParse(event.payload).success)
+      return;
+    const project = this.projects.get(event.workspaceId);
+    const target = this.targets.get(event.targetId);
+    if (
+      !project ||
+      project.id !== event.projectId ||
+      !target ||
+      target.workspaceId !== event.workspaceId ||
+      target.projectId !== event.projectId ||
+      target.runtimeInstanceId !== event.runtimeInstanceId
+    )
+      return;
+    const safeEvent = {
+      ...event,
+      ...(event.metroEndpoint
+        ? {}
+        : this.targets.get(event.targetId)?.metroEndpoint
+          ? { metroEndpoint: this.targets.get(event.targetId)?.metroEndpoint }
+          : {}),
+      name: redactText(event.name).slice(0, 512) || 'Event',
+      channel: redactText(event.channel).slice(0, 128) || 'console',
+      ...(event.deviceId
+        ? {}
+        : this.targets.get(event.targetId)?.binding
+          ? { deviceId: this.targets.get(event.targetId)?.binding?.deviceId }
+          : {}),
+      payload: redactPayload(event.payload),
+      tags: redactTags(event.tags),
+    };
+    if (this.buffer.add(safeEvent)) updateNetworkCapability(safeEvent, target);
+  }
+
+  notice(message: string): void {
+    if (this.notices.includes(message)) return;
+    this.notices = [...this.notices.slice(-19), message];
+  }
+
+  removeProject(workspaceId: string): void {
+    this.renders.removeWorkspace(workspaceId);
+    this.storage.removeWorkspace(workspaceId);
+    this.assetExplorer.removeWorkspace(workspaceId);
+    this.images.removeWorkspace(workspaceId);
+    this.projects.delete(workspaceId);
+    this.buffer.removeWorkspace(workspaceId);
+    for (const [id, target] of this.targets) {
+      if (target.workspaceId === workspaceId) {
+        this.renders.disconnect(id);
+        this.inspector.disconnect(id);
+        this.nativePeers.delete(id);
+        this.reloadPeers.delete(id);
+        this.targets.delete(id);
+      }
+    }
+  }
+
+  snapshot(): AgentSnapshot {
+    const retained = this.buffer.snapshot();
+    const registry = buildIdentityRegistry({
+      projects: this.projects,
+      targets: this.targets,
+      devices: this.devices,
+      nativeLogs: this.nativeLogs,
+      nativePeers: this.nativePeers,
+      reloadPeers: this.reloadPeers,
+      images: this.images.snapshot(),
+      storage: this.storage.snapshot(),
+      assetRegistrations: this.assetExplorer.runtimeTargets(),
+    });
+    return {
+      renders: this.renders.snapshot(),
+      registry,
+      lanPairings: this.lanPairings,
+      lanInterfaces: this.lanInterfaces,
+      protocolVersion: PROTOCOL_VERSION,
+      status: 'ready',
+      endpoint: this.endpoint,
+      projects: [...this.projects.values()],
+      devices: this.devices,
+      targets: registry.runtimes.flatMap((identity) => {
+        const target = this.targets.get(identity.targetId);
+        if (!target) return [];
+        const projected = { ...target, capabilities: identity.capabilities };
+        if (identity.native.status !== 'verified') {
+          delete projected.binding;
+          delete projected.deviceId;
+        }
+        return [projected];
+      }),
+      events: retained.events,
+      eventRetention: retained.retention,
+      notices: [...this.notices],
+      droppedEvents: retained.droppedEvents,
+      images: this.images.snapshot(),
+      nativeLogs: this.nativeLogs.map((session) => ({ ...session })),
+      metroOutputs: this.metroOutputs.map((output) => ({ ...output })),
+    };
+  }
+
+  clearEvents(scope: EventScope): void {
+    this.buffer.clear(scope);
+  }
+
+  runtimeLog(
+    target: Target,
+    name: string,
+    payload: LogEvent['payload'],
+    level: LogEvent['level'],
+  ): void {
+    this.addEvent({
+      eventId: randomUUID(),
+      sequence: 0,
+      timestamp: Date.now(),
+      channel: 'console',
+      name,
+      kind: 'log',
+      level,
+      payload,
+      tags: {},
+      projectId: target.projectId,
+      workspaceId: target.workspaceId,
+      targetId: target.id,
+      runtimeInstanceId: target.runtimeInstanceId,
+      source: 'runtime',
+    });
+  }
+}

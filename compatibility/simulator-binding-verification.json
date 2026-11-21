@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "tickets": [
+    "BKB-022",
+    "BKB-032"
+  ],
+  "scope": "Native process binding and limited Unified Logging capture on the existing RN 0.70 iOS Simulator fixture; no physical iOS or full RN/iOS range claim.",
+  "environment": {
+    "fixture": "rn-070",
+    "reactNative": "0.70.15",
+    "architecture": "Paper",
+    "engine": "Hermes",
+    "xcode": "16.4 (16F6)",
+    "cocoapods": "1.17.0",
+    "simulatorRuntime": "iOS 18.5",
+    "device": "iPhone 16 Pro",
+    "cpu": "arm64",
+    "bundleId": "com.bkbhermes",
+    "metroPort": 8088
+  },
+  "finalSourcesSha256": {
+    "packages/agent/native/DarwinProcess.swift": "c6cdc1a46b200cf7468662abd20dd2e70d6581f77e8821b16358d41cbdf3277d",
+    "packages/agent/src/native/simulator.ts": "7362d2136b2bd498ceb5f4fd756ea1bc05eee4774774545f85c9367e0ad1c75f",
+    "packages/agent/src/native/simulator-log.ts": "27c656f524734f9b9fb2234d18916f1d22b02c492153181336a275e8a3451da4",
+    "packages/agent/src/native/platform.ts": "8a3974cce7c6099b6818bad0b7b3d3edafc50e1ebc0d3f0825d219cedc7b7943",
+    "packages/agent/src/native/service.ts": "a40ec9806d5ba1c074b387ab71b43000b7e84b04e24f0b04f64e12e1103c347a",
+    "scripts/build-darwin-process.mjs": "16f561b771b5f869f33e7adcdc4deab6e8f72186a7b4b10ed86afc5ee8dc1875",
+    "scripts/build-simulator-fixture.mjs": "3333266f02ae674df667e1cb97e09bd4a8340df2403e0e89e0832a97669380ff",
+    "scripts/simulator-native-probe.mjs": "55ed3fc4bd73867dca28e2f2e6df61d001e0a93de393583b7bec5547ee5ff9e3",
+    "tests/simulator-binding.test.ts": "7954737651e04563d024bbb429e1023ed6b67113e75ccafca18f89a2a59363b9",
+    "apps/desktop/src/renderer/Selectors.tsx": "c397bb9590972ebbab833f4b54ef9f70cda4c505c0a956d43cdfe6d4dbeec89a",
+    "apps/desktop/src/renderer/ConnectionSections.tsx": "b3f359c65b81a61a3a93cf5ee1c11d3227a5dd40810631302e8528a68f76af06",
+    "fixtures/rn-070/ios/Podfile": "215be26587fa1f3bd2444b6c7644dd939b0f22f56ed69d686d4cba1948e32d58",
+    "fixtures/rn-070/ios/Podfile.lock": "867d74168ee0225836ca72d333a093cc078acb7640f0443fe19483397ab6e46e",
+    "fixtures/rn-070/ios/BkbHermes.xcodeproj/project.pbxproj": "216de34ef7a0c4abf94908169a14cffdd1faa03a8a790aac2777f65652310022"
+  },
+  "nativeEvidence": ".bkb-local/evidence/simulator-binding/1795104759778",
+  "nativeResult": {
+    "passed": true,
+    "fixture": "rn-070",
+    "deviceId": "29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+    "event": {
+      "eventId": "ff3252d2-0a83-4ebe-a919-b9b0435f2de2",
+      "sequence": 0,
+      "timestamp": 1795104764425,
+      "channel": "ReactNativeJS",
+      "name": "BKB Simulator native 1795104759784",
+      "kind": "log",
+      "level": "info",
+      "payload": "BKB Simulator native 1795104759784",
+      "tags": {},
+      "projectId": "eb9ae052-596a-472c-a88f-30b989ce82e9",
+      "workspaceId": "48ba1a5f-0591-4752-8d45-46d32915cb27",
+      "targetId": "48ba1a5f-0591-4752-8d45-46d32915cb27:mwnr0z64-lf4vl8umdf",
+      "runtimeInstanceId": "mwnr0z64-lf4vl8umdf",
+      "source": "native",
+      "deviceId": "ios:29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+      "processId": 79508
+    },
+    "binding": {
+      "pid": 79508,
+      "identity": "[501,1795104760,362264,\"/Users/bobbyechoprasetyo/Library/Developer/CoreSimulator/Devices/29C0EAF1-4F3D-4898-A73F-13D9A174C5D1/data/Containers/Bundle/Application/B60D3398-18F7-42C4-8FB4-FF8C6A79A563/BkbHermes.app/BkbHermes\"]",
+      "appId": "com.bkbhermes",
+      "deviceId": "ios:29C0EAF1-4F3D-4898-A73F-13D9A174C5D1",
+      "platform": "ios",
+      "id": "498331d6-7554-4f40-95fa-100bb75075e4",
+      "verifiedAt": 1795104763423
+    },
+    "simulatorDisconnectRevoked": true,
+    "runtimeReloadRevoked": true,
+    "sameNativeProcessAcrossJsReload": true,
+    "restartRevoked": true,
+    "newProcessRebound": true,
+    "stopStartPassed": true,
+    "agent": "814f18a001183a72951a589a2f9db2e0a7cea839f1f07c366dc66f9b6b60f9aa",
+    "helper": "71187ddc60db40abd9f5b0f75b691894137c19c10590237b2f230011e51b9d9e",
+    "originalInputs": {
+      "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+      "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+      "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+      "bkb.local.json": "ec36dafa895dc6076cabebe9105fd5cedc85962349fa28fd3b844abb5fac4693",
+      "package.json": "9a0f9042491f48ec4a19e14e34e77d762e02b8d6bf83733ecd8442c6c2ee78d0",
+      "package-lock.json": "185ee6c691eaa29d6b43db2ff5c797b79c64858b67f32fdbc36d6503b69a824a",
+      "index.js": "73cee189b48b611761947f366c374d8a4b7de12a3e82c208c3f12a14b4568ed3"
+    },
+    "restoredInputs": {
+      "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+      "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+      "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+      "bkb.local.json": "ec36dafa895dc6076cabebe9105fd5cedc85962349fa28fd3b844abb5fac4693",
+      "package.json": "9a0f9042491f48ec4a19e14e34e77d762e02b8d6bf83733ecd8442c6c2ee78d0",
+      "package-lock.json": "185ee6c691eaa29d6b43db2ff5c797b79c64858b67f32fdbc36d6503b69a824a",
+      "index.js": "73cee189b48b611761947f366c374d8a4b7de12a3e82c208c3f12a14b4568ed3"
+    }
+  },
+  "binarySha256": "e28dcd668919d64cb97b186fb9feb8aab3b23fbf14a06bcbee380e4b56829875",
+  "checks": {
+    "repository": "pnpm check: 138 tests in 35 files, compiler/types/lint/build and focused contracts",
+    "native": "pnpm simulator:build rn-070 and pnpm test:simulator-binding passed",
+    "ui": [
+      "pnpm test:desktop",
+      "pnpm test:collectors-desktop"
+    ],
+    "swift": "Warnings-as-errors compilation and compiler AST 80-line function/closure bounds"
+  },
+  "limits": [
+    "Unified Logging only; stdout/stderr and OSLog private values are not recovered.",
+    "Other iOS/RN combinations and signed/distributed packaging remain unverified.",
+    "A final unknown-severity parser hardening is additionally covered by the focused unit test; native proof retains the exact agent/helper checksums used for that run."
+  ]
+}

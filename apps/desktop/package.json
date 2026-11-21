@@ -1,0 +1,13 @@
+{
+  "name": "@bkb/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@bkb/agent": "workspace:*",
+    "@bkb/protocol": "workspace:*",
+    "@tanstack/react-virtual": "3.14.26",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

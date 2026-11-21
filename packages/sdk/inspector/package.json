@@ -1,0 +1,6 @@
+{
+  "main": "../dist/inspector.cjs",
+  "module": "../dist/inspector.js",
+  "react-native": "../dist/inspector.js",
+  "types": "../dist/sdk/src/inspector-native.d.ts"
+}

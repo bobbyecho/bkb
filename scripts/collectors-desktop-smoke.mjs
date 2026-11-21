@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { _electron as electron, expect } from '@playwright/test';
+import electronPath from 'electron';
+import { createRequire } from 'node:module';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { verifyRenderedContrast } from './sticker-control-smoke.mjs';
+import { navigateTo } from './desktop-navigation.mjs';
+import { captureWindow, verifySelectGeometry } from './sticker-desktop-smoke.mjs';
+const require = createRequire(import.meta.url);
+const { createLogger } = require('../packages/sdk/dist/index.cjs');
+const directory = await mkdtemp(join(tmpdir(), 'bkb-console-'));
+const root = join(directory, 'console-app');
+await mkdir(root);
+await writeFile(
+  join(root, 'package.json'),
+  JSON.stringify({ name: 'console-app', dependencies: { 'react-native': '0.70.15' } }),
+);
+const application = await electron.launch({
+  executablePath: electronPath,
+  args: ['apps/desktop/dist/main.cjs'],
+  env: { ...process.env, BKB_DATA_DIR: join(directory, 'state') },
+});
+let logger;
+try {
+  const page = await application.firstWindow();
+  await application.evaluate(({ dialog }, root) => {
+    dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [root] });
+  }, root);
+  await page.getByRole('button', { name: 'Connect project', exact: true }).click();
+  await expect
+    .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).projects.length)
+    .toBe(1);
+  const snapshot = await page.evaluate(() => window.bkb.snapshot());
+  logger = createLogger({
+    enabled: true,
+    projectId: snapshot.projects[0].id,
+    connection: { endpoint: snapshot.endpoint, token: snapshot.projects[0].token },
+    app: { id: 'test.console', name: 'Console smoke' },
+  });
+  logger.channel('storage').table('Storage rows', [{ key: 'theme', value: 'dark' }]);
+  const span = logger.startSpan('Read storage', { key: 'theme' });
+  span.end({ value: 'dark' });
+  await navigateTo(page, 'Console');
+  await expect(page.getByRole('button', { name: /Storage rows/ })).toBeVisible();
+  await page.getByLabel('Log source').selectOption('sdk');
+  await page.getByLabel('Log channel').selectOption('storage');
+  await page.getByRole('button', { name: /Storage rows/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('table', { name: 'SDK table' })).toContainText('theme');
+  await page.keyboard.press('Escape');
+  await page.getByLabel('Log channel').selectOption('all');
+  await page
+    .getByRole('button', { name: /Read storage/ })
+    .last()
+    .click();
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Copy event', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Pause view', exact: true }).click();
+  logger.log('Late event');
+  await expect(page.getByRole('button', { name: /Late event/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Resume live', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Late event/ })).toBeVisible();
+  await verifyRetentionAndCopy(page, logger);
+  await page.getByRole('button', { name: 'Pause view', exact: true }).click();
+  await page.getByRole('button', { name: 'Clear scope', exact: true }).click();
+  await expect
+    .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).events.length)
+    .toBe(0);
+  await expect(page.getByRole('status', { name: 'Workspace event retention' })).toContainText(
+    '0 retained',
+  );
+  await expect(page.getByRole('button', { name: /Late event/ })).toHaveCount(0);
+  await navigateTo(page, 'Native Logs');
+  await expect(page.getByRole('button', { name: 'Verify and start native logs' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Refresh devices', exact: true }).click();
+  await verifyCollectorLayout(page);
+  console.log(
+    'Console/Native Logs UI passed: filters, table/span, keyboard, pause, scoped Clear, native empty state and select geometry.',
+  );
+} finally {
+  logger?.disconnect();
+  await application.close();
+  await rm(directory, { recursive: true, force: true });
+}
+
+async function verifyCollectorLayout(page) {
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme;
+    }, theme);
+    for (const width of [1440, 960]) {
+      await application.evaluate(
+        ({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setContentSize(width, 900),
+        width,
+      );
+      await verifySelectGeometry(page);
+      await verifyRenderedContrast(page);
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+        false,
+      );
+      const sizes = await page
+        .locator('.logs-view *')
+        .evaluateAll((elements) =>
+          elements
+            .filter(
+              (element) =>
+                element.textContent?.trim() && element.getBoundingClientRect().height > 0,
+            )
+            .map((element) => parseFloat(getComputedStyle(element).fontSize)),
+        );
+      assert(sizes.every((size) => size >= 14));
+      await captureWindow(
+        application,
+        page,
+        `.bkb-local/evidence/collectors-${theme}-${width}.png`,
+      );
+    }
+  }
+  await application.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(2),
+  );
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+    false,
+  );
+  await captureWindow(application, page, '.bkb-local/evidence/collectors-zoom.png');
+}
+
+async function verifyRetentionAndCopy(page, logger) {
+  logger.log('Credential sample', { nested: { api_key: 'retention-private-value' } });
+  await expect(page.getByRole('button', { name: /Credential sample/ })).toBeVisible();
+  await page.getByRole('button', { name: /Credential sample/ }).click();
+  await page.getByRole('button', { name: 'Copy event', exact: true }).click();
+  const copied = await application.evaluate(({ clipboard }) => clipboard.readText());
+  assert(!copied.includes('retention-private-value'));
+  assert(copied.includes('[redacted]'));
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('status', { name: 'Workspace event retention' })).toContainText(
+    '5 retained',
+  );
+}

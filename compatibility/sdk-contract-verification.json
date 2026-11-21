@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "tickets": [
+    "BKB-027",
+    "BKB-028",
+    "BKB-029",
+    "BKB-030"
+  ],
+  "scope": "Generic SDK contracts, bounded transport, production-off artifact checks and explicit SDK console fallback; development Android fixtures only, with fresh CDP evidence on Expo. No release APK, physical iOS or continuous RN-minor claim.",
+  "environment": {
+    "platform": "Android",
+    "api": 36,
+    "abi": "arm64-v8a",
+    "serial": "emulator-5554"
+  },
+  "productionEvidence": {
+    "packedCjsVmDevFalse": true,
+    "disabledNoPayloadProviderConfigurationInspection": true,
+    "disabledNoWebSocketOrConsoleAccess": true,
+    "entryPoints": [
+      "root",
+      "assets",
+      "images",
+      "storage"
+    ],
+    "releaseApkExecuted": false
+  },
+  "artifactChecks": [
+    "ES2015 ESM/CJS parsing",
+    "packed installation",
+    "TypeScript 3.8.3 declarations"
+  ],
+  "sourceSha256": {
+    "packages/sdk/src/index.ts": "14d43b30f2ccedac712855c533e0213817dfe0257d49c17d98c33ae2fd5d04d6",
+    "packages/sdk/src/transport.ts": "a89768d9666e26752da6e7842ef867ad6a87555ad6c9381ea0a9f5b0be62f142",
+    "packages/sdk/src/serialize.ts": "749d5d29966e126e1e552b68a2f31f49d9d9bf821f44c590443c0f29ae75419a",
+    "packages/sdk/src/console-capture.ts": "709ff20f9955b02fdec7aef620115ceb3dcf581e0c25fff1e499cc4a2594bfa7",
+    "packages/sdk/src/configuration.ts": "6bb9d7efd111ba2b678244f8247e518a767a2d1f81f8a6d626a89ad4bbbd1135",
+    "packages/sdk/src/environment.ts": "9562cf5b9d4f7c31c7330a2f0b059e00caebcdb7e1aeef82e668a99bd70fe4b6",
+    "packages/agent/src/runtime-console.ts": "cbf445dfdab4e1d30651c8b5918afbf34c00ac9f4513a6a1d731141f9285de61",
+    "scripts/sdk-artifact.mjs": "43787d245386baf64b2ad66dc0b50c5dc96ddce6cfe3124712f0aa688144cf7a",
+    "scripts/sdk-native-probe.mjs": "3ed735571e300a0efd522a77841970ae9e90eb0c9d9db2865e3217553c0c93eb",
+    "scripts/sdk-native-setup.mjs": "badcc3a0143f5501d153ebaa459864742ce128de6398eadfbdb7c9a73d953e11",
+    "packages/sdk/src/channel.ts": "2963c5791062463505b83d829f751fb6e0d9a14079cc550c098a57bf33f58579",
+    "packages/sdk/src/assets.ts": "fb32de820d651b254bb9c7350546f2f0a19b2b527a5324d6d4673a2097d83a04",
+    "packages/sdk/src/storage/index.ts": "c327378b54e365f8eae740e1580a04230b52691c8d3d5de0c8c2fb60aa91de46",
+    "packages/sdk/src/images/client.ts": "2d36248f68247cfefd30859fb707b7986e022c245d91cd5b985c5ba7f413343e",
+    "packages/sdk/README.md": "923ec052906cb7e8821e8ac1629debc84035fef5e7987d84aaa9906dfe35b7a6"
+  },
+  "configurations": [
+    {
+      "fixture": "rn-062",
+      "reactNative": "0.62.3",
+      "engine": "jsc",
+      "node": "14.21.3",
+      "evidence": ".bkb-local/evidence/sdk-contract/rn-062/1795121280313/result.json",
+      "contract": {
+        "reused": true,
+        "sameCapture": true,
+        "restoredConsole": true,
+        "staleDisconnectSafe": true,
+        "getterReads": 0,
+        "disabled": "disabled",
+        "development": true
+      },
+      "fallbackOnce": true,
+      "spanSettledOnce": true,
+      "payloadSafe": true,
+      "cdp": {
+        "status": "unavailable",
+        "reason": "No compatible CDP runtime advertised; SDK console fallback verified."
+      },
+      "sdkSha256": "48750db94526a43eed283be8c116284e11c035812f3e38b15aa2e76190b05b16",
+      "archiveSha256": "fd96215d229e282b8ecef99787e9678bd3887763655ac3f2e7f1ed98395d5ffd",
+      "configurationRestored": true,
+      "metroPort": 8087,
+      "nativePort": 8087
+    },
+    {
+      "fixture": "rn-070",
+      "reactNative": "0.70.15",
+      "engine": "hermes",
+      "node": "16.20.2",
+      "evidence": ".bkb-local/evidence/sdk-contract/rn-070/1795121248920/result.json",
+      "contract": {
+        "reused": true,
+        "sameCapture": true,
+        "restoredConsole": true,
+        "staleDisconnectSafe": true,
+        "getterReads": 0,
+        "disabled": "disabled",
+        "development": true
+      },
+      "fallbackOnce": true,
+      "spanSettledOnce": true,
+      "payloadSafe": true,
+      "cdp": {
+        "status": "not-run",
+        "reason": "Explicit SDK/fallback-only probe; no new CDP compatibility claim."
+      },
+      "sdkSha256": "48750db94526a43eed283be8c116284e11c035812f3e38b15aa2e76190b05b16",
+      "archiveSha256": "fd96215d229e282b8ecef99787e9678bd3887763655ac3f2e7f1ed98395d5ffd",
+      "configurationRestored": true,
+      "metroPort": 18088,
+      "nativePort": 8088
+    },
+    {
+      "fixture": "expo-058",
+      "reactNative": "0.88.1",
+      "engine": "hermes",
+      "node": "22.17.0",
+      "evidence": ".bkb-local/evidence/sdk-contract/expo-058/1795121265096/result.json",
+      "contract": {
+        "reused": true,
+        "sameCapture": true,
+        "restoredConsole": true,
+        "staleDisconnectSafe": true,
+        "getterReads": 0,
+        "disabled": "disabled",
+        "development": true
+      },
+      "fallbackOnce": true,
+      "spanSettledOnce": true,
+      "payloadSafe": true,
+      "cdp": {
+        "status": "captured",
+        "source": "runtime",
+        "workspaceId": "f41eca4d-7809-400a-bfa5-facc56abbe6e",
+        "consoleRestored": true
+      },
+      "sdkSha256": "48750db94526a43eed283be8c116284e11c035812f3e38b15aa2e76190b05b16",
+      "archiveSha256": "fd96215d229e282b8ecef99787e9678bd3887763655ac3f2e7f1ed98395d5ffd",
+      "configurationRestored": true,
+      "metroPort": 8089,
+      "nativePort": 8089
+    }
+  ],
+  "cleanup": {
+    "fixtureInputsRestored": true,
+    "temporaryMetroListenersStopped": true,
+    "adbMappingsRestored": true,
+    "androidHelperStopped": true,
+    "existingMetroPreserved": true
+  },
+  "limits": [
+    "RN 0.70 inspector endpoint was already in use; fresh CDP collection is not claimed for that fixture.",
+    "RN 0.62 advertised no compatible CDP target; SDK fallback is verified instead.",
+    "Unbound SDK fallback and CDP streams are not content-deduplicated; choose one console collection path.",
+    "Production-off VM/artifact checks do not prove zero release bundle bytes or release APK execution."
+  ]
+}

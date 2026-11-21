@@ -1,0 +1,14 @@
+[
+  "bundle_build_started",
+  "bundle_build_done",
+  "bundle_build_failed",
+  "bundling_error",
+  "transformer_load_started",
+  "transformer_load_done",
+  "initialize_started",
+  "initialize_done",
+  "dep_graph_loading",
+  "dep_graph_loaded",
+  "server_listening",
+  "bkb_limit_reached"
+]

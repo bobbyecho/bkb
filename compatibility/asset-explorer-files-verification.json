@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "scope": "BKB-092 development Metro graph file measurement in the three existing Android-entry fixtures; no native execution, iOS or full RN-range claim",
+  "sourcesSha256": {
+    "packages/protocol/src/asset-files.ts": "f39cd222e317c2ac88e43afbeddbe254fe9ab53a7b46735d7e76a0a3bf3df9e5",
+    "packages/protocol/src/asset-explorer.ts": "4c932e1b0a7b065374188ec2baa67dcf22ba9cdd15860bd707055f4505cf5876",
+    "packages/agent/src/assets/authorization.ts": "7510db5212d6916d74eb0d540e3d445f4c9bdcb85d47f7fd28b7839c2a458f9d",
+    "packages/agent/src/assets/measure.ts": "dd77508ebf9beba0217c3386ca1ac53503174dc0296c4aa52e16e2eefd5b453b",
+    "packages/agent/src/assets/file-metadata.ts": "368274c1aa11d82f48d8a43e410e1ae14eeeaf9ce4b79f4278950ab4f87d935c",
+    "packages/agent/src/assets/explorer.ts": "354f8ea90ceb062e156cf07aacca573e54e4022d84004ed5d177325471efa025",
+    "scripts/asset-explorer-fixtures.mjs": "f6a7b87c5dd84a92e1df04d499f05974b7a2282b0b7b79bc72521e19a0794311"
+  },
+  "configurations": [
+    {
+      "fixture": "rn-070",
+      "passed": true,
+      "versions": {
+        "node": "16.20.2",
+        "reactNative": "0.70.15",
+        "metro": "0.72.4"
+      },
+      "platform": "android",
+      "mode": "development",
+      "adapter": "metro-assets-json-v1",
+      "measurement": {
+        "status": "ready",
+        "measuredFiles": 2,
+        "unavailableFiles": 0,
+        "readBytes": 2258
+      },
+      "byteBasis": "development-files",
+      "variants": [
+        {
+          "scale": 1,
+          "measurement": {
+            "status": "available",
+            "bytes": 1129,
+            "sha256": "a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba",
+            "width": 48,
+            "height": 48,
+            "duplicateFiles": 2
+          }
+        },
+        {
+          "scale": 2,
+          "measurement": {
+            "status": "available",
+            "bytes": 1129,
+            "sha256": "a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba",
+            "width": 48,
+            "height": 48,
+            "duplicateFiles": 2
+          }
+        }
+      ],
+      "originalConfiguration": {
+        "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+        "package.json": "9a0f9042491f48ec4a19e14e34e77d762e02b8d6bf83733ecd8442c6c2ee78d0",
+        "package-lock.json": "3668f6eb8506adf2f92f929565a3f31728ab05734ff23aa46c738c74528f322a",
+        "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+        "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+        "app.json": "49a86e64dacbb9090672a0c03134bdb3c21f90afedb74792474bf18a23d0216f"
+      },
+      "restoredConfiguration": {
+        "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+        "package.json": "9a0f9042491f48ec4a19e14e34e77d762e02b8d6bf83733ecd8442c6c2ee78d0",
+        "package-lock.json": "3668f6eb8506adf2f92f929565a3f31728ab05734ff23aa46c738c74528f322a",
+        "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+        "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+        "app.json": "49a86e64dacbb9090672a0c03134bdb3c21f90afedb74792474bf18a23d0216f"
+      },
+      "sdkSha256": "834cb75483b2fd13cf172c3e390c9a1a0c3967169a5104607362e2ff176267c0",
+      "capturedAt": "2026-11-19T06:30:34.418Z",
+      "evidence": ".bkb-local/evidence/asset-explorer-files/1795069831203/rn-070"
+    },
+    {
+      "fixture": "expo-058",
+      "passed": true,
+      "versions": {
+        "node": "22.17.0",
+        "reactNative": "0.88.1",
+        "metro": "0.87.1",
+        "expo": "58.0.26"
+      },
+      "platform": "android",
+      "mode": "development",
+      "adapter": "metro-assets-json-v1",
+      "measurement": {
+        "status": "ready",
+        "measuredFiles": 2,
+        "unavailableFiles": 0,
+        "readBytes": 2258
+      },
+      "byteBasis": "development-files",
+      "variants": [
+        {
+          "scale": 1,
+          "measurement": {
+            "status": "available",
+            "bytes": 1129,
+            "sha256": "a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba",
+            "width": 48,
+            "height": 48,
+            "duplicateFiles": 2
+          }
+        },
+        {
+          "scale": 2,
+          "measurement": {
+            "status": "available",
+            "bytes": 1129,
+            "sha256": "a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba",
+            "width": 48,
+            "height": 48,
+            "duplicateFiles": 2
+          }
+        }
+      ],
+      "originalConfiguration": {
+        "App.js": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+        "package.json": "c0af6307315decd62404ada7d6b4564962be4521fbd6e1c8fc808c98d65a2fdc",
+        "package-lock.json": "faccb60044180b6939237ae9ae0c171376568db481fc66a0043e55113c12411b",
+        "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+        "app.json": "3df74ab90fede678c3dbd9bac4872ffe43e0a438106170c7cbf6c005de35cdff"
+      },
+      "restoredConfiguration": {
+        "App.js": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+        "package.json": "c0af6307315decd62404ada7d6b4564962be4521fbd6e1c8fc808c98d65a2fdc",
+        "package-lock.json": "faccb60044180b6939237ae9ae0c171376568db481fc66a0043e55113c12411b",
+        "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+        "app.json": "3df74ab90fede678c3dbd9bac4872ffe43e0a438106170c7cbf6c005de35cdff"
+      },
+      "sdkSha256": "834cb75483b2fd13cf172c3e390c9a1a0c3967169a5104607362e2ff176267c0",
+      "capturedAt": "2026-11-19T06:30:37.454Z",
+      "evidence": ".bkb-local/evidence/asset-explorer-files/1795069831203/expo-058"
+    },
+    {
+      "fixture": "rn-062",
+      "passed": true,
+      "versions": {
+        "node": "14.21.3",
+        "reactNative": "0.62.3",
+        "metro": "0.59.0"
+      },
+      "platform": "android",
+      "mode": "development",
+      "adapter": "metro-assets-json-v1",
+      "measurement": {
+        "status": "ready",
+        "measuredFiles": 2,
+        "unavailableFiles": 0,
+        "readBytes": 2258
+      },
+      "byteBasis": "development-files",
+      "variants": [
+        {
+          "scale": 1,
+          "measurement": {
+            "status": "available",
+            "bytes": 1129,
+            "sha256": "a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba",
+            "width": 48,
+            "height": 48,
+            "duplicateFiles": 2
+          }
+        },
+        {
+          "scale": 2,
+          "measurement": {
+            "status": "available",
+            "bytes": 1129,
+            "sha256": "a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba",
+            "width": 48,
+            "height": 48,
+            "duplicateFiles": 2
+          }
+        }
+      ],
+      "originalConfiguration": {
+        "App.js": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+        "package.json": "2755a50d530852473580b8e57d193ed43c7d01dbe11fe44f4cd1c6d023838467",
+        "package-lock.json": "e8570878fe3260672a7ecd11e1de9a5d7449339d585cd2c560be8e82a58f7dc8",
+        "babel.config.js": "682e71da2310210ebdbfef90de6870b1fcf5f947a42cd98c65eefaa5c60c045a",
+        "metro.config.js": "823b78cab8a246bd6471e2110db541008b3db1a0120fc24967aa0ee12bad90f7",
+        "app.json": "4ff41158cec2191d84300859e491fbc644eeca5d3ff53f1d7cf8008f83fd0fca"
+      },
+      "restoredConfiguration": {
+        "App.js": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+        "package.json": "2755a50d530852473580b8e57d193ed43c7d01dbe11fe44f4cd1c6d023838467",
+        "package-lock.json": "e8570878fe3260672a7ecd11e1de9a5d7449339d585cd2c560be8e82a58f7dc8",
+        "babel.config.js": "682e71da2310210ebdbfef90de6870b1fcf5f947a42cd98c65eefaa5c60c045a",
+        "metro.config.js": "823b78cab8a246bd6471e2110db541008b3db1a0120fc24967aa0ee12bad90f7",
+        "app.json": "4ff41158cec2191d84300859e491fbc644eeca5d3ff53f1d7cf8008f83fd0fca"
+      },
+      "sdkSha256": "834cb75483b2fd13cf172c3e390c9a1a0c3967169a5104607362e2ff176267c0",
+      "capturedAt": "2026-11-19T06:30:39.948Z",
+      "evidence": ".bkb-local/evidence/asset-explorer-files/1795069831203/rn-062"
+    }
+  ]
+}

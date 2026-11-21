@@ -1,0 +1,140 @@
+import type { InspectionFrame, InspectionPoint } from './inspector';
+import type { RenderSession, RendersAction, RenderSourceSelection } from './renders';
+import type { InspectorResult } from './inspector';
+import type { PreviewRequest, PreviewFrame } from './preview';
+import type { LogSourceRequest, LogSourceResult } from './log-source';
+import type { EventRetention } from './event-retention';
+import type { LanPairingAction, LanPairingSession, LanInterface } from './pairing';
+import type { IdentityRegistry } from './identity';
+import type { RefreshRequest } from './refresh';
+import type {
+  NativeBinding,
+  NativeSession,
+  NativeAction,
+  EventScope,
+  MetroOutput,
+  TargetCapabilities,
+} from './native';
+import type { ImageAction, ImageSession } from './images-workbench';
+import type { AssetExplorerApi } from './asset-explorer';
+import type { StorageAction, StorageResult } from './storage-workbench';
+import type { AssetsWorkbenchApi } from './assets-workbench';
+import type { SdkEvent, RuntimeMetadata } from './wire';
+import type { NavigationPreferences, NavigationSettingsState } from './navigation';
+
+export interface Project {
+  id: string;
+  workspaceId: string;
+  name: string;
+  root: string;
+  framework: 'react-native' | 'expo';
+  reactNativeVersion: string;
+  expoVersion?: string | undefined;
+  token: string;
+  metroEndpoints: string[];
+}
+
+export interface Device {
+  id: string;
+  name: string;
+  platform: 'android' | 'ios';
+  kind: 'emulator' | 'simulator' | 'physical';
+  status: 'connected' | 'disconnected' | 'unauthorized';
+  osVersion?: string | undefined;
+}
+
+export interface Target {
+  inspectorInstanceId?: string | undefined;
+  connectionGeneration?: string | undefined;
+  capabilityVersion?: 1 | undefined;
+  runtimeMetadata?: RuntimeMetadata | undefined;
+  id: string;
+  projectId: string;
+  workspaceId: string;
+  runtimeInstanceId: string;
+  appId: string;
+  name: string;
+  kind?: 'runtime' | 'bundler' | undefined;
+  capabilities?: TargetCapabilities | undefined;
+  binding?: NativeBinding | undefined;
+  source: 'sdk' | 'metro';
+  status: 'connected' | 'disconnected';
+  deviceId?: string | undefined;
+  metroEndpoint?: string | undefined;
+}
+
+export interface LogEvent extends SdkEvent {
+  metroEndpoint?: string | undefined;
+  deviceId?: string | undefined;
+  processId?: number | undefined;
+  projectId: string;
+  workspaceId: string;
+  targetId: string;
+  runtimeInstanceId: string;
+  source: 'sdk' | 'runtime' | 'native' | 'metro';
+}
+
+export interface AgentSnapshot {
+  renders?: RenderSession[] | undefined;
+  lanPairings?: LanPairingSession[] | undefined;
+  lanInterfaces?: LanInterface[] | undefined;
+  registry?: IdentityRegistry | undefined;
+  protocolVersion: number;
+  status: 'ready';
+  endpoint: string;
+  projects: Project[];
+  devices: Device[];
+  targets: Target[];
+  events: LogEvent[];
+  eventRetention?: EventRetention[] | undefined;
+  notices: string[];
+  droppedEvents: number;
+  nativeLogs?: NativeSession[] | undefined;
+  metroOutputs?: MetroOutput[] | undefined;
+  images?: ImageSession[];
+}
+
+export interface DesktopApi {
+  renders(action: RendersAction): Promise<AgentSnapshot>;
+  openRenderSource(selection: RenderSourceSelection): Promise<void>;
+  prepareInspection(request: PreviewRequest): Promise<InspectionFrame>;
+  inspectPoint(point: InspectionPoint): Promise<InspectorResult>;
+  openInspectorSource(id: string): Promise<void>;
+  closeInspection(): Promise<void>;
+  startPreview(request: PreviewRequest): Promise<string>;
+  previewFrame(sessionId: string): Promise<PreviewFrame>;
+  stopPreview(sessionId: string): Promise<void>;
+  saveProjectEditor(
+    workspaceId: string,
+    editor: NavigationPreferences['editor'] | null,
+  ): Promise<void>;
+  inspectLogSource(request: LogSourceRequest): Promise<LogSourceResult>;
+  openLogSource(id: string): Promise<void>;
+  lanPairing(action: LanPairingAction): Promise<AgentSnapshot>;
+  refresh(request: RefreshRequest): Promise<AgentSnapshot>;
+  onRefreshShortcut(callback: () => void): () => void;
+  nativeAction(input: NativeAction): Promise<AgentSnapshot>;
+  clearEvents(input: EventScope): Promise<AgentSnapshot>;
+  attachMetroOutput(workspaceId: string, endpoint: string): Promise<AgentSnapshot | null>;
+  detachMetroOutput(workspaceId: string, endpoint: string): Promise<AgentSnapshot>;
+  storage(action: StorageAction): Promise<StorageResult>;
+  assetExplorer: AssetExplorerApi;
+  assets: AssetsWorkbenchApi;
+  imageAction(input: ImageAction): Promise<AgentSnapshot>;
+  openImageSource(input: {
+    targetId: string;
+    providerInstanceId: string;
+    loadId: string;
+  }): Promise<void>;
+  getNavigationSettings(): Promise<NavigationSettingsState>;
+  saveNavigationSettings(preferences: NavigationPreferences): Promise<NavigationPreferences>;
+  chooseEditorExecutable(): Promise<string | null>;
+  setShortcutCapture(owner: string, enabled: boolean): Promise<void>;
+  snapshot(): Promise<AgentSnapshot>;
+  addProject(): Promise<AgentSnapshot | null>;
+  removeProject(projectId: string): Promise<AgentSnapshot>;
+  refreshDevices(): Promise<AgentSnapshot>;
+  addMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
+  removeMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
+  copyText(text: string): Promise<void>;
+}

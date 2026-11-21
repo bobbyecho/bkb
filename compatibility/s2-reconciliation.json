@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-21",
+  "activity": "Existing-evidence reconciliation for BKB-014/016, followed by the explicitly authorized physical Android BKB-017 check.",
+  "nativeRunsExecuted": 1,
+  "tickets": {
+    "BKB-014": {
+      "status": "complete-with-recorded-scope",
+      "coveredBy": [
+        "BKB-037",
+        "BKB-038",
+        "BKB-039"
+      ],
+      "scope": "Existing RN renderer APIs, Paper/Fabric/legacy selection, reported hierarchy/native view props and JSX source.",
+      "supersededExploration": "A separate full React DevTools frontend/backend integration is not required by the active inspector plan and is not claimed delivered.",
+      "evidenceManifests": [
+        "compatibility/element-inspector-verification.json",
+        "compatibility/inspector-acceptance-verification.json"
+      ],
+      "nativeResultsChecked": [
+        {
+          "fixture": "expo-058",
+          "platform": "android-emulator",
+          "result": ".bkb-local/evidence/preview/android/1795183073766/result.json",
+          "passed": true,
+          "configurationRestored": true
+        },
+        {
+          "fixture": "rn-070",
+          "platform": "ios-simulator",
+          "result": ".bkb-local/evidence/preview/ios/1795183316667/result.json",
+          "passed": true,
+          "configurationRestored": true
+        },
+        {
+          "fixture": "rn-062",
+          "platform": "android-emulator",
+          "result": ".bkb-local/evidence/preview/android/1795183769617/result.json",
+          "passed": true,
+          "configurationRestored": true
+        }
+      ],
+      "limits": [
+        "No full composite component props or component function-definition claim.",
+        "Legacy ancestry may stop at memo/forwardRef.",
+        "RN 0.62 CDP remote inspection and untested RN/platform combinations remain unverified."
+      ]
+    },
+    "BKB-016": {
+      "status": "complete-with-recorded-scope",
+      "coveredBy": [
+        "BKB-036",
+        "BKB-038",
+        "BKB-039"
+      ],
+      "fixture": "rn-070",
+      "reactNative": "0.70.15",
+      "engine": "hermes",
+      "platform": "ios-18.5-simulator",
+      "xcode": "16.4",
+      "captureRoute": "xcrun simctl io <udid> screenshot --type=png -",
+      "prerequisites": "Xcode/Simulator access, booted device and verified app/process binding; this path does not use ScreenCaptureKit.",
+      "captureEvidence": ".bkb-local/evidence/preview/ios/1795154787766/result.json",
+      "finalOrientationAndEditorEvidence": ".bkb-local/evidence/preview/ios/1795178895632/result.json",
+      "landscapeDirections": [
+        "landscape_left",
+        "landscape_right"
+      ],
+      "editor": "Recorder CLI executes actual file/line/column arguments; no installed editor GUI proof.",
+      "errorHandling": "Capture failure is explicit in current source. Existing unit checks reject non-PNG diagnostics including permission-denied text; no new native denial experiment.",
+      "limits": [
+        "Optional debug-only BKBInspector pod is required for automatic inspect orientation.",
+        "No full macOS security-policy matrix or all iOS/RN/Expo binaries claim.",
+        "Periodic Preview retains raw framebuffer capture."
+      ]
+    },
+    "BKB-017": {
+      "status": "complete-with-recorded-scope",
+      "coveredBy": [
+        "BKB-022",
+        "BKB-032"
+      ],
+      "physicalFollowUp": "compatibility/physical-android-native-verification.json",
+      "evidence": ".bkb-local/evidence/native-phone/1795246439975/result.json",
+      "scope": "OPPO CPH2239 / Android 11 / RN 0.70.15 native binding/log execution, including reload/restart and ADB host USB transport-loss recovery.",
+      "existingCoverageManifests": [
+        "compatibility/native-logs-verification.json",
+        "compatibility/simulator-binding-verification.json"
+      ],
+      "excluded": "Physical iOS is unsupported; native memory/profiling remains excluded.",
+      "separateGaps": "Physical Android Preview/inspector, LAN pairing, wider combinations and long-session behavior remain unverified."
+    }
+  },
+  "sourceChecks": [
+    {
+      "path": "packages/sdk/src/inspector-native.ts",
+      "sha256": "1107da7196b9eea3b91ff9262a60393dbab96a2517e49ac9e9f82eb63b43d1e9",
+      "matchesRecordedSourceIn": "compatibility/inspector-acceptance-verification.json"
+    },
+    {
+      "path": "packages/sdk/src/inspector-renderer.ts",
+      "sha256": "3344bafa3494ce9e3d6d5607c553da886600c87edb5bbbcb0a6d3282d1bee072",
+      "matchesRecordedSourceIn": "compatibility/element-inspector-verification.json"
+    },
+    {
+      "path": "apps/desktop/src/main/preview-capture.ts",
+      "sha256": "2cd5ffd238bd2b1e69191f10b2fdc4d6a41bf360749b01b9beed0f10d251369b",
+      "matchesRecordedSourceIn": "compatibility/preview-verification.json"
+    }
+  ],
+  "documentation": "docs/S2-RECONCILIATION.md",
+  "s11": {
+    "status": "not-started-owner-hold",
+    "requiresNewExplicitInstruction": true,
+    "tickets": [
+      "BKB-053",
+      "BKB-054",
+      "BKB-055",
+      "BKB-056",
+      "BKB-057",
+      "BKB-058",
+      "BKB-059",
+      "BKB-060"
+    ]
+  },
+  "backlog": {
+    "active": 88,
+    "checked": 80,
+    "unchecked": 8,
+    "openBeforeS11": []
+  }
+}

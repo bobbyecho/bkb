@@ -1,0 +1,357 @@
+# BKB custom logging SDK
+
+Development package for structured logs, tables, and spans. No predefined Redux,
+SQLite, or AsyncStorage adapter is included. Native RN/Expo compatibility is under
+verification; consult the repository compatibility inventory before claiming support.
+
+Build the repository and run `pnpm test:sdk` to create and verify a local package
+archive under `.bkb-local/artifacts`. Install that archive in the target application
+using its existing package manager. Do not install the desktop workspace into the app.
+
+## Generic logging contract
+
+```ts
+import { createLogger, installConsoleCapture } from '@bkb/sdk';
+import configuration from './bkb.local.json';
+
+const logger = createLogger({ ...configuration, enabled: __DEV__ && configuration.enabled });
+logger.log('Loaded orders', { count: 3 }, { level: 'info', correlationId: 'load-orders' });
+logger.channel('sqlite').log('Query complete', { statement: 'SELECT id FROM orders' });
+logger.table('Orders', [{ id: 1, status: 'ready' }]);
+const span = logger.startSpan('Load orders');
+span.end({ count: 3 });
+// Alternatively, call span.fail(error). Only the first settlement is recorded.
+
+const capture = installConsoleCapture({ enabled: false, logger });
+capture.dispose();
+// Disconnect when the development integration is disposed.
+logger.disconnect();
+```
+
+Channels are arbitrary names. SQLite/Redux examples are application-authored logs,
+not built-in adapters or access to those systems. Span durations describe the
+explicit operation; this API does not start profiler recordings.
+
+Repeated valid initialization with the same project ID, endpoint, token and app
+identity returns the same logger. The first configuration's tags/metadata/reload
+callback remain active. Configuration is snapshotted; changing the caller's object
+does not redirect an existing logger. Disconnect before deliberately replacing its
+configuration. A stale disconnected handle cannot remove its replacement. Channels
+and spans created before disconnect become inert. At most 16 generic loggers are
+registered per JS runtime; invalid configuration/capacity rejection yields an inert
+`disconnected` logger instead of opening a socket.
+
+Use `getConnectionState()` for `disabled`, `connecting`, `connected` or `disconnected`.
+Transient failure retains a bounded queue and retries with backoff up to 30 seconds.
+Connection/handshake and ACK waits are five seconds. Policy close 1008 stops retries;
+explicitly disconnect and recreate with corrected pairing configuration. There is no
+durable delivery guarantee. `getDroppedEventCount()` counts queue eviction, oversized
+rejection and buffered events discarded on disconnect; an unacknowledged event may
+already have reached BKB. Agent retention/native-drop counters are separate.
+
+Capture is bounded to 200 queued/in-flight events and 1 MiB of serialized UTF-8,
+with one unacknowledged batch. One event must fit 59,000 bytes and batches fit 60,000
+bytes including overhead. Payloads have depth/node/string/property/array limits and
+visible truncation markers; getters/functions are not executed. Tags are bounded
+and known sensitive keys are redacted. Logging methods contain serialization faults.
+These heuristics do not detect every secret; avoid logging sensitive application data.
+
+## Console fallback and production behavior
+
+Set `installConsoleCapture({enabled: __DEV__, logger})` only when intentionally using
+SDK console fallback instead of CDP console collection for that runtime. Importing
+the SDK or calling createLogger does not patch console. The opt-in installer captures
+log/info/debug/warn/error into the `console-fallback` channel under the Custom SDK
+source, preserving original console calls, returns and exceptions. It does not capture
+console.table, engine exceptions that bypass console, or native logs.
+
+There is one console owner per JS runtime, including duplicate SDK module copies.
+Repeated installation for the same logger returns its handle; another owner receives
+`unavailable`. The handle reports `installed`, `disabled` or `unavailable`. Dispose or
+logger shutdown restores owned methods; third-party replacements are preserved.
+Reentrant logging is suppressed. Unbound CDP and SDK transports are not deduplicated
+by message text or app name: choose one collection path to avoid intentional overlap.
+Metro build-output collection remains independent.
+
+`enabled: false` returns inert APIs before reading connection/provider/payload data.
+In React Native, `__DEV__ === false` also forces SDK entry points and console capture
+off even if enabled was true. The guard does not promise zero release bundle bytes;
+keep application setup development-only and let the app bundler remove unused code.
+Outside RN, where **DEV** is absent, the explicit enabled flag controls activation.
+
+## Optional asset metadata registration
+
+`@bkb/sdk/assets` is independent of logs and Images. Create one registry outside
+render using the development pairing configuration. It opens a separate authenticated
+runtime connection; matching app names do not associate transports or devices.
+
+```ts
+import { createAssetRegistry } from '@bkb/sdk/assets';
+import configuration from './bkb.local.json';
+
+export const assets = createAssetRegistry({
+  ...configuration,
+  enabled: __DEV__ && configuration.enabled,
+  app: { ...configuration.app, name: configuration.app.name + ' Assets' },
+});
+
+export function registerKnownAssets(): boolean {
+  return assets.register([{ id: 'brand-logo', name: 'logo', type: 'png', scales: [1, 2] }]);
+}
+```
+
+Call registration when `getConnectionState()` is `connected`. `register` returns
+false when disabled/disconnected, invalid, too large or busy with an unacknowledged
+batch. A true return means sent, not durable delivery. Batches contain 1–20 metadata
+entries and must fit the transport frame budget; the SDK retains no asset history
+or offline replay queue. Later batches upsert the same IDs. Omit dimensions unless
+known. This API accepts metadata only, not file contents, URLs, previews or native
+handles. It reports registered assets, not which assets were displayed or unused.
+
+The agent acknowledges accepted batches in order. Missing acknowledgement stops
+the connection after five seconds. Heartbeats expire abandoned JS connections.
+After reconnect/reload, register the app's known metadata again; previous pages are
+invalidated by runtime/registry generations. `disconnect()` disposes the connection
+and timers. A disabled registry does not inspect metadata or access WebSocket.
+The desktop inventory is bounded to 1,000 entries and 1 MiB; capacity violations
+produce an error rather than an apparently complete truncated inventory.
+
+The Assets SDK entry has an explicit legacy subpath package for Metro versions that
+do not support package exports. ES2015 parsing, TypeScript 3.8 declarations and
+bundling are verified in the three approved fixtures; no new device-execution claim
+is added. Visual Asset Explorer UI and previews remain separate work.
+
+## Optional read-only Storage
+
+`@bkb/sdk/storage` exports `createStorageDiagnostics`, `createAsyncStorageProvider`
+and the small project-defined `ReadOnlyStorageProvider`/`StorageIntegration` types.
+Register providers once outside render with development-only enablement. The SDK
+accepts readers through dependency injection and never imports AsyncStorage or a
+native library itself. Providers expose only `listKeys` and `readValues`; no mutation
+command exists. See [Storage setup and limits](../../docs/STORAGE.md) in the source
+repository for namespace identity, disposal, redaction and native compatibility.
+
+## Logging API
+
+```ts
+import { createLogger } from '@bkb/sdk';
+
+export const debug = createLogger({
+  enabled: __DEV__,
+  projectId: 'copy-from-bkb',
+  connection: {
+    endpoint: 'ws://127.0.0.1:REPLACE_WITH_BKB_PORT',
+    token: 'copy-from-bkb',
+  },
+  app: { id: 'com.example.app.dev', name: 'Example application' },
+});
+
+debug.log('checkout', { orderId: 'example-order' });
+debug.channel('sqlite').log('query', { statement: 'SELECT ...', durationMs: 12 });
+debug.table('results', [{ id: 1, name: 'Example' }]);
+const span = debug.startSpan('load-products');
+span.end({ count: 1 });
+```
+
+The examples contain placeholders, not working pairing credentials. Connect the
+application folder in BKB, open Connections, and use Copy SDK setup. Keep local
+tokens outside committed production configuration. Android can reach the desktop's
+loopback listener using `adb -s DEVICE_SERIAL reverse tcp:PORT tcp:PORT` for the
+actual BKB port. Direct LAN access is not enabled in this implementation.
+
+Public operations:
+
+- `log(name, payload?, options?)`: emit a named event, with optional level, tags,
+  and correlationId. Root events use channel `custom`.
+- `channel(name)`: obtain the same operations within a named channel.
+- `table(name, rows, options?)`: emit bounded tabular data; never executes a query.
+- `startSpan(name, payload?, options?)`: emit a start event and return an ID plus
+  `end(payload?)` and `fail(error)`. A span settles once; repeated terminal calls are ignored.
+- `getConnectionState()`: disabled, connecting, connected, or disconnected.
+- `getDroppedEventCount()`: events discarded from the SDK's bounded queue.
+- `disconnect()`: close transport, cancel retries, and release this logger identity.
+
+Log methods are synchronous and best effort, not persistence acknowledgments.
+Payload limits, cycles, inaccessible fields, and sensitive keys receive explicit
+markers/redaction. Logging failures must not replace the application's original
+return value or error. Disabled loggers do not connect or inspect payloads.
+
+The transport bounds queued and in-flight events to 200 and retries with capped
+backoff. One batch waits for an agent acknowledgment before another batch is sent;
+that acknowledgment means in-memory acceptance, not durable persistence. Delivery
+is not guaranteed after disconnect or a failed socket send. The desktop
+deduplicates retained event IDs per target and displays capture drops.
+
+Logs contain app-declared identity. Device/process binding requires separate proof;
+the SDK alone does not establish a device serial, UDID, or native process. Expo Go
+is excluded; use an application-specific Expo development/native build.
+
+## Optional Images integration
+
+`@bkb/sdk/images` supplies `createImageDiagnostics` and the bounded image lifecycle
+observer. `@bkb/sdk/images/react` supplies `createTrackedImage` for RN Image,
+ImageBackground and the separate Expo Image provider. React is an optional peer;
+the base logging SDK still imports no React or native module. Disabled instrumentation
+opens no socket and preserves original callbacks. See [application setup and precise
+coverage](../../docs/IMAGES.md), including legacy Metro entries, source metadata,
+privacy, captured thumbnails, producer drops and cleanup. Expo Go is unsupported.
+
+## Automatic image diagnostics (development only)
+
+Add `[require.resolve('@bkb/sdk/images/babel'), {root: __dirname}]` to the existing
+Babel plugins array, preserving the application's preset/plugins. Create one
+`createImageDiagnostics` connection from `@bkb/sdk/images`, declaring the installed
+RN/Expo Image providers with `instrumentation: 'babel-jsx'`. Call
+`installAutomaticImages(images, {pixelRatio: PixelRatio.get()})` from
+`@bkb/sdk/images/automatic` before the first app render. Keep enabled gated by **DEV**.
+The setup uses public callbacks and does not require changing every Image import.
+
+Coverage is transformed application JSX for supported named/namespace imports only.
+Dynamic createElement/require, dependency components and prefetch are not intercepted.
+Production Babel output excludes the automatic helper. Late registration does not
+remount images; reload with setup before the first render. Explicit wrappers in
+`@bkb/sdk/images/react` remain the fallback. At integration shutdown, unmount, release
+the automatic registration and disconnect the images connection. Expo Go is excluded.
+Use SDK and desktop artifacts from the same build. Native evidence currently covers
+RN 0.62.3, RN 0.70.15 and Expo 58/RN 0.88.1 with expo-image 58.0.18 on Android only.
+
+## Console and native process binding
+
+Base SDK connections advertise a guarded development native-log challenge when the
+RN host provides it. Use the actual native package/bundle ID in `app.id`. Select the
+SDK runtime and device in BKB, then verify binding before Native Logs capture. The
+SDK does not replace the native hook or patch console. Capability and coverage limits,
+including Android evidence and unverified Simulator support, are documented in
+[Console and Native Logs](../../docs/CONSOLE-NATIVE.md).
+
+For Metro bundle build/error output, the optional Node-side
+`require('@bkb/sdk/metro-reporter')` exposes `middleware`, `update` and `close`.
+Compose the existing `server.enhanceMiddleware` and explicitly attach its JSONL output
+in Connections. See the setup above for complete ownership, retention and restart
+rules. This integration does not forward client JS logs or all terminal output.
+
+## Refresh a selected development runtime
+
+Pass `reload: () => DevSettings.reload()` to the enabled development logger, importing
+`DevSettings` from `react-native`. Register it on the first createLogger call; existing
+logger instances retain their initial configuration. BKB advertises Refresh only on
+connections with this callback. The SDK remains independent of React Native imports.
+An acknowledgement means the callback returned, not that the new runtime is ready.
+The desktop never falls back from one selected runtime to a Metro broadcast.
+See [Refresh](../../docs/REFRESH.md) for shortcut and broadcast scope.
+
+## Optional runtime identity metadata
+
+Logger configuration accepts `runtimeMetadata` with `platform`, `reactNativeVersion`,
+`reactVersion`, `engine`, `architecture`, `build` and `workflow`. Register it on the
+first logger creation. Metadata is a declaration, not evidence of a native device,
+process, Metro relationship or compatibility. Omit unknown fields rather than copying
+workspace dependency versions as if they were observed runtime values.
+
+The SDK advertises capability version 1; older SDK connections remain usable with
+no capability version declared. Unsupported capability versions and explicitly
+declared `workflow: 'expo-go'` are rejected before registration. See
+[identity and capability contracts](../../docs/IDENTITY-REGISTRY.md).
+
+## Optional element inspector
+
+`@bkb/sdk/inspector` exports `createReactNativeInspector`. Create the provider before
+the first logger for the app, including loggers initialized by imported modules:
+
+```ts
+import * as ReactNative from 'react-native';
+import { createReactNativeInspector } from '@bkb/sdk/inspector';
+
+let applicationRoot: unknown;
+const inspector = createReactNativeInspector({
+  enabled: __DEV__ && configuration.enabled,
+  root: () => applicationRoot,
+  native: () => ReactNative,
+});
+const logger = createLogger({
+  ...configuration,
+  enabled: __DEV__ && configuration.enabled,
+  inspector,
+});
+```
+
+Set `applicationRoot` from a mounted native root View's callback ref, preserving
+application refs, and use `collapsable={false}`. Clear it on unmount. The native
+callback supplies the application's own React Native module; this optional entry
+has no hard React Native import. Disabled/production initialization does not read
+these callbacks or open transport. Call `inspector.dispose()` and disconnect the
+logger when removing the integration. Logger reuse does not hot-swap providers.
+
+The provider contract has `enabled`, stable `instanceId`, `measure()`,
+`inspect(x, y, index?)` and `dispose()`. BKB sends bounded requests over that logger's
+authenticated connection. Supported development renderer hooks supply hierarchy,
+read-only props and source metadata; unsupported/missing roots return errors.
+Children and accessors are omitted, functions become markers, and known credential
+keys are redacted. Hierarchies and props have explicit budgets; oversized results
+fail instead of returning partial JSON. No Fiber tree or profiler recording is sent.
+
+Compose `@bkb/sdk/inspector/babel` with the existing RN/Expo Babel preset and
+`{root: __dirname}` for development JSX file/line/column metadata. Dependencies,
+outside-root sources and production transforms are excluded. This identifies JSX
+usage, not a component function definition. Desktop inspect mode supports configurable
+mouse/keyboard navigation and Open in editor. Expo Go is unsupported.
+
+For automatic iOS Simulator orientation, the optional `BKBInspector` pod is included
+under `@bkb/sdk/inspector`. Add it to the existing application Podfile target with
+`:path => '../node_modules/@bkb/sdk/inspector', :configurations => ['Debug']`, run
+`pod install` and rebuild the development app. For Expo CNG, append the optional
+`@bkb/sdk/inspector/expo` config plugin to existing plugins and rebuild the development
+client. Keep the existing React Native/Expo presets and native configuration.
+
+The debug-only module reads foreground UIKit interface orientation on the main queue.
+The provider reports it as optional `InspectorGeometry.interfaceOrientation` using
+the authenticated inspector connection. There are no orientation subscriptions or
+new transport sockets. Native module lookup errors/unavailable orientation become
+bounded inspector failures. Generic SDK logging and Android inspection do not require
+this pod, and disabled/production initialization does not access it. Legacy iOS
+portrait inspection remains available without it; landscape requires the native
+measurement. See [setup, tested combinations and limits](../../docs/ELEMENT-INSPECTOR.md).
+
+The built-in provider now reports an opaque optional `InspectorGeometry.rootId` for
+the active native View. Weak keys avoid retaining a history of roots. Returning a
+different native object invalidates older inspection frames even with identical
+bounds; missing/replaced roots and asynchronous lookup failures produce safe errors.
+For Modal/portal surfaces, return the active modal View ref and restore the main ref
+after dismissal. Use `collapsable={false}` and suspend with null while no root is ready.
+
+The Babel metadata plugin accepts optional `sourceRoots`, up to 16 additional absolute
+source directories, for shared JSX outside the app. Keep `root: __dirname` at the app;
+file hints remain app-relative and the desktop separately enforces workspace/sibling
+file ownership. Dependencies and production JSX stay excluded. Compose the existing
+Metro defaults and shared React resolution. See [inspector acceptance](../../docs/INSPECTOR-ACCEPTANCE.md)
+for setup and the native matrix. Renderer APIs report native descendant props/source
+for some composite entries, and RN 0.62 owner ancestry can stop at memo/forwardRef.
+
+## Network lifecycle capture
+
+`@bkb/sdk/network` exports `installNetworkCapture({enabled, onEvent})`,
+`createNetworkReporter(logger)` and `javascriptCoverage(capture)`. Typed lifecycle
+events populate the Electron Network table through the existing paired logger.
+Headers and already-materialized text/JSON bodies have bounded redacted previews;
+binary/stream bodies are omitted. Capture never reads application response streams.
+Disposal restores owned hooks without cancelling application requests.
+
+`installAndroidNetworkCapture` supports optional debug-only OkHttp metadata capture
+with the supplied Java helpers and an app-owned client builder/native rebuild.
+Choose JS or native mode for the same HTTP path. See [Network inspector](../../docs/NETWORK.md)
+for setup, exact per-API coverage, native limits and recorded verification.
+
+## Committed re-render observer
+
+`@bkb/sdk/renders` exports `createRenderObserver({enabled: __DEV__})`. Pass the
+provider as `renders` to the existing logger. Tracking starts explicitly through
+the scoped agent start/reset/stop commands; registration does not start profiling
+or enable an overlay. The observer emits committed-work counts, bounded before/after
+changes, conservative causes and available source labels over the paired SDK socket.
+Call `logger.disconnect()` and `renders.dispose()` when the owning debug session ends.
+See [Re-renders setup](../../docs/RENDERS.md) for supported generations,
+context/hook limits, production guards and native evidence. Optional `createRenderOverlay` and `/renders/react` host setup add non-interactive
+outline/flash highlights, with reduced motion and bounded geometry updates.
+Forward scroll/layout changes to `overlay.invalidate()` and dispose the controller
+on teardown. The BKB-082 desktop Re-renders workbench provides scoped controls, ranked instances,
+bounded change history and source navigation.

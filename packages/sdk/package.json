@@ -1,0 +1,100 @@
+{
+  "name": "@bkb/sdk",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "dependencies": {},
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/sdk/src/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "assets",
+    "storage",
+    "images",
+    "metro-reporter.cjs",
+    "metro-events.json",
+    "metro-middleware.cjs",
+    "inspector",
+    "network",
+    "renders"
+  ],
+  "sideEffects": false,
+  "exports": {
+    "./renders": {
+      "types": "./dist/sdk/src/renders/index.d.ts",
+      "react-native": "./dist/renders.js",
+      "import": "./dist/renders.js",
+      "require": "./dist/renders.cjs"
+    },
+    "./network": {
+      "types": "./dist/sdk/src/network/index.d.ts",
+      "react-native": "./dist/network.js",
+      "import": "./dist/network.js",
+      "require": "./dist/network.cjs"
+    },
+    "./package.json": "./package.json",
+    "./storage": {
+      "types": "./dist/sdk/src/storage/index.d.ts",
+      "react-native": "./dist/storage.js",
+      "import": "./dist/storage.js",
+      "require": "./dist/storage.cjs"
+    },
+    "./assets": {
+      "types": "./dist/sdk/src/assets.d.ts",
+      "react-native": "./dist/assets.js",
+      "import": "./dist/assets.js",
+      "require": "./dist/assets.cjs"
+    },
+    ".": {
+      "types": "./dist/sdk/src/index.d.ts",
+      "react-native": "./dist/index.js",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./images": {
+      "types": "./dist/sdk/src/images/index.d.ts",
+      "react-native": "./dist/images.js",
+      "import": "./dist/images.js",
+      "require": "./dist/images.cjs"
+    },
+    "./images/react": {
+      "types": "./dist/sdk/src/images/react.d.ts",
+      "react-native": "./dist/images-react.js",
+      "import": "./dist/images-react.js",
+      "require": "./dist/images-react.cjs"
+    },
+    "./images/automatic": {
+      "types": "./dist/sdk/src/images/automatic.d.ts",
+      "react-native": "./dist/images-automatic.js",
+      "import": "./dist/images-automatic.js",
+      "require": "./dist/images-automatic.cjs"
+    },
+    "./images/babel": "./images/babel.cjs",
+    "./metro-reporter": "./metro-reporter.cjs",
+    "./inspector": {
+      "types": "./dist/sdk/src/inspector-native.d.ts",
+      "react-native": "./dist/inspector.js",
+      "import": "./dist/inspector.js",
+      "require": "./dist/inspector.cjs"
+    },
+    "./inspector/babel": "./inspector/babel.cjs",
+    "./inspector/expo": "./inspector/expo.cjs",
+    "./renders/react": {
+      "types": "./dist/sdk/src/renders/react.d.ts",
+      "react-native": "./dist/renders-react.js",
+      "import": "./dist/renders-react.js",
+      "require": "./dist/renders-react.cjs"
+    }
+  },
+  "react-native": "./dist/index.js",
+  "peerDependencies": {
+    "react": ">=16.11.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

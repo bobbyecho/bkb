@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "projectId": "replace-with-local-pairing",
+  "connection": {
+    "endpoint": "ws://127.0.0.1:1",
+    "token": "replace-with-local-token"
+  },
+  "app": {
+    "id": "com.bkbhermes"
+  }
+}

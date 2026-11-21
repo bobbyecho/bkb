@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "scope": "BKB-097 collector acceptance on exactly three Android development fixtures. Native iOS, physical iOS, every RN minor and all terminal output are not verified.",
+  "sourcesSha256": {
+    "packages/agent/src/native/service.ts": "f43dce00f50b6d61e8874fad1abf8695ef50f6a1800834c66ccf48479d891037",
+    "packages/agent/src/native/platform.ts": "9df694d227bca45cb007ea25a575f1a8cae43a07d29abdc5ea2e955a7b788c1f",
+    "packages/agent/src/native/android.ts": "6331cb3a6f3d4bc27dd2b796f0f1c1afc5d3a07e9b57ee3ea6b2300e75157ed0",
+    "packages/agent/src/native/simulator.ts": "098a749bc19567dca1452269a9b9a29924a3eeb9a304a9be617320b06c947dd7",
+    "packages/agent/src/metro-output.ts": "9fca24187cc0e3eac2409de667898249f61cf7cf64d9fa0e786bda122c05e80c",
+    "packages/agent/src/target-capabilities.ts": "923a55918ed98e7419249c574a68de4e6ca6e5aa5b5a0eeaf504f0e5a6b3928a",
+    "packages/protocol/src/native.ts": "fae8f727632807d8cfe628cc5921612415996b3dc582d3a8c5675211f4bf35e8",
+    "packages/protocol/src/event-scope.ts": "249089e923d40fc93f8b5d322bfd0e96e67f4fe31e0c68db0a8d6c951b8f4c51",
+    "packages/sdk/src/native-binding.ts": "a0b1a40bcaca5e0ea2fc76cf811ae162dddda910448c506db1553947d77a8109",
+    "packages/sdk/src/transport.ts": "506983caa595acd92186627cb716a393eea72cb4c24a17d3a69d5b850ff22ceb",
+    "packages/sdk/metro-reporter.cjs": "7c4668486abdec11d10e553c05c0b4edae7cc7fa5c1ecb85b67c40d398a961a9",
+    "packages/sdk/metro-middleware.cjs": "2fbcf6278243631aa8b41d7cabe303ca1f4c6f5d9dfd7fd6796853511bd0dc1f",
+    "scripts/native-logs-probe.mjs": "e1d152db6deafda873a1e1ba0f122368fe7e3f791d413a64c85fb1b92ceee04a",
+    "scripts/native-logs-setup.mjs": "cd171dbc6486bbe2820bf3ffe3b9c6390d44fe07a0d7659435eedf6bb534d14e"
+  },
+  "configurations": [
+    {
+      "fixture": "rn-070",
+      "evidence": ".bkb-local/evidence/collectors/rn-070/1795087597196",
+      "result": {
+        "passed": true,
+        "fixture": "rn-070",
+        "event": {
+          "eventId": "49283acb-c65e-42be-a3bd-8f2037ad3f19",
+          "sequence": 0,
+          "timestamp": 1795087609578,
+          "channel": "ReactNativeJS",
+          "name": "BKB native collector 1795087597199",
+          "kind": "log",
+          "level": "info",
+          "payload": "BKB native collector 1795087597199",
+          "tags": {},
+          "projectId": "094bed32-1842-48a1-b141-dcc3cb36b639",
+          "workspaceId": "fdfd3098-dac4-41e6-87d8-6242589238f2",
+          "targetId": "fdfd3098-dac4-41e6-87d8-6242589238f2:mwngtb08-ybdsblf87o",
+          "runtimeInstanceId": "mwngtb08-ybdsblf87o",
+          "source": "native",
+          "deviceId": "android:emulator-5554",
+          "processId": 25167
+        },
+        "bindings": [
+          {
+            "workspaceId": "fdfd3098-dac4-41e6-87d8-6242589238f2",
+            "targetId": "fdfd3098-dac4-41e6-87d8-6242589238f2:mwngtb08-ybdsblf87o",
+            "runtimeInstanceId": "mwngtb08-ybdsblf87o",
+            "deviceId": "android:emulator-5554",
+            "status": "active",
+            "reason": "Capturing native process logs. ReactNativeJS is JS relay output; verification markers are excluded.",
+            "droppedLines": 0,
+            "binding": {
+              "pid": 25167,
+              "identity": "54c75a7d-5c1d-4239-902f-0c2517748683:10263:14089142",
+              "appId": "com.bkbhermes",
+              "deviceId": "android:emulator-5554",
+              "platform": "android",
+              "id": "096bdc57-5854-4903-ab6f-5fac47170187",
+              "verifiedAt": 1795087610471
+            }
+          }
+        ],
+        "metro": [
+          {
+            "eventId": "fa0cd8fb-2752-49a1-aae6-3f1413c3c7df",
+            "sequence": 0,
+            "timestamp": 1795087598032,
+            "channel": "metro",
+            "name": "bundle_build_started",
+            "kind": "log",
+            "level": "info",
+            "payload": "/bkb-missing-entry.bundle",
+            "tags": {},
+            "projectId": "094bed32-1842-48a1-b141-dcc3cb36b639",
+            "workspaceId": "fdfd3098-dac4-41e6-87d8-6242589238f2",
+            "targetId": "metro-output:54056a10-1b23-4006-ad36-12e27bcefd0e",
+            "runtimeInstanceId": "79ad9f2e78b99d586ee67f2d818b8890",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8088"
+          },
+          {
+            "eventId": "a124c7ad-774e-4945-b2bd-9f5bdbbe267f",
+            "sequence": 0,
+            "timestamp": 1795087598216,
+            "channel": "metro",
+            "name": "bundling_error",
+            "kind": "log",
+            "level": "error",
+            "payload": "/bkb-missing-entry.bundle \u00b7 HTTP 500\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Error: Unable to resolve module ./bkb-missing-entry from /Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/.: <br><br>None of these files exist:<br> &nbsp;* bkb-missing-entry(.native|.android.js|.native.js|.js|.android.jsx|.native.jsx|.jsx|.android.json|.native.json|.json|.android.ts|.native.ts|.ts|.android.tsx|.native.tsx|.tsx)<br> &nbsp;* bkb-missing-entry/index(.native|.android.js|.native.js|.js|.android.jsx|.native.jsx|.jsx|.android.json|.native.json|.json|.android.ts|.native.ts|.ts|.android.tsx|.native.tsx|.tsx)<br> &nbsp; &nbsp;at ModuleResolver.resolveDependency (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/node_modules/metro/src/node-haste/DependencyGraph/ModuleResolution.js:152:15)<br> &nbsp; &nbsp;at DependencyGraph.resolveDependency (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/node_modules/metro/src/node-haste/DependencyGraph.js:264:43)<br> &nbsp; &nbsp;at /Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/node_modules/metro/src/lib/transformHelpers.js:170:21<br> &nbsp; &nbsp;at Server._resolveRelativePath (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/node_modules/metro/src/Server.js:1223:12)<br> &nbsp; &nbsp;at processTicksAndRejections (node:internal/process/task_queues:96:5)<br> &nbsp; &nbsp;at async Server.requestProcessor [as _processBundleRequest] (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/node_modules/metro/src/Server.js:494:37)<br> &nbsp; &nbsp;at async Server._processRequest (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/node_modules/metro/src/Server.js:445:9)</pre>\n</body>\n</html>\n",
+            "tags": {},
+            "projectId": "094bed32-1842-48a1-b141-dcc3cb36b639",
+            "workspaceId": "fdfd3098-dac4-41e6-87d8-6242589238f2",
+            "targetId": "metro-output:54056a10-1b23-4006-ad36-12e27bcefd0e",
+            "runtimeInstanceId": "79ad9f2e78b99d586ee67f2d818b8890",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8088"
+          },
+          {
+            "eventId": "652126f4-582c-4792-a779-89e028370540",
+            "sequence": 0,
+            "timestamp": 1795087602553,
+            "channel": "metro",
+            "name": "bundle_build_started",
+            "kind": "log",
+            "level": "info",
+            "payload": "/index.bundle",
+            "tags": {},
+            "projectId": "094bed32-1842-48a1-b141-dcc3cb36b639",
+            "workspaceId": "fdfd3098-dac4-41e6-87d8-6242589238f2",
+            "targetId": "metro-output:54056a10-1b23-4006-ad36-12e27bcefd0e",
+            "runtimeInstanceId": "79ad9f2e78b99d586ee67f2d818b8890",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8088"
+          },
+          {
+            "eventId": "30ef2d2f-ca8a-4298-9ff9-822cb197d466",
+            "sequence": 0,
+            "timestamp": 1795087607265,
+            "channel": "metro",
+            "name": "bundle_build_done",
+            "kind": "log",
+            "level": "info",
+            "payload": "/index.bundle \u00b7 HTTP 200",
+            "tags": {},
+            "projectId": "094bed32-1842-48a1-b141-dcc3cb36b639",
+            "workspaceId": "fdfd3098-dac4-41e6-87d8-6242589238f2",
+            "targetId": "metro-output:54056a10-1b23-4006-ad36-12e27bcefd0e",
+            "runtimeInstanceId": "79ad9f2e78b99d586ee67f2d818b8890",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8088"
+          }
+        ],
+        "reloadRevoked": true,
+        "reloadMethod": "Metro reload",
+        "agent": "b01df73f0e4a6f560ef5d2706916c3707086915eaf9cd6e5eaaacff7646e0602",
+        "sdk": "8d7a1d59ae5a04df43897edbd399fdd7d27f94ad7cf581de5adbe3767f936b6a",
+        "originalInputs": {
+          "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+          "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+          "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+          "bkb.local.json": "ec36dafa895dc6076cabebe9105fd5cedc85962349fa28fd3b844abb5fac4693",
+          "package.json": "9a0f9042491f48ec4a19e14e34e77d762e02b8d6bf83733ecd8442c6c2ee78d0",
+          "package-lock.json": "579444f61710e2ac1bd61abb2023faa90b28eadb4549bad743ce845fd5426a59"
+        },
+        "restoredInputs": {
+          "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+          "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+          "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+          "bkb.local.json": "ec36dafa895dc6076cabebe9105fd5cedc85962349fa28fd3b844abb5fac4693",
+          "package.json": "9a0f9042491f48ec4a19e14e34e77d762e02b8d6bf83733ecd8442c6c2ee78d0",
+          "package-lock.json": "579444f61710e2ac1bd61abb2023faa90b28eadb4549bad743ce845fd5426a59"
+        },
+        "configurationRestored": true
+      }
+    },
+    {
+      "fixture": "expo-058",
+      "evidence": ".bkb-local/evidence/collectors/expo-058/1795087664374",
+      "result": {
+        "passed": true,
+        "fixture": "expo-058",
+        "event": {
+          "eventId": "498de824-a611-4616-8a02-918e32ce169b",
+          "sequence": 0,
+          "timestamp": 1795087691395,
+          "channel": "ReactNativeJS",
+          "name": "BKB native collector 1795087664377",
+          "kind": "log",
+          "level": "info",
+          "payload": "BKB native collector 1795087664377",
+          "tags": {},
+          "projectId": "52e3aeef-1a89-4e34-9e53-e767c516948e",
+          "workspaceId": "90fb4af5-32c1-4ef2-9fa2-b94cf9a0f2fa",
+          "targetId": "90fb4af5-32c1-4ef2-9fa2-b94cf9a0f2fa:mwngv23i-2xx4cirjl1",
+          "runtimeInstanceId": "mwngv23i-2xx4cirjl1",
+          "source": "native",
+          "deviceId": "android:emulator-5554",
+          "processId": 25324
+        },
+        "bindings": [
+          {
+            "workspaceId": "90fb4af5-32c1-4ef2-9fa2-b94cf9a0f2fa",
+            "targetId": "90fb4af5-32c1-4ef2-9fa2-b94cf9a0f2fa:mwngv23i-2xx4cirjl1",
+            "runtimeInstanceId": "mwngv23i-2xx4cirjl1",
+            "deviceId": "android:emulator-5554",
+            "status": "active",
+            "reason": "Capturing native process logs. ReactNativeJS is JS relay output; verification markers are excluded.",
+            "droppedLines": 0,
+            "binding": {
+              "pid": 25324,
+              "identity": "54c75a7d-5c1d-4239-902f-0c2517748683:10264:14097131",
+              "appId": "dev.bkb.expo58",
+              "deviceId": "android:emulator-5554",
+              "platform": "android",
+              "id": "9fba4f44-30b1-414c-a676-3191f7029b70",
+              "verifiedAt": 1795087692411
+            }
+          }
+        ],
+        "metro": [
+          {
+            "eventId": "a50e6f32-1e1c-4036-b162-c81e8c33934a",
+            "sequence": 0,
+            "timestamp": 1795087665465,
+            "channel": "metro",
+            "name": "bundle_build_started",
+            "kind": "log",
+            "level": "info",
+            "payload": "/bkb-missing-entry.bundle",
+            "tags": {},
+            "projectId": "52e3aeef-1a89-4e34-9e53-e767c516948e",
+            "workspaceId": "90fb4af5-32c1-4ef2-9fa2-b94cf9a0f2fa",
+            "targetId": "metro-output:829edd6a-b058-4e5e-9969-34091c26adb5",
+            "runtimeInstanceId": "13ba6637adb26d04db45a185eaae45d4",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8089"
+          },
+          {
+            "eventId": "d934136e-a85a-48dd-be5f-675c060219b4",
+            "sequence": 0,
+            "timestamp": 1795087665473,
+            "channel": "metro",
+            "name": "bundling_error",
+            "kind": "log",
+            "level": "error",
+            "payload": "/bkb-missing-entry.bundle \u00b7 HTTP 404\nUnable to resolve module ./bkb-missing-entry from /Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/.: \n\nNone of these files exist:\n  * bkb-missing-entry(.android.ts|.native.ts|.ts|.android.tsx|.native.tsx|.tsx|.android.mjs|.native.mjs|.mjs|.android.js|.native.js|.js|.android.jsx|.native.jsx|.jsx|.android.json|.native.json|.json|.android.cjs|.native.cjs|.cjs|.android.scss|.native.scss|.scss|.android.sass|.native.sass|.sass|.android.css|.native.css|.css)\n  * bkb-missing-entry",
+            "tags": {},
+            "projectId": "52e3aeef-1a89-4e34-9e53-e767c516948e",
+            "workspaceId": "90fb4af5-32c1-4ef2-9fa2-b94cf9a0f2fa",
+            "targetId": "metro-output:829edd6a-b058-4e5e-9969-34091c26adb5",
+            "runtimeInstanceId": "13ba6637adb26d04db45a185eaae45d4",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8089"
+          },
+          {
+            "eventId": "09f91c96-1bb8-4b49-bb0b-53c76ba13b55",
+            "sequence": 0,
+            "timestamp": 1795087686648,
+            "channel": "metro",
+            "name": "bundle_build_started",
+            "kind": "log",
+            "level": "info",
+            "payload": "/index.bundle",
+            "tags": {},
+            "projectId": "52e3aeef-1a89-4e34-9e53-e767c516948e",
+            "workspaceId": "90fb4af5-32c1-4ef2-9fa2-b94cf9a0f2fa",
+            "targetId": "metro-output:829edd6a-b058-4e5e-9969-34091c26adb5",
+            "runtimeInstanceId": "13ba6637adb26d04db45a185eaae45d4",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8089"
+          },
+          {
+            "eventId": "58e7ebd5-21fd-42f5-8b4f-81d832e55b93",
+            "sequence": 0,
+            "timestamp": 1795087689370,
+            "channel": "metro",
+            "name": "bundle_build_done",
+            "kind": "log",
+            "level": "info",
+            "payload": "/index.bundle \u00b7 HTTP 200",
+            "tags": {},
+            "projectId": "52e3aeef-1a89-4e34-9e53-e767c516948e",
+            "workspaceId": "90fb4af5-32c1-4ef2-9fa2-b94cf9a0f2fa",
+            "targetId": "metro-output:829edd6a-b058-4e5e-9969-34091c26adb5",
+            "runtimeInstanceId": "13ba6637adb26d04db45a185eaae45d4",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8089"
+          }
+        ],
+        "reloadRevoked": true,
+        "reloadMethod": "Metro reload",
+        "agent": "b01df73f0e4a6f560ef5d2706916c3707086915eaf9cd6e5eaaacff7646e0602",
+        "sdk": "8d7a1d59ae5a04df43897edbd399fdd7d27f94ad7cf581de5adbe3767f936b6a",
+        "originalInputs": {
+          "App.js": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+          "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+          "bkb.local.json": "6372779bee6078d6ac6e761aa11b9a3a961b70f278afd126e458a9cb03c172f8",
+          "package.json": "c0af6307315decd62404ada7d6b4564962be4521fbd6e1c8fc808c98d65a2fdc",
+          "package-lock.json": "3694bec836e9a2a6436be03256b55cf7c92ef5106bc7810e5bf297a1235d82f9"
+        },
+        "restoredInputs": {
+          "App.js": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+          "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+          "bkb.local.json": "6372779bee6078d6ac6e761aa11b9a3a961b70f278afd126e458a9cb03c172f8",
+          "package.json": "c0af6307315decd62404ada7d6b4564962be4521fbd6e1c8fc808c98d65a2fdc",
+          "package-lock.json": "3694bec836e9a2a6436be03256b55cf7c92ef5106bc7810e5bf297a1235d82f9"
+        },
+        "configurationRestored": true
+      }
+    },
+    {
+      "fixture": "rn-062",
+      "evidence": ".bkb-local/evidence/collectors/rn-062/1795087573393",
+      "result": {
+        "passed": true,
+        "fixture": "rn-062",
+        "event": {
+          "eventId": "5cd98be7-9ff8-48e7-8c1c-786e0d5c630d",
+          "sequence": 0,
+          "timestamp": 1795087584343,
+          "channel": "ReactNativeJS",
+          "name": "BKB native collector 1795087573398",
+          "kind": "log",
+          "level": "info",
+          "payload": "BKB native collector 1795087573398",
+          "tags": {},
+          "projectId": "45147b09-4825-4876-b782-8b6cdbb301ea",
+          "workspaceId": "1e48c9f2-fab2-48a6-b08a-23b6b08d14c0",
+          "targetId": "1e48c9f2-fab2-48a6-b08a-23b6b08d14c0:mwngsrk9-zcu47rrn1r",
+          "runtimeInstanceId": "mwngsrk9-zcu47rrn1r",
+          "source": "native",
+          "deviceId": "android:emulator-5554",
+          "processId": 24956
+        },
+        "bindings": [
+          {
+            "workspaceId": "1e48c9f2-fab2-48a6-b08a-23b6b08d14c0",
+            "targetId": "1e48c9f2-fab2-48a6-b08a-23b6b08d14c0:mwngsrk9-zcu47rrn1r",
+            "runtimeInstanceId": "mwngsrk9-zcu47rrn1r",
+            "deviceId": "android:emulator-5554",
+            "status": "active",
+            "reason": "Capturing native process logs. ReactNativeJS is JS relay output; verification markers are excluded.",
+            "droppedLines": 0,
+            "binding": {
+              "pid": 24956,
+              "identity": "54c75a7d-5c1d-4239-902f-0c2517748683:10262:14086757",
+              "appId": "com.bkblegacy",
+              "deviceId": "android:emulator-5554",
+              "platform": "android",
+              "id": "ca389e87-e5f0-468e-bcd3-eacd37960aaa",
+              "verifiedAt": 1795087585383
+            }
+          }
+        ],
+        "metro": [
+          {
+            "eventId": "69ce89cb-54bc-428e-ac3a-9ea345e39bfa",
+            "sequence": 0,
+            "timestamp": 1795087574497,
+            "channel": "metro",
+            "name": "bundle_build_started",
+            "kind": "log",
+            "level": "info",
+            "payload": "/bkb-missing-entry.bundle",
+            "tags": {},
+            "projectId": "45147b09-4825-4876-b782-8b6cdbb301ea",
+            "workspaceId": "1e48c9f2-fab2-48a6-b08a-23b6b08d14c0",
+            "targetId": "metro-output:c6ab64d9-03dd-455d-b5a8-d0143fe61320",
+            "runtimeInstanceId": "b6f0f04b1d3d84a769283ac434e6ff5c",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8087"
+          },
+          {
+            "eventId": "44769d5a-764e-4058-bcdf-a8d5417754d8",
+            "sequence": 0,
+            "timestamp": 1795087574763,
+            "channel": "metro",
+            "name": "bundling_error",
+            "kind": "log",
+            "level": "error",
+            "payload": "/bkb-missing-entry.bundle \u00b7 HTTP 500\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Error: EISDIR: illegal operation on a directory, read<br> &nbsp; &nbsp;at Object.readSync (fs.js:618:3)<br> &nbsp; &nbsp;at tryReadSync (fs.js:383:20)<br> &nbsp; &nbsp;at Object.readFileSync (fs.js:420:19)<br> &nbsp; &nbsp;at UnableToResolveError.buildCodeFrameMessage (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/node_modules/metro/src/node-haste/DependencyGraph/ModuleResolution.js:304:17)<br> &nbsp; &nbsp;at new UnableToResolveError (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/node_modules/metro/src/node-haste/DependencyGraph/ModuleResolution.js:290:35)<br> &nbsp; &nbsp;at ModuleResolver.resolveDependency (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/node_modules/metro/src/node-haste/DependencyGraph/ModuleResolution.js:168:15)<br> &nbsp; &nbsp;at DependencyGraph.resolveDependency (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/node_modules/metro/src/node-haste/DependencyGraph.js:353:43)<br> &nbsp; &nbsp;at /Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/node_modules/metro/src/lib/transformHelpers.js:271:42<br> &nbsp; &nbsp;at Server.&lt;anonymous&gt; (/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/node_modules/metro/src/Server.js:842:41)<br> &nbsp; &nbsp;at Generator.next (&lt;anonymous&gt;)</pre>\n</body>\n</html>\n",
+            "tags": {},
+            "projectId": "45147b09-4825-4876-b782-8b6cdbb301ea",
+            "workspaceId": "1e48c9f2-fab2-48a6-b08a-23b6b08d14c0",
+            "targetId": "metro-output:c6ab64d9-03dd-455d-b5a8-d0143fe61320",
+            "runtimeInstanceId": "b6f0f04b1d3d84a769283ac434e6ff5c",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8087"
+          },
+          {
+            "eventId": "33b65bd0-7842-476d-84e7-dc87a4334084",
+            "sequence": 0,
+            "timestamp": 1795087577839,
+            "channel": "metro",
+            "name": "bundle_build_started",
+            "kind": "log",
+            "level": "info",
+            "payload": "/index.bundle",
+            "tags": {},
+            "projectId": "45147b09-4825-4876-b782-8b6cdbb301ea",
+            "workspaceId": "1e48c9f2-fab2-48a6-b08a-23b6b08d14c0",
+            "targetId": "metro-output:c6ab64d9-03dd-455d-b5a8-d0143fe61320",
+            "runtimeInstanceId": "b6f0f04b1d3d84a769283ac434e6ff5c",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8087"
+          },
+          {
+            "eventId": "85103ae7-0e16-4112-9058-0400091bd401",
+            "sequence": 0,
+            "timestamp": 1795087583395,
+            "channel": "metro",
+            "name": "bundle_build_done",
+            "kind": "log",
+            "level": "info",
+            "payload": "/index.bundle \u00b7 HTTP 200",
+            "tags": {},
+            "projectId": "45147b09-4825-4876-b782-8b6cdbb301ea",
+            "workspaceId": "1e48c9f2-fab2-48a6-b08a-23b6b08d14c0",
+            "targetId": "metro-output:c6ab64d9-03dd-455d-b5a8-d0143fe61320",
+            "runtimeInstanceId": "b6f0f04b1d3d84a769283ac434e6ff5c",
+            "source": "metro",
+            "metroEndpoint": "http://127.0.0.1:8087"
+          }
+        ],
+        "reloadRevoked": true,
+        "reloadMethod": "package-scoped development broadcast",
+        "agent": "b01df73f0e4a6f560ef5d2706916c3707086915eaf9cd6e5eaaacff7646e0602",
+        "sdk": "8d7a1d59ae5a04df43897edbd399fdd7d27f94ad7cf581de5adbe3767f936b6a",
+        "originalInputs": {
+          "App.js": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+          "metro.config.js": "823b78cab8a246bd6471e2110db541008b3db1a0120fc24967aa0ee12bad90f7",
+          "babel.config.js": "682e71da2310210ebdbfef90de6870b1fcf5f947a42cd98c65eefaa5c60c045a",
+          "bkb.local.json": "75ae065ed902d8550821b205d3d12cccec5604401cd86bfbdbb7e2dc51dc4808",
+          "package.json": "2755a50d530852473580b8e57d193ed43c7d01dbe11fe44f4cd1c6d023838467",
+          "package-lock.json": "2689dbafff671215bfb3c68470f3a706bf9c80085b4c7f375cd0bbb80913e688"
+        },
+        "restoredInputs": {
+          "App.js": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+          "metro.config.js": "823b78cab8a246bd6471e2110db541008b3db1a0120fc24967aa0ee12bad90f7",
+          "babel.config.js": "682e71da2310210ebdbfef90de6870b1fcf5f947a42cd98c65eefaa5c60c045a",
+          "bkb.local.json": "75ae065ed902d8550821b205d3d12cccec5604401cd86bfbdbb7e2dc51dc4808",
+          "package.json": "2755a50d530852473580b8e57d193ed43c7d01dbe11fe44f4cd1c6d023838467",
+          "package-lock.json": "2689dbafff671215bfb3c68470f3a706bf9c80085b4c7f375cd0bbb80913e688"
+        },
+        "configurationRestored": true
+      }
+    }
+  ],
+  "acceptance": {
+    "native": "Nonce-proven native PID, UID, executable, birth ticks and boot identity. Reserved markers excluded. Native stream revoked after runtime reload.",
+    "metro": "Real bundle HTTP error observed through public middleware in all three pinned CLIs. Client JS forwarding excluded.",
+    "console": "Electron source/channel/level/search, table/span details, keyboard, pause/resume, Clear scope and native-layer separation.",
+    "ui": "Both themes, 960/1440 widths, minimum 14px text, select insets, contrast and 200% zoom.",
+    "priorImagesEvidence": "compatibility/images-automatic-verification.json",
+    "limits": [
+      "Active runtime expiry takes up to seven seconds plus polling/tool latency.",
+      "RN 0.62 probe uses the package-scoped development reload broadcast because its Metro message connection can be unavailable. This is not product Refresh.",
+      "Simulator adapter is limited and unverified; physical iOS unsupported."
+    ]
+  }
+}

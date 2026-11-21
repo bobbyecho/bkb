@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "scope": "BKB-091 development Metro graph inventory and public SDK subpath bundling; no native-runtime, preview, file-byte or full-range compatibility claim",
+  "sourcesSha256": {
+    "packages/protocol/src/asset-explorer.ts": "1f870793d5634555e439ee308cb1967ed5155e581f202de1b6b0f16516a29dd1",
+    "packages/protocol/src/asset-registration.ts": "a7f09855e661da8445f22cd6dc855b173d0c13b018ef4c8f63a24731a08f23ea",
+    "packages/agent/src/assets/explorer.ts": "8c74949356d4f55cf75d5016b8068884c8804c9a13d125fa2f071a5ed645570b",
+    "packages/agent/src/assets/explorer-metro.ts": "6e56c137d3464aae09bf8464e2659991f0e35fd75ad1c914afec3acdbee96e05",
+    "packages/agent/src/sdk-server.ts": "736bffe7043f99ef9b87563df51aa8220afc5ff3b82c32441766c40a426a11ca",
+    "packages/agent/src/sdk-heartbeat.ts": "9e8dbd3c1edb003b6abea2d9fff10bb7fec480b544d4028ea683772b780b1593",
+    "packages/sdk/src/assets.ts": "c647ff0233249cf6feecbb0b45cc0d45ef21d550fc5cb4f44cf41fd582821dde",
+    "packages/sdk/src/transport.ts": "467aedf73b8436d9cb69fec86733b42a9155605b102c26b5fab7385fa0baa840",
+    "packages/sdk/package.json": "8e55723cc4efef557a04685041a9bc22fd97b46f8283947d6f1f5785e404e7af",
+    "packages/sdk/assets/package.json": "3a8e7b8387f37f34ac298c5a1ba9b6414e29ef1ca53d59a65c7ee38870ebf09c",
+    "scripts/asset-explorer-fixtures.mjs": "e68c78c4d683815976455b282334b50852c80a3c943816f403c13a75a723ed7b"
+  },
+  "configurations": [
+    {
+      "fixture": "rn-070",
+      "passed": true,
+      "versions": {
+        "node": "16.20.2",
+        "reactNative": "0.70.15",
+        "metro": "0.72.4"
+      },
+      "platform": "android",
+      "mode": "development",
+      "adapter": "metro-assets-json-v1",
+      "logicalAssetCount": 1,
+      "variantScales": [
+        1,
+        2
+      ],
+      "reportedDimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "unreferencedAssetExcluded": true,
+      "publicSdkSubpathBundled": true,
+      "sdkSha256": "834cb75483b2fd13cf172c3e390c9a1a0c3967169a5104607362e2ff176267c0",
+      "originalConfiguration": {
+        "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+        "package.json": "911150a61c66a07fb1e6b6db2118bd81bd32ef5dcdcfad3dd26b9c095be91b98",
+        "package-lock.json": "7f85eb9fb44997ed74f316f9615915f7d36d06fdb1e5ae5aab314827e5e9d96c",
+        "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+        "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+        "app.json": "49a86e64dacbb9090672a0c03134bdb3c21f90afedb74792474bf18a23d0216f"
+      },
+      "restoredConfiguration": {
+        "App.js": "9cbfef1f031e001b52088f8d5f0d25f749b174f2fcf8aa580b6e982b04919f1d",
+        "package.json": "911150a61c66a07fb1e6b6db2118bd81bd32ef5dcdcfad3dd26b9c095be91b98",
+        "package-lock.json": "7f85eb9fb44997ed74f316f9615915f7d36d06fdb1e5ae5aab314827e5e9d96c",
+        "babel.config.js": "0af0774b61eff50ea650910c7037d85df5b05f1baa76aa8f75ec8396e6b76de8",
+        "metro.config.js": "a3ec6cb6b475196502f22863c867a40cd2ac580b1d5b7f88452b88e1afed2359",
+        "app.json": "49a86e64dacbb9090672a0c03134bdb3c21f90afedb74792474bf18a23d0216f"
+      },
+      "capturedAt": "2026-11-19T04:03:58.031Z",
+      "evidence": ".bkb-local/evidence/asset-explorer/1795061036025/rn-070"
+    },
+    {
+      "fixture": "expo-058",
+      "passed": true,
+      "versions": {
+        "node": "22.17.0",
+        "reactNative": "0.88.1",
+        "metro": "0.87.1",
+        "expo": "58.0.26"
+      },
+      "platform": "android",
+      "mode": "development",
+      "adapter": "metro-assets-json-v1",
+      "logicalAssetCount": 1,
+      "variantScales": [
+        1,
+        2
+      ],
+      "reportedDimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "unreferencedAssetExcluded": true,
+      "publicSdkSubpathBundled": true,
+      "sdkSha256": "834cb75483b2fd13cf172c3e390c9a1a0c3967169a5104607362e2ff176267c0",
+      "originalConfiguration": {
+        "App.js": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+        "package.json": "cd638120c8ff90886f247045203a10bc587bd589fdd32766c02aca4bb61f4e66",
+        "package-lock.json": "f57060b95b8fb6b315540af199edeeb7976bbcaaeccee1d55b4c34006173d6d8",
+        "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+        "app.json": "3df74ab90fede678c3dbd9bac4872ffe43e0a438106170c7cbf6c005de35cdff"
+      },
+      "restoredConfiguration": {
+        "App.js": "3e106d292bb9763c47f03a82b8413d6d023c4cfcb68e15310919d0fe46a8b87c",
+        "package.json": "cd638120c8ff90886f247045203a10bc587bd589fdd32766c02aca4bb61f4e66",
+        "package-lock.json": "f57060b95b8fb6b315540af199edeeb7976bbcaaeccee1d55b4c34006173d6d8",
+        "babel.config.js": "036d83a176ce004977da23c42f8a40f040a781e04e2c541095a2616180bc5435",
+        "app.json": "3df74ab90fede678c3dbd9bac4872ffe43e0a438106170c7cbf6c005de35cdff"
+      },
+      "capturedAt": "2026-11-19T04:03:59.794Z",
+      "evidence": ".bkb-local/evidence/asset-explorer/1795061036025/expo-058"
+    },
+    {
+      "fixture": "rn-062",
+      "passed": true,
+      "versions": {
+        "node": "14.21.3",
+        "reactNative": "0.62.3",
+        "metro": "0.59.0"
+      },
+      "platform": "android",
+      "mode": "development",
+      "adapter": "metro-assets-json-v1",
+      "logicalAssetCount": 1,
+      "variantScales": [
+        1,
+        2
+      ],
+      "reportedDimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "unreferencedAssetExcluded": true,
+      "publicSdkSubpathBundled": true,
+      "sdkSha256": "834cb75483b2fd13cf172c3e390c9a1a0c3967169a5104607362e2ff176267c0",
+      "originalConfiguration": {
+        "App.js": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+        "package.json": "e72289c00a4b0a53c898266763e6889ca502ff8a177df674ca70ce24fad2d7b2",
+        "package-lock.json": "dcaaf8d45d0e1274264a122bf8ce019e71e705607b45da8eb6bcff6dc25ed203",
+        "babel.config.js": "682e71da2310210ebdbfef90de6870b1fcf5f947a42cd98c65eefaa5c60c045a",
+        "metro.config.js": "823b78cab8a246bd6471e2110db541008b3db1a0120fc24967aa0ee12bad90f7",
+        "app.json": "4ff41158cec2191d84300859e491fbc644eeca5d3ff53f1d7cf8008f83fd0fca"
+      },
+      "restoredConfiguration": {
+        "App.js": "55fbb8a35dc9ac1325cf52a9ac1a8ab4176be14972c1228456b3f6e8046bb9e3",
+        "package.json": "e72289c00a4b0a53c898266763e6889ca502ff8a177df674ca70ce24fad2d7b2",
+        "package-lock.json": "dcaaf8d45d0e1274264a122bf8ce019e71e705607b45da8eb6bcff6dc25ed203",
+        "babel.config.js": "682e71da2310210ebdbfef90de6870b1fcf5f947a42cd98c65eefaa5c60c045a",
+        "metro.config.js": "823b78cab8a246bd6471e2110db541008b3db1a0120fc24967aa0ee12bad90f7",
+        "app.json": "4ff41158cec2191d84300859e491fbc644eeca5d3ff53f1d7cf8008f83fd0fca"
+      },
+      "capturedAt": "2026-11-19T04:04:01.981Z",
+      "evidence": ".bkb-local/evidence/asset-explorer/1795061036025/rn-062"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2015",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2015", "DOM"],
+    "types": []
+  },
+  "include": ["src"]
+}

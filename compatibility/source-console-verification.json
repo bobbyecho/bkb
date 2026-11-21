@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-20",
+  "tickets": [
+    "BKB-034",
+    "BKB-035"
+  ],
+  "checks": {
+    "project": "pnpm check: 172 tests in 43 files plus build, lint, types and probe/asset/collector contracts",
+    "sdk": "pnpm test:sdk: passed",
+    "desktop": [
+      "pnpm test:source-console-desktop: passed",
+      "pnpm test:collectors-desktop: passed"
+    ]
+  },
+  "native": {
+    "evidence": ".bkb-local/evidence/sdk-contract/expo-058/1795149050527/result.json",
+    "fixture": "expo-058",
+    "reactNative": "0.88.1",
+    "engine": "hermes",
+    "source": {
+      "basis": "live-metro",
+      "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/BkbSdkContract1795149050594.js",
+      "line": 40,
+      "column": 54,
+      "editorArgumentsRecorded": true,
+      "editorApplicationLaunched": false
+    },
+    "configurationRestored": true,
+    "sdkHashAtRun": "48750db94526a43eed283be8c116284e11c035812f3e38b15aa2e76190b05b16",
+    "archiveHashAtRun": "fd96215d229e282b8ecef99787e9678bd3887763655ac3f2e7f1ed98395d5ffd"
+  },
+  "priorSdkMatrix": "compatibility/sdk-contract-verification.json",
+  "limits": [
+    "New native source-map evidence is Expo Android only; earlier RN 0.62/0.70 evidence covers SDK contracts, not this new source-map route.",
+    "Two simultaneous SDK project origins are host clients connected to real Electron/agent processes with controlled HTTP Metro endpoints; this is not simultaneous physical-device proof.",
+    "Native editor arguments are recorded; the desktop test executes a custom recorder CLI, not each installed editor application.",
+    "Only current live Metro maps and local bundle hosts are supported. Historical/offline/production maps and physical iOS remain unverified."
+  ],
+  "sha256": {
+    "apps/desktop/src/main/log-source.ts": "cd5c0cf245eeefb2f19409ca597b9d2c46edeb9db2c075d765f955f7da06ba8b",
+    "apps/desktop/src/main/stack-frames.ts": "1b3534206c805b305eb316629ae7573a7c80b6c69023f0b6457a8fa11a8fa922",
+    "apps/desktop/src/main/metro-symbolicate.ts": "7725a41312ace1ae1ad6c6467f44f347a3a5334309ccd5a3b347c896d272cc6b",
+    "apps/desktop/src/main/log-source-ipc.ts": "b9cd121eaf6ef0d7a7464c677c8a68120c5915b1f084698ae8b0563c743cc133",
+    "apps/desktop/src/main/navigation-settings.ts": "123fd3cca7a701241416965749fa0816723e2d0c1ebb8cab5ef0ae0f2acccac6",
+    "apps/desktop/src/main/agent-client.ts": "8270f0f8098de3ad66b42d48a040076daa9bf118233a69b20f228278a7a2c546",
+    "apps/desktop/src/renderer/LogSource.tsx": "c7f106ebf48050c8ffb975af5802695ce98e7a5c5d192d6617179a66f8571a11",
+    "apps/desktop/src/renderer/ProjectEditorSettings.tsx": "0623f5c58d6c18449c0c0c44e249b55a171dc263042dce8c98479b0e9119f01f",
+    "apps/desktop/src/renderer/use-agent.ts": "2f467a791f1e3f38119c24f5e9ada8cf978931222d7b5d5d3486402170f5bba5",
+    "packages/protocol/src/log-source.ts": "1c221a3cc773f0a3d71b630cea34b0fe65cb460af9051f614d6335afb7ca9c48",
+    "packages/protocol/src/navigation.ts": "307fb84c8b5318ae93705d46a12485e0f313b0ba80c205a0fa3b84e7f4bf58b7",
+    "tests/log-source.test.ts": "548bf6894c5d6b3b66ef964e94f0234bb0702828407b0da497ce7ca993481311",
+    "tests/navigation-settings.test.ts": "d48c47457d9fbee6a3750ecd497667c3192098a438fac4a74ca3c2df532056ba",
+    "scripts/source-console-desktop-smoke.mjs": "9ca9ffc7f5232f46d345a7b3fc4e930e73bea14b7593d693e17f164d558dc759",
+    "scripts/sdk-native-probe.mjs": "fc8e238e175ff0178833845023243cb6af2c3f31038c848b142b6bcbfb3e8c01",
+    "scripts/sdk-native-setup.mjs": "94e58d6662609b3893f4df01c47c47535a3d0b23f85dfd45fc7ecd6e55a2d04b"
+  }
+}

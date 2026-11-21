@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:;"
+    />
+    <title>BKB Android inspector feasibility</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="renderer.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Android element inspector</h1>
+        <p id="context">Waiting for the paired fixture.</p>
+        <p id="binding">Captured frame; continuous preview is not enabled.</p>
+      </header>
+      <div class="workspace">
+        <img
+          id="preview"
+          alt="Captured Android fixture. Select an element to inspect its source."
+          tabindex="0"
+          role="button"
+        />
+        <aside aria-label="Selected element">
+          <h2>Selection</h2>
+          <p id="status" role="status">Select an element in the captured frame.</p>
+          <button id="open" disabled>Open in editor</button>
+          <pre id="details"></pre>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+import { diagnosticChannels } from './diagnostic-channels';
+import { loggingEnabled } from './environment';
+import { snapshotConfig, safeTags } from './configuration';
+import { releaseConsole } from './console-capture';
+export { installConsoleCapture } from './console-capture';
+export type { ConsoleCapture } from './console-capture';
+import { createChannel } from './channel';
+import { LoggerTransport } from './transport';
+import { createId } from './types';
+import type { Logger, LoggerConfig, LogChannel } from './types';
+
+export type {
+  Logger,
+  LoggerConfig,
+  RuntimeMetadata,
+  LogOptions,
+  LogChannel,
+  Span,
+  ConnectionState,
+  JsonValue,
+  LogLevel,
+} from './types';
+
+declare const global: { __BKB_LOGGERS_V1__?: Map<string, Logger> };
+const localRegistry = new Map<string, Logger>();
+
+function registry(): Map<string, Logger> {
+  if (typeof global === 'undefined') return localRegistry;
+  if (!global.__BKB_LOGGERS_V1__) global.__BKB_LOGGERS_V1__ = new Map();
+  return global.__BKB_LOGGERS_V1__;
+}
+
+function disabledLogger(state: 'disabled' | 'disconnected' = 'disabled'): Logger {
+  const channel: LogChannel = {
+    log: () => undefined,
+    table: () => undefined,
+    startSpan: () => ({ id: 'disabled', end: () => undefined, fail: () => undefined }),
+  };
+  return {
+    ...channel,
+    channel: () => channel,
+    getConnectionState: () => state,
+    getDroppedEventCount: () => 0,
+    disconnect: () => undefined,
+  };
+}
+
+export function createLogger(config: LoggerConfig): Logger {
+  if (!loggingEnabled(config.enabled)) return disabledLogger();
+  try {
+    config = snapshotConfig(config);
+  } catch {
+    return disabledLogger('disconnected');
+  }
+  const key = JSON.stringify([
+    config.projectId,
+    config.connection.endpoint,
+    config.connection.token,
+    config.app,
+  ]);
+  const instances = registry();
+  const existing = instances.get(key);
+  if (existing) return existing;
+  if (instances.size >= 16) return disabledLogger('disconnected');
+  const runtimeInstanceId = createId();
+  const channels = diagnosticChannels(config, runtimeInstanceId);
+  const transport = new LoggerTransport(config, runtimeInstanceId, channels.extension, () => {
+    releaseConsole(logger);
+    channels.dispose();
+  });
+  let sequence = 0;
+  const emit: Parameters<typeof createChannel>[1] = (event) =>
+    transport.enqueue({
+      ...event,
+      tags: safeTags({ ...config.tags, ...event.tags }),
+      eventId: createId(),
+      sequence: sequence++,
+      timestamp: Date.now(),
+    });
+  const renders = createChannel('bkb.renders', emit, () => transport.acceptsEvents());
+  channels.connect(
+    (message) => transport.sendDiagnostic(message),
+    (event) => renders.log('render', event, { correlationId: event.instanceId }),
+  );
+  const logger: Logger = {
+    ...createChannel('custom', emit, () => transport.acceptsEvents()),
+    channel: (name) => createChannel(name, emit, () => transport.acceptsEvents()),
+    getConnectionState: () => transport.getState(),
+    getDroppedEventCount: () => transport.getDropped(),
+    disconnect: () => {
+      releaseConsole(logger);
+      transport.disconnect();
+      if (instances.get(key) === logger) instances.delete(key);
+    },
+  };
+  instances.set(key, logger);
+  return logger;
+}

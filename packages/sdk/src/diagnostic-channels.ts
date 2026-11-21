@@ -1,0 +1,39 @@
+import { InspectorChannel } from './inspector-channel';
+import { RendersChannel } from './renders-channel';
+import type { LoggerConfig } from './types';
+import type { TransportExtension } from './transport';
+import type { RenderEvent } from '../../protocol/src/renders-provider';
+export function diagnosticChannels(
+  config: LoggerConfig,
+  runtimeInstanceId: string,
+): {
+  extension: TransportExtension;
+  connect: (send: (message: unknown) => boolean, record: (event: RenderEvent) => void) => void;
+  dispose: () => void;
+} {
+  const inspector = config.inspector?.enabled ? new InspectorChannel(config.inspector) : undefined;
+  const renders = config.renders?.enabled
+    ? new RendersChannel(config.renders, runtimeInstanceId)
+    : undefined;
+  return {
+    extension: {
+      hello: { ...inspector?.hello, ...renders?.hello },
+      receive: (message) => {
+        inspector?.receive(message);
+        renders?.receive(message);
+      },
+      disconnected: () => {
+        inspector?.disconnected();
+        renders?.disconnected();
+      },
+    },
+    connect: (send, record) => {
+      if (inspector) inspector.send = send;
+      if (renders) {
+        renders.send = send;
+        renders.record = record;
+      }
+    },
+    dispose: () => renders?.dispose(),
+  };
+}

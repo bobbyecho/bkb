@@ -1,0 +1,125 @@
+import { inspectionFrameSchema, inspectorResultSchema } from '@bkb/protocol';
+import { previewFrameSchema } from '@bkb/protocol';
+import { logSourceResultSchema } from '@bkb/protocol';
+import { assetsApi } from './assets';
+import { explorerResultSchema, explorerPreviewSchema } from '@bkb/protocol/asset-explorer';
+import { storageResultSchema } from '@bkb/protocol/storage-workbench';
+import { contextBridge, ipcRenderer } from 'electron';
+import { z } from 'zod';
+import {
+  snapshotSchema,
+  navigationPreferencesSchema,
+  navigationSettingsStateSchema,
+} from '@bkb/protocol';
+import type { AgentSnapshot, DesktopApi } from '@bkb/protocol';
+
+async function snapshot(channel: string, input?: unknown): Promise<AgentSnapshot> {
+  const response: unknown = await ipcRenderer.invoke(channel, input);
+  return snapshotSchema.parse(response);
+}
+
+async function addProject(): Promise<AgentSnapshot | null> {
+  const response: unknown = await ipcRenderer.invoke('bkb:add-project');
+  return response === null ? null : snapshotSchema.parse(response);
+}
+
+const api: DesktopApi = {
+  renders: (action) => snapshot('bkb:renders', action),
+  openRenderSource: async (selection) => {
+    await ipcRenderer.invoke('bkb:render-source', selection);
+  },
+  prepareInspection: async (request) =>
+    inspectionFrameSchema.parse(await ipcRenderer.invoke('bkb:inspection-prepare', request)),
+  inspectPoint: async (point) =>
+    inspectorResultSchema.parse(await ipcRenderer.invoke('bkb:inspection-select', point)),
+  openInspectorSource: async (id) => {
+    await ipcRenderer.invoke('bkb:inspection-source', id);
+  },
+  closeInspection: async () => {
+    await ipcRenderer.invoke('bkb:inspection-close');
+  },
+  startPreview: async (request) =>
+    z.uuid().parse(await ipcRenderer.invoke('bkb:preview-start', request)),
+  previewFrame: async (id) =>
+    previewFrameSchema.parse(await ipcRenderer.invoke('bkb:preview-frame', id)),
+  stopPreview: async (id) => {
+    await ipcRenderer.invoke('bkb:preview-stop', id);
+  },
+  saveProjectEditor: async (workspaceId, editor) => {
+    await ipcRenderer.invoke('bkb:project-editor', { workspaceId, editor });
+  },
+  inspectLogSource: async (input) =>
+    logSourceResultSchema.parse(await ipcRenderer.invoke('bkb:log-source', input)),
+  openLogSource: async (id) => {
+    await ipcRenderer.invoke('bkb:open-log-source', id);
+  },
+  lanPairing: (action) => snapshot('bkb:lan-pairing', action),
+  refresh: (request) => snapshot('bkb:refresh', request),
+  onRefreshShortcut: (callback) => {
+    const listener = (): void => callback();
+    ipcRenderer.on('bkb:refresh-shortcut', listener);
+    return () => {
+      ipcRenderer.removeListener('bkb:refresh-shortcut', listener);
+    };
+  },
+  nativeAction: (input) => snapshot('bkb:native-action', input),
+  clearEvents: (input) => snapshot('bkb:clear-events', input),
+  attachMetroOutput: async (workspaceId, endpoint) => {
+    const value: unknown = await ipcRenderer.invoke('bkb:attach-metro-output', {
+      workspaceId,
+      endpoint,
+    });
+    return value === null ? null : snapshotSchema.parse(value);
+  },
+  detachMetroOutput: (workspaceId, endpoint) =>
+    snapshot('bkb:detach-metro-output', { workspaceId, endpoint }),
+  storage: async (action) =>
+    storageResultSchema.parse(await ipcRenderer.invoke('bkb:storage', action)),
+  assetExplorer: {
+    entry: async (workspaceId) =>
+      z
+        .string()
+        .min(1)
+        .max(512)
+        .parse(await ipcRenderer.invoke('bkb:asset-entry', workspaceId)),
+    preview: async (input) =>
+      explorerPreviewSchema.parse(await ipcRenderer.invoke('bkb:asset-file-preview', input)),
+    openSource: async (input) => {
+      await ipcRenderer.invoke('bkb:asset-file-source', input);
+    },
+    request: async (action) =>
+      explorerResultSchema.parse(await ipcRenderer.invoke('bkb:asset-explorer', action)),
+  },
+  assets: assetsApi,
+  imageAction: (input) => snapshot('bkb:images-action', input),
+  openImageSource: async (input) => {
+    await ipcRenderer.invoke('bkb:images-source', input);
+  },
+  getNavigationSettings: async () =>
+    navigationSettingsStateSchema.parse(await ipcRenderer.invoke('bkb:navigation-settings')),
+  saveNavigationSettings: async (preferences) =>
+    navigationPreferencesSchema.parse(
+      await ipcRenderer.invoke('bkb:save-navigation-settings', preferences),
+    ),
+  chooseEditorExecutable: async () =>
+    z
+      .string()
+      .max(4096)
+      .nullable()
+      .parse(await ipcRenderer.invoke('bkb:choose-editor-executable')),
+  setShortcutCapture: async (owner, enabled) => {
+    await ipcRenderer.invoke('bkb:shortcut-capture', { owner, enabled });
+  },
+  snapshot: () => snapshot('bkb:snapshot'),
+  addProject,
+  removeProject: (workspaceId) => snapshot('bkb:remove-project', workspaceId),
+  refreshDevices: () => snapshot('bkb:refresh-devices'),
+  addMetro: (workspaceId, endpoint) =>
+    snapshot('bkb:add-metro', { projectId: workspaceId, endpoint }),
+  removeMetro: (workspaceId, endpoint) =>
+    snapshot('bkb:remove-metro', { projectId: workspaceId, endpoint }),
+  copyText: async (text) => {
+    await ipcRenderer.invoke('bkb:copy', text);
+  },
+};
+contextBridge.exposeInMainWorld('bkb', api);

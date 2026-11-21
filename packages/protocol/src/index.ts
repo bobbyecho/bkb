@@ -1,0 +1,223 @@
+import { inspectorActionSchema, inspectorDataSchema } from './inspector';
+import { rendersActionSchema, renderSessionSchema } from './renders';
+export * from './renders';
+export * from './render-rows';
+export type * from './renders-provider';
+export * from './inspector';
+export type * from './inspector-provider';
+export * from './preview';
+export * from './log-source';
+export { eventIdentity } from './event-identity';
+import { eventRetentionSchema } from './event-retention';
+export * from './event-retention';
+import { lanPairingActionSchema, lanPairingSessionSchema, lanInterfaceSchema } from './pairing';
+export * from './pairing';
+import { identityRegistrySchema, runtimeMetadataSchema } from './identity';
+export * from './identity';
+import { refreshRequestSchema } from './refresh';
+export * from './refresh';
+import {
+  targetCapabilitiesSchema,
+  nativeBindingSchema,
+  nativeActionSchema,
+  nativeSessionSchema,
+  eventScopeSchema,
+  metroOutputSchema,
+} from './native';
+export * from './native';
+import { imageProviderSchema, imageSessionSchema, imageActionSchema } from './images-workbench';
+import {
+  assetRegistryHelloSchema,
+  explorerActionSchema,
+  explorerResultSchema,
+} from './asset-explorer';
+import { z } from 'zod';
+import {
+  storageProviderSchema,
+  storageActionSchema,
+  storageResultSchema,
+} from './storage-workbench';
+import { MAX_BATCH_EVENTS, PROTOCOL_VERSION } from './wire';
+
+export * from './wire';
+export * from './navigation';
+export type * from './models';
+export { parseJsonFrame } from './json';
+
+const identifier = z.string().min(1).max(256);
+const payload = z.json();
+
+export const sdkEventSchema = z.object({
+  eventId: identifier,
+  sequence: z.number().int().nonnegative(),
+  timestamp: z.number().finite(),
+  channel: z.string().min(1).max(128),
+  name: z.string().min(1).max(512),
+  kind: z.enum(['log', 'table', 'span-start', 'span-end']),
+  level: z.enum(['debug', 'info', 'warn', 'error']),
+  payload,
+  tags: z.record(z.string().max(128), z.string().max(512)),
+  correlationId: identifier.optional(),
+  spanId: identifier.optional(),
+  durationMs: z.number().finite().nonnegative().optional(),
+});
+
+export const sdkHelloSchema = z.object({
+  renders: identifier.optional(),
+  sessionProtocol: z.literal(1).optional(),
+  capabilityVersion: z.literal(1).optional(),
+  runtimeMetadata: runtimeMetadataSchema.optional(),
+  runtimeReload: z.literal('sdk-reload-v1').optional(),
+  inspector: z.string().min(1).max(256).optional(),
+  nativeBinding: z.literal('rn-native-log-v1').optional(),
+  type: z.literal('hello'),
+  protocolVersion: z.literal(PROTOCOL_VERSION),
+  projectId: identifier,
+  token: z.string().min(16).max(256),
+  runtimeInstanceId: identifier,
+  app: z.object({ id: identifier, name: identifier, version: identifier.optional() }),
+  imageProviders: z
+    .array(imageProviderSchema)
+    .max(2)
+    .refine(
+      (providers) =>
+        new Set(providers.map((provider) => provider.providerId)).size === providers.length &&
+        new Set(providers.map((provider) => provider.providerInstanceId)).size === providers.length,
+    )
+    .optional(),
+  assetRegistry: assetRegistryHelloSchema.optional(),
+  storageProviders: z
+    .array(storageProviderSchema)
+    .min(1)
+    .max(4)
+    .refine(
+      (providers) =>
+        new Set(providers.map((provider) => JSON.stringify([provider.id, provider.namespace])))
+          .size === providers.length &&
+        new Set(providers.map((provider) => provider.instanceId)).size === providers.length,
+    )
+    .optional(),
+});
+
+export const sdkBatchSchema = z.object({
+  type: z.literal('events'),
+  events: z.array(sdkEventSchema).min(1).max(MAX_BATCH_EVENTS),
+});
+
+export const agentCommandSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('renders'), action: rendersActionSchema }),
+  z.object({ type: z.literal('snapshot') }),
+  z.object({ type: z.literal('lan-pairing'), action: lanPairingActionSchema }),
+  z.object({ type: z.literal('inspector'), action: inspectorActionSchema }),
+  z.object({ type: z.literal('refresh'), request: refreshRequestSchema }),
+  z.object({ type: z.literal('add-project'), root: z.string().min(1).max(4096) }),
+  z.object({ type: z.literal('remove-project'), projectId: identifier }),
+  z.object({ type: z.literal('refresh-devices') }),
+  z.object({ type: z.literal('add-metro'), projectId: identifier, endpoint: z.url().max(2048) }),
+  z.object({ type: z.literal('remove-metro'), projectId: identifier, endpoint: z.url().max(2048) }),
+  z.object({ type: z.literal('images'), ...imageActionSchema.shape }),
+  z.object({ type: z.literal('asset-explorer'), action: explorerActionSchema }),
+  z.object({ type: z.literal('storage'), action: storageActionSchema }),
+  z.object({ type: z.literal('native-action'), ...nativeActionSchema.shape }),
+  z.object({ type: z.literal('clear-events'), ...eventScopeSchema.shape }),
+  z.object({
+    type: z.literal('attach-metro-output'),
+    workspaceId: identifier,
+    endpoint: z.string().max(2048),
+    file: z.string().max(4096),
+  }),
+  z.object({
+    type: z.literal('detach-metro-output'),
+    workspaceId: identifier,
+    endpoint: z.string().max(2048),
+  }),
+  z.object({ type: z.literal('shutdown') }),
+]);
+
+export const agentRequestSchema = z.object({ id: identifier, command: agentCommandSchema });
+export const agentReplySchema = z.discriminatedUnion('ok', [
+  z.object({
+    id: identifier,
+    ok: z.literal(true),
+    snapshot: z.unknown(),
+    assetExplorer: explorerResultSchema.optional(),
+    storage: storageResultSchema.optional(),
+    inspector: inspectorDataSchema.optional(),
+  }),
+  z.object({ id: identifier, ok: z.literal(false), error: z.string().max(2048) }),
+]);
+
+export type AgentCommand = z.infer<typeof agentCommandSchema>;
+export type AgentRequest = z.infer<typeof agentRequestSchema>;
+
+export const projectSchema = z.object({
+  id: identifier,
+  workspaceId: identifier,
+  name: identifier,
+  root: z.string(),
+  framework: z.enum(['react-native', 'expo']),
+  reactNativeVersion: z.string(),
+  expoVersion: z.string().optional(),
+  token: z.string(),
+  metroEndpoints: z.array(z.string()),
+});
+export const deviceSchema = z.object({
+  id: identifier,
+  name: identifier,
+  platform: z.enum(['android', 'ios']),
+  kind: z.enum(['emulator', 'simulator', 'physical']),
+  status: z.enum(['connected', 'disconnected', 'unauthorized']),
+  osVersion: z.string().optional(),
+});
+export const targetSchema = z.object({
+  inspectorInstanceId: identifier.optional(),
+  connectionGeneration: identifier.optional(),
+  id: identifier,
+  projectId: identifier,
+  workspaceId: identifier,
+  runtimeInstanceId: identifier,
+  appId: z.string(),
+  name: z.string(),
+  kind: z.enum(['runtime', 'bundler']).optional(),
+  capabilityVersion: z.literal(1).optional(),
+  runtimeMetadata: runtimeMetadataSchema.optional(),
+  capabilities: targetCapabilitiesSchema.optional(),
+  binding: nativeBindingSchema.optional(),
+  source: z.enum(['sdk', 'metro']),
+  status: z.enum(['connected', 'disconnected']),
+  deviceId: z.string().optional(),
+  metroEndpoint: z.string().optional(),
+});
+export const logEventSchema = sdkEventSchema.extend({
+  deviceId: identifier.optional(),
+  metroEndpoint: z.string().max(2048).optional(),
+  processId: z.number().int().positive().optional(),
+  projectId: identifier,
+  workspaceId: identifier,
+  targetId: identifier,
+  runtimeInstanceId: identifier,
+  source: z.enum(['sdk', 'runtime', 'native', 'metro']),
+});
+export const snapshotSchema = z.object({
+  renders: z.array(renderSessionSchema).optional(),
+  lanPairings: z.array(lanPairingSessionSchema).optional(),
+  lanInterfaces: z.array(lanInterfaceSchema).optional(),
+  registry: identityRegistrySchema.optional(),
+  protocolVersion: z.literal(PROTOCOL_VERSION),
+  status: z.literal('ready'),
+  endpoint: z.string(),
+  projects: z.array(projectSchema),
+  devices: z.array(deviceSchema),
+  targets: z.array(targetSchema),
+  events: z.array(logEventSchema),
+  eventRetention: z.array(eventRetentionSchema).optional(),
+  notices: z.array(z.string()),
+  droppedEvents: z.number(),
+  nativeLogs: z.array(nativeSessionSchema).max(8).optional(),
+  metroOutputs: z.array(metroOutputSchema).max(8).optional(),
+  images: z.array(imageSessionSchema).max(16).default([]),
+});
+
+export { matchesEventScope } from './event-scope';
+export type * from './network-provider';
+export * from './network';

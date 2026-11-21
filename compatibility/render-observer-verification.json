@@ -1,0 +1,405 @@
+{
+  "date": "2026-11-21",
+  "tickets": [
+    "BKB-079",
+    "BKB-080",
+    "BKB-081",
+    "BKB-082",
+    "BKB-083"
+  ],
+  "status": "S10 is closed for the three approved Android fixture scenarios. Native iOS, physical devices, untested RN minors and documented geometry/concurrency gaps remain unverified; S11 hardening and release gates remain open.",
+  "checks": {
+    "project": "pnpm check passes: 240 tests in 60 files, formatting, typed lint, dependency/native rules, strict types, build and existing probe/asset/collector contracts.",
+    "focused": "Observer/value/socket tests plus six overlay tests cover coalescing, expiry, bounds, stale measurements, unmount/stop, hidden trees, Paper/Fabric tags, subtree exclusion and legacy/modern native events. The paired socket integration also verifies highlight controls and reduced-motion acknowledgements.",
+    "artifact": "ES2015 CJS/ESM parsing includes renders and renders-react. Pure observer/overlay production isolation and packed TypeScript 3.8 declarations pass. Native View/event assignability passes against the installed Expo RN 0.88 generated types.",
+    "metadata": "Inspector development/production/dependency Babel contracts pass; native memo/PureComponent cases prove metadata no longer changes prop references each render."
+  },
+  "native": [
+    {
+      "fixture": "rn-070",
+      "reactNative": "0.70.15",
+      "react": "18.1.0",
+      "engine": "hermes",
+      "platform": "android-emulator",
+      "backends": [
+        "react18-flags-v1"
+      ],
+      "evidence": ".bkb-local/evidence/renders/rn-070/1795200942598/result.json",
+      "configurationRestored": true,
+      "legacySdkCommandEventGate": false,
+      "strictMode": true,
+      "hookInvocationDelta": 1,
+      "sdk": "604519bd7975ac44d48cd74fb127e3a03260a01b24f306183ec75883299c3153"
+    },
+    {
+      "fixture": "expo-058",
+      "reactNative": "0.88.1",
+      "react": "19.3.0",
+      "engine": "hermes",
+      "platform": "android-emulator",
+      "backends": [
+        "react19-flags-v1"
+      ],
+      "evidence": ".bkb-local/evidence/renders/expo-058/1795200960217/result.json",
+      "configurationRestored": true,
+      "legacySdkCommandEventGate": false,
+      "strictMode": true,
+      "hookInvocationDelta": 2,
+      "sdk": "604519bd7975ac44d48cd74fb127e3a03260a01b24f306183ec75883299c3153"
+    },
+    {
+      "fixture": "rn-062",
+      "reactNative": "0.62.3",
+      "react": "16.11.0",
+      "engine": "jsc",
+      "platform": "android-emulator",
+      "backends": [
+        "react16-effect-tag-v1"
+      ],
+      "evidence": ".bkb-local/evidence/renders/rn-062/1795200975520/result.json",
+      "configurationRestored": true,
+      "legacySdkCommandEventGate": true,
+      "strictMode": true,
+      "hookInvocationDelta": 1,
+      "sdk": "604519bd7975ac44d48cd74fb127e3a03260a01b24f306183ec75883299c3153"
+    }
+  ],
+  "scope": {
+    "countBasis": "Committed component work; mounts and Strict Mode function invocations are separate.",
+    "retainedInstances": 512,
+    "maxVisitedFibersPerTraversal": 8192,
+    "maxFieldsPerCategory": 20,
+    "maxHookNodes": 20,
+    "maxContextDependencies": 8,
+    "maxChangesPerEvent": 10,
+    "maxPreviewCharacters": 256,
+    "noProfiling": true,
+    "transport": "Existing authenticated SDK socket with exact workspace/target/runtime/provider commands and ordinary version-1 SDK events."
+  },
+  "limits": [
+    "Support targets the continuous RN 0.62-through-current range; the three approved native fixtures do not verify every minor.",
+    "React 17 retains representative React 17.0.2 reconciler proof in Node; native RN minors using React 17 remain unverified.",
+    "Native iOS, physical devices, interrupted concurrent work, virtualized-cell recycling, arbitrary transforms, occlusion and modal/portal geometry remain unverified.",
+    "Expo is portrait-locked; RN 0.62 and 0.70 provide native rotation evidence. Device switching checks use a mismatched selector filter on one emulator, not two physical devices.",
+    "SDK queues and temporary history are bounded and can drop events. No persisted diagnostic history, export or profiling.",
+    "Failed setup/probe runs are not compatibility evidence. Configuration, rotation, animation settings and reverse mappings are restored, with owned HTTP/Metro/Electron resources closed."
+  ],
+  "react16To18": {
+    "supportedFrom": "16.11.0",
+    "adapters": [
+      "react16-effect-tag-v1",
+      "react17-flags-v1",
+      "react18-flags-v1"
+    ],
+    "evidence": ".bkb-local/evidence/react-renderer-compat/result.json",
+    "versions": [
+      {
+        "react": "16.11.0",
+        "backends": [
+          "react16-effect-tag-v1"
+        ],
+        "passed": true
+      },
+      {
+        "react": "17.0.2",
+        "backends": [
+          "react17-flags-v1"
+        ],
+        "passed": true
+      },
+      {
+        "react": "18.3.1",
+        "backends": [
+          "react18-flags-v1"
+        ],
+        "passed": true
+      }
+    ],
+    "sdkCjs": "e665bc5fe9e019fd07849497ef9d6c9401eaa801899d2b24ec30d39410926de8",
+    "mobileFixturesAdded": 0,
+    "scope": "Representative real React reconciler tests in Node. Original foundation hashes remain historical; BKB-083 acceptance separately records the current SDK in React 16/18/19 native fixtures."
+  },
+  "overlay": {
+    "ticket": "BKB-081",
+    "default": "off",
+    "modes": [
+      "off",
+      "outline",
+      "flash"
+    ],
+    "limits": {
+      "pendingInstances": 16,
+      "visibleInstances": 16,
+      "hostTraversal": 128,
+      "hostsPerInstance": 4,
+      "clippingAncestors": 4,
+      "coalesceMs": 32,
+      "measurementDeadlineMs": 200,
+      "minimumFlashHoldMs": 350,
+      "maximumFlashHoldMs": 2000
+    },
+    "native": [
+      {
+        "fixture": "rn-070",
+        "reactNative": "0.70.15",
+        "engine": "hermes",
+        "platform": "android-emulator",
+        "passed": true,
+        "evidence": ".bkb-local/evidence/renders-overlay/rn-070/1795231766916/result.json",
+        "screenshot": ".bkb-local/evidence/renders-overlay/rn-070/1795231766916/outline.png",
+        "sdk": "a1df174be4787320cdccd22f7e487af05a2fc82faebc080ece0f4953ba1b5cb8",
+        "sdkReact": "dd9e58b7b06057a50a7974ac0ac270721b1aa62058782d96527bfaa499439d24",
+        "configurationRestored": true
+      },
+      {
+        "fixture": "expo-058",
+        "reactNative": "0.88.1",
+        "engine": "hermes",
+        "platform": "android-emulator",
+        "passed": true,
+        "evidence": ".bkb-local/evidence/renders-overlay/expo-058/1795231674319/result.json",
+        "screenshot": ".bkb-local/evidence/renders-overlay/expo-058/1795231674319/outline.png",
+        "sdk": "a1df174be4787320cdccd22f7e487af05a2fc82faebc080ece0f4953ba1b5cb8",
+        "sdkReact": "dd9e58b7b06057a50a7974ac0ac270721b1aa62058782d96527bfaa499439d24",
+        "configurationRestored": true
+      },
+      {
+        "fixture": "rn-062",
+        "reactNative": "0.62.3",
+        "engine": "jsc",
+        "platform": "android-emulator",
+        "passed": true,
+        "evidence": ".bkb-local/evidence/renders-overlay/rn-062/1795231795091/result.json",
+        "screenshot": ".bkb-local/evidence/renders-overlay/rn-062/1795231795091/outline.png",
+        "sdk": "a1df174be4787320cdccd22f7e487af05a2fc82faebc080ece0f4953ba1b5cb8",
+        "sdkReact": "dd9e58b7b06057a50a7974ac0ac270721b1aa62058782d96527bfaa499439d24",
+        "configurationRestored": true
+      }
+    ],
+    "verified": [
+      "Actual native boxes and screenshot review",
+      "Tap through active outline to underlying accessible button",
+      "Flash expiry",
+      "SDK-forced reduced-motion outline mode",
+      "Unmount and stop cleanup",
+      "No overlay subtree events",
+      "Fixture inputs restored"
+    ],
+    "limitsAndRemaining": [
+      "Forward scroll/navigation/imperative layout changes to overlay.invalidate(); no continuous native scroll interceptor is installed.",
+      "Native Android clipping, scroll, layout, supported rotation, actual reduced-motion changes and bound-device desktop controls are now verified by BKB-083.",
+      "Arbitrary transforms, sibling occlusion, modal/portal windows, native iOS and physical devices remain unverified."
+    ]
+  },
+  "desktop": {
+    "ticket": "BKB-082",
+    "command": "pnpm test:renders-desktop",
+    "evidence": ".bkb-local/evidence/renders-desktop/result.json",
+    "screenshots": [
+      ".bkb-local/evidence/renders-desktop/light-controls.png",
+      ".bkb-local/evidence/renders-desktop/dark-controls.png",
+      ".bkb-local/evidence/renders-desktop/narrow-zoom.png"
+    ],
+    "transport": "Actual paired SDK socket with controlled React commit hook. Native geometry retains its separate BKB-081 evidence.",
+    "agentSha256": "7018b5f68ff14f152bcb6fe14e7640bb11bb12a19c3545041b71cbb585aff063",
+    "verified": [
+      "Ranked cumulative instance counts and separate mounts",
+      "Filter, retained commit selection and before/after details",
+      "Scoped source resolution and actual configured test-editor invocation",
+      "Keyboard row selection and return-focus restoration",
+      "Reset baseline and isolated Clear history",
+      "Runtime switch and leaving the view stop tracking",
+      "Disconnected read-only history",
+      "Device-binding gates for desktop highlight enabling",
+      "Sheet and Vinyl contrast/select geometry; narrow and 200% zoom; minimum 14px text"
+    ],
+    "limits": [
+      "No native fixture projects or React-version matrix were added.",
+      "At most 512 rows, 20 retained commits per row, 50 rows per page and 16 disconnected session descriptions, subject to event retention.",
+      "No persistent diagnostic history or export."
+    ]
+  },
+  "acceptance": {
+    "ticket": "BKB-083",
+    "status": "passed within the approved three-fixture Android scope",
+    "command": "BKB_ANDROID_SERIAL=<serial> pnpm test:renders-native <fixture> --acceptance",
+    "documentation": "docs/RENDERS-ACCEPTANCE.md",
+    "native": [
+      {
+        "fixture": "rn-070",
+        "reactNative": "0.70.15",
+        "react": "18.1.0",
+        "engine": "hermes",
+        "platform": "android-emulator",
+        "passed": true,
+        "evidence": ".bkb-local/evidence/renders-acceptance/rn-070/1795234443732/result.json",
+        "steps": ".bkb-local/evidence/renders-acceptance/rn-070/1795234443732/steps.json",
+        "nativeScreenshot": ".bkb-local/evidence/renders-acceptance/rn-070/1795234443732/native-clipped.png",
+        "desktopScreenshot": ".bkb-local/evidence/renders-acceptance/rn-070/1795234443732/desktop-native-values.png",
+        "sdk": "a1df174be4787320cdccd22f7e487af05a2fc82faebc080ece0f4953ba1b5cb8",
+        "values": {
+          "prop": true,
+          "classState": true,
+          "hooks": true,
+          "parentPossible": true,
+          "opaqueUnknown": true,
+          "memoAndPureBailouts": true,
+          "batchOneCommit": true,
+          "strictInvocationDelta": 1,
+          "externalStore": "useSyncExternalStore",
+          "listIdentityAndRemount": true,
+          "context": "observed",
+          "mountsSeparate": true,
+          "descendingCounts": true,
+          "source": {
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-070/BkbRendersContract1795234445093Cases.js",
+            "line": 126,
+            "column": 9
+          }
+        },
+        "geometry": {
+          "visibleClippedBox": true,
+          "pointerPassthrough": true,
+          "offscreenTableOnly": true,
+          "nonVisualTableOnly": true,
+          "scrollInvalidation": true,
+          "layoutRemeasured": true,
+          "rotation": "native dimensions changed; cleared and remeasured",
+          "nativeReducedMotion": true,
+          "flashExpiry": true
+        },
+        "lifecycle": {
+          "deviceFilterStopped": true,
+          "workspaceSwitchStopped": true,
+          "reloadReplacedRuntime": true,
+          "staleRuntimeRejected": true,
+          "newBaselineCount": 1,
+          "disposedHooksRestored": true,
+          "disposedNoEvents": true,
+          "oldRuntime": "mwpw8rxb-tjcxy1cdh3",
+          "newRuntime": "mwpw9nwx-n3xilb58lh"
+        },
+        "configurationRestored": true,
+        "deviceSettingsRestored": true
+      },
+      {
+        "fixture": "expo-058",
+        "reactNative": "0.88.1",
+        "react": "19.3.0",
+        "engine": "hermes",
+        "platform": "android-emulator",
+        "passed": true,
+        "evidence": ".bkb-local/evidence/renders-acceptance/expo-058/1795234524482/result.json",
+        "steps": ".bkb-local/evidence/renders-acceptance/expo-058/1795234524482/steps.json",
+        "nativeScreenshot": ".bkb-local/evidence/renders-acceptance/expo-058/1795234524482/native-clipped.png",
+        "desktopScreenshot": ".bkb-local/evidence/renders-acceptance/expo-058/1795234524482/desktop-native-values.png",
+        "sdk": "a1df174be4787320cdccd22f7e487af05a2fc82faebc080ece0f4953ba1b5cb8",
+        "values": {
+          "prop": true,
+          "classState": true,
+          "hooks": true,
+          "parentPossible": true,
+          "opaqueUnknown": true,
+          "memoAndPureBailouts": true,
+          "batchOneCommit": true,
+          "strictInvocationDelta": 2,
+          "externalStore": "useSyncExternalStore",
+          "listIdentityAndRemount": true,
+          "context": "observed",
+          "mountsSeparate": true,
+          "descendingCounts": true,
+          "source": {
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/expo-058/BkbRendersContract1795234525794Cases.js",
+            "line": 126,
+            "column": 9
+          }
+        },
+        "geometry": {
+          "visibleClippedBox": true,
+          "pointerPassthrough": true,
+          "offscreenTableOnly": true,
+          "nonVisualTableOnly": true,
+          "scrollInvalidation": true,
+          "layoutRemeasured": true,
+          "rotation": "fixture portrait lock",
+          "nativeReducedMotion": true,
+          "flashExpiry": true
+        },
+        "lifecycle": {
+          "deviceFilterStopped": true,
+          "workspaceSwitchStopped": true,
+          "reloadReplacedRuntime": true,
+          "staleRuntimeRejected": true,
+          "newBaselineCount": 1,
+          "disposedHooksRestored": true,
+          "disposedNoEvents": true,
+          "oldRuntime": "mwpwagz2-6ggyj9aa25",
+          "newRuntime": "mwpwb7ef-i0rnvkt8eu"
+        },
+        "configurationRestored": true,
+        "deviceSettingsRestored": true
+      },
+      {
+        "fixture": "rn-062",
+        "reactNative": "0.62.3",
+        "react": "16.11.0",
+        "engine": "jsc",
+        "platform": "android-emulator",
+        "passed": true,
+        "evidence": ".bkb-local/evidence/renders-acceptance/rn-062/1795234626120/result.json",
+        "steps": ".bkb-local/evidence/renders-acceptance/rn-062/1795234626120/steps.json",
+        "nativeScreenshot": ".bkb-local/evidence/renders-acceptance/rn-062/1795234626120/native-clipped.png",
+        "desktopScreenshot": ".bkb-local/evidence/renders-acceptance/rn-062/1795234626120/desktop-native-values.png",
+        "sdk": "a1df174be4787320cdccd22f7e487af05a2fc82faebc080ece0f4953ba1b5cb8",
+        "values": {
+          "prop": true,
+          "classState": true,
+          "hooks": true,
+          "parentPossible": true,
+          "opaqueUnknown": true,
+          "memoAndPureBailouts": true,
+          "batchOneCommit": true,
+          "strictInvocationDelta": 1,
+          "externalStore": "state-subscription",
+          "listIdentityAndRemount": true,
+          "context": "unknown",
+          "mountsSeparate": true,
+          "descendingCounts": true,
+          "source": {
+            "file": "/Users/bobbyechoprasetyo/code/personal/bkb/fixtures/rn-062/BkbRendersContract1795234627543Cases.js",
+            "line": 126,
+            "column": 9
+          }
+        },
+        "geometry": {
+          "visibleClippedBox": true,
+          "pointerPassthrough": true,
+          "offscreenTableOnly": true,
+          "nonVisualTableOnly": true,
+          "scrollInvalidation": true,
+          "layoutRemeasured": true,
+          "rotation": "native dimensions changed; cleared and remeasured",
+          "nativeReducedMotion": true,
+          "flashExpiry": true
+        },
+        "lifecycle": {
+          "deviceFilterStopped": true,
+          "workspaceSwitchStopped": true,
+          "reloadReplacedRuntime": true,
+          "staleRuntimeRejected": true,
+          "newBaselineCount": 1,
+          "disposedHooksRestored": true,
+          "disposedNoEvents": true,
+          "oldRuntime": "mwpwcmyj-jb8pvfgsn9",
+          "newRuntime": "mwpwdi93-2635uyp4be"
+        },
+        "configurationRestored": true,
+        "deviceSettingsRestored": true
+      }
+    ],
+    "mobileFixturesAdded": 0,
+    "sdkHooksAdded": 0,
+    "profilerRecording": false,
+    "cleanup": "Fixture input hashes and raw device settings match their originals. Pre-existing Metro PID 31681 and tcp:8081 reverse mapping remain intact. Only owned processes and temporary scenario modules were removed."
+  }
+}
