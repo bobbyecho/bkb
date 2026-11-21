@@ -1,4 +1,3 @@
-import './BkbAutoSetup';
 /**
  * @format
  */
