@@ -109,7 +109,10 @@ async function checkProjectSwitching(application, page, directory) {
   await page.getByLabel('Device', { exact: true }).selectOption('unbound');
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'mobile-app' });
   await expect(page.getByLabel('Device', { exact: true })).toHaveValue('all');
+  // Console opens at the newest row; search for the older SQL event.
+  await page.getByRole('searchbox', { name: 'Search logs' }).fill('SELECT products');
   await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search logs' }).fill('');
   const target = await selectedRuntime(page).getAttribute('data-runtime-id');
   if (!target || target === 'all') throw new Error('The single SDK runtime was not followed.');
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'second-app' });
@@ -121,7 +124,11 @@ async function checkProjectSwitching(application, page, directory) {
   await expect
     .poll(() => page.evaluate(() => window.bkb.snapshot().then((s) => s.projects.length)))
     .toBe(1);
-  await expect(page.getByLabel('Project', { exact: true })).toHaveValue('');
+  // The removed project leaves the selection; the only remaining project is selected.
+  const remaining = await page.evaluate(() =>
+    window.bkb.snapshot().then((snapshot) => snapshot.projects[0]?.workspaceId ?? ''),
+  );
+  await expect(page.getByLabel('Project', { exact: true })).toHaveValue(remaining);
 }
 
 async function checkThemeAndLayout(application, page) {

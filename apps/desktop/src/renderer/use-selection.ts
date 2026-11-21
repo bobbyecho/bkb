@@ -15,6 +15,14 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
   const { preferences, update, error } = usePresentation();
   const workspaceId = preferences.workspaceId;
   const project = resolveSelectedProject(snapshot?.projects ?? [], workspaceId);
+  // A removed project leaves the selection so a remaining project can be chosen.
+  const removed =
+    !!snapshot &&
+    !!workspaceId &&
+    !snapshot.projects.some((entry) => entry.workspaceId === workspaceId);
+  useEffect(() => {
+    if (removed && !error) update((previous) => ({ ...previous, workspaceId: '' }));
+  }, [removed, error]);
   useEffect(() => {
     if (project && !workspaceId && !error)
       update((previous) => ({ ...previous, workspaceId: project.workspaceId }));

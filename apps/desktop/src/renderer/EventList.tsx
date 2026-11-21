@@ -17,6 +17,7 @@ interface Props {
   group: boolean;
 }
 
+const ROW_ESTIMATE = 28;
 const LEVEL_LABEL = { debug: 'DBG', info: 'INF', warn: 'WRN', error: 'ERR' } as const;
 
 export function EventList({ events, selectedId, select, group }: Props): React.JSX.Element {
@@ -29,11 +30,14 @@ export function EventList({ events, selectedId, select, group }: Props): React.J
   const rows = useVirtualizer({
     count: items.length,
     getScrollElement: () => viewport.current,
-    estimateSize: () => 28,
+    estimateSize: () => ROW_ESTIMATE,
+    // A hidden list (narrow detail view) measures 0; keep the estimate until visible.
+    measureElement: (element) => element.getBoundingClientRect().height || ROW_ESTIMATE,
     getItemKey: itemKey,
     overscan: 10,
   });
   const tail = useTailFollow(viewport, rows, items.length);
+  useScrollResync(viewport);
   return (
     <div className="event-stream-frame">
       <div
@@ -167,6 +171,18 @@ function useTailFollow(
     if (atBottom.current) setUnseen(0);
   };
   return { unseen, jump, track };
+}
+
+// A scroll position restored while the list was hidden fires no scroll event, leaving the
+// virtual window stale. Re-announce the position whenever the viewport changes size.
+function useScrollResync(viewport: RefObject<HTMLDivElement | null>): void {
+  useLayoutEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => element.dispatchEvent(new Event('scroll')));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [viewport]);
 }
 
 // Up/Down or j/k move between rows; c copies the focused event as JSON.

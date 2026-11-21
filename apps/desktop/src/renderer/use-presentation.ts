@@ -1,3 +1,4 @@
+import { createViewState } from './use-view-state';
 import { useSyncExternalStore, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { eventScopeSchema, parseJsonFrame } from '@bkb/protocol';
@@ -30,6 +31,8 @@ function scopeKey(scope: EventScope): string {
   ]);
 }
 type ConsoleState = ConsolePreferences & { selectedId: string };
+const useSelectedEvent = createViewState<string>(() => '');
+
 export function useConsolePreferences(
   scope: string,
 ): [ConsoleState, Dispatch<SetStateAction<ConsoleState>>] {
@@ -40,7 +43,8 @@ export function useConsolePreferences(
   const filters =
     preferences.logs.find((entry) => scopeKey(entry.scope) === key)?.filters ??
     (parsed ? defaultConsolePreferences : localFilters);
-  const [selectedId, setSelectedId] = useState('');
+  // Selection survives tool navigation within this session (bounded, never persisted).
+  const [selectedId, setSelectedId] = useSelectedEvent('console:' + (key || scope));
   const state = { ...filters, selectedId };
   const setState: Dispatch<SetStateAction<ConsoleState>> = (change) => {
     const next = typeof change === 'function' ? change(state) : change;
