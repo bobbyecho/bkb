@@ -109,6 +109,15 @@ export interface DesktopApi {
   inspectPoint(point: InspectionPoint): Promise<InspectorResult>;
   openInspectorSource(id: string): Promise<void>;
   closeInspection(): Promise<void>;
+  startLive(request: PreviewRequest, width: number): Promise<LiveStart>;
+  liveFrame(after: number): Promise<LiveFrame | null>;
+  liveInput(input: LiveInput): Promise<void>;
+  resizeLive(width: number): Promise<void>;
+  stopLive(): Promise<void>;
+  startLiveInspection(
+    request: PreviewRequest,
+  ): Promise<{ id: string; width: number; height: number }>;
+  hoverInspection(point: InspectionPoint): Promise<LiveHover | null>;
   startPreview(request: PreviewRequest): Promise<string>;
   previewFrame(sessionId: string): Promise<PreviewFrame>;
   stopPreview(sessionId: string): Promise<void>;
@@ -146,4 +155,20 @@ export interface DesktopApi {
   removeMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
   pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<AgentSnapshot>;
   copyText(text: string): Promise<void>;
+}
+
+export type LiveStart =
+  | { available: true; device: { width: number; height: number } }
+  | { available: false; reason: string };
+export interface LiveFrame {
+  sequence: number;
+  width: number;
+  height: number;
+  data: Uint8Array;
+}
+export type LiveInput =
+  { type: 'touch'; x: number; y: number; pressure: 0 | 1 } | { type: 'key'; key: string };
+export interface LiveHover {
+  name: string;
+  bounds: { x: number; y: number; width: number; height: number };
 }

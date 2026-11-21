@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ElementInspector } from './ElementInspector';
+import { LivePreview } from './LivePreview';
 import type { AgentSnapshot, PreviewRequest } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { NativeControls } from './NativeControls';
@@ -81,10 +82,16 @@ function PreviewSession({
   name: string;
 }): React.JSX.Element {
   const [inspecting, setInspecting] = useState(false);
-  return inspecting ? (
+  const screenshot = inspecting ? (
     <ElementInspector request={request} close={() => setInspecting(false)} />
   ) : (
     <PreviewScreen request={request} name={name} inspect={() => setInspecting(true)} />
+  );
+  // The Android Emulator streams live over gRPC; other devices keep screenshot preview.
+  return request.deviceId.startsWith('android:emulator-') ? (
+    <LivePreview request={request} name={name} fallback={screenshot} />
+  ) : (
+    screenshot
   );
 }
 function PreviewScreen({

@@ -13,6 +13,27 @@ import {
 } from '@bkb/protocol';
 import type { AgentSnapshot, DesktopApi } from '@bkb/protocol';
 
+const size = z.number().int().min(1).max(8192);
+const liveStartSchema = z.union([
+  z.strictObject({
+    available: z.literal(true),
+    device: z.strictObject({ width: size, height: size }),
+  }),
+  z.strictObject({ available: z.literal(false), reason: z.string().max(512) }),
+]);
+const liveFrameSchema = z.strictObject({
+  sequence: z.number().int().positive(),
+  width: size,
+  height: size,
+  data: z.instanceof(Uint8Array),
+});
+const liveInspectionSchema = z.strictObject({ id: z.uuid(), width: size, height: size });
+const unit = z.number().finite();
+const liveHoverSchema = z.strictObject({
+  name: z.string().max(128),
+  bounds: z.strictObject({ x: unit, y: unit, width: unit, height: unit }),
+});
+
 async function snapshot(channel: string, input?: unknown): Promise<AgentSnapshot> {
   const response: unknown = await ipcRenderer.invoke(channel, input);
   return snapshotSchema.parse(response);
@@ -38,6 +59,23 @@ const api: DesktopApi = {
   closeInspection: async () => {
     await ipcRenderer.invoke('bkb:inspection-close');
   },
+  startLive: async (request, width) =>
+    liveStartSchema.parse(await ipcRenderer.invoke('bkb:live-start', { scope: request, width })),
+  liveFrame: async (after) =>
+    liveFrameSchema.nullable().parse(await ipcRenderer.invoke('bkb:live-frame', after)),
+  liveInput: async (input) => {
+    await ipcRenderer.invoke('bkb:live-input', input);
+  },
+  resizeLive: async (width) => {
+    await ipcRenderer.invoke('bkb:live-resize', width);
+  },
+  stopLive: async () => {
+    await ipcRenderer.invoke('bkb:live-stop');
+  },
+  startLiveInspection: async (request) =>
+    liveInspectionSchema.parse(await ipcRenderer.invoke('bkb:inspection-live', request)),
+  hoverInspection: async (point) =>
+    liveHoverSchema.nullable().parse(await ipcRenderer.invoke('bkb:inspection-hover', point)),
   startPreview: async (request) =>
     z.uuid().parse(await ipcRenderer.invoke('bkb:preview-start', request)),
   previewFrame: async (id) =>

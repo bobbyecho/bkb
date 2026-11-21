@@ -3,6 +3,7 @@ import { NETWORK_CHANNEL, RENDERS_CHANNEL } from '@bkb/protocol';
 import type { AgentSnapshot } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { Console } from './Console';
+import type { LogRequest } from './Console';
 import { NativeControls } from './NativeControls';
 export function LogTools({
   view,
@@ -10,12 +11,14 @@ export function LogTools({
   selection,
   run,
   report,
+  logRequest,
 }: {
   view: 'console' | 'native-logs';
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
   report: (message: string) => void;
+  logRequest?: LogRequest | undefined;
 }): React.JSX.Element {
   const layer = view === 'native-logs' ? 'native' : 'console';
   const scope = {
@@ -35,6 +38,7 @@ export function LogTools({
       project={selection.project}
       report={report}
       layer={layer}
+      logRequest={logRequest}
       clear={() => {
         void run(() => window.bkb.clearEvents(scope));
       }}

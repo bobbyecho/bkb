@@ -1,3 +1,4 @@
+import { registerLiveIpc } from './live-ipc';
 import { registerPreviewIpc } from './preview-ipc';
 import { registerRendersIpc } from './renders-ipc';
 import { registerLogSourceIpc } from './log-source-ipc';
@@ -39,6 +40,7 @@ export function registerIpc(
     });
   };
   registerPreviewIpc(handle, window, agent, settings);
+  registerLiveIpc(handle, window, agent);
   registerRendersIpc(handle, window, agent, settings);
   registerLogSourceIpc(handle, agent, settings);
   handle('bkb:refresh', (input) =>

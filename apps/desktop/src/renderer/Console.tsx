@@ -3,13 +3,18 @@ import { Button } from './ui/Button';
 import { ActionGroup, PanelHeader } from './ui/Layout';
 import { InspectionPane } from './ui/InspectionPane';
 import { useConsolePreferences } from './use-presentation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { EventList, logEventKey } from './EventList';
 import { LogEventDetail } from './LogEventDetail';
 import { LogFilters, matchesLogFilter } from './LogFilters';
 import type { LogFilterState } from './LogFilters';
 import type { LogEvent, Project } from '@bkb/protocol';
+// A search requested from elsewhere, such as the inspector's "Logs from file" link.
+export interface LogRequest {
+  query: string;
+  nonce: number;
+}
 interface ConsoleProps {
   scope: string;
   events: LogEvent[];
@@ -19,6 +24,7 @@ interface ConsoleProps {
   toolbar?: ReactNode;
   history?: ReactNode;
   clear?: () => void;
+  logRequest?: LogRequest | undefined;
 }
 export function Console({
   events,
@@ -29,6 +35,7 @@ export function Console({
   toolbar,
   history,
   clear,
+  logRequest,
 }: ConsoleProps): React.JSX.Element {
   const [state, setState] = useConsolePreferences(scope);
   const [paused, setPaused] = useState<LogEvent[] | null>(null);
@@ -41,6 +48,7 @@ export function Console({
   const change = (next: Partial<LogFilterState>): void =>
     setState((previous) => ({ ...previous, ...next, selectedId: '' }));
   const closeDetail = (): void => change({});
+  useLogRequest(logRequest, change);
   const filtered = source.filter((event) => matchesLogFilter(event, state));
   const selected = filtered.find((event) => logEventKey(event) === state.selectedId);
   const title = layer === 'native' ? 'Native Logs' : 'Console';
@@ -98,6 +106,16 @@ export function Console({
     </section>
   );
 }
+// Applies each external search request once, identified by its nonce.
+function useLogRequest(
+  request: LogRequest | undefined,
+  change: (next: Partial<LogFilterState>) => void,
+): void {
+  useEffect(() => {
+    if (request) change({ query: request.query });
+  }, [request?.nonce]);
+}
+
 function ConsoleDetail({
   selected,
   source,

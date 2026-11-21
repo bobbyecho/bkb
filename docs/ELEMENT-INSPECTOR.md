@@ -1,11 +1,14 @@
 # Element inspector
 
-> Planned revision ([decision 0004](decisions/0004-ux-redesign.md)): a live inspector
-> in the device dock replaces the capture-frame workflow described below. It streams
-> the device, forwards input to the bound device in Interact mode, and outlines the
-> component under the pointer in Inspect mode. Until BKB-105/106 are delivered, this
-> document describes the implemented behaviour. Transport backends are specified in
-> [UX-REDESIGN.md](UX-REDESIGN.md#technical-plan).
+> Live inspector (BKB-105): on the Android Emulator, Inspect mode in the dock outlines
+> the component under the pointer with no capture step. A live session validates
+> ownership and reads the content origin and root geometry once; each hover then calls
+> only the renderer hit test (latest wins, one in flight; about 10-90 ms measured on the
+> RN 0.70 fixture). A click runs the full validated selection described below, and the
+> configured gesture opens source. The hierarchy is a vertical ancestry list with host
+> views dimmed and per-node source; props show as key/value rows; "Logs from <file>"
+> opens Console filtered by `file:` and "Re-renders" opens that tool. Other devices keep
+> the capture-frame flow below until BKB-106.
 
 BKB-037 adds inspect mode inside Preview. It selects a native React Native view
 from a captured device image, displays its component hierarchy and bounded props,

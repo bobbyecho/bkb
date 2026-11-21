@@ -27,6 +27,8 @@ export function registerPreviewIpc(
   handle('bkb:inspection-select', (input) => inspector.select(inspectionPointSchema.parse(input)));
   handle('bkb:inspection-source', (input) => inspector.openSource(z.uuid().parse(input)));
   handle('bkb:inspection-close', () => inspector.close());
+  handle('bkb:inspection-live', (input) => inspector.startLive(previewRequestSchema.parse(input)));
+  handle('bkb:inspection-hover', (input) => inspector.hover(inspectionPointSchema.parse(input)));
   const close = (): void => {
     inspector.close();
     preview.close();
@@ -42,7 +44,7 @@ export function registerPreviewIpc(
   window.on('hide', () => close());
   window.once('closed', () => {
     close();
-    for (const operation of ['prepare', 'select', 'close', 'source'])
+    for (const operation of ['prepare', 'select', 'close', 'source', 'live', 'hover'])
       ipcMain.removeHandler(`bkb:inspection-${operation}`);
     for (const operation of ['start', 'frame', 'stop'])
       ipcMain.removeHandler(`bkb:preview-${operation}`);

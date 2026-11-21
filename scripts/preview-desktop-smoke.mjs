@@ -53,7 +53,7 @@ try {
   application = await electron.launch({
     executablePath: electronPath,
     args: ['apps/desktop/dist/main.cjs'],
-    env: { ...process.env, BKB_DATA_DIR: join(directory, 'state') },
+    env: { ...process.env, BKB_DATA_DIR: join(directory, 'state'), BKB_LIVE_PREVIEW: '0' },
   });
   cleanup.push(() => application.close());
   const page = await application.firstWindow();

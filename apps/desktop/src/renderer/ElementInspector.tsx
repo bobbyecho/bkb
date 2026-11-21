@@ -2,7 +2,8 @@ import { useElementInspector, useSourceBindings } from './use-inspector';
 import { InspectionImage } from './InspectionImage';
 import { sourceMouseMatches, sourceKeyMatches } from './source-input';
 import { describeSourceShortcut } from '@bkb/protocol';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { NavigationContext, ShowLogsContext } from './navigation';
 import type {
   PreviewRequest,
   InspectionFrame,
@@ -85,7 +86,7 @@ export function ElementInspector({
     </PanelSection>
   );
 }
-function SelectionDetails({
+export function SelectionDetails({
   selection,
   busy,
   choose,
@@ -98,6 +99,9 @@ function SelectionDetails({
   preferences: NavigationPreferences | undefined;
   open: () => void;
 }): React.JSX.Element {
+  const navigate = useContext(NavigationContext);
+  const showLogs = useContext(ShowLogsContext);
+  const file = selection.source?.file.split('/').at(-1);
   return (
     <Stack
       aria-label="Selected component details"
@@ -115,26 +119,42 @@ function SelectionDetails({
         choose={choose}
         preferences={preferences}
       />
-      <Button disabled={busy || selection.navigation.status !== 'available'} onClick={open}>
-        Open in editor
-      </Button>
+      <ActionGroup>
+        <Button disabled={busy || selection.navigation.status !== 'available'} onClick={open}>
+          Open in editor
+        </Button>
+        {file && <Button onClick={() => showLogs('file:' + file)}>Logs from {file}</Button>}
+        <Button onClick={() => navigate('renders')}>Re-renders</Button>
+      </ActionGroup>
       {selection.navigation.status === 'unavailable' && (
         <p role="status">{selection.navigation.reason}</p>
       )}
-      <h3>Source metadata</h3>
       <p className="code path">
         {selection.source
           ? selection.source.file + ':' + selection.source.line + ':' + selection.source.column
-          : 'Source unavailable. Enable the optional development JSX metadata plugin for application source locations.'}
+          : 'Source unavailable for this component.'}
       </p>
-      <h3>Native view props</h3>
-      <pre className="inspector-props">{JSON.stringify(selection.props, null, 2)}</pre>
-      <p>
-        The renderer may report a composite entry's native descendant props and source. Values are
-        bounded and read-only; children, functions, accessors and sensitive values may be omitted or
-        redacted.
-      </p>
+      <h3>Props</h3>
+      <PropRows props={selection.props} />
     </Stack>
+  );
+}
+
+function PropRows({ props }: { props: unknown }): React.JSX.Element {
+  const entries =
+    props && typeof props === 'object' && !Array.isArray(props)
+      ? Object.entries(props as Record<string, unknown>)
+      : [];
+  if (!entries.length) return <p>No readable props.</p>;
+  return (
+    <dl className="inspector-props">
+      {entries.map(([key, value]) => (
+        <div key={key}>
+          <dt>{key}</dt>
+          <dd className="code">{JSON.stringify(value, null, 1)?.replace(/\n\s*/g, ' ')}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -149,6 +169,8 @@ function useInspectionExpiry(frame: InspectionFrame | undefined): boolean {
   return expired;
 }
 
+const HOST_VIEW = /^(RCT|Android|UI|View$|Text$)/;
+
 function InspectorHierarchy({
   selection,
   busy,
@@ -161,30 +183,39 @@ function InspectorHierarchy({
   preferences: NavigationPreferences | undefined;
 }): React.JSX.Element {
   return (
-    <div className="inspector-hierarchy">
+    <ol className="inspector-hierarchy" aria-label="Component ancestry">
       {selection.hierarchy.map((entry, index) => (
-        <Button
-          key={index}
-          aria-pressed={index === selection.selectedIndex}
-          disabled={busy}
-          onClick={(event) => {
-            const matched = sourceMouseMatches(preferences, event);
-            if (matched) event.preventDefault();
-            choose(index, matched);
-          }}
-          onAuxClick={(event) => {
-            if (sourceMouseMatches(preferences, event)) {
-              event.preventDefault();
-              choose(index, true);
-            }
-          }}
-          onMouseDown={(event) => {
-            if (sourceMouseMatches(preferences, event)) event.preventDefault();
-          }}
-        >
-          {entry.name}
-        </Button>
+        <li key={index} style={{ paddingInlineStart: `calc(${index} * var(--space-3))` }}>
+          <Button
+            variant="ghost"
+            size="compact"
+            data-host={HOST_VIEW.test(entry.name) || undefined}
+            aria-pressed={index === selection.selectedIndex}
+            disabled={busy}
+            onClick={(event) => {
+              const matched = sourceMouseMatches(preferences, event);
+              if (matched) event.preventDefault();
+              choose(index, matched);
+            }}
+            onAuxClick={(event) => {
+              if (sourceMouseMatches(preferences, event)) {
+                event.preventDefault();
+                choose(index, true);
+              }
+            }}
+            onMouseDown={(event) => {
+              if (sourceMouseMatches(preferences, event)) event.preventDefault();
+            }}
+          >
+            {entry.name}
+          </Button>
+          {entry.source && (
+            <span className="code path">
+              {entry.source.file.split('/').at(-1)}:{entry.source.line}
+            </span>
+          )}
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }

@@ -18,7 +18,8 @@ import { Connections } from './Connections';
 import { LogTools } from './LogTools';
 import { Preferences, Sidebar, StatusBar, toolDestinations } from './WorkspaceChrome';
 import { Workbench } from './Workbench';
-import { NavigationContext } from './navigation';
+import { NavigationContext, ShowLogsContext } from './navigation';
+import type { LogRequest } from './Console';
 import { useWorkbenchLayout, useWorkbenchShortcuts } from './use-workbench';
 import { CommandPalette } from './ui/CommandPalette';
 import type { Command } from './ui/CommandPalette';
@@ -38,6 +39,11 @@ export function App(): React.JSX.Element {
   const { layout, update, toggle } = useWorkbenchLayout();
   const select = (next: View): void =>
     next === 'preview' ? update({ dock: true }) : setView(next);
+  const [logRequest, setLogRequest] = useState<LogRequest>();
+  const showLogs = (query: string): void => {
+    setView('console');
+    setLogRequest({ query, nonce: Date.now() });
+  };
   const commands = workbenchCommands(select, toggle);
   useWorkbenchShortcuts({
     palette: () => toggle('palette'),
@@ -55,51 +61,43 @@ export function App(): React.JSX.Element {
   const tools = { snapshot, selection, run, report };
   return (
     <NavigationContext.Provider value={select}>
-      <div className="app-shell">
-        <header className="app-toolbar">
-          <Logo className="wordmark" />
-          <Selectors snapshot={snapshot} {...selection} />
-          <RefreshControl state={refresh} />
-          <ActionGroup className="toolbar-actions">
-            <Button size="compact" variant="ghost" onClick={() => toggle('palette')}>
-              Commands <kbd>⌘K</kbd>
-            </Button>
-            <Button
-              size="compact"
-              variant="success"
-              onClick={() => {
-                void run(() => window.bkb.addProject());
-              }}
-            >
-              Connect project
-            </Button>
-          </ActionGroup>
-        </header>
-        <div className="app-body">
-          {layout.sidebar && <Sidebar view={view} dock={layout.dock} select={select} />}
-          <Workbench
-            layout={layout}
-            update={update}
-            mainTab={view}
-            main={
-              <main className="main-workspace">
-                <RefreshStatus state={refresh} />
-                <PresentationStatus />
-                <WorkspaceError error={error} dismiss={() => report('')} />
-                <WorkspaceContent view={view} {...tools} />
-              </main>
-            }
-            drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
-            dock={<Preview snapshot={snapshot} selection={selection} run={run} />}
+      <ShowLogsContext.Provider value={showLogs}>
+        <div className="app-shell">
+          <AppHeader
+            snapshot={snapshot}
+            selection={selection}
+            refresh={refresh}
+            palette={() => toggle('palette')}
+            connect={() => {
+              void run(() => window.bkb.addProject());
+            }}
+          />
+          <div className="app-body">
+            {layout.sidebar && <Sidebar view={view} dock={layout.dock} select={select} />}
+            <Workbench
+              layout={layout}
+              update={update}
+              mainTab={view}
+              main={
+                <main className="main-workspace">
+                  <RefreshStatus state={refresh} />
+                  <PresentationStatus />
+                  <WorkspaceError error={error} dismiss={() => report('')} />
+                  <WorkspaceContent view={view} logRequest={logRequest} {...tools} />
+                </main>
+              }
+              drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
+              dock={<Preview snapshot={snapshot} selection={selection} run={run} />}
+            />
+          </div>
+          <StatusBar snapshot={snapshot} />
+          <CommandPalette
+            open={layout.palette}
+            commands={commands}
+            close={() => update({ palette: false })}
           />
         </div>
-        <StatusBar snapshot={snapshot} />
-        <CommandPalette
-          open={layout.palette}
-          commands={commands}
-          close={() => update({ palette: false })}
-        />
-      </div>
+      </ShowLogsContext.Provider>
     </NavigationContext.Provider>
   );
 }
@@ -122,6 +120,36 @@ function workbenchCommands(
     { id: 'dock', label: 'Toggle device dock', hint: '⌥⌘B', run: () => toggle('dock') },
     { id: 'sidebar', label: 'Toggle sidebar', hint: '⌘B', run: () => toggle('sidebar') },
   ];
+}
+
+function AppHeader({
+  snapshot,
+  selection,
+  refresh,
+  palette,
+  connect,
+}: {
+  snapshot: AgentSnapshot;
+  selection: ReturnType<typeof useSelection>;
+  refresh: ReturnType<typeof useRefresh>;
+  palette: () => void;
+  connect: () => void;
+}): React.JSX.Element {
+  return (
+    <header className="app-toolbar">
+      <Logo className="wordmark" />
+      <Selectors snapshot={snapshot} {...selection} />
+      <RefreshControl state={refresh} />
+      <ActionGroup className="toolbar-actions">
+        <Button size="compact" variant="ghost" onClick={palette}>
+          Commands <kbd>⌘K</kbd>
+        </Button>
+        <Button size="compact" variant="success" onClick={connect}>
+          Connect project
+        </Button>
+      </ActionGroup>
+    </header>
+  );
 }
 
 function WorkspaceError({
@@ -179,12 +207,14 @@ function WorkspaceContent({
   selection,
   run,
   report,
+  logRequest,
 }: {
   view: View;
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
   report: (message: string) => void;
+  logRequest?: LogRequest | undefined;
 }): React.JSX.Element {
   return (
     <>
@@ -203,7 +233,14 @@ function WorkspaceContent({
       )}
       {view === 'bundle-analysis' && <BundleAnalysis project={selection.project} />}
       {(view === 'console' || view === 'native-logs') && (
-        <LogTools view={view} snapshot={snapshot} selection={selection} run={run} report={report} />
+        <LogTools
+          view={view}
+          snapshot={snapshot}
+          selection={selection}
+          run={run}
+          report={report}
+          logRequest={view === 'console' ? logRequest : undefined}
+        />
       )}
       {view === 'connections' && (
         <Connections

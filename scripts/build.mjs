@@ -8,6 +8,7 @@ await mkdir('apps/desktop/dist', { recursive: true });
 buildDarwinProcess('apps/desktop/dist');
 await cp('packages/protocol/src/metro-events.json', 'packages/sdk/metro-events.json');
 await cp('assets/brand/app-icon-1024.png', 'apps/desktop/dist/app-icon.png');
+await cp('apps/desktop/src/main/protos', 'apps/desktop/dist/protos', { recursive: true });
 const desktopEntries = [
   ['apps/desktop/src/main/index.ts', 'main.cjs'],
   ['apps/desktop/src/preload/index.ts', 'preload.cjs'],

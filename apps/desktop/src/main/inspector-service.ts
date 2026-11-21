@@ -28,8 +28,16 @@ interface Inspection {
   controller: AbortController;
   lease: ReturnType<typeof setTimeout>;
 }
+const LIVE_LEASE_MS = 10 * 60 * 1000;
+
+export interface LiveHover {
+  name: string;
+  bounds: { x: number; y: number; width: number; height: number };
+}
+
 export class InspectorService {
   private owner: Inspection | undefined;
+  private hovering = false;
   private generation = 0;
   private busy = false;
   private preparing: AbortController | undefined;
@@ -104,6 +112,85 @@ export class InspectorService {
       this.captureId = undefined;
       this.preparing = undefined;
       this.busy = false;
+    }
+  }
+  // Live inspection: validate ownership and read origin/geometry once, then answer
+  // hovers with the renderer hit test only. Explicit selection keeps full validation.
+  async startLive(scope: PreviewRequest): Promise<{ id: string; width: number; height: number }> {
+    if (this.busy) throw new Error('Inspector operation already pending.');
+    this.close();
+    this.busy = true;
+    const generation = this.generation;
+    const controller = new AbortController();
+    try {
+      const { project, target, binding } = currentPreview(await this.snapshot(), scope);
+      const instanceId = target.inspectorInstanceId;
+      if (!instanceId) throw new Error('This app has no BKB element inspector. Use startBkb.');
+      const geometry = inspectorGeometrySchema.parse(
+        await this.command({ scope, instanceId, command: { operation: 'measure' } }),
+      );
+      const origin = await this.origin(
+        binding,
+        AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+      );
+      if (generation !== this.generation) throw new Error('Inspection cancelled.');
+      const width = Math.round(geometry.screen.width * geometry.pixelRatio);
+      const height = Math.round(geometry.screen.height * geometry.pixelRatio);
+      const frame = { sessionId: randomUUID(), sequence: 1, capturedAt: Date.now(), width, height };
+      const result = {
+        id: randomUUID(),
+        frame: { ...frame, image: 'data:image/png;base64,' },
+        expiresAt: Date.now() + LIVE_LEASE_MS,
+      };
+      this.owner = {
+        result,
+        scope: { ...scope },
+        root: project.root,
+        token: project.token,
+        instanceId,
+        geometry,
+        origin,
+        controller,
+        lease: setTimeout(() => this.close(), LIVE_LEASE_MS),
+      };
+      return { id: result.id, width, height };
+    } finally {
+      this.busy = false;
+    }
+  }
+  async hover(point: InspectionPoint): Promise<LiveHover | null> {
+    if (this.busy || this.hovering) return null;
+    const owner = this.current(point.id);
+    this.hovering = true;
+    try {
+      const { frame } = owner.result;
+      const { geometry, origin } = owner;
+      const mapped = inspectorPoint(frame, geometry, origin, point.x, point.y);
+      const selection = inspectorSelectionSchema.parse(
+        await this.command({
+          scope: owner.scope,
+          instanceId: owner.instanceId,
+          command: { operation: 'inspect', ...mapped },
+        }),
+      );
+      const box = selection.frame;
+      const toX = (value: number): number =>
+        ((value + geometry.root.pageX) * geometry.pixelRatio + origin.x) / frame.width;
+      const toY = (value: number): number =>
+        ((value + geometry.root.pageY) * geometry.pixelRatio + origin.y) / frame.height;
+      return {
+        name: selection.hierarchy[selection.selectedIndex]?.name ?? 'Component',
+        bounds: {
+          x: toX(box.left),
+          y: toY(box.top),
+          width: toX(box.left + box.width) - toX(box.left),
+          height: toY(box.top + box.height) - toY(box.top),
+        },
+      };
+    } catch {
+      return null;
+    } finally {
+      this.hovering = false;
     }
   }
   async select(point: InspectionPoint): Promise<InspectorResult> {

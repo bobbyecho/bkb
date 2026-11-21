@@ -50,6 +50,7 @@
   --success-fill-hover: #166534;
   --danger-fill: #c62828;
   --on-fill: #fbfbfa;
+  --on-accent: #fbfbfa;
   --image-preview: #fbfbfa;
   --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.12);
   --radius-control: 6px;
@@ -89,6 +90,7 @@
   --control: #3a3a3e;
   --accent: #ff6bb0;
   --focus: #ff6bb0;
+  --on-accent: #0e0e0f;
   --success: #4ade80;
   --warning: #fbbf24;
   --danger: #f87171;
