@@ -72,6 +72,11 @@ async function iosSimulators(): Promise<Device[]> {
 }
 
 export async function refreshDevices(store: SessionStore): Promise<void> {
+  // Desktop smokes set this so their results do not depend on the developer's devices.
+  if (process.env.BKB_DEVICE_DISCOVERY === '0') {
+    store.devices = [];
+    return;
+  }
   const results = await Promise.allSettled([androidDevices(), iosSimulators()]);
   store.devices = [];
   for (const [index, result] of results.entries()) {

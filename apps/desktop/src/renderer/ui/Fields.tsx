@@ -57,3 +57,15 @@ export function SelectField({
     </span>
   );
 }
+
+export function CheckboxField({
+  children,
+  ...props
+}: Omit<ComponentPropsWithRef<'input'>, 'type' | 'className'>): React.JSX.Element {
+  return (
+    <Field inline>
+      <input {...props} type="checkbox" className="ui-checkbox" />
+      {children}
+    </Field>
+  );
+}

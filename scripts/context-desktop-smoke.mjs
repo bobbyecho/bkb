@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { navigateTo, chooseRuntime, selectedRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+process.env.BKB_DEVICE_DISCOVERY = '0';
+process.env.BKB_WINDOW_MIN = '0';
 const require = createRequire(import.meta.url);
 const { createLogger } = require('../packages/sdk/dist/index.cjs');
 const directory = await realpath(await mkdtemp(join(tmpdir(), 'bkb-context-')));
@@ -99,9 +101,6 @@ try {
   await simulateUnavailableContext(page, left.workspaceId);
   await expect(page.getByLabel('Device', { exact: true }).locator('option:checked')).toHaveText(
     'Unavailable device',
-  );
-  await expect(page.getByLabel('Metro', { exact: true }).locator('option:checked')).toContainText(
-    'Unavailable:',
   );
   await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeDisabled();
   await navigateTo(page, 'Native Logs');

@@ -7,7 +7,7 @@ import { RuntimeTools } from './RuntimeTools';
 import { Assets } from './Assets';
 import { BundleAnalysis } from './BundleAnalysis';
 import type { View } from './WorkspaceChrome';
-import { Button } from './ui/Button';
+import { Button, IconButton } from './ui/Button';
 import { Logo } from './ui/Logo';
 import { Icon } from './ui/Icon';
 import { ConnectButton } from './ConnectButton';
@@ -24,6 +24,8 @@ import { Workbench } from './Workbench';
 import { NavigationContext, ShowLogsContext } from './navigation';
 import type { LogRequest } from './Console';
 import { useWorkbenchLayout, useWorkbenchShortcuts } from './use-workbench';
+import { useDevicePanel } from './use-device-panel';
+import type { DevicePanel } from './use-device-panel';
 import { CommandPalette } from './ui/CommandPalette';
 import type { Command } from './ui/CommandPalette';
 import { ActionGroup, Disclosure } from './ui/Layout';
@@ -40,20 +42,27 @@ export function App(): React.JSX.Element {
   });
   const [view, setView] = useState<View>('console');
   const { layout, update, toggle } = useWorkbenchLayout();
-  const select = (next: View): void =>
-    next === 'preview' ? update({ dock: true }) : setView(next);
+  const panel = useDevicePanel();
+  const select = (next: View): void => {
+    if (next !== 'preview') setView(next);
+    else if (panel.enabled) panel.setOpen(true);
+    else setView('preferences');
+  };
   const [logRequest, setLogRequest] = useState<LogRequest>();
   useFirstRunView(agent.snapshot, view, setView);
   const showLogs = (query: string): void => {
     setView('console');
     setLogRequest({ query, nonce: Date.now() });
   };
-  const commands = [...workbenchCommands(select, toggle), ...projectCommands(agent, selection)];
+  const commands = [
+    ...workbenchCommands(select, toggle, panel),
+    ...projectCommands(agent, selection),
+  ];
   useWorkbenchShortcuts({
     palette: () => toggle('palette'),
     sidebar: () => toggle('sidebar'),
     drawer: () => toggle('drawer'),
-    dock: () => toggle('dock'),
+    dock: panel.toggle,
     tool: (index) => {
       const destination = toolDestinations[index];
       if (destination) select(destination.view);
@@ -72,29 +81,23 @@ export function App(): React.JSX.Element {
             selection={selection}
             refresh={refresh}
             palette={() => toggle('palette')}
+            panel={panel}
             run={run}
             connect={() => {
               void run(() => window.bkb.addProject());
             }}
           />
-          <div className="app-body">
-            {layout.sidebar && <Sidebar view={view} dock={layout.dock} select={select} />}
-            <Workbench
-              layout={layout}
-              update={update}
-              mainTab={view}
-              main={
-                <main className="main-workspace">
-                  <RefreshStatus state={refresh} />
-                  <PresentationStatus />
-                  <WorkspaceError error={error} dismiss={() => report('')} />
-                  <WorkspaceContent view={view} logRequest={logRequest} {...tools} />
-                </main>
-              }
-              drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
-              dock={<Preview snapshot={snapshot} selection={selection} run={run} />}
-            />
-          </div>
+          <AppBody
+            view={view}
+            layout={layout}
+            update={update}
+            panel={panel}
+            select={select}
+            logRequest={logRequest}
+            refresh={refresh}
+            error={error}
+            tools={tools}
+          />
           <StatusBar snapshot={snapshot} />
           <CommandPalette
             open={layout.palette}
@@ -107,9 +110,62 @@ export function App(): React.JSX.Element {
   );
 }
 
+type WorkbenchState = ReturnType<typeof useWorkbenchLayout>;
+
+function AppBody({
+  view,
+  layout,
+  update,
+  panel,
+  select,
+  logRequest,
+  refresh,
+  error,
+  tools,
+}: {
+  view: View;
+  layout: WorkbenchState['layout'];
+  update: WorkbenchState['update'];
+  panel: DevicePanel;
+  select: (view: View) => void;
+  logRequest: LogRequest | undefined;
+  refresh: ReturnType<typeof useRefresh>;
+  error: string;
+  tools: {
+    snapshot: AgentSnapshot;
+    selection: ReturnType<typeof useSelection>;
+    run: ReturnType<typeof useAgent>['run'];
+    report: (message: string) => void;
+  };
+}): React.JSX.Element {
+  const { snapshot, selection, run, report } = tools;
+  return (
+    <div className="app-body">
+      {layout.sidebar && <Sidebar view={view} select={select} />}
+      <Workbench
+        layout={layout}
+        update={update}
+        panel={panel}
+        mainTab={view}
+        main={
+          <main className="main-workspace">
+            <RefreshStatus state={refresh} />
+            <PresentationStatus />
+            <WorkspaceError error={error} dismiss={() => report('')} />
+            <WorkspaceContent view={view} logRequest={logRequest} {...tools} />
+          </main>
+        }
+        drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
+        dock={<Preview snapshot={snapshot} selection={selection} run={run} />}
+      />
+    </div>
+  );
+}
+
 function workbenchCommands(
   select: (view: View) => void,
-  toggle: (key: 'sidebar' | 'dock' | 'drawer' | 'palette') => void,
+  toggle: (key: 'sidebar' | 'drawer' | 'palette') => void,
+  panel: DevicePanel,
 ): Command[] {
   const tools = toolDestinations.map((destination, index) => ({
     id: destination.view,
@@ -122,7 +178,9 @@ function workbenchCommands(
     { id: 'connections', label: 'Go to Setup', run: () => select('connections') },
     { id: 'preferences', label: 'Go to Preferences', run: () => select('preferences') },
     { id: 'drawer', label: 'Toggle drawer', hint: '⌘J', run: () => toggle('drawer') },
-    { id: 'dock', label: 'Toggle device dock', hint: '⌥⌘B', run: () => toggle('dock') },
+    ...(panel.enabled
+      ? [{ id: 'dock', label: 'Show or hide device panel', hint: '⌥⌘B', run: panel.toggle }]
+      : []),
     { id: 'sidebar', label: 'Toggle sidebar', hint: '⌘B', run: () => toggle('sidebar') },
   ];
 }
@@ -171,6 +229,7 @@ function AppHeader({
   selection,
   refresh,
   palette,
+  panel,
   connect,
   run,
 }: {
@@ -178,6 +237,7 @@ function AppHeader({
   selection: ReturnType<typeof useSelection>;
   refresh: ReturnType<typeof useRefresh>;
   palette: () => void;
+  panel: DevicePanel;
   connect: () => void;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
@@ -186,13 +246,28 @@ function AppHeader({
       <Logo className="wordmark" />
       <Selectors snapshot={snapshot} {...selection} addProject={connect} />
       <ActionGroup className="toolbar-actions">
-        <ConnectButton snapshot={snapshot} selection={selection} run={run} />
+        <ConnectButton
+          snapshot={snapshot}
+          selection={selection}
+          run={run}
+          onConnected={() => panel.setOpen(true)}
+        />
         <RefreshControl state={refresh} />
         <Button size="compact" className="command-trigger" onClick={palette}>
           <Icon name="search" />
           <span>Search or run a command</span>
           <kbd>⌘K</kbd>
         </Button>
+        {panel.enabled && (
+          <IconButton
+            label={panel.visible ? 'Hide device panel' : 'Show device panel'}
+            aria-pressed={panel.visible}
+            aria-controls="device-dock"
+            onClick={panel.toggle}
+          >
+            <Icon name="panel" />
+          </IconButton>
+        )}
       </ActionGroup>
     </header>
   );

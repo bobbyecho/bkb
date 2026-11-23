@@ -18,6 +18,15 @@ export async function openSetup(page, ...sections) {
 // runtimes; otherwise the runtime follows automatically. Returns whether it was chosen.
 export async function chooseRuntime(page, targetId) {
   const select = page.getByLabel('App / runtime', { exact: true });
+  // The header re-renders after a project or device change; wait for either outcome.
+  if (targetId !== 'all')
+    await expect
+      .poll(
+        async () =>
+          (await select.isVisible()) ||
+          (await selectedRuntime(page).getAttribute('data-runtime-id')) === targetId,
+      )
+      .toBe(true);
   if (await select.isVisible()) {
     await select.selectOption(targetId);
     return true;

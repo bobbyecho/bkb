@@ -74,8 +74,9 @@ async function createWindow(): Promise<void> {
   const window = new BrowserWindow({
     title: 'Dev Tools',
     ...bounds,
-    minWidth: floor.width,
-    minHeight: floor.height,
+    // Smokes that exercise narrow layouts set BKB_WINDOW_MIN=0.
+    minWidth: process.env.BKB_WINDOW_MIN === '0' ? 320 : floor.width,
+    minHeight: process.env.BKB_WINDOW_MIN === '0' ? 240 : floor.height,
     show: false,
     backgroundColor: '#FAFAFA',
     webPreferences: {

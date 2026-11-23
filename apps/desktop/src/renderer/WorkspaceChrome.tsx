@@ -1,7 +1,8 @@
 import { ProjectEditorSettings } from './ProjectEditorSettings';
 import { Button, IconButton } from './ui/Button';
 import { StatusBadge } from './ui/StatusBadge';
-import { Field, SelectField } from './ui/Fields';
+import { CheckboxField, Field, SelectField } from './ui/Fields';
+import { useDevicePanel } from './use-device-panel';
 import { PanelSection } from './ui/Layout';
 import { useEffect, useState } from 'react';
 import { applyTheme, readThemePreference } from './use-theme';
@@ -23,7 +24,6 @@ export type View =
   | 'preferences';
 
 export const destinationGroups: { label: string; items: { view: View; label: string }[] }[] = [
-  { label: 'Inspect', items: [{ view: 'preview', label: 'Preview' }] },
   {
     label: 'Logs',
     items: [
@@ -54,25 +54,21 @@ const settingsDestinations: { view: View; label: string }[] = [
 ];
 export const toolDestinations = destinationGroups.flatMap((group) => group.items);
 
-type NavigationProps = { view: View; dock: boolean; select: (view: View) => void };
+type NavigationProps = { view: View; select: (view: View) => void };
 
 function NavigationItem({
   destination,
   view,
-  dock,
   select,
   compact,
 }: NavigationProps & {
   destination: { view: View; label: string };
   compact: boolean;
 }): React.JSX.Element {
-  const isDock = destination.view === 'preview';
   return (
     <Button
       variant="navigation"
-      aria-current={!isDock && view === destination.view ? 'page' : undefined}
-      aria-expanded={isDock ? dock : undefined}
-      aria-controls={isDock ? 'device-dock' : undefined}
+      aria-current={view === destination.view ? 'page' : undefined}
       popoverTarget={compact ? 'debugging-tools-menu' : undefined}
       popoverTargetAction={compact ? 'hide' : undefined}
       onClick={() => select(destination.view)}
@@ -189,10 +185,27 @@ export function Preferences({
           </SelectField>
         </Field>
       </PanelSection>
+      <DevicePreviewSetting />
       <SourceNavigationSettings />
       {project && <ProjectEditorSettings key={project.workspaceId} project={project} />}
       <ProjectPreference project={project} run={run} />
     </section>
+  );
+}
+
+function DevicePreviewSetting(): React.JSX.Element {
+  const panel = useDevicePanel();
+  return (
+    <PanelSection>
+      <h2>Device preview</h2>
+      <CheckboxField
+        checked={panel.enabled}
+        onChange={(event) => panel.setEnabled(event.target.checked)}
+      >
+        Show the device panel and live preview
+      </CheckboxField>
+      <p>Turn this off to stop mirroring the device. Reload still works with the shortcut.</p>
+    </PanelSection>
   );
 }
 

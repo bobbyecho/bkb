@@ -17,6 +17,10 @@ import { createAssetFixture } from './assets-test-fixture.mjs';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+// The product minimum window is larger than the narrow layouts these checks exercise.
+process.env.BKB_WINDOW_MIN = '0';
+// Results must not depend on the devices attached to this machine.
+process.env.BKB_DEVICE_DISCOVERY = '0';
 
 const evidence = resolve('.bkb-local/evidence/asset-explorer-desktop');
 async function prepare(directory) {

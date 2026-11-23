@@ -22,6 +22,8 @@ import { fixtureInputHashes } from './native-logs-setup.mjs';
 import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+// The product minimum window is larger than the narrow layouts these checks exercise.
+process.env.BKB_WINDOW_MIN = '0';
 const ios = process.argv[2] === 'ios';
 const serial = ios ? process.env.BKB_IOS_UDID : process.env.BKB_ANDROID_SERIAL;
 if (!serial) throw new Error('Select BKB_IOS_UDID or BKB_ANDROID_SERIAL explicitly.');

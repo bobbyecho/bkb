@@ -513,3 +513,9 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.ui-checkbox {
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  accent-color: var(--accent, currentColor);
+}

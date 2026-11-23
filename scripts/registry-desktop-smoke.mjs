@@ -8,6 +8,10 @@ import { tmpdir } from 'node:os';
 import { openSetup } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+// The product minimum window is larger than the narrow layouts these checks exercise.
+process.env.BKB_WINDOW_MIN = '0';
+// Results must not depend on the devices attached to this machine.
+process.env.BKB_DEVICE_DISCOVERY = '0';
 const require = createRequire(import.meta.url);
 const { createLogger } = require('../packages/sdk/dist/index.cjs');
 const { createImageDiagnostics } = require('../packages/sdk/dist/images.cjs');

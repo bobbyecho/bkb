@@ -4,21 +4,16 @@ export type DrawerTab = 'console' | 'network' | 'renders';
 
 export interface WorkbenchLayout {
   sidebar: boolean;
-  dock: boolean;
-  dockWidth: number;
   drawer: boolean;
   drawerTab: DrawerTab;
   drawerHeight: number;
   palette: boolean;
 }
 
-export const DOCK_WIDTH = { min: 320, max: 720 } as const;
 export const DRAWER_HEIGHT = { min: 160, max: 640 } as const;
 
 const initialLayout: WorkbenchLayout = {
   sidebar: true,
-  dock: false,
-  dockWidth: 420,
   drawer: false,
   drawerTab: 'console',
   drawerHeight: 280,
@@ -30,7 +25,7 @@ export function useWorkbenchLayout() {
   const [layout, setLayout] = useState(initialLayout);
   const update = (change: Partial<WorkbenchLayout>): void =>
     setLayout((previous) => ({ ...previous, ...change }));
-  const toggle = (key: 'sidebar' | 'dock' | 'drawer' | 'palette'): void =>
+  const toggle = (key: 'sidebar' | 'drawer' | 'palette'): void =>
     setLayout((previous) => ({ ...previous, [key]: !previous[key] }));
   return { layout, update, toggle };
 }

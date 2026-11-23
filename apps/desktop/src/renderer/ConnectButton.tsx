@@ -10,10 +10,12 @@ export function ConnectButton({
   snapshot,
   selection,
   run,
+  onConnected,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
+  onConnected: () => void;
 }): React.JSX.Element {
   const [pending, setPending] = useState(false);
   const device = launchDevice(snapshot, selection.deviceId);
@@ -35,9 +37,11 @@ export function ConnectButton({
         const project = selection.project;
         if (!project || !device) return;
         setPending(true);
-        void run(() => window.bkb.launchApp(project.workspaceId, device.id)).finally(() =>
-          setPending(false),
-        );
+        void run(async () => {
+          const next = await window.bkb.launchApp(project.workspaceId, device.id);
+          onConnected();
+          return next;
+        }).finally(() => setPending(false));
       }}
     >
       {building ? 'Building…' : pending ? 'Connecting…' : 'Connect'}

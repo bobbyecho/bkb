@@ -2,8 +2,10 @@ import { useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Button, IconButton } from './ui/Button';
 import { Splitter } from './ui/Splitter';
-import { DOCK_WIDTH, DRAWER_HEIGHT } from './use-workbench';
+import { DRAWER_HEIGHT } from './use-workbench';
 import type { DrawerTab, WorkbenchLayout } from './use-workbench';
+import { DEVICE_PANEL_WIDTH } from './presentation-schema';
+import type { DevicePanel } from './use-device-panel';
 
 const drawerTabs: { tab: DrawerTab; label: string }[] = [
   { tab: 'console', label: 'Console' },
@@ -22,6 +24,7 @@ export function Workbench({
   main,
   drawer,
   dock,
+  panel,
 }: {
   layout: WorkbenchLayout;
   update: Update;
@@ -29,11 +32,12 @@ export function Workbench({
   main: ReactNode;
   drawer: (tab: DrawerTab) => ReactNode;
   dock: ReactNode;
+  panel: DevicePanel;
 }): React.JSX.Element {
   const root = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   return (
-    <div className="workbench" ref={root} data-dock={layout.dock}>
+    <div className="workbench" ref={root} data-dock={panel.visible}>
       <div
         className="workbench-column"
         ref={column}
@@ -54,7 +58,7 @@ export function Workbench({
           />
         )}
       </div>
-      {layout.dock && <DockPane layout={layout} update={update} root={root} content={dock} />}
+      {panel.visible && <DockPane panel={panel} root={root} content={dock} />}
     </div>
   );
 }
@@ -118,13 +122,11 @@ function DrawerPane({
 }
 
 function DockPane({
-  layout,
-  update,
+  panel,
   root,
   content,
 }: {
-  layout: WorkbenchLayout;
-  update: Update;
+  panel: DevicePanel;
   root: RefObject<HTMLDivElement | null>;
   content: ReactNode;
 }): React.JSX.Element {
@@ -134,24 +136,24 @@ function DockPane({
         label="Device dock width"
         controls="device-dock"
         orientation="vertical"
-        value={layout.dockWidth}
-        min={DOCK_WIDTH.min}
-        max={DOCK_WIDTH.max}
+        value={panel.width}
+        min={DEVICE_PANEL_WIDTH.min}
+        max={DEVICE_PANEL_WIDTH.max}
         step={24}
-        valueText={`${Math.round(layout.dockWidth)} pixels`}
+        valueText={`${Math.round(panel.width)} pixels`}
         fromPointer={(event) => {
           const bounds = root.current?.getBoundingClientRect();
           return bounds ? bounds.right - event.clientX : undefined;
         }}
-        change={(dockWidth) => update({ dockWidth })}
+        change={panel.setWidth}
       />
       <aside
         id="device-dock"
         className="device-dock"
         aria-label="Device dock"
-        style={{ inlineSize: layout.dockWidth }}
+        style={{ inlineSize: panel.width }}
       >
-        <CloseButton label="Close device dock" close={() => update({ dock: false })} />
+        <CloseButton label="Close device dock" close={() => panel.setOpen(false)} />
         {content}
       </aside>
     </>
