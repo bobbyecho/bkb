@@ -22,6 +22,8 @@ function registrationSource(root, options) {
   const switches = {
     inspector: options.inspector !== false,
     reload: options.reload !== false,
+    console: options.console !== false,
+    network: options.network !== false,
   };
   return (
     '({ config: ' +

@@ -270,5 +270,6 @@ export const snapshotSchema = z.object({
 });
 
 export { matchesEventScope } from './event-scope';
+export { CONSOLE_CAPTURE_CHANNEL, isForwardedClientLog } from './metro-client-log';
 export type * from './network-provider';
 export * from './network';

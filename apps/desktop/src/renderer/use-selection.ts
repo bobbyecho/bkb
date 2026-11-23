@@ -1,4 +1,4 @@
-import { matchesEventScope } from '@bkb/protocol';
+import { CONSOLE_CAPTURE_CHANNEL, isForwardedClientLog, matchesEventScope } from '@bkb/protocol';
 import {
   resolveRuntime,
   resolveSelectedProject,
@@ -132,7 +132,16 @@ function scopedEvents(
   runtimes: Target[],
 ): LogEvent[] {
   const targets = snapshot?.targets ?? [];
-  return (snapshot?.events ?? []).filter((event) => {
+  const events = snapshot?.events ?? [];
+  // With the SDK capturing console calls, Metro's copies of them would show twice.
+  const sdkConsole = events.some(
+    (event) =>
+      event.workspaceId === workspaceId &&
+      event.source === 'sdk' &&
+      event.channel === CONSOLE_CAPTURE_CHANNEL,
+  );
+  return events.filter((event) => {
+    if (sdkConsole && event.source === 'metro' && isForwardedClientLog(event.name)) return false;
     const attributed =
       !event.deviceId &&
       targets.some(

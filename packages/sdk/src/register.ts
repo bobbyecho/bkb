@@ -1,4 +1,6 @@
 import { startBkb } from './auto';
+import { installConsoleCapture } from './console-capture';
+import { createNetworkReporter, installNetworkCapture, javascriptCoverage } from './network/index';
 import type { AutoConfig, AutoNative } from './auto';
 import type { LoggerConfig } from './types';
 
@@ -10,7 +12,7 @@ export interface BkbRegistration {
   config: AutoConfig | null;
   native: AutoNative;
   plugins: unknown[];
-  options: { inspector: boolean; reload: boolean };
+  options: { inspector: boolean; reload: boolean; console: boolean; network: boolean };
 }
 
 // A BKB plugin package's entry: logger settings it contributes before the logger exists.
@@ -60,10 +62,18 @@ function register(): void {
     }),
     {},
   );
-  startBkb(config, native, { ...registration.options, extend });
+  const logger = startBkb(config, native, { ...registration.options, extend });
+  if (registration.options.console) installConsoleCapture({ enabled: true, logger });
+  if (registration.options.network) {
+    const reporter = createNetworkReporter(logger);
+    const capture = installNetworkCapture({ enabled: true, onEvent: reporter.onEvent });
+    reporter.reportCoverage(javascriptCoverage(capture));
+  }
   const features = [
     registration.options.inspector ? 'inspector' : '',
     registration.options.reload ? 'reload' : '',
+    registration.options.console ? 'console' : '',
+    registration.options.network ? 'network' : '',
     ...plugins.map((plugin) => plugin.name),
   ].filter(Boolean);
   say('info', 'active: ' + (features.join(', ') || 'logging'));
