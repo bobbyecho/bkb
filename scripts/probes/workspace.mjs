@@ -9,11 +9,12 @@ export async function pairFixture(agent, fixture, cleanup) {
     15000,
   );
   const root = await realpath(fixture.root);
+  // Adding the project makes the agent write the pairing file, so keep the original first.
+  const filename = join(fixture.root, 'bkb.config.json');
+  const previous = await readFile(filename);
   const snapshot = await agent.request({ type: 'add-project', root });
   const project = snapshot.projects.find((item) => item.root === root);
   if (!project) throw new Error('Fixture workspace was not registered.');
-  const filename = join(fixture.root, 'bkb.config.json');
-  const previous = await readFile(filename);
   cleanup.push(() => writeFile(filename, previous, { mode: 0o600 }));
   const setup = {
     enabled: true,
@@ -55,4 +56,18 @@ export async function cleanUpResources(cleanup) {
     }
   }
   if (failures.length) throw new Error('Probe cleanup failed: ' + failures.join('; '));
+}
+
+// A connected app runtime: an SDK connection that is not a Storage, Images or Assets
+// provider (the SDK opens those beside the app by itself).
+export function isAppRuntime(target) {
+  const providers = ['storage', 'images', 'assetRegistration'];
+  return (
+    target.source === 'sdk' &&
+    target.status === 'connected' &&
+    !providers.some((name) => {
+      const status = target.capabilities?.[name]?.status;
+      return status !== undefined && status !== 'unavailable';
+    })
+  );
 }

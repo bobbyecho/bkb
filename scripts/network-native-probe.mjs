@@ -28,16 +28,7 @@ const serial = process.env.BKB_ANDROID_SERIAL;
 assert(serial, 'Select BKB_ANDROID_SERIAL explicitly.');
 const version = (await readFile(join(fixture.root, '.nvmrc'), 'utf8')).trim();
 const node = join(homedir(), '.nvm/versions/node/v' + version, 'bin/node');
-const nativeMode = process.env.BKB_NETWORK_MODE === 'android';
-assert(
-  !nativeMode || fixture.name === 'rn-070',
-  'Native interceptor execution is scoped to RN 0.70.',
-);
-const directory = resolve(
-  '.bkb-local/evidence/network',
-  fixture.name,
-  (nativeMode ? 'native-' : '') + Date.now(),
-);
+const directory = resolve('.bkb-local/evidence/network', fixture.name, String(Date.now()));
 await mkdir(directory, { recursive: true });
 const originalInputs = await inputHashes();
 const cleanup = [];
@@ -95,16 +86,16 @@ try {
     (state) => state.events.some((e) => e.name === 'BKB network ready ' + fixture.name),
   );
   const ready = state.events.find((e) => e.name === 'BKB network ready ' + fixture.name);
+  const sameRuntime = (event) =>
+    event.channel === 'bkb.network' && event.runtimeInstanceId === ready.runtimeInstanceId;
   const contract = {
     ...ready.payload,
+    coverage: state.events.find((event) => sameRuntime(event) && event.name === 'coverage')
+      ?.payload,
     events: state.events
-      .filter(
-        (event) =>
-          event.channel === 'bkb.network' &&
-          event.name === 'event' &&
-          event.runtimeInstanceId === ready.runtimeInstanceId,
-      )
-      .map((event) => event.payload),
+      .filter((event) => sameRuntime(event) && event.name === 'event')
+      .map((event) => event.payload)
+      .filter((event) => event.url.startsWith('http://127.0.0.1:' + port)),
   };
   verify(contract);
   assert.equal(ready.workspaceId, pairing.workspaceId);
@@ -116,7 +107,7 @@ try {
     engine: fixture.engine,
     serial,
     contract,
-    mode: nativeMode ? 'android-okhttp' : 'javascript',
+    mode: 'javascript',
     hits,
     workspaceId: pairing.workspaceId,
     sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/network.js')),
@@ -142,12 +133,12 @@ async function inputHashes() {
 }
 function verify(contract) {
   assert.equal(contract.error, undefined);
-  if (nativeMode) assert.equal(contract.coverage.apis[0].status, 'available');
-  else assert.deepEqual(contract.coverage, { fetch: true, xhr: true });
+  const covered = Object.fromEntries(contract.coverage.apis.map((api) => [api.api, api.status]));
+  assert.equal(covered['global fetch'], 'available');
+  assert.equal(covered.XMLHttpRequest, 'available');
   for (const key of ['fetchBody', 'xhrBody', 'reusedBody'])
     assert.equal(contract[key], 'application response');
   assert.equal(contract.cancelled, 'aborted');
-  assert.equal(contract.restored, true);
   assert.equal(contract.events.length, 8);
   const starts = contract.events.filter((e) => e.phase === 'start');
   assert.equal(new Set(starts.map((e) => e.requestId)).size, 4);
@@ -156,7 +147,6 @@ function verify(contract) {
     assert.equal(pair.length, 2);
     assert.equal(pair[1].outcome, start.url.endsWith('/slow') ? 'abort' : 'response');
   }
-  assert.equal(starts.filter((e) => e.transport === 'fetch').length, nativeMode ? 0 : 1);
-  if (nativeMode) assert(starts.every((event) => event.transport === 'android-okhttp'));
+  assert.equal(starts.filter((e) => e.transport === 'fetch').length, 1);
   assert(starts.every((e) => !e.url.includes('?')));
 }

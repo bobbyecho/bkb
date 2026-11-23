@@ -170,5 +170,6 @@ controlled HTTP servers: JSON POST, HTTP 503, connection failure, redirect, pres
 stream bodies, two projects, simultaneous runtimes in one project, Metro/device
 filters, disconnection, independent clear, pause, both themes and 200% zoom.
 `BKB_ANDROID_SERIAL=... pnpm test:network-native <fixture>` reuses the three approved
-fixtures. Add `BKB_NETWORK_MODE=android` for the rebuilt RN 0.70 native path.
+fixtures and checks the automatic JavaScript capture (RN 0.70 and Expo 58 verified; the native
+layer is covered by `pnpm test:release-noop` and the duplicate rule's unit tests).
 Evidence and limits are recorded in `compatibility/network-inspector-verification.json`.

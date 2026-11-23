@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { selectFixture } from './probes/fixtures.mjs';
 import { startAgent } from './probes/agent.mjs';
-import { android, launchFixture, ensureInstalled } from './probes/android.mjs';
+import { android, launchFixture, ensureInstalled, reversePort } from './probes/android.mjs';
 import { assertPortAvailable, startProcess, waitFor } from './probes/process.mjs';
 import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
 import { fixtureInputHashes } from './native-logs-setup.mjs';
@@ -42,10 +42,7 @@ createLogger({...configuration, enabled: __DEV__ && configuration.enabled, reloa
   cleanup.push(() => writeFile(indexFile, originalIndex));
   await writeFile(indexFile, "import './" + setupName + "';\n" + originalIndex.toString());
   const adb = android(serial);
-  for (const port of [pairing.sdkPort, String(fixture.port)]) {
-    adb(['reverse', '--no-rebind', 'tcp:' + port, 'tcp:' + port]);
-    cleanup.push(() => adb(['reverse', '--remove', 'tcp:' + port]));
-  }
+  for (const port of [pairing.sdkPort, String(fixture.port)]) reversePort(adb, port, port, cleanup);
   metro = startProcess(node, fixture.metroArgs, {
     cwd: fixture.root,
     env: { ...process.env, CI: 'false', EXPO_NO_TELEMETRY: '1' },

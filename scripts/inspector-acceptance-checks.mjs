@@ -36,14 +36,14 @@ export async function verifyInspectorAcceptance(
     .getByRole('button', { name: 'NestedCard', exact: true })
     .click();
   await idle(context);
-  await expect(page.locator('.inspector-props')).toContainText('"collapsable": false');
+  await expect(page.locator('.inspector-props')).toContainText('collapsablefalse');
   await openSource(context, files.sourceFile, 'project', '<View');
   const wrappedHierarchy = await verifyWrapped(context);
   await selectLabel(context, 'Row 0');
-  await expect(page.locator('.inspector-props')).toContainText('"rowNumber": 0');
+  await expect(page.locator('.inspector-props')).toContainText('rowNumber0');
   await tapLabel(context, 'Scroll to row 30');
   await selectLabel(context, 'Row 30');
-  await expect(page.locator('.inspector-props')).toContainText('"rowNumber": 30');
+  await expect(page.locator('.inspector-props')).toContainText('rowNumber30');
   await openSource(context, files.sourceFile, 'project', '<Text');
   await page.evaluate((id) => window.bkb.saveProjectEditor(id, null), editor.workspaceId);
   await selectLabel(context, 'Shared workspace');

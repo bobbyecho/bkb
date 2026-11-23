@@ -1,12 +1,15 @@
 import { expect } from '@playwright/test';
 
+// Computed colors are `rgb(0-255 ...)`, or `color(srgb 0-1 ...)` for color-mix backgrounds.
 function luminance(color) {
+  const scale = color.startsWith('color(') ? 1 : 255;
   const channels = color
+    .replace(/^color\(srgb/, '')
     .match(/[\d.]+/g)
     .slice(0, 3)
     .map(Number)
     .map((value) => {
-      const channel = value / 255;
+      const channel = value / scale;
       return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
     });
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;

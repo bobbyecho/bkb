@@ -5,7 +5,13 @@ import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { selectFixture } from './probes/fixtures.mjs';
 import { startAgent } from './probes/agent.mjs';
-import { android, emulator, launchFixture, ensureInstalled } from './probes/android.mjs';
+import {
+  android,
+  emulator,
+  launchFixture,
+  ensureInstalled,
+  reversePort,
+} from './probes/android.mjs';
 import { assertPortAvailable, startProcess, waitFor } from './probes/process.mjs';
 import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
 import { reloadFixture } from './probes/reload.mjs';
@@ -245,10 +251,8 @@ async function main() {
       `export {default} from './${folder}/scenario';\n`,
     );
     const adb = android(serial);
-    for (const port of [pairing.sdkPort, String(fixture.port)]) {
-      adb(['reverse', '--no-rebind', 'tcp:' + port, 'tcp:' + port]);
-      cleanup.push(() => adb(['reverse', '--remove', 'tcp:' + port]));
-    }
+    for (const port of [pairing.sdkPort, String(fixture.port)])
+      reversePort(adb, port, port, cleanup);
     metro = startProcess(node, fixture.metroArgs, {
       cwd: fixture.root,
       env: { ...process.env, CI: 'false', EXPO_NO_TELEMETRY: '1' },

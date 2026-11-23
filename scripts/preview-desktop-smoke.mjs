@@ -17,9 +17,14 @@ import {
   configureDebugHost,
 } from './probes/android.mjs';
 import { execute, startProcess, waitFor, assertPortAvailable } from './probes/process.mjs';
-import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
+import {
+  pairFixture,
+  cleanUpResources,
+  stopOwnedProcess,
+  isAppRuntime,
+} from './probes/workspace.mjs';
 import { fixtureInputHashes } from './native-logs-setup.mjs';
-import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
+import { chooseRuntime } from './desktop-navigation.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 // The product minimum window is larger than the narrow layouts these checks exercise.
@@ -78,13 +83,10 @@ try {
   await launchNative(pairing, cleanup);
   const ready = await waitFor(
     () => adapter.request({ type: 'snapshot' }),
-    (state) =>
-      state.targets.some((target) => target.source === 'sdk' && target.status === 'connected'),
+    (state) => state.targets.some(isAppRuntime),
     60000,
   );
-  const target = ready.targets.find(
-    (target) => target.source === 'sdk' && target.status === 'connected',
-  );
+  const target = ready.targets.find(isAppRuntime);
   const discovered = await page.evaluate(() => window.bkb.refreshDevices());
   assert(
     discovered.devices.some((device) => device.id === (ios ? 'ios:' : 'android:') + serial),
@@ -94,8 +96,10 @@ try {
     .getByLabel('Device', { exact: true })
     .selectOption((ios ? 'ios:' : 'android:') + serial);
   await chooseRuntime(page, target.id);
-  await navigateTo(page, 'Preview');
-  await page.getByRole('button', { name: 'Verify device binding', exact: true }).click();
+  // The panel is a header toggle now; BKB verifies the app process by itself.
+  const panelToggle = page.getByRole('button', { name: 'Show device panel', exact: true });
+  if (await panelToggle.isVisible()) await panelToggle.click();
+  await expect(page.getByRole('region', { name: 'Device preview' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start preview', exact: true })).toBeVisible({
     timeout: 20000,
   });

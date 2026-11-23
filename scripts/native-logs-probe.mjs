@@ -4,9 +4,14 @@ import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { selectFixture } from './probes/fixtures.mjs';
 import { startAgent } from './probes/agent.mjs';
-import { android, launchFixture, ensureInstalled } from './probes/android.mjs';
+import { android, launchFixture, ensureInstalled, reversePort } from './probes/android.mjs';
 import { assertPortAvailable, startProcess, waitFor } from './probes/process.mjs';
-import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
+import {
+  pairFixture,
+  cleanUpResources,
+  stopOwnedProcess,
+  isAppRuntime,
+} from './probes/workspace.mjs';
 import { prepareCollectors, fixtureInputHashes } from './native-logs-setup.mjs';
 import { reloadFixture } from './probes/reload.mjs';
 import { checksumFile } from './probes/evidence.mjs';
@@ -29,10 +34,7 @@ try {
   const pairing = await pairFixture(agent, fixture, cleanup);
   cleanup.push(await prepareCollectors(fixture, directory, marker));
   const adb = android(serial);
-  for (const port of [pairing.sdkPort, String(fixture.port)]) {
-    adb(['reverse', '--no-rebind', 'tcp:' + port, 'tcp:' + port]);
-    cleanup.push(() => adb(['reverse', '--remove', 'tcp:' + port]));
-  }
+  for (const port of [pairing.sdkPort, String(fixture.port)]) reversePort(adb, port, port, cleanup);
   metro = startProcess(node, fixture.metroArgs, {
     cwd: fixture.root,
     env: { ...process.env, CI: 'false', EXPO_NO_TELEMETRY: '1' },
@@ -62,10 +64,10 @@ try {
   launchFixture(serial, fixture);
   const ready = await waitFor(
     () => agent.request({ type: 'snapshot' }),
-    (s) => s.targets.some((t) => t.source === 'sdk' && t.status === 'connected'),
+    (s) => s.targets.some(isAppRuntime),
     60000,
   );
-  const target = ready.targets.find((t) => t.source === 'sdk' && t.status === 'connected');
+  const target = ready.targets.find(isAppRuntime);
   await agent.request({ type: 'refresh-devices' });
   await agent.request({
     type: 'native-action',

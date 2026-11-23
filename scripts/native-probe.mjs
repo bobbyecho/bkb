@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { selectFixture } from './probes/fixtures.mjs';
 import { startAgent } from './probes/agent.mjs';
-import { android, launchFixture, ensureInstalled } from './probes/android.mjs';
+import { android, launchFixture, ensureInstalled, reversePort } from './probes/android.mjs';
 import { assertPortAvailable, startProcess, waitFor } from './probes/process.mjs';
 import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
 import { runScenario } from './probes/scenario.mjs';
@@ -40,10 +40,8 @@ async function main() {
       60000,
     );
     const adb = android(serial);
-    for (const port of [pairing.sdkPort, String(fixture.port)]) {
-      adb(['reverse', '--no-rebind', `tcp:${port}`, `tcp:${port}`]);
-      cleanup.push(() => adb(['reverse', '--remove', `tcp:${port}`]));
-    }
+    for (const port of [pairing.sdkPort, String(fixture.port)])
+      reversePort(adb, port, port, cleanup);
     const apk = await ensureInstalled(serial, fixture);
     cleanup.push(() => adb(['shell', 'am', 'force-stop', fixture.appId]));
     launchFixture(serial, fixture);

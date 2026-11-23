@@ -7,6 +7,7 @@ import {
   javascriptCoverage,
 } from './network/index';
 import type { NetworkCoverage } from './network/index';
+import { layeredNetworkSink } from './network/dedupe';
 import { createAsyncStorageProvider, createStorageDiagnostics } from './storage/index';
 import type { ReadOnlyStorageProvider } from './storage/index';
 import { startAssetRegistration } from './asset-registration';
@@ -152,10 +153,11 @@ function register(): void {
   if (registration.options.console) installConsoleCapture({ enabled: true, logger });
   if (registration.options.network) {
     const reporter = createNetworkReporter(logger);
-    const capture = installNetworkCapture({ enabled: true, onEvent: reporter.onEvent });
+    const sink = layeredNetworkSink(reporter.onEvent);
+    const capture = installNetworkCapture({ enabled: true, onEvent: sink.javascript });
     const coverage = javascriptCoverage(capture);
     const nativeCapture = registration.options.nativeNetwork
-      ? installNativeCapture(native, reporter.onEvent)
+      ? installNativeCapture(native, sink.native)
       : undefined;
     reporter.reportCoverage(
       nativeCapture ? { ...coverage, apis: [...coverage.apis, ...nativeCapture.apis] } : coverage,

@@ -5,7 +5,12 @@ import { join, resolve } from 'node:path';
 import { selectFixture } from './probes/fixtures.mjs';
 import { startAgent } from './probes/agent.mjs';
 import { execute, startProcess, waitFor, assertPortAvailable } from './probes/process.mjs';
-import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
+import {
+  pairFixture,
+  cleanUpResources,
+  stopOwnedProcess,
+  isAppRuntime,
+} from './probes/workspace.mjs';
 import { fixtureInputHashes } from './native-logs-setup.mjs';
 import { checksumFile } from './probes/evidence.mjs';
 const fixture = selectFixture('rn-070');
@@ -75,13 +80,10 @@ createLogger({...configuration, enabled: __DEV__ && configuration.enabled, reloa
   simctl(['launch', '--terminate-running-process', serial, fixture.appId]);
   const ready = await waitFor(
     () => agent.request({ type: 'snapshot' }),
-    (snapshot) =>
-      snapshot.targets.some((target) => target.source === 'sdk' && target.status === 'connected'),
+    (snapshot) => snapshot.targets.some(isAppRuntime),
     60000,
   );
-  const target = ready.targets.find(
-    (target) => target.source === 'sdk' && target.status === 'connected',
-  );
+  const target = ready.targets.find(isAppRuntime);
   await agent.request({ type: 'refresh-devices' });
   const action = {
     type: 'native-action',

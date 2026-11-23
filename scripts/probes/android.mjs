@@ -108,6 +108,8 @@ export function reversePort(adb, devicePort, hostPort, cleanup) {
     .split('\n')
     .map((line) => line.trim().split(/\s+/))
     .find((fields) => fields[1] === remote)?.[2];
+  // BKB's agent already forwards the SDK port to a device it discovers.
+  if (previous === 'tcp:' + hostPort) return;
   adb(['reverse', remote, 'tcp:' + hostPort]);
   cleanup.push(() =>
     previous ? adb(['reverse', remote, previous]) : adb(['reverse', '--remove', remote]),
