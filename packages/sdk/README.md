@@ -49,6 +49,7 @@ needs no configuration import: `getLogger().log('Loaded orders', { count: 3 })`.
 | Source locations for jump to code | nothing                                                           | `source: false`          |
 | Storage                           | `@react-native-async-storage/async-storage` installed             | `storage: false`         |
 | Images                            | `Image`, `ImageBackground` or `expo-image` in your JSX            | `images: false`          |
+| Asset registry                    | nothing                                                           | `assets: false`          |
 | Re-renders                        | `@bkb/plugin-renders` listed in `bkbPlugins`                      | leave it out of the list |
 
 Each feature is checked by the BKB desktop from what the running app reports; the Plugins

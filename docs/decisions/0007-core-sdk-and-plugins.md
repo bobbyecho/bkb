@@ -51,6 +51,6 @@ configuration put the token into release bundles.
   real code exists only in the `debug` build type; every other build type compiles an empty
   stub (`pnpm test:release-noop` proves it on the Android fixtures). Requests the networking
   module made (tagged with an `Integer` id) stay with the JavaScript hook.
-- Open: the asset registry is not registered automatically, and iOS native work is deferred.
+- The asset registry registers itself through a separate `<app> Assets` connection. iOS native work is deferred.
 - Spike results: `docs/SDK-SPIKE-RESULTS.md`. Evidence of the two-touch setup on the fixtures:
   `pnpm test:core-setup`.

@@ -81,6 +81,7 @@ async function checkFixture(fixture, directory) {
     });
     assert(dev.includes(TOKEN), `${fixture.name}: dev bundle lacks the configuration`);
     assert(!dev.includes('__BKB_REGISTRATION__'), `${fixture.name}: marker left in dev bundle`);
+    assert(/["'] Assets["']/.test(dev), `${fixture.name}: dev bundle lacks the asset registry`);
     const release = bundle(fixture, root, 'bkb-core-check-entry.js', out('release'), false, {
       BKB_CONFIG: config,
     });

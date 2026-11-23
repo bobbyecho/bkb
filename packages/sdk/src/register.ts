@@ -9,6 +9,7 @@ import {
 import type { NetworkCoverage } from './network/index';
 import { createAsyncStorageProvider, createStorageDiagnostics } from './storage/index';
 import type { ReadOnlyStorageProvider } from './storage/index';
+import { startAssetRegistration } from './asset-registration';
 import { createImageDiagnostics } from './images/index';
 import { installAutomaticImages } from './images/automatic';
 import type { AutoConfig, AutoNative } from './auto';
@@ -27,6 +28,8 @@ export interface BkbRegistration {
   // cannot break app start.
   storage: { load: () => unknown; version: string } | null;
   // Image components found in the project; the platform is added from the app at run time.
+  // The bundler's asset registry; loaded lazily like storage.
+  assetRegistry: { load: () => unknown } | null;
   images: Array<{ providerId: 'react-native-image' | 'expo-image'; version: string }> | null;
   options: {
     inspector: boolean;
@@ -160,6 +163,9 @@ function register(): void {
   }
   const storage = registration.storage ? startStorage(config, registration.storage) : false;
   const images = registration.options.images ? startImages(config, registration) : false;
+  const assets = registration.assetRegistry
+    ? startAssetRegistration(config, registration.assetRegistry.load)
+    : false;
   const features = [
     registration.options.inspector ? 'inspector' : '',
     registration.options.reload ? 'reload' : '',
@@ -167,6 +173,7 @@ function register(): void {
     registration.options.network ? 'network' : '',
     storage ? 'storage' : '',
     images ? 'images' : '',
+    assets ? 'assets' : '',
     ...plugins.map((plugin) => plugin.name),
   ].filter(Boolean);
   say('info', 'active: ' + (features.join(', ') || 'logging'));

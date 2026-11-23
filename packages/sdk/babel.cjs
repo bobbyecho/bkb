@@ -42,6 +42,22 @@ function imageProviders(root) {
   return providers;
 }
 
+// The module that bundled image files register themselves with. React Native 0.80+ exposes
+// it as `react-native/asset-registry`; older versions keep it under Libraries/Image.
+function assetRegistryEntry(root) {
+  for (const name of [
+    'react-native/asset-registry',
+    'react-native/Libraries/Image/AssetRegistry',
+  ]) {
+    try {
+      return require.resolve(name, { paths: [root] });
+    } catch {
+      // try the next location
+    }
+  }
+  return null;
+}
+
 function quoted(value) {
   return JSON.stringify(value);
 }
@@ -56,6 +72,7 @@ function registrationSource(root, options) {
   );
   const storage = options.storage === false ? null : installed(root, ASYNC_STORAGE);
   const images = options.images === false ? null : imageProviders(root);
+  const registry = options.assets === false ? null : assetRegistryEntry(root);
   const switches = {
     inspector: options.inspector !== false,
     reload: options.reload !== false,
@@ -79,6 +96,8 @@ function registrationSource(root, options) {
         quoted(storage.version) +
         ' }'
       : 'null') +
+    ', assetRegistry: ' +
+    (registry ? '{ load: function () { return require(' + quoted(registry) + '); } }' : 'null') +
     ', images: ' +
     (images ? quoted(images) : 'null') +
     ', options: ' +
