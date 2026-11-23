@@ -102,7 +102,8 @@ try {
   await expect(page.getByLabel('Device', { exact: true }).locator('option:checked')).toHaveText(
     'Unavailable device',
   );
-  await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Show device panel' }).click();
+  await expect(page.getByRole('button', { name: 'Reload', exact: true })).toBeDisabled();
   await navigateTo(page, 'Native Logs');
   await expect(page.getByRole('button', { name: 'Verify and start native logs' })).toBeDisabled();
   await verifyLayouts(page);

@@ -1,27 +1,33 @@
 import { useState } from 'react';
 import { ElementInspector } from './ElementInspector';
 import { LivePreview } from './LivePreview';
-import type { AgentSnapshot, PreviewRequest } from '@bkb/protocol';
+import type { AgentSnapshot, Device, PreviewRequest, Target } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { NativeControls } from './NativeControls';
 import { usePreview } from './use-preview';
-import { Button } from './ui/Button';
+import { Button, IconButton } from './ui/Button';
 import { InfoPopover } from './ui/InfoPopover';
-import { ActionGroup, PanelHeader, PanelSection, Stack, Disclosure } from './ui/Layout';
-export function Preview({
-  snapshot,
-  selection,
-  run,
-}: {
-  snapshot: AgentSnapshot;
-  selection: ReturnType<typeof useSelection>;
-  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-}): React.JSX.Element {
+import { ActionGroup, PanelSection } from './ui/Layout';
+import { DeviceMenu } from './DeviceMenu';
+import { InspectorMissing } from './InspectorMissing';
+import { RefreshControl } from './RefreshControl';
+import type { useRefresh } from './RefreshControl';
+interface PreviewModel {
+  workspaceId: string;
+  target: Target | undefined;
+  device: Device | undefined;
+  request: PreviewRequest | undefined;
+}
+
+function previewModel(
+  snapshot: AgentSnapshot,
+  selection: ReturnType<typeof useSelection>,
+): PreviewModel {
   const workspaceId = selection.project?.workspaceId ?? '';
   const target = snapshot.targets.find(
-    (target) => target.id === selection.targetId && target.workspaceId === workspaceId,
+    (entry) => entry.id === selection.targetId && entry.workspaceId === workspaceId,
   );
-  const device = snapshot.devices.find((device) => device.id === selection.deviceId);
+  const device = snapshot.devices.find((entry) => entry.id === selection.deviceId);
   const binding = target?.binding;
   const available =
     target?.status === 'connected' &&
@@ -38,48 +44,109 @@ export function Preview({
           bindingId: binding.id,
         }
       : undefined;
-  const bindingControls = (
+  return { workspaceId, target, device, request };
+}
+
+type Mode = 'interact' | 'inspect';
+type Refresh = ReturnType<typeof useRefresh>;
+
+// The right-hand device panel: one bar (device, Reload, Inspect, menu, close) over the live
+// screen. Problems show one short notice instead of a stack of controls.
+export function Preview({
+  snapshot,
+  selection,
+  run,
+  refresh,
+  close,
+}: {
+  snapshot: AgentSnapshot;
+  selection: ReturnType<typeof useSelection>;
+  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
+  refresh: Refresh;
+  close: () => void;
+}): React.JSX.Element {
+  const model = previewModel(snapshot, selection);
+  const [mode, setMode] = useState<Mode>('interact');
+  const hasInspector = !!model.target?.inspectorInstanceId;
+  const inspecting = mode === 'inspect' && hasInspector;
+  return (
+    <section className="device-panel" aria-label="Device preview">
+      <header className="device-bar">
+        <div className="device-title">
+          <strong>{model.device?.name ?? 'No device'}</strong>
+          {model.target && <span>{model.target.name}</span>}
+        </div>
+        <RefreshControl state={refresh} />
+        <Button
+          size="compact"
+          aria-pressed={inspecting}
+          disabled={!model.request || !hasInspector}
+          title="Inspect (⌘I). Escape returns to Interact."
+          onClick={() => setMode(inspecting ? 'interact' : 'inspect')}
+        >
+          Inspect
+        </Button>
+        <DeviceMenu
+          snapshot={snapshot}
+          workspaceId={model.workspaceId}
+          targetId={selection.targetId}
+          deviceId={selection.deviceId}
+          run={run}
+        />
+        <IconButton label="Close device panel" variant="ghost" size="compact" onClick={close}>
+          <span aria-hidden="true">×</span>
+        </IconButton>
+      </header>
+      <div className="device-body">
+        {model.request && !hasInspector && <InspectorMissing />}
+        {model.request ? (
+          <PreviewSession
+            key={JSON.stringify(model.request)}
+            request={model.request}
+            name={model.device?.name ?? model.request.deviceId}
+            mode={inspecting ? 'inspect' : 'interact'}
+            setMode={setMode}
+          />
+        ) : (
+          <NoPreview snapshot={snapshot} model={model} selection={selection} run={run} />
+        )}
+      </div>
+    </section>
+  );
+}
+
+function NoPreview({
+  snapshot,
+  model,
+  selection,
+  run,
+}: {
+  snapshot: AgentSnapshot;
+  model: PreviewModel;
+  selection: ReturnType<typeof useSelection>;
+  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
+}): React.JSX.Element {
+  return (
     <NativeControls
       snapshot={snapshot}
-      workspaceId={workspaceId}
+      workspaceId={model.workspaceId}
       targetId={selection.targetId}
       deviceId={selection.deviceId}
       run={run}
       bindingOnly
     />
   );
-  return (
-    <section className="preview-workspace" aria-label="Device preview">
-      <PreviewHeader
-        refresh={() => {
-          void run(() => window.bkb.refreshDevices());
-        }}
-      />
-      {request ? (
-        <Disclosure label="Verified device and process">{bindingControls}</Disclosure>
-      ) : (
-        bindingControls
-      )}
-      {request ? (
-        <PreviewSession
-          key={JSON.stringify(request)}
-          request={request}
-          name={device?.name ?? request.deviceId}
-        />
-      ) : (
-        <PanelSection>
-          <p role="status">Select a device and app in the header, then verify the binding.</p>
-        </PanelSection>
-      )}
-    </section>
-  );
 }
 function PreviewSession({
   request,
   name,
+  mode,
+  setMode,
 }: {
   request: PreviewRequest;
   name: string;
+  mode: Mode;
+  setMode: (mode: Mode) => void;
 }): React.JSX.Element {
   const [inspecting, setInspecting] = useState(false);
   const screenshot = inspecting ? (
@@ -89,7 +156,13 @@ function PreviewSession({
   );
   // Android streams live (emulator gRPC, physical scrcpy); Simulators keep screenshots.
   return request.deviceId.startsWith('android:') ? (
-    <LivePreview request={request} name={name} fallback={screenshot} />
+    <LivePreview
+      request={request}
+      name={name}
+      fallback={screenshot}
+      mode={mode}
+      setMode={setMode}
+    />
   ) : (
     screenshot
   );
@@ -162,16 +235,5 @@ function ScreenFrame({
         {new Date(frame.capturedAt).toLocaleTimeString()}
       </figcaption>
     </figure>
-  );
-}
-
-function PreviewHeader({ refresh }: { refresh: () => void }): React.JSX.Element {
-  return (
-    <PanelHeader>
-      <Stack>
-        <h1>Preview</h1>
-      </Stack>
-      <Button onClick={refresh}>Refresh devices</Button>
-    </PanelHeader>
   );
 }

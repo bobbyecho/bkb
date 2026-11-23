@@ -54,14 +54,15 @@ try {
     .toBe(1);
   const target = (await page.evaluate(() => window.bkb.snapshot())).targets[0];
   await chooseRuntime(page, target.id);
+  await page.getByRole('button', { name: 'Show device panel' }).click();
   let navigations = 0;
   page.on('framenavigated', () => {
     navigations++;
   });
-  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await page.getByRole('button', { name: 'Reload', exact: true }).click();
   await expect.poll(() => calls).toBe(1);
   await expect(page.getByText('Refresh requested. Select the replacement runtime.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Reload', exact: true })).toBeDisabled();
   logger.disconnect();
   logger = createLogger(config);
   await expect

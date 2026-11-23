@@ -153,7 +153,6 @@ function DockPane({
         aria-label="Device dock"
         style={{ inlineSize: panel.width }}
       >
-        <CloseButton label="Close device dock" close={() => panel.setOpen(false)} />
         {content}
       </aside>
     </>

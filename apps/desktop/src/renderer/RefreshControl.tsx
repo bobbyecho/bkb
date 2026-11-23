@@ -75,7 +75,7 @@ export function RefreshControl({ state }: { state: RefreshState }): React.JSX.El
       title={state.label}
       aria-describedby="refresh-status"
     >
-      {state.pending ? 'Refreshing…' : 'Refresh'}
+      {state.pending ? 'Reloading…' : 'Reload'}
     </Button>
   );
 }

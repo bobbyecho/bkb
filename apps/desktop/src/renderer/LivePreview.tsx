@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode, RefObject } from 'react';
 import type { LiveHover, LiveStart, PreviewRequest } from '@bkb/protocol';
 import { LiveDecoder } from './live-decoder';
-import { Button } from './ui/Button';
-import { InfoPopover } from './ui/InfoPopover';
-import { ActionGroup, PanelSection } from './ui/Layout';
+import { PanelSection } from './ui/Layout';
 import { useLiveInspector } from './use-live-inspector';
 import { useSourceBindings } from './use-inspector';
 import { sourceMouseMatches } from './source-input';
@@ -29,10 +27,14 @@ export function LivePreview({
   request,
   name,
   fallback,
+  mode,
+  setMode,
 }: {
   request: PreviewRequest;
   name: string;
   fallback: ReactNode;
+  mode: Mode;
+  setMode: (mode: Mode) => void;
 }): React.JSX.Element {
   const [scope] = useState(request);
   const [start, setStart] = useState<LiveStart | { error: string }>();
@@ -57,52 +59,45 @@ export function LivePreview({
       </>
     );
   if (!start.available) return <>{fallback}</>;
-  return <LiveScreen request={scope} name={name} input={start.input} />;
+  return (
+    <LiveScreen request={scope} name={name} input={start.input} mode={mode} setMode={setMode} />
+  );
 }
+
+type Mode = 'interact' | 'inspect';
 
 function LiveScreen({
   request,
   name,
   input,
+  mode,
+  setMode,
 }: {
   request: PreviewRequest;
   name: string;
   input: boolean;
+  mode: Mode;
+  setMode: (mode: Mode) => void;
 }): React.JSX.Element {
-  const [mode, setMode] = useState<'interact' | 'inspect'>('interact');
   const canvas = useRef<HTMLCanvasElement>(null);
   const inspector = useLiveInspector(request, mode === 'inspect');
   const bindings = useSourceBindings();
   const pointer = useLivePointer(canvas, input ? mode : 'view', inspector, bindings.preferences);
   useLiveFrames(canvas);
+  const latest = useRef({ mode, setMode });
+  latest.current = { mode, setMode };
   useEffect(() => {
     const toggle = (event: KeyboardEvent): void => {
       if ((event.metaKey || event.ctrlKey) && event.code === 'KeyI') {
         event.preventDefault();
-        setMode((current) => (current === 'inspect' ? 'interact' : 'inspect'));
-      } else if (event.key === 'Escape') setMode('interact');
+        latest.current.setMode(latest.current.mode === 'inspect' ? 'interact' : 'inspect');
+      } else if (event.key === 'Escape') latest.current.setMode('interact');
     };
     window.addEventListener('keydown', toggle);
     return () => window.removeEventListener('keydown', toggle);
   }, []);
   return (
     <PanelSection aria-label="Live device">
-      <ActionGroup>
-        <Button
-          aria-pressed={mode === 'inspect'}
-          title="Inspect (⌘I). Escape returns to Interact."
-          onClick={() => setMode(mode === 'inspect' ? 'interact' : 'inspect')}
-        >
-          Inspect
-        </Button>
-        <InfoPopover title="About live preview" label="About">
-          <p>
-            Live mirror of {name}. In Interact mode, clicks, drags and typing go to the device. In
-            Inspect mode, hover outlines a component, click selects it and the source gesture opens
-            it in your editor.
-          </p>
-        </InfoPopover>
-      </ActionGroup>
       <p role="status">
         {mode === 'interact'
           ? input

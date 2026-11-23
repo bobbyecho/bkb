@@ -2,7 +2,8 @@ import { Preview } from './Preview';
 import type { AgentSnapshot } from '@bkb/protocol';
 import { usePresentation } from './use-presentation';
 import { StatusNote } from './ui/StatusNote';
-import { RefreshControl, RefreshStatus, useRefresh } from './RefreshControl';
+import { RefreshStatus, useRefresh } from './RefreshControl';
+import { useAutoBinding } from './use-auto-binding';
 import { RuntimeTools } from './RuntimeTools';
 import { Assets } from './Assets';
 import { BundleAnalysis } from './BundleAnalysis';
@@ -54,20 +55,7 @@ export function App(): React.JSX.Element {
     setView('console');
     setLogRequest({ query, nonce: Date.now() });
   };
-  const commands = [
-    ...workbenchCommands(select, toggle, panel),
-    ...projectCommands(agent, selection),
-  ];
-  useWorkbenchShortcuts({
-    palette: () => toggle('palette'),
-    sidebar: () => toggle('sidebar'),
-    drawer: () => toggle('drawer'),
-    dock: panel.toggle,
-    tool: (index) => {
-      const destination = toolDestinations[index];
-      if (destination) select(destination.view);
-    },
-  });
+  const commands = useShellCommands({ agent, selection, refresh, panel, select, toggle });
   if (!agent.snapshot) return <Startup error={agent.error} />;
   const { run, report, error } = agent;
   const snapshot = agent.snapshot;
@@ -79,7 +67,6 @@ export function App(): React.JSX.Element {
           <AppHeader
             snapshot={snapshot}
             selection={selection}
-            refresh={refresh}
             palette={() => toggle('palette')}
             panel={panel}
             run={run}
@@ -108,6 +95,45 @@ export function App(): React.JSX.Element {
       </ShowLogsContext.Provider>
     </NavigationContext.Provider>
   );
+}
+
+// Binding, the global shortcuts and the command palette entries of the shell.
+function useShellCommands({
+  agent,
+  selection,
+  refresh,
+  panel,
+  select,
+  toggle,
+}: {
+  agent: ReturnType<typeof useAgent>;
+  selection: ReturnType<typeof useSelection>;
+  refresh: ReturnType<typeof useRefresh>;
+  panel: DevicePanel;
+  select: (view: View) => void;
+  toggle: (key: 'sidebar' | 'drawer' | 'palette') => void;
+}): Command[] {
+  useAutoBinding(
+    agent.snapshot,
+    selection.project?.workspaceId ?? '',
+    selection.targetId,
+    selection.deviceId,
+    agent.run,
+  );
+  useWorkbenchShortcuts({
+    palette: () => toggle('palette'),
+    sidebar: () => toggle('sidebar'),
+    drawer: () => toggle('drawer'),
+    dock: panel.toggle,
+    tool: (index) => {
+      const destination = toolDestinations[index];
+      if (destination) select(destination.view);
+    },
+  });
+  return [
+    ...workbenchCommands(select, toggle, panel),
+    ...projectCommands(agent, selection, refresh),
+  ];
 }
 
 type WorkbenchState = ReturnType<typeof useWorkbenchLayout>;
@@ -156,7 +182,15 @@ function AppBody({
           </main>
         }
         drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
-        dock={<Preview snapshot={snapshot} selection={selection} run={run} />}
+        dock={
+          <Preview
+            snapshot={snapshot}
+            selection={selection}
+            run={run}
+            refresh={refresh}
+            close={() => panel.setOpen(false)}
+          />
+        }
       />
     </div>
   );
@@ -188,11 +222,16 @@ function workbenchCommands(
 function projectCommands(
   { snapshot, run }: ReturnType<typeof useAgent>,
   selection: ReturnType<typeof useSelection>,
+  refresh: ReturnType<typeof useRefresh>,
 ): Command[] {
   const project = selection.project;
   const device = snapshot && launchDevice(snapshot, selection.deviceId);
-  if (!project || !device) return [];
+  const reload: Command[] = refresh.disabled
+    ? []
+    : [{ id: 'reload', label: 'Reload app', run: () => void refresh.refresh() }];
+  if (!project || !device) return reload;
   return [
+    ...reload,
     {
       id: 'build-app',
       label: `Build & install on ${device.name}`,
@@ -227,7 +266,6 @@ function useFirstRunView(
 function AppHeader({
   snapshot,
   selection,
-  refresh,
   palette,
   panel,
   connect,
@@ -235,7 +273,6 @@ function AppHeader({
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
-  refresh: ReturnType<typeof useRefresh>;
   palette: () => void;
   panel: DevicePanel;
   connect: () => void;
@@ -252,7 +289,6 @@ function AppHeader({
           run={run}
           onConnected={() => panel.setOpen(true)}
         />
-        <RefreshControl state={refresh} />
         <Button size="compact" className="command-trigger" onClick={palette}>
           <Icon name="search" />
           <span>Search or run a command</span>
