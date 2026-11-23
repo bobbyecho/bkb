@@ -6,22 +6,27 @@ Both paths use public callbacks; neither patches React internals, DevTools hooks
 fetch/XHR or native image libraries. Native evidence covers the three approved Android
 fixtures only. All other RN minors, iOS and other Expo Image versions remain unverified.
 
-## Preferred automatic setup
+## Automatic setup
 
-Keep the project's existing Babel preset/plugins and add one development plugin:
+There is nothing to set up. `@bkb/core/babel` (the Babel plugin from the two-step setup)
+routes named or aliased RN `Image`, `ImageBackground` and `expo-image` JSX through
+automatic wrappers in development, and `@bkb/core/register` opens an Images connection
+named `<app> Images` for the providers it finds installed. Switch it off with
+`images: false` in the Babel options.
 
-```js
-// babel.config.js: add this entry to the existing plugins array.
-[require.resolve('@bkb/core/images/babel'), { root: __dirname }];
-```
+The plugin transforms JSX using named/aliased RN Image/ImageBackground imports and
+named/namespace Expo Image imports. RN namespace and default-namespace member access is
+also supported. Shadowed local bindings, type-only imports, dependency files and files
+outside the project root are excluded. Production Babel transforms emit no automatic
+helper, and the Images runtime does not start in release builds. Use an app-specific
+Expo development build for Expo Image; nothing native is added. Refs, original imports
+and static APIs on the original Image stay untouched.
 
-The plugin requires an absolute application root. It transforms JSX using named/aliased
-RN Image/ImageBackground imports and named/namespace Expo Image imports. RN namespace
-and default-namespace member access is also supported. Shadowed local bindings,
-type-only imports, dependency files and files outside that root are excluded. Production
-Babel transforms emit no automatic helper. Keep the SDK disabled in production too.
+### Explicit registration (advanced)
 
-Register once before the first application render, outside components:
+Projects that do not use the Babel plugin can still register the wrappers by hand. Add
+`[require.resolve('@bkb/core/images/babel'), { root: __dirname }]` to the Babel plugins
+and register once before the first render:
 
 ```tsx
 import { PixelRatio, Platform } from 'react-native';
@@ -43,16 +48,10 @@ const images = createImageDiagnostics(
 const releaseAutomaticImages = installAutomaticImages(images, {
   pixelRatio: PixelRatio.get(),
 });
-
-// At the integration owner's end, after unmounting the application:
-// releaseAutomaticImages(); images.disconnect();
 ```
 
-For Expo Image, add its own provider to that same array with providerId `expo-image`,
-the installed expo-image version, platform and `instrumentation: 'babel-jsx'`. Use an
-app-specific Expo development build; the optional integration adds no native package.
-It does not change Metro, Babel presets, existing plugins, refs or original imports.
-Static APIs on the original Image import remain untouched.
+For Expo Image add a provider with providerId `expo-image`, the installed version and
+`instrumentation: 'babel-jsx'` to the same array.
 
 Module evaluation can create automatic component types before registration; their
 integration owner is captured at first mount. Install before that first mount. Late
@@ -73,7 +72,7 @@ optional instrumentation/displaySize/pixelRatio fields. Use SDK and desktop arti
 from the same build; older strict receivers may reject new finish fields. No mixed-build
 compatibility promise is made. Existing wrapper setup remains supported.
 
-## Explicit wrapper fallback
+## Explicit wrappers (advanced fallback)
 
 Install the packed `@bkb/core` in the application. The generic logging entry remains
 independent of React and native modules. `@bkb/core/images` supplies the connection

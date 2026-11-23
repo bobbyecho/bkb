@@ -5,7 +5,13 @@ workbench. Select a project, Metro binding, device and one app/runtime. Network 
 that exact runtime's authenticated SDK events; desktop selection never assigns the
 origin of an incoming request.
 
-## JavaScript setup
+## Setup
+
+JavaScript `fetch` and XMLHttpRequest capture start with `@bkb/core/register` in
+development; `network: false` in the Babel options switches it off. On Android debug
+builds the native layer (below) starts too. Nothing else is needed.
+
+## Explicit JavaScript setup (advanced)
 
 ```ts
 import { createLogger } from '@bkb/core';

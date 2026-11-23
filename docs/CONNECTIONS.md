@@ -5,6 +5,15 @@ independent runtime connections, endpoint ownership checks, and a Metro selector
 SDK capability states and verified Android device/application binding are now available.
 See [Console and Native Logs](CONSOLE-NATIVE.md) for setup and platform limits.
 
+## Project setup
+
+Connecting an app takes two edits: add `['@bkb/core/babel']` to the Babel plugins and
+`import '@bkb/core/register'` at the top of the entry file. BKB writes the pairing file
+`bkb.config.json` in the project root when you add the project (an older `bkb.local.json`
+is renamed, and Setup warns if git tracks the file). Connect then starts Metro, opens the
+app on the selected device and binds the runtime by itself. The sections below cover
+Metro registration and routing.
+
 ## Register and reconnect
 
 Choose a project and open **Connections > Attach Metro**. Register each running

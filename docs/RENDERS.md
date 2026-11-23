@@ -8,6 +8,23 @@ an observer does not enable tracking or draw anything on the device.
 
 ## SDK setup
 
+Add the plugin package and list it in the Babel plugin options; the registration code
+already in your entry (`import '@bkb/core/register'`) does the rest:
+
+```js
+// babel.config.js
+['@bkb/core/babel', { bkbPlugins: ['@bkb/plugin-renders'] }];
+```
+
+BKB shows Re-renders under Plugins with a check once the running app reports the
+observer, or a "Setup" label with these steps when it does not. Release builds never
+load the plugin. Restart Metro after changing the list (BKB's Restart Metro button
+clears the cache).
+
+### Explicit setup (advanced)
+
+For hosts without the Babel plugin, create the observer yourself:
+
 ```ts
 import { createLogger } from '@bkb/core';
 import { createRenderObserver } from '@bkb/core/renders';
@@ -81,6 +98,8 @@ command-time snapshots, not a live device-accessibility feed. The desktop workbe
 Socket loss stops observation; a new connection does not silently resume tracking.
 
 ## Optional on-device highlights
+
+The highlight overlay is not part of the automatic setup; it needs the explicit host below.
 
 Install one controller per observer and one overlay host in the selected native root:
 

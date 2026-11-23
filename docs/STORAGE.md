@@ -7,9 +7,16 @@ prioritized S9 on 2026-11-19; that does not complete the earlier alignment ticke
 
 ## Setup
 
-Install the packed `@bkb/core` and an AsyncStorage version compatible with the app.
+With `@react-native-async-storage/async-storage` installed, there is nothing to set up.
+The Babel plugin (`@bkb/core/babel`) detects the installed package by resolving it from
+the project root, and `@bkb/core/register` opens a read-only Storage connection named
+`<app> Storage` in development. Switch it off with `storage: false` in the Babel options.
 Rebuild the app-specific native binary when installing AsyncStorage. Expo Go remains
-unsupported. Copy pairing configuration from Connections and initialize once outside
+unsupported.
+
+### Explicit setup (advanced)
+
+Other stores, or several providers, need a provider you create. Initialize once outside
 render, with development-only enablement:
 
 ```ts
@@ -33,8 +40,8 @@ export const storage = createStorageDiagnostics(
 );
 ```
 
-This opens a separate authenticated SDK runtime connection. Select its exact
-workspace, App / runtime and provider/namespace in Storage. Names do not associate
+Either way this is a separate authenticated SDK runtime connection (the desktop treats it
+as a provider, not an app). Select the project and provider/namespace in Storage. Names do not associate
 transports, Metro endpoints or native devices. The SDK core remains independent of
 React, AsyncStorage and native libraries; the caller injects the reader.
 

@@ -42,7 +42,9 @@ resolved from the Homebrew command-line tools and `xcrun` from `/usr/bin`.
 ## First run
 
 With no registered project, BKB opens Setup. When the first app runtime connects during
-that onboarding, it switches to Console.
+that onboarding, it switches to Console. Adding a project needs the two edits described
+in [Connections](CONNECTIONS.md#project-setup); BKB writes `bkb.config.json` itself.
+Nothing from the project is copied into the app bundle.
 
 ## Not covered here
 
