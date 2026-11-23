@@ -30,6 +30,18 @@ function registry(): Map<string, Logger> {
   return global.__BKB_LOGGERS_V1__;
 }
 
+// Loggers created with an element inspector. A later createLogger/startBkb for the same
+// app returns the first logger, so a missing inspector would otherwise go unnoticed.
+const withInspector = new WeakSet<Logger>();
+
+function warnInspectorDropped(): void {
+  console.warn(
+    '[BKB] A logger for this app already exists, so the element inspector and reload ' +
+      'callback were not attached. Call startBkb before anything calls createLogger: ' +
+      "import the file that calls it first in your app's entry file.",
+  );
+}
+
 function disabledLogger(state: 'disabled' | 'disconnected' = 'disabled'): Logger {
   const channel: LogChannel = {
     log: () => undefined,
@@ -60,7 +72,10 @@ export function createLogger(config: LoggerConfig): Logger {
   ]);
   const instances = registry();
   const existing = instances.get(key);
-  if (existing) return existing;
+  if (existing) {
+    if (config.inspector?.enabled && !withInspector.has(existing)) warnInspectorDropped();
+    return existing;
+  }
   if (instances.size >= 16) return disabledLogger('disconnected');
   const runtimeInstanceId = createId();
   const channels = diagnosticChannels(config, runtimeInstanceId);
@@ -93,6 +108,7 @@ export function createLogger(config: LoggerConfig): Logger {
       if (instances.get(key) === logger) instances.delete(key);
     },
   };
+  if (config.inspector?.enabled) withInspector.add(logger);
   instances.set(key, logger);
   return logger;
 }

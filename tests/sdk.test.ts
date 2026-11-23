@@ -125,3 +125,33 @@ it('snapshots configuration and makes retained channels inert after disconnect',
     vi.unstubAllGlobals();
   }
 });
+
+describe('logger creation order', () => {
+  it('warns when a later logger asks for an inspector the first one lacks', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const base = {
+      enabled: true,
+      projectId: 'warn',
+      connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
+      app: { id: 'warn' },
+    };
+    const inspector = {
+      instanceId: 'inspector',
+      enabled: true,
+      measure: () => Promise.reject(new Error('unused')),
+      inspect: () => Promise.reject(new Error('unused')),
+      dispose: () => undefined,
+    };
+    const first = createLogger(base);
+    loggers.push(first);
+    expect(createLogger({ ...base, inspector })).toBe(first);
+    expect(warn).toHaveBeenCalledOnce();
+    first.disconnect();
+    const withInspector = createLogger({ ...base, inspector });
+    loggers.push(withInspector);
+    warn.mockClear();
+    expect(createLogger({ ...base, inspector })).toBe(withInspector);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});

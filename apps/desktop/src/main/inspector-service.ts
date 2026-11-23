@@ -125,7 +125,10 @@ export class InspectorService {
     try {
       const { project, target, binding } = currentPreview(await this.snapshot(), scope);
       const instanceId = target.inspectorInstanceId;
-      if (!instanceId) throw new Error('This app has no BKB element inspector. Use startBkb.');
+      if (!instanceId)
+        throw new Error(
+          'This app has no BKB element inspector. Call startBkb first in the app entry file.',
+        );
       const geometry = inspectorGeometrySchema.parse(
         await this.command({ scope, instanceId, command: { operation: 'measure' } }),
       );

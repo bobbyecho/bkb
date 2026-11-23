@@ -26,6 +26,12 @@ startBkb(configuration, ReactNative);
 and registers `DevSettings.reload()` for Refresh. It stays inert outside `__DEV__` and
 returns the same logger on repeated calls. Use the APIs below for manual control.
 
+`createLogger` also returns the first logger created for the same app, so `startBkb` must
+run before any module calls `createLogger`. ES imports run before the importing file's own
+code: put `startBkb(...)` in its own file and import that file first in the entry file, or
+use the logger `startBkb` returns instead of calling `createLogger`. If a logger already
+exists, `startBkb` logs a warning and the Inspect tab reports no inspector.
+
 ## Generic logging contract
 
 ```ts
