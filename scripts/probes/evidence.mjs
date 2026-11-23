@@ -41,12 +41,12 @@ export async function describeFixture(fixture, node) {
     node: execute(node, ['--version']).trim(),
     reactNative: await packageVersion('react-native'),
     react: await packageVersion('react'),
-    sdk: await packageVersion('@bkb/sdk'),
+    sdk: await packageVersion('@bkb/core'),
     reactDevToolsBackend: await packageVersion('react-devtools-core'),
     appSourceSha256: await checksumFile(join(fixture.root, 'App.js')),
     lockfileSha256: await checksumFile(join(fixture.root, 'package-lock.json')),
     installedSdkSha256: await checksumFile(
-      join(fixture.root, 'node_modules/@bkb/sdk/dist/index.js'),
+      join(fixture.root, 'node_modules/@bkb/core/dist/index.js'),
     ),
     inspectorSources:
       process.env.BKB_INSPECTOR_PROBE === '1' ? await describeInspectorSources(fixture) : undefined,

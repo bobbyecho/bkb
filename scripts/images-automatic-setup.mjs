@@ -12,21 +12,21 @@ export async function prepareAutomaticImages(root) {
       .toString()
       .replace(
         'plugins: [',
-        "plugins: [[require.resolve('@bkb/sdk/images/babel'), {root: __dirname}],",
+        "plugins: [[require.resolve('@bkb/core/images/babel'), {root: __dirname}],",
       );
-    if (!babel.includes("require.resolve('@bkb/sdk/images/babel')")) {
+    if (!babel.includes("require.resolve('@bkb/core/images/babel')")) {
       babel = babel.replace(
         'module.exports = {',
-        "module.exports = {plugins: [[require.resolve('@bkb/sdk/images/babel'), {root: __dirname}]],",
+        "module.exports = {plugins: [[require.resolve('@bkb/core/images/babel'), {root: __dirname}]],",
       );
     }
-    if (!babel.includes("require.resolve('@bkb/sdk/images/babel')"))
+    if (!babel.includes("require.resolve('@bkb/core/images/babel')"))
       throw new Error('Could not add the automatic Images plugin to this fixture.');
     let scenario = originals[1]
       .toString()
       .replace(
-        "import {createTrackedImage} from '@bkb/sdk/images/react';",
-        "import {installAutomaticImages} from '@bkb/sdk/images/automatic';",
+        "import {createTrackedImage} from '@bkb/core/images/react';",
+        "import {installAutomaticImages} from '@bkb/core/images/automatic';",
       )
       .replace('{Image, ImageBackground,', '{Image, ImageBackground, PixelRatio,')
       .replace(/^const Tracked.* = createTrackedImage.*;\n/gm, '')

@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createLogger } from '@bkb/sdk';
-import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkb/sdk/storage';
+import { createLogger } from '@bkb/core';
+import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkb/core/storage';
 import configuration from '../bkb.local.json';
 
 const logger = createLogger({ ...configuration, enabled: __DEV__ && configuration.enabled });

@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Image, ImageBackground, Text, View} from 'react-native';
-import {createLogger} from '@bkb/sdk';
-import {createImageDiagnostics} from '@bkb/sdk/images';
-import {createTrackedImage} from '@bkb/sdk/images/react';
+import {createLogger} from '@bkb/core';
+import {createImageDiagnostics} from '@bkb/core/images';
+import {createTrackedImage} from '@bkb/core/images/react';
 import configuration from './bkb.local.json';
 import {Image as ExpoImage} from 'expo-image';
 const enabled = __DEV__ && configuration.enabled && Boolean(configuration.imageScenario);

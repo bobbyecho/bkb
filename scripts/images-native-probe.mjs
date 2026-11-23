@@ -252,7 +252,7 @@ async function imageMetadata() {
   const metadata = await describeFixture(fixture, node);
   const checksums = {};
   for (const file of ['images.js', 'images-react.js', 'images-automatic.js']) {
-    checksums[file] = await checksumFile(join(fixture.root, 'node_modules/@bkb/sdk/dist', file));
+    checksums[file] = await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist', file));
     assert.equal(
       checksums[file],
       await checksumFile(join('packages/sdk/dist', file)),
@@ -262,7 +262,7 @@ async function imageMetadata() {
   return {
     ...metadata,
     imageSdk: checksums,
-    imageBabel: await checksumFile(join(fixture.root, 'node_modules/@bkb/sdk/images/babel.cjs')),
+    imageBabel: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/images/babel.cjs')),
     imageScenario: await checksumFile(join(fixture.root, 'ImageScenario.js')),
     agent: await checksumFile('apps/desktop/dist/agent.cjs'),
   };

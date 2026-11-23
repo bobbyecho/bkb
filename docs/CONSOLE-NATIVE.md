@@ -65,11 +65,11 @@ not inferred verified. Expo Go remains excluded.
 
 ## Explicit Metro output setup
 
-Use `@bkb/sdk/metro-reporter` in the project's Metro config, after creating its
+Use `@bkb/core/metro-reporter` in the project's Metro config, after creating its
 normal config. Preserve any existing enhanceMiddleware implementation:
 
 ```js
-const createReporter = require('@bkb/sdk/metro-reporter');
+const createReporter = require('@bkb/core/metro-reporter');
 const reporter = createReporter({
   root: __dirname,
   endpoint: 'http://127.0.0.1:8081',

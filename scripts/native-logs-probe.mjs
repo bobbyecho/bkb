@@ -111,7 +111,7 @@ try {
     reloadMethod:
       fixture.name === 'rn-062' ? 'package-scoped development broadcast' : 'Metro reload',
     agent: await checksumFile('apps/desktop/dist/agent.cjs'),
-    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/sdk/dist/index.js')),
+    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/index.js')),
   };
 } catch (error) {
   await writeFile(

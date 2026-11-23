@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const root = resolve('fixtures/expo-058');
 const fixtureRequire = createRequire(join(root, 'package.json'));
-const plugin = fixtureRequire('@bkb/sdk/inspector/expo');
+const plugin = fixtureRequire('@bkb/core/inspector/expo');
 const original =
   "platform :ios, '15.1'\ntarget 'BkbExpo58' do\n  use_expo_modules!\n  target 'Tests' do\n  end\nend\n";
 async function apply(contents, platformProjectRoot = join(root, 'ios')) {
@@ -20,7 +20,7 @@ async function apply(contents, platformProjectRoot = join(root, 'ios')) {
 }
 const configured = await apply(original);
 assert.equal((configured.match(/pod 'BKBInspector'/g) ?? []).length, 1);
-assert(configured.includes('../node_modules/@bkb/sdk/inspector'));
+assert(configured.includes('../node_modules/@bkb/core/inspector'));
 assert(configured.includes('use_expo_modules!'));
 assert.equal(await apply(configured), configured);
 execFileSync('ruby', ['-c'], { input: configured, stdio: ['pipe', 'pipe', 'pipe'] });

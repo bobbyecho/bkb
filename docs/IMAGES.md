@@ -12,7 +12,7 @@ Keep the project's existing Babel preset/plugins and add one development plugin:
 
 ```js
 // babel.config.js: add this entry to the existing plugins array.
-[require.resolve('@bkb/sdk/images/babel'), { root: __dirname }];
+[require.resolve('@bkb/core/images/babel'), { root: __dirname }];
 ```
 
 The plugin requires an absolute application root. It transforms JSX using named/aliased
@@ -25,8 +25,8 @@ Register once before the first application render, outside components:
 
 ```tsx
 import { PixelRatio, Platform } from 'react-native';
-import { createImageDiagnostics } from '@bkb/sdk/images';
-import { installAutomaticImages } from '@bkb/sdk/images/automatic';
+import { createImageDiagnostics } from '@bkb/core/images';
+import { installAutomaticImages } from '@bkb/core/images/automatic';
 import configuration from './bkb.local.json';
 
 const images = createImageDiagnostics(
@@ -75,9 +75,9 @@ compatibility promise is made. Existing wrapper setup remains supported.
 
 ## Explicit wrapper fallback
 
-Install the packed `@bkb/sdk` in the application. The generic logging entry remains
-independent of React and native modules. `@bkb/sdk/images` supplies the connection
-and lifecycle observer; `@bkb/sdk/images/react` supplies the optional React wrapper.
+Install the packed `@bkb/core` in the application. The generic logging entry remains
+independent of React and native modules. `@bkb/core/images` supplies the connection
+and lifecycle observer; `@bkb/core/images/react` supplies the optional React wrapper.
 Physical package entries also support Metro versions that predate package exports.
 React is an optional peer supplied by the app; BKB does not bundle a second React.
 
@@ -86,8 +86,8 @@ Create the integration once in development setup, outside component rendering:
 ```tsx
 import { Image, ImageBackground, Platform } from 'react-native';
 import type { ImageProps, ImageBackgroundProps } from 'react-native';
-import { createImageDiagnostics } from '@bkb/sdk/images';
-import { createTrackedImage } from '@bkb/sdk/images/react';
+import { createImageDiagnostics } from '@bkb/core/images';
+import { createTrackedImage } from '@bkb/core/images/react';
 import configuration from './bkb.local.json';
 
 export const images = createImageDiagnostics(

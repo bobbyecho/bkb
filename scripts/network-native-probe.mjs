@@ -119,7 +119,7 @@ try {
     mode: nativeMode ? 'android-okhttp' : 'javascript',
     hits,
     workspaceId: pairing.workspaceId,
-    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/sdk/dist/network.js')),
+    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/network.js')),
   };
 } catch (error) {
   result.error = error.message;

@@ -23,7 +23,7 @@ function verifyExecutable(code, requireFixture) {
       require: (name) => {
         if (name === 'react-native' || name === 'expo-image')
           return { Image, ImageBackground: Image };
-        if (name === '@bkb/sdk/images/automatic')
+        if (name === '@bkb/core/images/automatic')
           return { automaticImage: (component) => component };
         if (name === 'react/jsx-runtime' || name === 'react/jsx-dev-runtime')
           return { jsx, jsxs: jsx, jsxDEV: jsx };

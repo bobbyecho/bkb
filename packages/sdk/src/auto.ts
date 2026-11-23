@@ -28,7 +28,7 @@ let started: Logger | undefined;
 // and Refresh through DevSettings. Import it before the app registers its component:
 //
 //   import * as ReactNative from 'react-native';
-//   import { startBkb } from '@bkb/sdk/auto';
+//   import { startBkb } from '@bkb/core/auto';
 //   import configuration from './bkb.local.json';
 //   startBkb(configuration, ReactNative);
 //

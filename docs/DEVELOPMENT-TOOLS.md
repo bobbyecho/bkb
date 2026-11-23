@@ -54,7 +54,7 @@ Analysis sidebar destination, retained for later product review. Inventory, prev
 [DESKTOP-DX.md](DESKTOP-DX.md).
 
 BKB-091 now implements bounded Metro graph inventory and optional authenticated
-`@bkb/sdk/assets` metadata registration through the Electron bridge. Preview/file
+`@bkb/core/assets` metadata registration through the Electron bridge. Preview/file
 authorization and the visual explorer remain BKB-092/BKB-093. See the implemented
 inventory contract and its limits in [ASSETS.md](ASSETS.md).
 
@@ -178,7 +178,7 @@ inspection, value edits, delete/clear operations, and time travel are deferred.
 The internal [read-only provider interface](../packages/protocol/src/diagnostics/storage-provider.ts)
 defines `listKeys` and `readValues`, with explicit found/missing/unavailable values.
 It compiles for a TypeScript 3.8 / ES2015 consumer and requires no browser-only
-cancellation API. S9 now ships registration through `@bkb/sdk/storage`; see
+cancellation API. S9 now ships registration through `@bkb/core/storage`; see
 [Storage delivery](STORAGE.md) for the canonical product wire schema and limits. Wire payloads use
 bounded previews and opaque key IDs instead of transmitting raw keys for commands.
 See [diagnostic contracts](DIAGNOSTIC-PROTOCOL.md) for paging, privacy and lifecycle.

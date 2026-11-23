@@ -8,8 +8,12 @@ origin of an incoming request.
 ## JavaScript setup
 
 ```ts
-import { createLogger } from '@bkb/sdk';
-import { installNetworkCapture, createNetworkReporter, javascriptCoverage } from '@bkb/sdk/network';
+import { createLogger } from '@bkb/core';
+import {
+  installNetworkCapture,
+  createNetworkReporter,
+  javascriptCoverage,
+} from '@bkb/core/network';
 
 const logger = createLogger(configuration);
 const reporter = createNetworkReporter(logger);
@@ -85,13 +89,13 @@ constraints and exceptions are preserved.
 
 ## Optional Android native HTTP
 
-The package includes debug-only Java sources under `@bkb/sdk/network/android`:
+The package includes debug-only Java sources under `@bkb/core/network/android`:
 `BKBNetworkPackage`, `BKBNetworkModule` and `BKBNetworkInterceptor`. This path is
 verified with the RN 0.70.15 Android fixture's existing OkHttp client builder.
 It requires a native rebuild and is not an automatic autolinked module.
 
 1. Add that directory to the app's **debug** Java source set. For the usual
-   `android/app` layout: `debug.java.srcDir("../../node_modules/@bkb/sdk/network/android")`.
+   `android/app` layout: `debug.java.srcDir("../../node_modules/@bkb/core/network/android")`.
 2. Register `BKBNetworkPackage` only in debug. The RN 0.70 fixture demonstrates
    reflection from MainApplication so release source does not reference debug classes.
 3. Add `new BKBNetworkInterceptor()` to the chosen OkHttp builder as an **application
@@ -101,7 +105,7 @@ It requires a native rebuild and is not an automatic autolinked module.
 
 ```ts
 import { NativeModules, DeviceEventEmitter } from 'react-native';
-import { installAndroidNetworkCapture, createNetworkReporter } from '@bkb/sdk/network';
+import { installAndroidNetworkCapture, createNetworkReporter } from '@bkb/core/network';
 
 const reporter = createNetworkReporter(logger);
 const capture = installAndroidNetworkCapture({

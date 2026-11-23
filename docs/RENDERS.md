@@ -9,8 +9,8 @@ an observer does not enable tracking or draw anything on the device.
 ## SDK setup
 
 ```ts
-import { createLogger } from '@bkb/sdk';
-import { createRenderObserver } from '@bkb/sdk/renders';
+import { createLogger } from '@bkb/core';
+import { createRenderObserver } from '@bkb/core/renders';
 
 const renders = createRenderObserver({ enabled: __DEV__ });
 const logger = createLogger({ ...configuration, renders });
@@ -87,8 +87,8 @@ Install one controller per observer and one overlay host in the selected native 
 ```tsx
 import React from 'react';
 import { View, UIManager, AccessibilityInfo, Dimensions, AppState } from 'react-native';
-import { createRenderObserver, createRenderOverlay } from '@bkb/sdk/renders';
-import { createRenderOverlayHost } from '@bkb/sdk/renders/react';
+import { createRenderObserver, createRenderOverlay } from '@bkb/core/renders';
+import { createRenderOverlayHost } from '@bkb/core/renders/react';
 
 const renders = createRenderObserver({ enabled: __DEV__ });
 const overlay = createRenderOverlay({

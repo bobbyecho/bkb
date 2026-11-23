@@ -4,7 +4,7 @@ import { Button } from './ui/Button';
 import { Disclosure, PanelSection } from './ui/Layout';
 import { operationError } from './use-agent';
 
-const loggingExample = `import { createLogger } from '@bkb/sdk';
+const loggingExample = `import { createLogger } from '@bkb/core';
 import configuration from './bkb.local.json';
 
 export const logger = createLogger({
@@ -13,7 +13,7 @@ export const logger = createLogger({
 });
 logger.channel('app').log('connected', { ready: true });`;
 const storageExample = `import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/sdk/storage';
+import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/core/storage';
 import configuration from './bkb.local.json';
 
 export const storage = createStorageDiagnostics({
@@ -27,8 +27,8 @@ export const storage = createStorageDiagnostics({
 }]);`;
 function imagesExample(expo: boolean): string {
   return `import { Image, ImageBackground, Platform } from 'react-native';
-${expo ? "import { Image as ExpoImage } from 'expo-image';\n" : ''}import { createImageDiagnostics } from '@bkb/sdk/images';
-import { createTrackedImage } from '@bkb/sdk/images/react';
+${expo ? "import { Image as ExpoImage } from 'expo-image';\n" : ''}import { createImageDiagnostics } from '@bkb/core/images';
+import { createTrackedImage } from '@bkb/core/images/react';
 import configuration from './bkb.local.json';
 
 export const images = createImageDiagnostics({
@@ -47,7 +47,7 @@ export function IntegrationExamples({ project }: { project: Project }): React.JS
     <PanelSection aria-label="Development integration examples">
       <h2>Initialize the development integration</h2>
       <p>
-        Install the packed @bkb/sdk package in your app. Copy SDK setup above into bkb.local.json,
+        Install the packed @bkb/core package in your app. Copy SDK setup above into bkb.local.json,
         replace the application ID and keep that file out of version control.
       </p>
       <SetupExample label="Logging example" code={loggingExample} />

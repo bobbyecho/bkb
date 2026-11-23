@@ -1,6 +1,6 @@
 export function networkProbeSource(fixture, port) {
-  return `import {createLogger} from '@bkb/sdk';
-import {installNetworkCapture, installAndroidNetworkCapture, createNetworkReporter, javascriptCoverage} from '@bkb/sdk/network';
+  return `import {createLogger} from '@bkb/core';
+import {installNetworkCapture, installAndroidNetworkCapture, createNetworkReporter, javascriptCoverage} from '@bkb/core/network';
 import {NativeModules, DeviceEventEmitter} from 'react-native';
 import configuration from './bkb.local.json';
 const logger = createLogger({...configuration, app: {...configuration.app, id: configuration.app.id + '.network'}});

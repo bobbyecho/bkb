@@ -1,5 +1,5 @@
 export function sdkProbeSource(fixture) {
-  return `import {createLogger, installConsoleCapture} from '@bkb/sdk';
+  return `import {createLogger, installConsoleCapture} from '@bkb/core';
 import configuration from './bkb.local.json';
 const label = ${JSON.stringify(fixture.name)};
 const config = {...configuration, enabled: __DEV__ && configuration.enabled, app: {...configuration.app, name: label + ' SDK contract'}};

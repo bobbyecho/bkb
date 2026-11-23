@@ -15,7 +15,7 @@ application ID. Then import this before the app registers its root component:
 
 ```ts
 import * as ReactNative from 'react-native';
-import { startBkb } from '@bkb/sdk/auto';
+import { startBkb } from '@bkb/core/auto';
 import configuration from './bkb.local.json';
 
 startBkb(configuration, ReactNative);
@@ -35,7 +35,7 @@ exists, `startBkb` logs a warning and the Inspect tab reports no inspector.
 ## Generic logging contract
 
 ```ts
-import { createLogger, installConsoleCapture } from '@bkb/sdk';
+import { createLogger, installConsoleCapture } from '@bkb/core';
 import configuration from './bkb.local.json';
 
 const logger = createLogger({ ...configuration, enabled: __DEV__ && configuration.enabled });
@@ -105,12 +105,12 @@ Outside RN, where **DEV** is absent, the explicit enabled flag controls activati
 
 ## Optional asset metadata registration
 
-`@bkb/sdk/assets` is independent of logs and Images. Create one registry outside
+`@bkb/core/assets` is independent of logs and Images. Create one registry outside
 render using the development pairing configuration. It opens a separate authenticated
 runtime connection; matching app names do not associate transports or devices.
 
 ```ts
-import { createAssetRegistry } from '@bkb/sdk/assets';
+import { createAssetRegistry } from '@bkb/core/assets';
 import configuration from './bkb.local.json';
 
 export const assets = createAssetRegistry({
@@ -147,7 +147,7 @@ is added. Visual Asset Explorer UI and previews remain separate work.
 
 ## Optional read-only Storage
 
-`@bkb/sdk/storage` exports `createStorageDiagnostics`, `createAsyncStorageProvider`
+`@bkb/core/storage` exports `createStorageDiagnostics`, `createAsyncStorageProvider`
 and the small project-defined `ReadOnlyStorageProvider`/`StorageIntegration` types.
 Register providers once outside render with development-only enablement. The SDK
 accepts readers through dependency injection and never imports AsyncStorage or a
@@ -158,7 +158,7 @@ repository for namespace identity, disposal, redaction and native compatibility.
 ## Logging API
 
 ```ts
-import { createLogger } from '@bkb/sdk';
+import { createLogger } from '@bkb/core';
 
 export const debug = createLogger({
   enabled: __DEV__,
@@ -212,8 +212,8 @@ is excluded; use an application-specific Expo development/native build.
 
 ## Optional Images integration
 
-`@bkb/sdk/images` supplies `createImageDiagnostics` and the bounded image lifecycle
-observer. `@bkb/sdk/images/react` supplies `createTrackedImage` for RN Image,
+`@bkb/core/images` supplies `createImageDiagnostics` and the bounded image lifecycle
+observer. `@bkb/core/images/react` supplies `createTrackedImage` for RN Image,
 ImageBackground and the separate Expo Image provider. React is an optional peer;
 the base logging SDK still imports no React or native module. Disabled instrumentation
 opens no socket and preserves original callbacks. See [application setup and precise
@@ -222,19 +222,19 @@ privacy, captured thumbnails, producer drops and cleanup. Expo Go is unsupported
 
 ## Automatic image diagnostics (development only)
 
-Add `[require.resolve('@bkb/sdk/images/babel'), {root: __dirname}]` to the existing
+Add `[require.resolve('@bkb/core/images/babel'), {root: __dirname}]` to the existing
 Babel plugins array, preserving the application's preset/plugins. Create one
-`createImageDiagnostics` connection from `@bkb/sdk/images`, declaring the installed
+`createImageDiagnostics` connection from `@bkb/core/images`, declaring the installed
 RN/Expo Image providers with `instrumentation: 'babel-jsx'`. Call
 `installAutomaticImages(images, {pixelRatio: PixelRatio.get()})` from
-`@bkb/sdk/images/automatic` before the first app render. Keep enabled gated by **DEV**.
+`@bkb/core/images/automatic` before the first app render. Keep enabled gated by **DEV**.
 The setup uses public callbacks and does not require changing every Image import.
 
 Coverage is transformed application JSX for supported named/namespace imports only.
 Dynamic createElement/require, dependency components and prefetch are not intercepted.
 Production Babel output excludes the automatic helper. Late registration does not
 remount images; reload with setup before the first render. Explicit wrappers in
-`@bkb/sdk/images/react` remain the fallback. At integration shutdown, unmount, release
+`@bkb/core/images/react` remain the fallback. At integration shutdown, unmount, release
 the automatic registration and disconnect the images connection. Expo Go is excluded.
 Use SDK and desktop artifacts from the same build. Native evidence currently covers
 RN 0.62.3, RN 0.70.15 and Expo 58/RN 0.88.1 with expo-image 58.0.18 on Android only.
@@ -249,7 +249,7 @@ including Android evidence and unverified Simulator support, are documented in
 [Console and Native Logs](../../docs/CONSOLE-NATIVE.md).
 
 For Metro bundle build/error output, the optional Node-side
-`require('@bkb/sdk/metro-reporter')` exposes `middleware`, `update` and `close`.
+`require('@bkb/core/metro-reporter')` exposes `middleware`, `update` and `close`.
 Compose the existing `server.enhanceMiddleware` and explicitly attach its JSONL output
 in Connections. See the setup above for complete ownership, retention and restart
 rules. This integration does not forward client JS logs or all terminal output.
@@ -279,12 +279,12 @@ declared `workflow: 'expo-go'` are rejected before registration. See
 
 ## Optional element inspector
 
-`@bkb/sdk/inspector` exports `createReactNativeInspector`. Create the provider before
+`@bkb/core/inspector` exports `createReactNativeInspector`. Create the provider before
 the first logger for the app, including loggers initialized by imported modules:
 
 ```ts
 import * as ReactNative from 'react-native';
-import { createReactNativeInspector } from '@bkb/sdk/inspector';
+import { createReactNativeInspector } from '@bkb/core/inspector';
 
 let applicationRoot: unknown;
 const inspector = createReactNativeInspector({
@@ -314,17 +314,17 @@ Children and accessors are omitted, functions become markers, and known credenti
 keys are redacted. Hierarchies and props have explicit budgets; oversized results
 fail instead of returning partial JSON. No Fiber tree or profiler recording is sent.
 
-Compose `@bkb/sdk/inspector/babel` with the existing RN/Expo Babel preset and
+Compose `@bkb/core/inspector/babel` with the existing RN/Expo Babel preset and
 `{root: __dirname}` for development JSX file/line/column metadata. Dependencies,
 outside-root sources and production transforms are excluded. This identifies JSX
 usage, not a component function definition. Desktop inspect mode supports configurable
 mouse/keyboard navigation and Open in editor. Expo Go is unsupported.
 
 For automatic iOS Simulator orientation, the optional `BKBInspector` pod is included
-under `@bkb/sdk/inspector`. Add it to the existing application Podfile target with
-`:path => '../node_modules/@bkb/sdk/inspector', :configurations => ['Debug']`, run
+under `@bkb/core/inspector`. Add it to the existing application Podfile target with
+`:path => '../node_modules/@bkb/core/inspector', :configurations => ['Debug']`, run
 `pod install` and rebuild the development app. For Expo CNG, append the optional
-`@bkb/sdk/inspector/expo` config plugin to existing plugins and rebuild the development
+`@bkb/core/inspector/expo` config plugin to existing plugins and rebuild the development
 client. Keep the existing React Native/Expo presets and native configuration.
 
 The debug-only module reads foreground UIKit interface orientation on the main queue.
@@ -353,7 +353,7 @@ for some composite entries, and RN 0.62 owner ancestry can stop at memo/forwardR
 
 ## Network lifecycle capture
 
-`@bkb/sdk/network` exports `installNetworkCapture({enabled, onEvent})`,
+`@bkb/core/network` exports `installNetworkCapture({enabled, onEvent})`,
 `createNetworkReporter(logger)` and `javascriptCoverage(capture)`. Typed lifecycle
 events populate the Electron Network table through the existing paired logger.
 Headers and already-materialized text/JSON bodies have bounded redacted previews;
@@ -367,7 +367,7 @@ for setup, exact per-API coverage, native limits and recorded verification.
 
 ## Committed re-render observer
 
-`@bkb/sdk/renders` exports `createRenderObserver({enabled: __DEV__})`. Pass the
+`@bkb/core/renders` exports `createRenderObserver({enabled: __DEV__})`. Pass the
 provider as `renders` to the existing logger. Tracking starts explicitly through
 the scoped agent start/reset/stop commands; registration does not start profiling
 or enable an overlay. The observer emits committed-work counts, bounded before/after

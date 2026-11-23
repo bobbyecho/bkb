@@ -449,7 +449,7 @@ snapshot; pages are requested on demand.
 The Metro adapter queries an explicitly registered loopback endpoint and selected
 entry/platform. A generation identifies the capture, not an independently verified
 Metro process. Paths are untrusted hints; no file contents or preview URLs are read.
-Runtime metadata registration is optional through `@bkb/sdk/assets`, using separate
+Runtime metadata registration is optional through `@bkb/core/assets`, using separate
 authenticated SDK ownership, ordered acknowledgements and heartbeat cleanup.
 Registration is not proof of display/use. Bytes remain unavailable and reported
 scales/dimensions are not recomputed measurements. Previews/UI remain BKB-092/BKB-093.
@@ -475,7 +475,7 @@ and `images-desktop.json` under `.bkb-local/evidence`.
 `pnpm test:asset-explorer-fixtures` passes the three approved Metro/Node combinations:
 RN 0.70.15 / Metro 0.72.4 / Node 16.20.2; Expo 58.0.26 / RN 0.88.1 / Metro 0.87.1 /
 Node 22.17.0; RN 0.62.3 / Metro 0.59.0 / Node 14.21.3. Each uses a temporary entry
-importing the public `@bkb/sdk/assets` package subpath, a referenced PNG with 1x/2x
+importing the public `@bkb/core/assets` package subpath, a referenced PNG with 1x/2x
 variants and an unreferenced PNG. The graph contains one logical asset with both
 variants and excludes the unreferenced file. A development bundle request confirms
 public SDK resolution/transformation, including the legacy subpath package.
@@ -686,7 +686,7 @@ Delivery gate:
 
 ## Automatic Images: BKB-094 through BKB-096; BKB-097 audit progress
 
-The optional `@bkb/sdk/images/babel` plugin transforms development application JSX
+The optional `@bkb/core/images/babel` plugin transforms development application JSX
 for imported RN Image/ImageBackground and Expo Image. One
 `installAutomaticImages` registration before the first render supplies the shared
 provider connection and optional public PixelRatio value. Existing imports/static
@@ -1600,7 +1600,7 @@ Delivery gate:
 
 ## BKB-040: fetch/XHR lifecycle capture
 
-The optional `@bkb/sdk/network` entry provides typed lifecycle callbacks, per-request
+The optional `@bkb/core/network` entry provides typed lifecycle callbacks, per-request
 correlation, overlapping/reused XHR tracking, abort/error/timeout classification,
 synchronous fetch-to-XHR duplicate suppression and bounded ownership/cleanup.
 The application callback can forward events through its paired SDK logger; this
@@ -1705,7 +1705,7 @@ Delivery gate:
 
 ## BKB-079 and BKB-080: committed re-render observation
 
-The optional `@bkb/sdk/renders` entry supplies the observer foundation described in
+The optional `@bkb/core/renders` entry supplies the observer foundation described in
 [Re-render observer foundation](RENDERS.md). React 16 effect-tag and React 18/19
 flag adapters read actual committed work, preserve DevTools callback results and
 exclude reused memo bailout fibers. Existing mounts are seeded without claiming

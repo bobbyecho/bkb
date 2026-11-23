@@ -1,7 +1,7 @@
 import ImageScenario from './ImageScenario';
 import React, {useEffect, useState} from 'react';
 import {Button, SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import {createLogger} from '@bkb/sdk';
+import {createLogger} from '@bkb/core';
 import configuration from './bkb.local.json';
 
 const logger = createLogger({

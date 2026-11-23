@@ -10,9 +10,9 @@ import {
   AppState,
   DevSettings,
 } from 'react-native';
-import { createLogger } from '@bkb/sdk';
-import { createRenderObserver, createRenderOverlay } from '@bkb/sdk/renders';
-import { createRenderOverlayHost } from '@bkb/sdk/renders/react';
+import { createLogger } from '@bkb/core';
+import { createRenderObserver, createRenderOverlay } from '@bkb/core/renders';
+import { createRenderOverlayHost } from '@bkb/core/renders/react';
 import { controls, metrics, CauseParent } from './BKB_ACCEPTANCE_CASES';
 import configuration from './bkb.local.json';
 const observer = createRenderObserver({

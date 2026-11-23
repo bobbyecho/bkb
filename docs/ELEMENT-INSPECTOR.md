@@ -25,8 +25,8 @@ An entry-point setup module imported before the application is one workable patt
 
 ```ts
 import * as ReactNative from 'react-native';
-import { createLogger } from '@bkb/sdk';
-import { createReactNativeInspector } from '@bkb/sdk/inspector';
+import { createLogger } from '@bkb/core';
+import { createReactNativeInspector } from '@bkb/core/inspector';
 import configuration from './bkb.local.json';
 
 let applicationRoot: unknown;
@@ -65,7 +65,7 @@ For reliable application JSX locations, optionally compose the development metad
 plugin with the project's existing Babel preset:
 
 ```js
-plugins: [[require.resolve('@bkb/sdk/inspector/babel'), { root: __dirname }]];
+plugins: [[require.resolve('@bkb/core/inspector/babel'), { root: __dirname }]];
 ```
 
 Keep the existing RN/Expo preset. The plugin adds `__bkbSource` with project-relative
@@ -81,7 +81,7 @@ For automatic Simulator inspection orientation, add the pod to the application's
 existing iOS target and rebuild the development app:
 
 ```ruby
-pod 'BKBInspector', :path => '../node_modules/@bkb/sdk/inspector', :configurations => ['Debug']
+pod 'BKBInspector', :path => '../node_modules/@bkb/core/inspector', :configurations => ['Debug']
 ```
 
 Keep the existing React Native/Expo Podfile setup. Adjust the relative SDK path for
@@ -90,7 +90,7 @@ monorepos and the configuration list for custom development configurations. Run
 The pod is distributed through the local SDK path, without a public Specs repository.
 Its `.invalid` source metadata is an explicit local-development placeholder.
 
-For Expo prebuild/CNG, append `@bkb/sdk/inspector/expo` to the existing `plugins`
+For Expo prebuild/CNG, append `@bkb/core/inspector/expo` to the existing `plugins`
 array in the app config and rebuild the app-specific development client. The optional
 plugin composes Expo's Podfile mod, resolves the installed SDK path and adds the pod
 once. It preserves existing Expo/native setup and does not alter Android. Removing

@@ -7,14 +7,14 @@ prioritized S9 on 2026-11-19; that does not complete the earlier alignment ticke
 
 ## Setup
 
-Install the packed `@bkb/sdk` and an AsyncStorage version compatible with the app.
+Install the packed `@bkb/core` and an AsyncStorage version compatible with the app.
 Rebuild the app-specific native binary when installing AsyncStorage. Expo Go remains
 unsupported. Copy pairing configuration from Connections and initialize once outside
 render, with development-only enablement:
 
 ```ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkb/sdk/storage';
+import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkb/core/storage';
 import configuration from './bkb.local.json';
 
 export const storage = createStorageDiagnostics(
@@ -47,11 +47,11 @@ See the official [v2 API](https://react-native-async-storage.github.io/2.0/API/)
 ## Project-defined providers
 
 Pass a `StorageIntegration` with a `ReadOnlyStorageProvider`, version and enumeration
-mode. The public types are exported from `@bkb/sdk/storage`. Each provider has a
+mode. The public types are exported from `@bkb/core/storage`. Each provider has a
 unique `(id, namespace)` within that connection:
 
 ```ts
-import type { ReadOnlyStorageProvider } from '@bkb/sdk/storage';
+import type { ReadOnlyStorageProvider } from '@bkb/core/storage';
 
 const provider: ReadOnlyStorageProvider = {
   id: 'application-settings',

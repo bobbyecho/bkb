@@ -21,7 +21,7 @@ Feature-specific native observations live in [verification.json](verification.js
 see [S2 findings](../docs/S2-FEASIBILITY.md) for their limits.
 
 [asset-explorer-verification.json](asset-explorer-verification.json) records BKB-091
-development Metro inventory and public `@bkb/sdk/assets` subpath bundling in the
+development Metro inventory and public `@bkb/core/assets` subpath bundling in the
 three approved fixtures, with SDK/source/configuration hashes. This is bundler
 evidence; optional registration delivery is covered by the authenticated Node SDK
 harness and Electron bridge test. It adds no native-runtime or full-range claim.

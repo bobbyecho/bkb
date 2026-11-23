@@ -164,7 +164,7 @@ function checkDisabledOverlay(sdk) {
 async function checkPackedDeclarations() {
   const artifacts = resolve('.bkb-local/artifacts');
   const consumer = resolve('.bkb-local/sdk-consumer');
-  const installed = join(consumer, 'node_modules/@bkb/sdk');
+  const installed = join(consumer, 'node_modules/@bkb/core');
   await mkdir(artifacts, { recursive: true });
   await mkdir(installed, { recursive: true });
   execFileSync('pnpm', ['--dir', 'packages/sdk', 'pack', '--pack-destination', artifacts], {
@@ -172,7 +172,7 @@ async function checkPackedDeclarations() {
   });
   execFileSync('tar', [
     '-xzf',
-    join(artifacts, 'bkb-sdk-0.1.0.tgz'),
+    join(artifacts, 'bkb-core-0.1.0.tgz'),
     '--strip-components=1',
     '-C',
     installed,
@@ -185,18 +185,18 @@ async function checkPackedDeclarations() {
   });
   await writeFile(
     join(consumer, 'index.ts'),
-    `import {createRenderObserver,createRenderOverlay} from '@bkb/sdk/renders';
+    `import {createRenderObserver,createRenderOverlay} from '@bkb/core/renders';
 const renders = createRenderObserver({enabled:false});
 const overlay = createRenderOverlay({enabled:false,observer:renders,measure:(tag,receive)=>receive(0,0,100,100)}); overlay.configure({mode:'off',holdMs:500,intensity:1}); overlay.invalidate(); overlay.dispose(); renders.start('baseline'); renders.reset('next'); renders.stop(); renders.dispose();
-import { installNetworkCapture, installAndroidNetworkCapture, createNetworkReporter } from '@bkb/sdk/network';
+import { installNetworkCapture, installAndroidNetworkCapture, createNetworkReporter } from '@bkb/core/network';
 const network = installNetworkCapture({enabled: false, onEvent: event => { const id: string = event.requestId; void id; }}); network.dispose();
 installAndroidNetworkCapture({enabled: false, bridge: undefined, subscribe: callback => () => {}, onEvent: event => {const id: string = event.requestId; void id;}}).dispose();
 void createNetworkReporter;
-import {createReactNativeInspector} from '@bkb/sdk/inspector';
-import { createLogger, installConsoleCapture } from '@bkb/sdk';
-import { createImageDiagnostics, ImageLoadObserver } from '@bkb/sdk/images';
-import { createAssetRegistry } from '@bkb/sdk/assets';
-import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/sdk/storage';
+import {createReactNativeInspector} from '@bkb/core/inspector';
+import { createLogger, installConsoleCapture } from '@bkb/core';
+import { createImageDiagnostics, ImageLoadObserver } from '@bkb/core/images';
+import { createAssetRegistry } from '@bkb/core/assets';
+import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/core/storage';
 const storage = createStorageDiagnostics({enabled: false, projectId: '', connection: {endpoint: '', token: ''}, app: {id: ''}}, [{provider: createAsyncStorageProvider({getAllKeys: async () => [], multiGet: async () => []}), version: 'test', enumeration: 'native-all-keys'}]); storage.disconnect();
 const registry = createAssetRegistry({enabled: false, projectId: '', connection: {endpoint: '', token: ''}, app: {id: ''}});
 registry.register([{id: 'logo', name: 'logo', type: 'png', scales: [1, 2]}]); registry.disconnect();
