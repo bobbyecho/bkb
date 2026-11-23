@@ -87,52 +87,46 @@ references and asynchronously scheduled sink traffic require consumer handling.
 RN native XHR requires abort/reset before reopening a completed instance; native
 constraints and exceptions are preserved.
 
-## Optional Android native HTTP
+## Android native HTTP (automatic in debug builds)
 
-The package includes debug-only Java sources under `@bkb/core/network/android`:
-`BKBNetworkPackage`, `BKBNetworkModule` and `BKBNetworkInterceptor`. This path is
-verified with the RN 0.70.15 Android fixture's existing OkHttp client builder.
-It requires a native rebuild and is not an automatic autolinked module.
+`@bkb/core` ships an Android library (`android/`) that React Native autolinking links with
+no developer code. Its `BKBNetworkPackage` is registered in every build type, but what it
+does depends on the build type:
 
-1. Add that directory to the app's **debug** Java source set. For the usual
-   `android/app` layout: `debug.java.srcDir("../../node_modules/@bkb/core/network/android")`.
-2. Register `BKBNetworkPackage` only in debug. The RN 0.70 fixture demonstrates
-   reflection from MainApplication so release source does not reference debug classes.
-3. Add `new BKBNetworkInterceptor()` to the chosen OkHttp builder as an **application
-   interceptor**. Compose the existing client configuration; do not replace another
-   library's client builder callback. The fixture composes the existing Flipper callback.
-4. Rebuild and select native mode in JavaScript:
+- `debug`: wraps React Native's shared `OkHttpClientFactory` so one application interceptor
+  sees every request made through that client, including Fresco image loads, and starts the
+  `BKBNetwork` bridge module. `@bkb/core/register` subscribes to it.
+- `release`, `debugOptimized` and every other build type that falls back to them: an empty
+  stub. No interceptor class, no provider or initializer in the merged manifest, and the
+  bridge module does not exist.
 
-```ts
-import { NativeModules, DeviceEventEmitter } from 'react-native';
-import { installAndroidNetworkCapture, createNetworkReporter } from '@bkb/core/network';
+An app with its own build type (for example `staging`) needs `matchingFallbacks = ['release']`
+in that build type so Gradle picks the stub; without it the build stops instead of silently
+choosing the debug code. Turn the feature off with `nativeNetwork: false` in the Babel
+plugin options.
 
-const reporter = createNetworkReporter(logger);
-const capture = installAndroidNetworkCapture({
-  enabled: __DEV__,
-  bridge: NativeModules.BKBNetwork,
-  subscribe(receive) {
-    const subscription = DeviceEventEmitter.addListener('bkbNetwork', receive);
-    return () => subscription.remove();
-  },
-  onEvent: reporter.onEvent,
-});
-reporter.reportCoverage(capture.coverage);
-// Dispose when capture ends; the SDK also settles pending records as interrupted.
-```
+**Duplicate rule.** React Native's networking module tags each request with an `Integer` id.
+The interceptor skips tagged requests, because the JavaScript hook already reports them with
+bodies. Everything else (image loads, native libraries on the shared client) is reported as
+`android-okhttp` metadata. Verified on the Android emulator with the RN 0.70 fixture: a
+JavaScript `fetch` produced no native event and an `<Image>` URI produced one.
 
-Choose either the global JavaScript collector or the native collector for a given
-HTTP path. Native IDs are independent; cross-layer deduplication cannot safely be
-inferred from URLs or timestamps. The native interceptor captures metadata at
-headers, returns the original response/error and does not read headers or bodies.
-It observes only clients configured by the app, not every HTTP library, image loader
-or WebSocket. Bridge events are capped at 100 per second; rate limiting can produce
-partial history. The JS native adapter tracks at most 128 requests and accepts
-only paired start/end IDs. Native context invalidation stops the module's ownership.
+**Limits.** The interceptor sees only clients built from React Native's shared factory. An
+app that calls `OkHttpClientProvider.setOkHttpClientFactory` itself after startup replaces
+BKB's wrapper, and other HTTP libraries and WebSockets are not seen. The interceptor
+captures metadata at headers, never reads headers or bodies, and bridge events are capped at
+100 per second. Fresco's memory and disk caches produce no request, so repeated image loads
+are undercounted here (the Images component layer still sees them).
 
-Source-set exclusion keeps these helpers out of release builds. SDK production
-guards separately disable installation. Native iOS HTTP, RN 0.62 native interception,
-Fabric/TurboModule native integration and other clients remain unverified.
+**Release proof.** `BKB_ANDROID_SERIAL=<serial> pnpm test:release-noop [fixture...]` builds the
+debug and release APKs of the RN 0.70 and Expo 58 fixtures and asserts: the real classes are
+only in debug, the release manifest has no BKB entry, the release JavaScript bundle holds no
+BKB marker and no pairing token (when the app does not import the config itself), and the
+release app starts on a device with no BKB output. A `debugOptimized` build of the Expo
+fixture was checked by hand and carries only the stub classes.
+
+Native iOS HTTP, RN 0.62 native interception and Fabric/TurboModule native integration remain
+unverified. The older explicit `installAndroidNetworkCapture` API still exists for custom setups.
 
 ## Expo and API coverage
 

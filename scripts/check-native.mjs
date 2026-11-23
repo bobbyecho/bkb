@@ -15,7 +15,7 @@ async function javaSources(directory) {
 
 const sources = [
   ...(await javaSources('fixtures/rn-062/android/app/src/main/java')),
-  ...(await javaSources('packages/sdk/network/android')),
+  ...(await javaSources('packages/sdk/android/src')),
 ];
 checkInspectorNative();
 execFileSync(

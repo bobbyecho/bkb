@@ -38,17 +38,18 @@ needs no configuration import: `getLogger().log('Loaded orders', { count: 3 })`.
 
 ## What starts by itself
 
-| Feature                           | Needs                                                  | Switch (Babel option)    |
-| --------------------------------- | ------------------------------------------------------ | ------------------------ |
-| Logger, `getLogger()`             | nothing                                                | none                     |
-| Console capture                   | nothing                                                | `console: false`         |
-| Network (JS `fetch` and XHR)      | nothing                                                | `network: false`         |
-| Element inspector                 | nothing                                                | `inspector: false`       |
-| Reload (Cmd+R in BKB)             | nothing                                                | `reload: false`          |
-| Source locations for jump to code | nothing                                                | `source: false`          |
-| Storage                           | `@react-native-async-storage/async-storage` installed  | `storage: false`         |
-| Images                            | `Image`, `ImageBackground` or `expo-image` in your JSX | `images: false`          |
-| Re-renders                        | `@bkb/plugin-renders` listed in `bkbPlugins`           | leave it out of the list |
+| Feature                           | Needs                                                             | Switch (Babel option)    |
+| --------------------------------- | ----------------------------------------------------------------- | ------------------------ |
+| Logger, `getLogger()`             | nothing                                                           | none                     |
+| Console capture                   | nothing                                                           | `console: false`         |
+| Network (JS `fetch` and XHR)      | nothing                                                           | `network: false`         |
+| Network (Android native, images)  | nothing (debug builds only; other build types ship an empty stub) | `nativeNetwork: false`   |
+| Element inspector                 | nothing                                                           | `inspector: false`       |
+| Reload (Cmd+R in BKB)             | nothing                                                           | `reload: false`          |
+| Source locations for jump to code | nothing                                                           | `source: false`          |
+| Storage                           | `@react-native-async-storage/async-storage` installed             | `storage: false`         |
+| Images                            | `Image`, `ImageBackground` or `expo-image` in your JSX            | `images: false`          |
+| Re-renders                        | `@bkb/plugin-renders` listed in `bkbPlugins`                      | leave it out of the list |
 
 Each feature is checked by the BKB desktop from what the running app reports; the Plugins
 group of its sidebar shows which plugins are on.

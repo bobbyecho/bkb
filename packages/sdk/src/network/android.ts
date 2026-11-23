@@ -28,7 +28,7 @@ export function installAndroidNetworkCapture(options: AndroidNetworkCaptureOptio
       {
         api: 'Android configured OkHttp clients',
         status: 'unavailable',
-        reason: 'Optional debug interceptor, native rebuild and bridge v1 required; metadata only.',
+        reason: 'Needs the Android debug build with the BKB library linked (bridge v1).',
       },
       ...unverifiedApis(),
     ],
@@ -50,7 +50,7 @@ export function installAndroidNetworkCapture(options: AndroidNetworkCaptureOptio
       api: 'Android configured OkHttp clients',
       status: 'available',
       reason:
-        'Application interceptor installed by the app. Request/response metadata; ends at headers. Bodies omitted.',
+        "Debug-build interceptor on React Native's shared OkHttp client. Requests the JS hook does not see (images, native libraries); metadata only, ends at headers.",
     };
     return {
       status: 'installed',

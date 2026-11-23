@@ -1,16 +1,45 @@
 package dev.bkb.network;
 
+import com.facebook.react.modules.network.OkHttpClientFactory;
+import com.facebook.react.modules.network.OkHttpClientProvider;
 import java.io.IOException;
 import java.util.UUID;
 import okhttp3.Interceptor;
+import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 import org.json.JSONObject;
 
 public final class BKBNetworkInterceptor implements Interceptor {
+  private static boolean installed;
+
+  // React Native builds one shared client (networking module and Fresco both use it) from
+  // this factory. Wrapping the factory keeps any factory the app already set.
+  static synchronized void installOnSharedClients() {
+    if (installed) return;
+    installed = true;
+    final OkHttpClientFactory base = new OkHttpClientFactory() {
+      @Override
+      public OkHttpClient createNewNetworkModuleClient() {
+        return OkHttpClientProvider.createClientBuilder().build();
+      }
+    };
+    OkHttpClientProvider.setOkHttpClientFactory(new OkHttpClientFactory() {
+      @Override
+      public OkHttpClient createNewNetworkModuleClient() {
+        return base.createNewNetworkModuleClient().newBuilder()
+            .addInterceptor(new BKBNetworkInterceptor()).build();
+      }
+    });
+  }
+
   @Override
   public Response intercept(Chain chain) throws IOException {
-    if (!BKBNetworkModule.isEnabled()) return chain.proceed(chain.request());
+    // React Native's networking module tags its requests with an Integer id; those are
+    // reported by the JavaScript hook with their bodies, so they are skipped here.
+    if (!BKBNetworkModule.isEnabled() || chain.request().tag() instanceof Integer) {
+      return chain.proceed(chain.request());
+    }
     String id = UUID.randomUUID().toString();
     long started = System.nanoTime();
     Request request = chain.request();

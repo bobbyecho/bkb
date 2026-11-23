@@ -130,7 +130,6 @@ def reactNativeArchitectures() {
 }
 
 android {
-    sourceSets { debug.java.srcDir("../../../../packages/sdk/network/android") }
     ndkVersion rootProject.ext.ndkVersion
 
     compileSdkVersion rootProject.ext.compileSdkVersion

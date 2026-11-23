@@ -61,6 +61,7 @@ function registrationSource(root, options) {
     reload: options.reload !== false,
     console: options.console !== false,
     network: options.network !== false,
+    nativeNetwork: options.nativeNetwork !== false,
     images: options.images !== false,
   };
   return (

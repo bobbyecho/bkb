@@ -26,7 +26,6 @@ public class MainApplication extends Application implements ReactApplication {
         protected List<ReactPackage> getPackages() {
           @SuppressWarnings("UnnecessaryLocalVariable")
           List<ReactPackage> packages = new PackageList(this).getPackages();
-          addNetworkPackage(packages);
           // Packages that cannot be autolinked yet can be added manually here, for example:
           // packages.add(new MyReactNativePackage());
           return packages;
@@ -37,17 +36,6 @@ public class MainApplication extends Application implements ReactApplication {
           return "index";
         }
       };
-
-  private static void addNetworkPackage(List<ReactPackage> packages) {
-    if (!BuildConfig.DEBUG) return;
-    try {
-      Object candidate = Class.forName("dev.bkb.network.BKBNetworkPackage")
-          .getDeclaredConstructor().newInstance();
-      if (candidate instanceof ReactPackage) packages.add((ReactPackage) candidate);
-    } catch (ReflectiveOperationException error) {
-      throw new IllegalStateException("Debug network package is unavailable", error);
-    }
-  }
 
   private final ReactNativeHost mNewArchitectureNativeHost =
       new MainApplicationReactNativeHost(this);

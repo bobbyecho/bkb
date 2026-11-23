@@ -1,8 +1,7 @@
 # 0007: `@bkb/core`, plugin packages and the Babel-based setup
 
 Status: owner-approved on 2026-11-23 (part B of `docs/WORKBENCH-AND-SDK-PLAN.md`).
-BKB-120, BKB-121, BKB-122, BKB-123 (partly) and BKB-125 are implemented; native Android
-network capture and its release no-op proof (BKB-124) are not.
+BKB-120 through BKB-125 are implemented (BKB-123 without the asset registry).
 
 ## Context
 
@@ -48,8 +47,10 @@ configuration put the token into release bundles.
   BKB does the clearing for its own Metro.
 - The observer implementation of Re-renders stays in `@bkb/core/renders`; the plugin package
   registers it. Moving it was judged not worth duplicating shared helpers.
-- Open: the asset registry is not registered automatically, native Android network capture and
-  image requests (layer A) need an Android library with a debug-only implementation and a
-  release no-op proof (decision D17 of the plan), and iOS native work is deferred.
+- Native Android requests (BKB-124): the package ships an autolinked Android library whose
+  real code exists only in the `debug` build type; every other build type compiles an empty
+  stub (`pnpm test:release-noop` proves it on the Android fixtures). Requests the networking
+  module made (tagged with an `Integer` id) stay with the JavaScript hook.
+- Open: the asset registry is not registered automatically, and iOS native work is deferred.
 - Spike results: `docs/SDK-SPIKE-RESULTS.md`. Evidence of the two-touch setup on the fixtures:
   `pnpm test:core-setup`.

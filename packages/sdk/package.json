@@ -21,7 +21,8 @@
     "renders",
     "auto",
     "register",
-    "babel.cjs"
+    "babel.cjs",
+    "android"
   ],
   "sideEffects": false,
   "exports": {

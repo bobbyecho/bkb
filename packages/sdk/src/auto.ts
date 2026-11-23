@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { createLogger } from './index';
+import type { AndroidNetworkBridge } from './network/android';
 import { createReactNativeInspector } from './inspector-native';
 import type { Logger, LoggerConfig } from './types';
 
@@ -22,6 +23,11 @@ export interface AutoNative {
   View: ComponentType<RootViewProps>;
   Platform?: { OS: string };
   PixelRatio?: { get(): number };
+  // Present for the Android debug network bridge (it is absent elsewhere).
+  NativeModules?: { BKBNetwork?: AndroidNetworkBridge };
+  DeviceEventEmitter?: {
+    addListener(name: string, listener: (event: unknown) => void): { remove(): void };
+  };
 }
 
 let started: Logger | undefined;

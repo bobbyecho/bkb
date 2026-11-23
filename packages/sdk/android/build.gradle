@@ -1,0 +1,38 @@
+// BKB's Android library (autolinked). Only the `debug` build type carries the real
+// network capture; every other build type compiles an empty stub with no manifest entries.
+apply plugin: 'com.android.library'
+
+def safeExtGet(name, fallback) {
+  rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+// AGP 8 needs a package namespace and AGP 7.2 rejects the property, so it is set only
+// when available. The word is kept out of quoted text and plain assignments on purpose:
+// the autolinking scripts search this file with a regular expression, and they should
+// fall through to the manifest `package` attribute.
+def bkbNamespace = 'dev.bkb.network'
+
+android {
+  if (project.android.respondsTo('setNamespace')) project.android.namespace = bkbNamespace
+  compileSdkVersion safeExtGet('compileSdkVersion', 31)
+  defaultConfig {
+    minSdkVersion safeExtGet('minSdkVersion', 21)
+    targetSdkVersion safeExtGet('targetSdkVersion', 31)
+  }
+  buildTypes {
+    debug { }
+    release { }
+    // React Native 0.82 and later define this build type in app projects.
+    debugOptimized { }
+  }
+  lintOptions { abortOnError false }
+}
+
+repositories {
+  google()
+  mavenCentral()
+}
+
+dependencies {
+  compileOnly 'com.facebook.react:react-native:+'
+}

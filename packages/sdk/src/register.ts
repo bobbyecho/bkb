@@ -1,12 +1,19 @@
 import { startBkb } from './auto';
 import { installConsoleCapture } from './console-capture';
-import { createNetworkReporter, installNetworkCapture, javascriptCoverage } from './network/index';
+import {
+  createNetworkReporter,
+  installAndroidNetworkCapture,
+  installNetworkCapture,
+  javascriptCoverage,
+} from './network/index';
+import type { NetworkCoverage } from './network/index';
 import { createAsyncStorageProvider, createStorageDiagnostics } from './storage/index';
 import type { ReadOnlyStorageProvider } from './storage/index';
 import { createImageDiagnostics } from './images/index';
 import { installAutomaticImages } from './images/automatic';
 import type { AutoConfig, AutoNative } from './auto';
 import type { LoggerConfig } from './types';
+import type { NetworkEvent } from '../../protocol/src/network-provider';
 
 // What the Babel plugin (`@bkb/core/babel`) puts in place of __BKB_REGISTRATION__ while it
 // compiles a development bundle: the project's configuration, the app's react-native
@@ -26,6 +33,7 @@ export interface BkbRegistration {
     reload: boolean;
     console: boolean;
     network: boolean;
+    nativeNetwork: boolean;
     images: boolean;
   };
 }
@@ -142,7 +150,13 @@ function register(): void {
   if (registration.options.network) {
     const reporter = createNetworkReporter(logger);
     const capture = installNetworkCapture({ enabled: true, onEvent: reporter.onEvent });
-    reporter.reportCoverage(javascriptCoverage(capture));
+    const coverage = javascriptCoverage(capture);
+    const nativeCapture = registration.options.nativeNetwork
+      ? installNativeCapture(native, reporter.onEvent)
+      : undefined;
+    reporter.reportCoverage(
+      nativeCapture ? { ...coverage, apis: [...coverage.apis, ...nativeCapture.apis] } : coverage,
+    );
   }
   const storage = registration.storage ? startStorage(config, registration.storage) : false;
   const images = registration.options.images ? startImages(config, registration) : false;
@@ -156,6 +170,27 @@ function register(): void {
     ...plugins.map((plugin) => plugin.name),
   ].filter(Boolean);
   say('info', 'active: ' + (features.join(', ') || 'logging'));
+}
+
+// Android debug builds link a native OkHttp interceptor that reports requests React Native's
+// networking module did not make (images, native libraries); the JS hook owns the others.
+function installNativeCapture(
+  native: AutoNative,
+  onEvent: (event: NetworkEvent) => void,
+): NetworkCoverage | undefined {
+  const bridge = native.NativeModules?.BKBNetwork;
+  const emitter = native.DeviceEventEmitter;
+  if (!bridge || !emitter) return undefined;
+  const capture = installAndroidNetworkCapture({
+    enabled: true,
+    bridge,
+    subscribe(receive) {
+      const subscription = emitter.addListener('bkbNetwork', receive);
+      return () => subscription.remove();
+    },
+    onEvent,
+  });
+  return capture.status === 'installed' ? capture.coverage : undefined;
 }
 
 register();
