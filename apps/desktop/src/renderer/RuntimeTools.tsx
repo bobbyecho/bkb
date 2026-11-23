@@ -1,4 +1,4 @@
-import type { AgentSnapshot } from '@bkb/protocol';
+import type { AgentSnapshot, Target } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { matchesSelectedMetro } from './selection-filters';
 import { Images } from './Images';
@@ -71,16 +71,15 @@ export function RuntimeTools({
       <Storage
         key={key}
         workspaceId={selection.project?.workspaceId ?? ''}
-        targetId={targets[0]?.id ?? 'all'}
+        targetId={providerTarget(snapshot, selection.project?.workspaceId, 'storage')?.id ?? 'all'}
       />
     );
+  const images = providerTarget(snapshot, selection.project?.workspaceId, 'images');
   return (
     <Images
       key={key}
-      targetId={selection.targetId}
-      sessions={(snapshot.images ?? []).filter((session) =>
-        targets.some((target) => target.id === session.scope.targetId),
-      )}
+      targetId={images?.id ?? 'all'}
+      sessions={(snapshot.images ?? []).filter((session) => session.scope.targetId === images?.id)}
     />
   );
 }
@@ -92,4 +91,19 @@ function runtimeScopeKey(selection: ReturnType<typeof useSelection>): string {
     selection.deviceId,
     selection.metroEndpoint,
   ]);
+}
+
+// The project's connection that serves one diagnostic tool, live ones first. The SDK opens it
+// by itself, so the tool uses it without the developer picking an app.
+function providerTarget(
+  snapshot: AgentSnapshot,
+  workspaceId: string | undefined,
+  capability: 'storage' | 'images',
+): Target | undefined {
+  const matching = snapshot.targets.filter(
+    (target) =>
+      target.workspaceId === workspaceId &&
+      (target.capabilities?.[capability]?.status ?? 'unavailable') !== 'unavailable',
+  );
+  return matching.find((target) => target.status === 'connected') ?? matching[0];
 }

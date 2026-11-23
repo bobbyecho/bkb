@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
+import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 // The product minimum window is larger than the narrow layouts these checks exercise.
 process.env.BKB_WINDOW_MIN = '0';
@@ -198,7 +198,8 @@ async function run() {
   await navigateTo(page, 'Images');
   await expect(page.getByRole('heading', { name: 'Select one app / runtime' })).toBeVisible();
   const session = await connect(page);
-  await chooseRuntime(page, session.scope.targetId);
+  // The Images tool finds its provider connection itself; no app is selected.
+  expect(session.scope.targetId).toBeTruthy();
   await expect(
     page.getByRole('button', { name: 'Start image capture', exact: true }),
   ).toBeEnabled();

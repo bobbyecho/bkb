@@ -68,7 +68,8 @@ async function setup(page) {
     (workspaceId) => window.bkb.storage({ operation: 'state', workspaceId }),
     project.workspaceId,
   );
-  await chooseRuntime(page, state.sessions[0].scope.targetId);
+  // The Storage tool finds its provider connection itself; no app is selected.
+  expect(state.sessions.length).toBeGreaterThan(0);
   await navigateTo(page, 'Storage');
   await expect(page.getByText('69 matching keys.', { exact: false })).toBeVisible();
   expect(reads).toBe(0);

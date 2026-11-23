@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { resolveRuntime, runtimeCandidates } from '../apps/desktop/src/renderer/workspace-context';
+import {
+  isProviderRuntime,
+  resolveRuntime,
+  runtimeCandidates,
+} from '../apps/desktop/src/renderer/workspace-context';
 import type { TargetLike } from '../apps/desktop/src/renderer/workspace-context';
 
 function target(id: string, change: Partial<TargetLike> = {}): TargetLike {
@@ -65,5 +69,24 @@ describe('runtime resolution', () => {
   it('falls back to all runtimes when the choice is ambiguous', () => {
     const live = [target('a'), target('b')];
     expect(resolveRuntime(live, live, 'missing')).toBe('all');
+  });
+});
+
+describe('provider runtimes', () => {
+  it('are not offered as apps', () => {
+    const app = target('app');
+    const storage = target('storage', {
+      capabilities: { storage: { status: 'available', reason: 'x' } },
+    });
+    const unreported = target('plain', {
+      capabilities: { storage: { status: 'unavailable', reason: 'x' } },
+    });
+    expect(isProviderRuntime(storage)).toBe(true);
+    expect(isProviderRuntime(unreported)).toBe(false);
+    expect(
+      runtimeCandidates([app, storage, unreported], 'workspace', 'all', 'all').map(
+        (entry) => entry.id,
+      ),
+    ).toEqual(['app', 'plain']);
   });
 });

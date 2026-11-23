@@ -1,6 +1,10 @@
 import { startBkb } from './auto';
 import { installConsoleCapture } from './console-capture';
 import { createNetworkReporter, installNetworkCapture, javascriptCoverage } from './network/index';
+import { createAsyncStorageProvider, createStorageDiagnostics } from './storage/index';
+import type { ReadOnlyStorageProvider } from './storage/index';
+import { createImageDiagnostics } from './images/index';
+import { installAutomaticImages } from './images/automatic';
 import type { AutoConfig, AutoNative } from './auto';
 import type { LoggerConfig } from './types';
 
@@ -12,7 +16,18 @@ export interface BkbRegistration {
   config: AutoConfig | null;
   native: AutoNative;
   plugins: unknown[];
-  options: { inspector: boolean; reload: boolean; console: boolean; network: boolean };
+  // AsyncStorage when the project has it installed; loaded lazily so a missing native module
+  // cannot break app start.
+  storage: { load: () => unknown; version: string } | null;
+  // Image components found in the project; the platform is added from the app at run time.
+  images: Array<{ providerId: 'react-native-image' | 'expo-image'; version: string }> | null;
+  options: {
+    inspector: boolean;
+    reload: boolean;
+    console: boolean;
+    network: boolean;
+    images: boolean;
+  };
 }
 
 // A BKB plugin package's entry: logger settings it contributes before the logger exists.
@@ -33,6 +48,66 @@ function pluginsOf(registration: BkbRegistration): BkbPlugin[] {
     const exported = entry as { default?: unknown } | null;
     return (exported && exported.default ? exported.default : entry) as BkbPlugin;
   });
+}
+
+// Read-only Storage as its own connection named "<app> Storage", like a manual setup would.
+function startStorage(
+  config: AutoConfig,
+  storage: NonNullable<BkbRegistration['storage']>,
+): boolean {
+  try {
+    const loaded = storage.load() as { default?: unknown } | null;
+    const asyncStorage = (loaded && loaded.default ? loaded.default : loaded) as Parameters<
+      typeof createAsyncStorageProvider
+    >[0];
+    const provider: ReadOnlyStorageProvider = createAsyncStorageProvider(
+      asyncStorage,
+      'Application',
+    );
+    createStorageDiagnostics(
+      {
+        ...config,
+        enabled: true,
+        app: { ...config.app, name: (config.app.name ?? config.app.id) + ' Storage' },
+      },
+      [{ provider, version: storage.version, enumeration: 'native-all-keys' }],
+    );
+    return true;
+  } catch (error) {
+    say(
+      'warn',
+      'Storage was not started: ' + (error instanceof Error ? error.message : 'unknown error'),
+    );
+    return false;
+  }
+}
+
+// Image loads as their own connection named "<app> Images"; the Babel plugin routes the
+// project's image components through it.
+function startImages(config: AutoConfig, registration: BkbRegistration): boolean {
+  const providers = registration.images;
+  const native = registration.native;
+  if (!providers || !native.Platform) return false;
+  const platform = native.Platform.OS === 'ios' ? 'ios' : 'android';
+  try {
+    const images = createImageDiagnostics(
+      {
+        ...config,
+        enabled: true,
+        app: { ...config.app, name: (config.app.name ?? config.app.id) + ' Images' },
+      },
+      providers.map((provider) => ({ ...provider, platform })),
+    );
+    const pixelRatio = native.PixelRatio ? native.PixelRatio.get() : undefined;
+    installAutomaticImages(images, pixelRatio === undefined ? {} : { pixelRatio });
+    return true;
+  } catch (error) {
+    say(
+      'warn',
+      'Images were not started: ' + (error instanceof Error ? error.message : 'unknown error'),
+    );
+    return false;
+  }
 }
 
 function register(): void {
@@ -69,11 +144,15 @@ function register(): void {
     const capture = installNetworkCapture({ enabled: true, onEvent: reporter.onEvent });
     reporter.reportCoverage(javascriptCoverage(capture));
   }
+  const storage = registration.storage ? startStorage(config, registration.storage) : false;
+  const images = registration.options.images ? startImages(config, registration) : false;
   const features = [
     registration.options.inspector ? 'inspector' : '',
     registration.options.reload ? 'reload' : '',
     registration.options.console ? 'console' : '',
     registration.options.network ? 'network' : '',
+    storage ? 'storage' : '',
+    images ? 'images' : '',
     ...plugins.map((plugin) => plugin.name),
   ].filter(Boolean);
   say('info', 'active: ' + (features.join(', ') || 'logging'));

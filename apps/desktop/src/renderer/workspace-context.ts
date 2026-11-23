@@ -25,8 +25,27 @@ export function rememberWorkspaceContext(
 
 export type TargetLike = Pick<
   Target,
-  'id' | 'workspaceId' | 'appId' | 'kind' | 'source' | 'status' | 'deviceId' | 'metroEndpoint'
+  | 'id'
+  | 'workspaceId'
+  | 'appId'
+  | 'kind'
+  | 'source'
+  | 'status'
+  | 'deviceId'
+  | 'metroEndpoint'
+  | 'capabilities'
 > & { binding?: { deviceId: string } | undefined };
+
+// A connection that only serves one diagnostic tool (Storage, Images, asset registration).
+// The SDK opens these beside the app's own connection; they are not apps the header offers.
+const PROVIDER_CAPABILITIES = ['storage', 'images', 'assetRegistration'] as const;
+export function isProviderRuntime(target: Pick<TargetLike, 'capabilities'>): boolean {
+  const capabilities = target.capabilities;
+  return PROVIDER_CAPABILITIES.some((name) => {
+    const status = capabilities?.[name]?.status;
+    return status !== undefined && status !== 'unavailable';
+  });
+}
 
 // Runtimes the header can offer for a project, Metro and device selection: live app
 // runtimes only. A runtime counts for a device when it reports or is bound to it.
@@ -41,6 +60,7 @@ export function runtimeCandidates<T extends TargetLike>(
       target.workspaceId === workspaceId &&
       target.kind !== 'bundler' &&
       target.status === 'connected' &&
+      !isProviderRuntime(target) &&
       (metroEndpoint === 'all' ||
         (metroEndpoint === 'unbound'
           ? !target.metroEndpoint
