@@ -29,10 +29,27 @@ let agent: AgentClient | undefined;
 let closing = false;
 let assets: AssetsWorkbench | undefined;
 
+// `pnpm dev` points BKB_DEV_URL at the Vite dev server. The window still loads bkb://app/, so
+// origin checks stay the same; the handler forwards requests and loosens the page's policy
+// just enough for hot reload (inline refresh preamble, injected styles, one WebSocket).
+async function fromDevServer(request: Request, devUrl: string): Promise<Response> {
+  const address = new URL(request.url);
+  const response = await net.fetch(devUrl + address.pathname + address.search);
+  if (!(response.headers.get('content-type') ?? '').includes('text/html')) return response;
+  const socket = 'ws://' + new URL(devUrl).host;
+  const html = (await response.text())
+    .replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
+    .replace("style-src 'self'", "style-src 'self' 'unsafe-inline'")
+    .replace("connect-src 'none'", 'connect-src ' + socket);
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
 function registerAssets(): void {
   const root = resolve(__dirname, 'renderer');
+  const devUrl = process.env.BKB_DEV_URL;
   protocol.handle('bkb', (request) => {
     const address = new URL(request.url);
+    if (devUrl && address.hostname === 'app') return fromDevServer(request, devUrl);
     const file = resolve(
       root,
       '.' + decodeURIComponent(address.pathname === '/' ? '/index.html' : address.pathname),

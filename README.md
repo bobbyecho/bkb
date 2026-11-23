@@ -64,8 +64,12 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-`pnpm dev` builds the source and launches Electron. Re-run it after source changes;
-hot module replacement is not configured. `pnpm start` launches an existing build.
+`pnpm dev` builds once, then keeps running: edits to the UI (React, CSS) appear in the
+open window without a reload (Vite hot module replacement, port 5173, `BKB_DEV_PORT` to
+change it), and edits to the main process, preload or agent restart Electron by
+themselves. Edits to `packages/sdk` or `packages/protocol` code used by the renderer also
+hot-update; SDK output (`packages/sdk/dist`) still needs `pnpm build`. `pnpm start`
+launches an existing build without the dev server.
 Electron downloads its platform binary on initial use if it is not present.
 
 In Connections, choose an application folder with a `react-native` dependency.

@@ -1,4 +1,5 @@
 import { checkBundle } from './check-bundle.mjs';
+import { desktopEntries, desktopBuildOptions } from './desktop-entries.mjs';
 import { buildDarwinProcess } from './build-darwin-process.mjs';
 import { build } from 'esbuild';
 import { build as buildRenderer } from 'vite';
@@ -11,29 +12,12 @@ await cp('packages/protocol/src/metro-events.json', 'packages/sdk/metro-events.j
 await cp('assets/brand/app-icon-1024.png', 'apps/desktop/dist/app-icon.png');
 await cp('apps/desktop/src/main/protos', 'apps/desktop/dist/protos', { recursive: true });
 await cp('assets/third-party/scrcpy', 'apps/desktop/dist/scrcpy', { recursive: true });
-const desktopEntries = [
-  ['apps/desktop/src/main/index.ts', 'main.cjs'],
-  ['apps/desktop/src/preload/index.ts', 'preload.cjs'],
-  ['packages/agent/src/index.ts', 'agent.cjs'],
-  ['packages/agent/src/assets/worker.ts', 'assets-analyze.cjs'],
-  ['packages/agent/src/assets/tools.ts', 'assets-tools.cjs'],
-  ['packages/agent/src/collector-tools.ts', 'collector-tools.cjs'],
-  ['packages/agent/src/metro-endpoint.ts', 'metro-endpoint.cjs'],
-  ['scripts/probes/inspector-tools.mjs', 'inspector-tools.cjs'],
-  ['scripts/log-source-tools.mjs', 'log-source-tools.cjs'],
-  ['scripts/preview-tools.mjs', 'preview-tools.cjs'],
-];
 await Promise.all(
   desktopEntries.map(([entry, output]) =>
     build({
       entryPoints: [entry],
       outfile: `apps/desktop/dist/${output}`,
-      bundle: true,
-      platform: 'node',
-      format: 'cjs',
-      target: 'node22',
-      external: ['electron'],
-      sourcemap: true,
+      ...desktopBuildOptions,
     }),
   ),
 );
