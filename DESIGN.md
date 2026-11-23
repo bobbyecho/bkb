@@ -218,7 +218,9 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
 - **Main**: ToolHeader plus tool content, list/detail via the existing InspectionPane
   rules (35-65% split, 12px divider hit area, keyboard resizing, narrow Back with
   focus and scroll restoration).
-- **Device panel**: right pane beside the workbench (320-720px, default 420px),
+- **Device panel**: a full-height column at the right edge of the window, beside the header,
+  the workbench and the status bar (the header and status bar span only the remaining
+  width; the header's toggle sits at its right end, next to the panel) (320-720px, default 420px),
   resizable with pointer or arrow keys, closed until the first Connect. One bar holds
   the device and app name, Reload (disabled without a connected app, tooltip with the
   reason), Inspect, a "⋯" menu (manual device and process verification, About) and a

@@ -88,9 +88,18 @@ pre {
   padding: var(--space-16);
 }
 .app-shell {
+  position: relative;
   block-size: 100dvh;
   display: flex;
+}
+/* The header, the workbench and the status bar form one column; the device panel is a second,
+   full-height column beside it. */
+.app-column {
+  flex: 1;
+  display: flex;
   flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
 }
 .app-toolbar {
   display: flex;
@@ -647,7 +656,7 @@ dd {
     grid-auto-flow: row;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
-  .workbench[data-dock='true'] .device-dock {
+  .app-shell[data-dock='true'] .device-dock {
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
@@ -656,7 +665,7 @@ dd {
     border-inline-start: var(--border-thin) solid var(--divider);
     box-shadow: var(--shadow-popover);
   }
-  .workbench[data-dock='true'] > .ui-splitter {
+  .app-shell[data-dock='true'] > .ui-splitter {
     display: none;
   }
   nav {
@@ -883,7 +892,8 @@ dd {
   }
 }
 @media (max-height: 600px) {
-  .app-shell {
+  .app-shell,
+  .app-column {
     block-size: auto;
     min-block-size: 100dvh;
   }
@@ -983,4 +993,19 @@ dd {
   align-content: start;
   padding: var(--gutter);
   overflow: auto;
+}
+
+/* The panel's bar lines up with the header; on macOS it is part of the title bar too. */
+.device-bar {
+  min-block-size: var(--toolbar-height);
+  box-sizing: border-box;
+}
+html[data-platform='darwin'] .device-bar {
+  -webkit-app-region: drag;
+}
+html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
+  -webkit-app-region: no-drag;
+}
+.device-dock {
+  border-inline-start: var(--border-thin) solid var(--divider);
 }

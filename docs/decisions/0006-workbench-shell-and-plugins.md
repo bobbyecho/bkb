@@ -12,8 +12,9 @@ more compact header and a larger window.
 
 ## Decision
 
-1. The sidebar no longer lists Preview. The device panel on the right holds everything
-   about the device: device and app name, Reload (Cmd+R), Inspect, a menu with the manual
+1. The sidebar no longer lists Preview. The device panel is a full-height column at the right
+   edge of the window (the header and status bar span the rest) and holds everything about
+   the device: device and app name, Reload (Cmd+R), Inspect, a menu with the manual
    process verification, and close.
 2. The panel opens from a header toggle, Cmd+Option+B, the command palette and a
    successful Connect, on emulators and physical phones alike. Closing it stops the

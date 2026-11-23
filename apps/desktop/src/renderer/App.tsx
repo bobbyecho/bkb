@@ -16,6 +16,7 @@ import { Icon } from './ui/Icon';
 import { ConnectButton } from './ConnectButton';
 import { buildApp, launchDevice } from './launch-target';
 import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { useSystemTheme } from './use-theme';
 import { useAgent } from './use-agent';
 import { useSelection } from './use-selection';
@@ -23,7 +24,7 @@ import { Selectors } from './Selectors';
 import { Connections } from './Connections';
 import { LogTools } from './LogTools';
 import { Preferences, Sidebar, StatusBar, toolDestinations } from './WorkspaceChrome';
-import { Workbench } from './Workbench';
+import { DeviceColumn, Workbench } from './Workbench';
 import { NavigationContext, ShowLogsContext } from './navigation';
 import type { LogRequest } from './Console';
 import { useWorkbenchLayout, useWorkbenchShortcuts } from './use-workbench';
@@ -57,6 +58,7 @@ export function App(): React.JSX.Element {
     setView('console');
     setLogRequest({ query, nonce: Date.now() });
   };
+  const shell = useRef<HTMLDivElement>(null);
   const commands = useShellCommands({ agent, selection, refresh, panel, select, toggle });
   if (!agent.snapshot) return <Startup error={agent.error} />;
   const { run, report, error } = agent;
@@ -65,29 +67,40 @@ export function App(): React.JSX.Element {
   return (
     <NavigationContext.Provider value={select}>
       <ShowLogsContext.Provider value={showLogs}>
-        <div className="app-shell">
-          <AppHeader
-            snapshot={snapshot}
-            selection={selection}
-            palette={() => toggle('palette')}
-            panel={panel}
-            run={run}
-            connect={() => {
-              void run(() => window.bkb.addProject());
-            }}
-          />
-          <AppBody
-            view={view}
-            layout={layout}
-            update={update}
-            panel={panel}
-            select={select}
-            logRequest={logRequest}
-            refresh={refresh}
-            error={error}
-            tools={tools}
-          />
-          <StatusBar snapshot={snapshot} />
+        <div className="app-shell" ref={shell} data-dock={panel.visible}>
+          <div className="app-column">
+            <AppHeader
+              snapshot={snapshot}
+              selection={selection}
+              palette={() => toggle('palette')}
+              panel={panel}
+              run={run}
+              connect={() => {
+                void run(() => window.bkb.addProject());
+              }}
+            />
+            <AppBody
+              view={view}
+              layout={layout}
+              update={update}
+              select={select}
+              logRequest={logRequest}
+              refresh={refresh}
+              error={error}
+              tools={tools}
+            />
+            <StatusBar snapshot={snapshot} />
+          </div>
+          {panel.visible && (
+            <DevicePanelView
+              panel={panel}
+              shell={shell}
+              snapshot={snapshot}
+              selection={selection}
+              run={run}
+              refresh={refresh}
+            />
+          )}
           <CommandPalette
             open={layout.palette}
             commands={commands}
@@ -138,13 +151,44 @@ function useShellCommands({
   ];
 }
 
+function DevicePanelView({
+  panel,
+  shell,
+  snapshot,
+  selection,
+  run,
+  refresh,
+}: {
+  panel: DevicePanel;
+  shell: RefObject<HTMLDivElement | null>;
+  snapshot: AgentSnapshot;
+  selection: ReturnType<typeof useSelection>;
+  run: ReturnType<typeof useAgent>['run'];
+  refresh: ReturnType<typeof useRefresh>;
+}): React.JSX.Element {
+  return (
+    <DeviceColumn
+      panel={panel}
+      root={shell}
+      content={
+        <Preview
+          snapshot={snapshot}
+          selection={selection}
+          run={run}
+          refresh={refresh}
+          close={() => panel.setOpen(false)}
+        />
+      }
+    />
+  );
+}
+
 type WorkbenchState = ReturnType<typeof useWorkbenchLayout>;
 
 function AppBody({
   view,
   layout,
   update,
-  panel,
   select,
   logRequest,
   refresh,
@@ -154,7 +198,6 @@ function AppBody({
   view: View;
   layout: WorkbenchState['layout'];
   update: WorkbenchState['update'];
-  panel: DevicePanel;
   select: (view: View) => void;
   logRequest: LogRequest | undefined;
   refresh: ReturnType<typeof useRefresh>;
@@ -166,7 +209,7 @@ function AppBody({
     report: (message: string) => void;
   };
 }): React.JSX.Element {
-  const { snapshot, selection, run, report } = tools;
+  const { snapshot, selection, report } = tools;
   const plugins = {
     renders: pluginState(snapshot, selection.project?.workspaceId ?? '', 'reRenders'),
   };
@@ -176,7 +219,6 @@ function AppBody({
       <Workbench
         layout={layout}
         update={update}
-        panel={panel}
         mainTab={view}
         main={
           <main className="main-workspace">
@@ -187,15 +229,6 @@ function AppBody({
           </main>
         }
         drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
-        dock={
-          <Preview
-            snapshot={snapshot}
-            selection={selection}
-            run={run}
-            refresh={refresh}
-            close={() => panel.setOpen(false)}
-          />
-        }
       />
     </div>
   );

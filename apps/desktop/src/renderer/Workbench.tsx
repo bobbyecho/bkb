@@ -15,29 +15,24 @@ const drawerTabs: { tab: DrawerTab; label: string }[] = [
 
 type Update = (change: Partial<WorkbenchLayout>) => void;
 
-// Places the active tool, the bottom drawer and the right device dock. Each region
-// scrolls on its own; the shell owns pane sizes.
+// Places the active tool and the bottom drawer. Each region scrolls on its own; the shell
+// owns pane sizes.
 export function Workbench({
   layout,
   update,
   mainTab,
   main,
   drawer,
-  dock,
-  panel,
 }: {
   layout: WorkbenchLayout;
   update: Update;
   mainTab: string;
   main: ReactNode;
   drawer: (tab: DrawerTab) => ReactNode;
-  dock: ReactNode;
-  panel: DevicePanel;
 }): React.JSX.Element {
-  const root = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   return (
-    <div className="workbench" ref={root} data-dock={panel.visible}>
+    <div className="workbench">
       <div
         className="workbench-column"
         ref={column}
@@ -58,7 +53,6 @@ export function Workbench({
           />
         )}
       </div>
-      {panel.visible && <DockPane panel={panel} root={root} content={dock} />}
     </div>
   );
 }
@@ -121,7 +115,9 @@ function DrawerPane({
   );
 }
 
-function DockPane({
+// The device panel: a full-height column at the right edge of the window, beside the header,
+// the workbench and the status bar.
+export function DeviceColumn({
   panel,
   root,
   content,
