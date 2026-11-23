@@ -23,6 +23,16 @@ export function captureOutput(
   child.stderr?.on('data', read);
 }
 
+// A line BKB itself adds to a process's output, for example why a cache was cleared.
+export function announce(
+  store: SessionStore,
+  project: Project,
+  target: Target,
+  line: string,
+): void {
+  addOutputEvent(store, project, target, line);
+}
+
 function addOutputEvent(store: SessionStore, project: Project, target: Target, line: string): void {
   const plain = line.replace(ANSI_COLOR, '');
   store.addEvent({

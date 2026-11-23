@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { RefreshService } from './refresh';
 import { drainNativeStreams } from './native/platform';
 import { NativeService } from './native/service';
@@ -10,6 +11,7 @@ import { refreshDevices } from './devices';
 import { PortForwarding, forwardedPorts } from './port-forwarding';
 import { findTool } from './tool-paths';
 import { MetroProcessService, metroEndpointListening } from './metro-process';
+import { CacheMemory } from './metro-cache';
 import { expoScheme, launchApp } from './app-launch';
 import { AppBuildService } from './app-build';
 import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
@@ -32,12 +34,16 @@ const refresh = new RefreshService(store);
 const native = new NativeService(store);
 const output = new MetroOutputService(store);
 const forwarding = new PortForwarding();
-const metroProcesses = new MetroProcessService(store, async (project, port) => {
-  const endpoint = `http://127.0.0.1:${port}`;
-  if (!project.metroEndpoints.includes(endpoint))
-    await attachRegisteredMetro(directory ?? '', store, metro, project.workspaceId, endpoint);
-  await syncForwarding();
-});
+const metroProcesses = new MetroProcessService(
+  store,
+  async (project, port) => {
+    const endpoint = `http://127.0.0.1:${port}`;
+    if (!project.metroEndpoints.includes(endpoint))
+      await attachRegisteredMetro(directory ?? '', store, metro, project.workspaceId, endpoint);
+    await syncForwarding();
+  },
+  new CacheMemory(join(process.argv[2] ?? '', 'metro-cache.json')),
+);
 const appBuilds = new AppBuildService(store, (project, deviceId) =>
   launchProject(project.workspaceId, deviceId),
 );
@@ -207,7 +213,10 @@ async function addProject(root: string): Promise<void> {
 }
 
 // Start uses the port from the project's pairing file, writing the file first if needed.
-async function metroProcess(projectId: string, action: 'start' | 'stop'): Promise<void> {
+async function metroProcess(
+  projectId: string,
+  action: 'start' | 'stop' | 'restart',
+): Promise<void> {
   const project = store.projects.get(projectId);
   if (!project) throw new Error('Workspace is unavailable.');
   if (action === 'stop') return metroProcesses.stop(projectId);
@@ -218,7 +227,8 @@ async function metroProcess(projectId: string, action: 'start' | 'stop'): Promis
     port = state.metroPort;
   }
   if (!port) throw new Error('bkb.config.json belongs to another pairing; no Metro port is set.');
-  await metroProcesses.start(project, port);
+  if (action === 'restart') await metroProcesses.restart(project, port);
+  else await metroProcesses.start(project, port);
 }
 
 // Connect: Metro first (started or attached), then the installed development build on the

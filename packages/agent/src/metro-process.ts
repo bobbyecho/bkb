@@ -3,7 +3,9 @@ import type { ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
 import type { MetroProcessState, Project, Target } from '@bkb/protocol';
-import { captureOutput, killGroup, processTarget } from './process-output';
+import { announce, captureOutput, killGroup, processTarget } from './process-output';
+import { babelFingerprint } from './metro-cache';
+import type { CacheMemory } from './metro-cache';
 import type { SessionStore } from './store';
 import { resolveNode } from './node-runtime';
 
@@ -29,12 +31,21 @@ export async function metroEndpointListening(endpoint: string): Promise<boolean>
 }
 
 // The project's own bundler entry: Expo CLI for Expo projects, else the RN CLI.
-export function metroCommand(project: Project, port: number): string[] {
+export function metroCommand(project: Project, port: number, resetCache = false): string[] {
   const expo = join(project.root, 'node_modules/expo/bin/cli');
   if (project.framework === 'expo' && existsSync(expo))
-    return [expo, 'start', '--dev-client', '--localhost', '--port', String(port)];
+    return [
+      expo,
+      'start',
+      '--dev-client',
+      '--localhost',
+      '--port',
+      String(port),
+      ...(resetCache ? ['--clear'] : []),
+    ];
   const cli = join(project.root, 'node_modules/react-native/cli.js');
-  if (existsSync(cli)) return [cli, 'start', '--port', String(port)];
+  if (existsSync(cli))
+    return [cli, 'start', '--port', String(port), ...(resetCache ? ['--reset-cache'] : [])];
   throw new Error('React Native CLI not found in node_modules. Install the project dependencies.');
 }
 
@@ -46,9 +57,31 @@ export class MetroProcessService {
   constructor(
     private readonly store: SessionStore,
     private readonly ready: (project: Project, port: number) => Promise<void>,
+    private readonly memory: CacheMemory,
   ) {}
 
-  async start(project: Project, port: number): Promise<void> {
+  // Restarts a Metro BKB started, with a cleared transform cache.
+  async restart(project: Project, port: number): Promise<void> {
+    const entry = this.running.get(project.workspaceId);
+    if (!entry && this.store.metroProcesses.get(project.workspaceId)?.status === 'external')
+      throw new Error(
+        'This Metro was not started by BKB. Restart it yourself with --reset-cache (Expo: --clear).',
+      );
+    if (entry) await this.stopAndWait(project.workspaceId, entry);
+    await this.start(project, port, 'Metro cache cleared on request.');
+  }
+
+  private async stopAndWait(workspaceId: string, entry: Running): Promise<void> {
+    const exited = new Promise<void>((resolve) => {
+      entry.child.once('exit', () => resolve());
+      setTimeout(resolve, 6000).unref();
+    });
+    this.stop(workspaceId);
+    await exited;
+  }
+
+  // `forced` is the reason to clear the cache regardless of what changed.
+  async start(project: Project, port: number, forced?: string): Promise<void> {
     if (this.running.has(project.workspaceId)) return;
     if (await metroListening(port)) {
       this.publish(project.workspaceId, {
@@ -60,7 +93,13 @@ export class MetroProcessService {
       return;
     }
     const node = await resolveNode(project.root);
-    const child = spawn(node.path, metroCommand(project, port), {
+    const fingerprint = await babelFingerprint(project.root);
+    const reason =
+      forced ??
+      ((await this.memory.changed(project.workspaceId, fingerprint))
+        ? 'Metro cache cleared: the Babel configuration or bkb.config.json changed since the last start.'
+        : undefined);
+    const child = spawn(node.path, metroCommand(project, port, !!reason), {
       cwd: project.root,
       detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -83,6 +122,8 @@ export class MetroProcessService {
     this.store.targets.set(target.id, target);
     this.publish(project.workspaceId, state);
     captureOutput(this.store, project, target, child);
+    if (reason) announce(this.store, project, target, reason);
+    void this.memory.remember(project.workspaceId, fingerprint).catch(() => undefined);
     child.once('exit', (code) => this.exited(project.workspaceId, code));
     void this.waitUntilReady(project, port);
   }

@@ -23,7 +23,10 @@ export function registerProjectIpc(
   });
   handle('bkb:metro-process', (input) => {
     const fields = z
-      .object({ projectId: z.string().min(1).max(256), action: z.enum(['start', 'stop']) })
+      .object({
+        projectId: z.string().min(1).max(256),
+        action: z.enum(['start', 'stop', 'restart']),
+      })
       .strict()
       .parse(input);
     return agent.request({ type: 'metro-process', ...fields });

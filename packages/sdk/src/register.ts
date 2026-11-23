@@ -23,7 +23,6 @@ declare const __BKB_REGISTRATION__: BkbRegistration | null | undefined;
 declare const __DEV__: boolean | undefined;
 
 function say(level: 'info' | 'warn', message: string): void {
-  // eslint-disable-next-line no-console
   console[level]('[BKB] ' + message);
 }
 

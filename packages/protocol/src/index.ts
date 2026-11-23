@@ -143,7 +143,7 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('metro-process'),
     projectId: identifier,
-    action: z.enum(['start', 'stop']),
+    action: z.enum(['start', 'stop', 'restart']),
   }),
   z.object({
     type: z.literal('pairing-file'),

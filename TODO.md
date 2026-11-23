@@ -297,7 +297,7 @@ Owner-approved on 2026-11-21 ([decision 0005](docs/decisions/0005-managed-metro.
 - [ ] BKB-122: Extract @bkb/plugin-renders, enabled through bkbPlugins.
 - [ ] BKB-123: Component-level Images, AsyncStorage and asset registry without developer code; Console and Network duplicate rules.
 - [ ] BKB-124: Native Android requests and image layer A with the release no-op proof.
-- [ ] BKB-125: Automatic --reset-cache for a BKB-run Metro when Babel configuration changes; Restart Metro.
+- [x] BKB-125: Automatic --reset-cache for a BKB-run Metro when Babel configuration changes; Restart Metro. Delivered: a fingerprint of every Babel config file, the `babel` key of package.json and whether bkb.config.json exists; BKB clears Metro's transform cache (`--reset-cache`, Expo `--clear`) on the first start and whenever the fingerprint changed, says why in Console, and Setup has a Restart Metro button that clears the cache on request (it refuses a Metro BKB did not start). Verified in the real app with the Expo fixture: first start cleared, an unchanged restart did not, a Babel config edit did, and Restart did; the same flags are unit tested for the RN CLI. Not run: the RN CLI Metro in the real app, and Restart Metro through the button (the same agent command was driven directly).
 - [ ] BKB-126: SDK README rewrite, decision 0007 and documentation updates.
       Plan and decisions: docs/WORKBENCH-AND-SDK-PLAN.md.
 

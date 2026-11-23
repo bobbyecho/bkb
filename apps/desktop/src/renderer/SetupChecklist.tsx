@@ -18,6 +18,7 @@ interface SetupActions {
   buildApp: ReactNode;
   startMetro: ReactNode;
   stopMetro: ReactNode;
+  restartMetro: ReactNode;
   copySetup: ReactNode;
   verifyDevice: ReactNode;
   writeConfig: ReactNode;
@@ -37,6 +38,36 @@ const badges = {
   optional: { tone: 'neutral', label: 'Optional' },
 } as const;
 
+type MetroAction = 'start' | 'stop' | 'restart';
+
+function metroButtons(act: (action: MetroAction) => void): {
+  startMetro: ReactNode;
+  restartMetro: ReactNode;
+  stopMetro: ReactNode;
+} {
+  return {
+    startMetro: (
+      <Button size="compact" variant="success" onClick={() => act('start')}>
+        Start Metro
+      </Button>
+    ),
+    restartMetro: (
+      <Button
+        size="compact"
+        title="Restart Metro with a cleared transform cache."
+        onClick={() => act('restart')}
+      >
+        Restart Metro
+      </Button>
+    ),
+    stopMetro: (
+      <Button size="compact" variant="danger" onClick={() => act('stop')}>
+        Stop Metro
+      </Button>
+    ),
+  };
+}
+
 export function SetupChecklist({
   project,
   deviceId,
@@ -52,7 +83,7 @@ export function SetupChecklist({
 }): React.JSX.Element {
   const navigate = useContext(NavigationContext);
   const sdk = useCopySdkSetup(project, snapshot, report);
-  const metroAction = (action: 'start' | 'stop'): void => {
+  const metroAction = (action: MetroAction): void => {
     void run(() => window.bkb.metroProcess(project.workspaceId, action));
   };
   const pairing = (action: 'write' | 'ignore'): void => {
@@ -80,16 +111,7 @@ export function SetupChecklist({
         Verify in Preview
       </Button>
     ),
-    startMetro: (
-      <Button size="compact" variant="success" onClick={() => metroAction('start')}>
-        Start Metro
-      </Button>
-    ),
-    stopMetro: (
-      <Button size="compact" variant="danger" onClick={() => metroAction('stop')}>
-        Stop Metro
-      </Button>
-    ),
+    ...metroButtons(metroAction),
     writeConfig: (
       <Button size="compact" variant="success" onClick={() => pairing('write')}>
         Write bkb.config.json
@@ -234,7 +256,12 @@ function metroItem(
       name,
       state: 'done',
       detail: `Running on port ${state.port}${state.node ? ` with Node ${state.node}` : ''}.`,
-      action: actions.stopMetro,
+      action: (
+        <>
+          {actions.restartMetro}
+          {actions.stopMetro}
+        </>
+      ),
     };
   if (state?.status === 'starting')
     return {
