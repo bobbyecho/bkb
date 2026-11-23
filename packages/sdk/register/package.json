@@ -1,0 +1,6 @@
+{
+  "main": "../dist/register.cjs",
+  "module": "../dist/register.js",
+  "react-native": "../dist/register.js",
+  "types": "../dist/sdk/src/register.d.ts"
+}

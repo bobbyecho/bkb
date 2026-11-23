@@ -57,6 +57,12 @@ function disabledLogger(state: 'disabled' | 'disconnected' = 'disabled'): Logger
   };
 }
 
+// The logger `@bkb/core/register` started, or an inert one when none exists (release builds,
+// an unpaired machine). Use it to log without importing the configuration file.
+export function getLogger(): Logger {
+  return registry().values().next().value ?? disabledLogger();
+}
+
 export function createLogger(config: LoggerConfig): Logger {
   if (!loggingEnabled(config.enabled)) return disabledLogger();
   try {

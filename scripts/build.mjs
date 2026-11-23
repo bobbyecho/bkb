@@ -43,6 +43,7 @@ for (const format of ['esm', 'cjs']) {
       index: 'packages/sdk/src/index.ts',
       inspector: 'packages/sdk/src/inspector-native.ts',
       auto: 'packages/sdk/src/auto.ts',
+      register: 'packages/sdk/src/register.ts',
       network: 'packages/sdk/src/network/index.ts',
       renders: 'packages/sdk/src/renders/index.ts',
       'renders-react': 'packages/sdk/src/renders/react.ts',

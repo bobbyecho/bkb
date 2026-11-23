@@ -24,7 +24,7 @@ async function project(files: Record<string, string>): Promise<Project> {
 }
 
 const read = async (target: Project): Promise<Record<string, unknown>> =>
-  JSON.parse(await readFile(join(target.root, 'bkb.local.json'), 'utf8')) as Record<
+  JSON.parse(await readFile(join(target.root, 'bkb.config.json'), 'utf8')) as Record<
     string,
     unknown
   >;
@@ -62,15 +62,42 @@ describe('pairing file', () => {
 
   it('replaces the disabled example but never another pairing', async () => {
     const example = await project({
-      'bkb.local.json': JSON.stringify({ enabled: false, projectId: 'replace-with-local-pairing' }),
+      'bkb.config.json': JSON.stringify({
+        enabled: false,
+        projectId: 'replace-with-local-pairing',
+      }),
     });
     expect((await writePairingFile(example, 'ws://127.0.0.1:1')).status).toBe('needs-app-id');
     expect((await read(example)).projectId).toBe('project-id');
     const foreign = await project({
-      'bkb.local.json': JSON.stringify({ enabled: true, projectId: 'someone-else' }),
+      'bkb.config.json': JSON.stringify({ enabled: true, projectId: 'someone-else' }),
     });
     expect((await writePairingFile(foreign, 'ws://127.0.0.1:1')).status).toBe('foreign');
     expect((await read(foreign)).projectId).toBe('someone-else');
+  });
+});
+
+describe('legacy pairing file', () => {
+  it('renames bkb.local.json to bkb.config.json and keeps its content', async () => {
+    const legacy = JSON.stringify({ enabled: false, projectId: 'replace-with-local-pairing' });
+    const target = await project({ 'bkb.local.json': legacy });
+    const state = await writePairingFile(target, 'ws://127.0.0.1:9000');
+    expect(state.migrated).toBe(true);
+    expect(await read(target)).toMatchObject({ enabled: true, projectId: 'project-id' });
+    await expect(readFile(join(target.root, 'bkb.local.json'), 'utf8')).rejects.toThrow();
+  });
+
+  it('leaves the old file alone when bkb.config.json already exists', async () => {
+    const target = await project({
+      'bkb.local.json': '{"enabled":false}',
+      'bkb.config.json': JSON.stringify({
+        enabled: false,
+        projectId: 'replace-with-local-pairing',
+      }),
+    });
+    const state = await writePairingFile(target, 'ws://127.0.0.1:9000');
+    expect(state.migrated).toBeUndefined();
+    expect(await readFile(join(target.root, 'bkb.local.json'), 'utf8')).toBe('{"enabled":false}');
   });
 });
 

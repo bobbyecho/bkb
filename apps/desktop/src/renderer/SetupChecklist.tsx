@@ -92,7 +92,7 @@ export function SetupChecklist({
     ),
     writeConfig: (
       <Button size="compact" variant="success" onClick={() => pairing('write')}>
-        Write bkb.local.json
+        Write bkb.config.json
       </Button>
     ),
     ignoreConfig: (
@@ -183,12 +183,20 @@ function appItem(
 
 function configItem(state: PairingFileState | undefined, actions: SetupActions): SetupItem {
   const name = 'Config';
+  if (state?.status === 'current' && state.tracked)
+    return {
+      name,
+      state: 'needed',
+      detail:
+        'bkb.config.json is tracked by git and holds a token. Run git rm --cached bkb.config.json and add it to .gitignore.',
+      action: actions.ignoreConfig,
+    };
   if (state?.status === 'current')
     return {
       name,
       state: 'done',
       detail:
-        `bkb.local.json pairs ${state.appId ?? 'this app'}.` +
+        `bkb.config.json pairs ${state.appId ?? 'this app'}.` +
         (state.ignored === false ? ' It is not in .gitignore.' : ''),
       action: state.ignored === false ? actions.ignoreConfig : actions.copySetup,
     };
@@ -196,14 +204,14 @@ function configItem(state: PairingFileState | undefined, actions: SetupActions):
     return {
       name,
       state: 'needed',
-      detail: 'bkb.local.json is written. Set app.id to your native application ID.',
+      detail: 'bkb.config.json is written. Set app.id to your native application ID.',
       action: actions.copySetup,
     };
   if (state?.status === 'foreign')
     return {
       name,
       state: 'needed',
-      detail: 'bkb.local.json belongs to another BKB pairing. Copy this setup to replace it.',
+      detail: 'bkb.config.json belongs to another BKB pairing. Copy this setup to replace it.',
       action: actions.copySetup,
     };
   return {

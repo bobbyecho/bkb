@@ -24,22 +24,29 @@ export interface AutoNative {
 
 let started: Logger | undefined;
 
+export interface StartOptions {
+  // Both default to on; a plugin list entry or the Babel options can switch them off.
+  inspector?: boolean;
+  reload?: boolean;
+  // Logger settings contributed by plugins, merged after the configuration.
+  extend?: Partial<LoggerConfig>;
+}
+
 // One-call development setup: logger, element inspector with an automatic root view,
-// and Refresh through DevSettings. Import it before the app registers its component:
-//
-//   import * as ReactNative from 'react-native';
-//   import { startBkb } from '@bkb/core/auto';
-//   import configuration from './bkb.local.json';
-//   startBkb(configuration, ReactNative);
-//
+// and Reload through DevSettings. `@bkb/core/register` calls it with the project's
+// configuration; call it yourself only when you manage the configuration explicitly.
 // Production builds stay inert through the same __DEV__ guard as createLogger. The root
 // wrapper replaces any AppRegistry wrapper provider the app set before this call.
-export function startBkb(configuration: AutoConfig, native: AutoNative): Logger {
+export function startBkb(
+  configuration: AutoConfig,
+  native: AutoNative,
+  options: StartOptions = {},
+): Logger {
   if (started) return started;
   let root: unknown;
   const enabled = configuration.enabled;
   const inspector = createReactNativeInspector({
-    enabled,
+    enabled: enabled && options.inspector !== false,
     root: () => root,
     native: () => native,
   });
@@ -62,9 +69,10 @@ export function startBkb(configuration: AutoConfig, native: AutoNative): Logger 
     );
   started = createLogger({
     ...configuration,
+    ...options.extend,
     enabled,
-    inspector,
-    reload: () => native.DevSettings.reload(),
+    ...(inspector.enabled ? { inspector } : {}),
+    ...(options.reload === false ? {} : { reload: () => native.DevSettings.reload() }),
   });
   return started;
 }

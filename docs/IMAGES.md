@@ -27,7 +27,7 @@ Register once before the first application render, outside components:
 import { PixelRatio, Platform } from 'react-native';
 import { createImageDiagnostics } from '@bkb/core/images';
 import { installAutomaticImages } from '@bkb/core/images/automatic';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 
 const images = createImageDiagnostics(
   { ...configuration, enabled: __DEV__ && configuration.enabled },
@@ -88,7 +88,7 @@ import { Image, ImageBackground, Platform } from 'react-native';
 import type { ImageProps, ImageBackgroundProps } from 'react-native';
 import { createImageDiagnostics } from '@bkb/core/images';
 import { createTrackedImage } from '@bkb/core/images/react';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 
 export const images = createImageDiagnostics(
   { ...configuration, enabled: __DEV__ && configuration.enabled },

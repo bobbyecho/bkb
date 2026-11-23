@@ -1,12 +1,13 @@
 import { execFile } from 'node:child_process';
-import { appendFile, chmod, readFile, readdir, writeFile } from 'node:fs/promises';
+import { appendFile, chmod, readFile, readdir, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { PairingFileState, Project } from '@bkb/protocol';
 import { parseJsonFrame } from '@bkb/protocol';
 import { chooseMetroPort } from './metro-port';
 
-export const PAIRING_FILE = 'bkb.local.json';
+export const PAIRING_FILE = 'bkb.config.json';
+const LEGACY_PAIRING_FILE = 'bkb.local.json';
 const PLACEHOLDER_PROJECT = 'replace-with-local-pairing';
 const PLACEHOLDER_APP = 'replace.with.your.application.id';
 const APP_ID = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_-]*)+$/;
@@ -28,6 +29,20 @@ export async function detectAppId(root: string): Promise<string | undefined> {
   return candidates.find((value): value is string => !!value && APP_ID.test(value));
 }
 
+// Earlier versions named the file bkb.local.json. It becomes bkb.config.json, unless the new
+// file already exists, so a developer's existing pairing keeps working after an update.
+async function migrateLegacyFile(root: string): Promise<boolean> {
+  const exists = (path: string): Promise<boolean> =>
+    stat(path).then(
+      () => true,
+      () => false,
+    );
+  if (!(await exists(join(root, LEGACY_PAIRING_FILE))) || (await exists(join(root, PAIRING_FILE))))
+    return false;
+  await rename(join(root, LEGACY_PAIRING_FILE), join(root, PAIRING_FILE));
+  return true;
+}
+
 // Writes the development pairing file when it is missing, still the disabled example,
 // or already belongs to this project. A file paired with another project is left alone.
 export async function writePairingFile(
@@ -35,6 +50,7 @@ export async function writePairingFile(
   endpoint: string,
   takenPorts: Set<number> = new Set(),
 ): Promise<PairingFileState> {
+  const migrated = await migrateLegacyFile(project.root);
   const path = join(project.root, PAIRING_FILE);
   const existing = await readJson(path);
   const owned =
@@ -42,7 +58,7 @@ export async function writePairingFile(
     existing.projectId === project.id ||
     existing.projectId === PLACEHOLDER_PROJECT ||
     existing.enabled === false;
-  if (!owned) return pairingState(project, 'foreign', undefined, undefined);
+  if (!owned) return pairingState(project, 'foreign', undefined, undefined, migrated);
   const previousApp = typeof existing?.app?.id === 'string' ? existing.app.id : undefined;
   const appId =
     previousApp && previousApp !== PLACEHOLDER_APP && APP_ID.test(previousApp)
@@ -59,14 +75,15 @@ export async function writePairingFile(
   };
   await writeFile(path, JSON.stringify(setup, null, 2) + '\n', { mode: 0o600 });
   await chmod(path, 0o600);
-  return pairingState(project, appId ? 'current' : 'needs-app-id', appId, port);
+  return pairingState(project, appId ? 'current' : 'needs-app-id', appId, port, migrated);
 }
 
 export async function readPairingState(project: Project): Promise<PairingFileState> {
+  const migrated = await migrateLegacyFile(project.root);
   const existing = await readJson(join(project.root, PAIRING_FILE));
-  if (!existing) return pairingState(project, 'missing', undefined, undefined);
+  if (!existing) return pairingState(project, 'missing', undefined, undefined, migrated);
   if (existing.projectId !== project.id)
-    return pairingState(project, 'foreign', undefined, undefined);
+    return pairingState(project, 'foreign', undefined, undefined, migrated);
   const appId = typeof existing.app?.id === 'string' ? existing.app.id : undefined;
   const port = typeof existing.metro?.port === 'number' ? existing.metro.port : undefined;
   return pairingState(
@@ -74,6 +91,7 @@ export async function readPairingState(project: Project): Promise<PairingFileSta
     appId && appId !== PLACEHOLDER_APP ? 'current' : 'needs-app-id',
     appId,
     port,
+    migrated,
   );
 }
 
@@ -90,15 +108,32 @@ async function pairingState(
   status: PairingFileState['status'],
   appId: string | undefined,
   metroPort: number | undefined,
+  migrated = false,
 ): Promise<PairingFileState> {
   const ignored = await gitIgnored(project.root);
+  const tracked = await gitTracked(project.root);
   return {
     workspaceId: project.workspaceId,
     status,
     ...(appId ? { appId } : {}),
     ...(metroPort ? { metroPort } : {}),
     ...(ignored === undefined ? {} : { ignored }),
+    ...(tracked ? { tracked } : {}),
+    ...(migrated ? { migrated } : {}),
   };
+}
+
+// The file holds a token; a committed copy would publish it.
+async function gitTracked(root: string): Promise<boolean> {
+  try {
+    await promisify(execFile)('git', ['ls-files', '--error-unmatch', PAIRING_FILE], {
+      cwd: root,
+      timeout: 4000,
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // true/false from `git check-ignore`; undefined outside a Git work tree or without Git.

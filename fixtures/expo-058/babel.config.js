@@ -1,4 +1,7 @@
 module.exports = {
   presets: ['babel-preset-expo'],
-  plugins: [[require.resolve('../../scripts/probes/source-metadata.cjs'), { root: __dirname }]],
+  plugins: [
+    ['@bkb/core/babel', { source: false }],
+    [require.resolve('../../scripts/probes/source-metadata.cjs'), { root: __dirname }],
+  ],
 };

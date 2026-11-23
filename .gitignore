@@ -14,6 +14,7 @@ fixtures/*/ios/**/xcuserdata/
 fixtures/*/android/build/
 fixtures/*/android/app/build/
 fixtures/*/android/local.properties
+fixtures/*/bkb.config.json
 fixtures/*/bkb.local.json
 .bkb-local/
 .pnpm-store/

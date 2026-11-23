@@ -1,3 +1,4 @@
+import '@bkb/core/register';
 import { registerRootComponent } from 'expo';
 
 import App from './App';

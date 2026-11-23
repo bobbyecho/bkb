@@ -228,7 +228,7 @@ async function main() {
   try {
     await assertPortAvailable(fixture.port);
     const pairing = await pairFixture(agent, fixture, cleanup);
-    const setupFile = join(fixture.root, 'bkb.local.json');
+    const setupFile = join(fixture.root, 'bkb.config.json');
     const setup = JSON.parse(await readFile(setupFile, 'utf8'));
     await writeFile(
       setupFile,

@@ -3,7 +3,7 @@ import { Button, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@bkb/core';
 import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkb/core/storage';
-import configuration from '../bkb.local.json';
+import configuration from '../bkb.config.json';
 
 const logger = createLogger({ ...configuration, enabled: __DEV__ && configuration.enabled });
 const prefix = 'bkb-s9/' + configuration.tags.storageProbeId + '/';

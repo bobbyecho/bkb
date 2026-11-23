@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createLogger } from '../packages/sdk/src/index';
+import { createLogger, getLogger } from '../packages/sdk/src/index';
 import { serialize } from '../packages/sdk/src/serialize';
 import type { Logger } from '../packages/sdk/src/types';
 
@@ -153,5 +153,17 @@ describe('logger creation order', () => {
     expect(createLogger({ ...base, inspector })).toBe(withInspector);
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('returns the created logger, or an inert one when none exists', () => {
+    expect(getLogger().getConnectionState()).toBe('disabled');
+    const created = createLogger({
+      enabled: true,
+      projectId: 'get',
+      connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
+      app: { id: 'get' },
+    });
+    loggers.push(created);
+    expect(getLogger()).toBe(created);
   });
 });

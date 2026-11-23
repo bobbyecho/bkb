@@ -51,7 +51,7 @@ export async function fixtureInputHashes(root) {
     'index.js',
     'metro.config.js',
     'babel.config.js',
-    'bkb.local.json',
+    'bkb.config.json',
     'package.json',
     'package-lock.json',
   ]) {

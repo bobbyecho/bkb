@@ -33,7 +33,7 @@ Reinstall an updated archive explicitly when its contents change; an unchanged l
 file dependency version can remain cached. Do not upgrade the app's React/RN to
 satisfy desktop dependency requirements.
 
-Keep SDK paths, downloaded dependencies, private `bkb.local.json`, and build outputs
+Keep SDK paths, downloaded dependencies, private `bkb.config.json`, and build outputs
 out of version control. The disabled example contains no usable credentials.
 
 ## Build Android

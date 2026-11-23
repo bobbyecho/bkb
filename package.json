@@ -58,7 +58,8 @@
     "test:inspector-expo": "node scripts/inspector-expo-contracts.mjs",
     "test:inspector-acceptance": "node scripts/inspector-acceptance-desktop-smoke.mjs",
     "test:renders-desktop": "node scripts/renders-desktop-smoke.mjs",
-    "test:native-phone": "node scripts/native-phone-probe.mjs"
+    "test:native-phone": "node scripts/native-phone-probe.mjs",
+    "test:core-setup": "node scripts/core-setup-check.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

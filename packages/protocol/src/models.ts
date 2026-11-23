@@ -104,6 +104,8 @@ export interface PairingFileState {
   status: 'current' | 'needs-app-id' | 'missing' | 'foreign';
   appId?: string | undefined;
   ignored?: boolean | undefined;
+  tracked?: boolean | undefined;
+  migrated?: boolean | undefined;
   metroPort?: number | undefined;
 }
 

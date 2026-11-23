@@ -3,7 +3,7 @@ import {Image, ImageBackground, Text, View} from 'react-native';
 import {createLogger} from '@bkb/core';
 import {createImageDiagnostics} from '@bkb/core/images';
 import {createTrackedImage} from '@bkb/core/images/react';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 
 const enabled = __DEV__ && configuration.enabled && Boolean(configuration.imageScenario);
 const diagnostics = createImageDiagnostics({...configuration, enabled, app: {...configuration.app, name: 'rn-062 images'}}, [

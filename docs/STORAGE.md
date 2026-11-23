@@ -15,7 +15,7 @@ render, with development-only enablement:
 ```ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkb/core/storage';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 
 export const storage = createStorageDiagnostics(
   {

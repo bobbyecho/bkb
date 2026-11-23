@@ -12,7 +12,7 @@ export async function pairFixture(agent, fixture, cleanup) {
   const snapshot = await agent.request({ type: 'add-project', root });
   const project = snapshot.projects.find((item) => item.root === root);
   if (!project) throw new Error('Fixture workspace was not registered.');
-  const filename = join(fixture.root, 'bkb.local.json');
+  const filename = join(fixture.root, 'bkb.config.json');
   const previous = await readFile(filename);
   cleanup.push(() => writeFile(filename, previous, { mode: 0o600 }));
   const setup = {

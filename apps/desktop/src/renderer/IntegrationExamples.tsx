@@ -4,17 +4,17 @@ import { Button } from './ui/Button';
 import { Disclosure, PanelSection } from './ui/Layout';
 import { operationError } from './use-agent';
 
-const loggingExample = `import { createLogger } from '@bkb/core';
-import configuration from './bkb.local.json';
+const setupExample = `// babel.config.js
+plugins: ['@bkb/core/babel'],
 
-export const logger = createLogger({
-  ...configuration,
-  enabled: __DEV__ && configuration.enabled,
-});
-logger.channel('app').log('connected', { ready: true });`;
+// index.js (the first import)
+import '@bkb/core/register';`;
+const loggingExample = `import { getLogger } from '@bkb/core';
+
+getLogger().channel('app').log('connected', { ready: true });`;
 const storageExample = `import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/core/storage';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 
 export const storage = createStorageDiagnostics({
   ...configuration,
@@ -29,7 +29,7 @@ function imagesExample(expo: boolean): string {
   return `import { Image, ImageBackground, Platform } from 'react-native';
 ${expo ? "import { Image as ExpoImage } from 'expo-image';\n" : ''}import { createImageDiagnostics } from '@bkb/core/images';
 import { createTrackedImage } from '@bkb/core/images/react';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 
 export const images = createImageDiagnostics({
   ...configuration,
@@ -47,9 +47,11 @@ export function IntegrationExamples({ project }: { project: Project }): React.JS
     <PanelSection aria-label="Development integration examples">
       <h2>Initialize the development integration</h2>
       <p>
-        Install the packed @bkb/core package in your app. Copy SDK setup above into bkb.local.json,
-        replace the application ID and keep that file out of version control.
+        Install the packed @bkb/core package in your app, add the Babel plugin and the first import
+        below, then connect the project in BKB: it writes bkb.config.json (keep it out of version
+        control). Restart Metro with --reset-cache once.
       </p>
+      <SetupExample label="Setup" code={setupExample} />
       <SetupExample label="Logging example" code={loggingExample} />
       <p>
         Storage is optional and read-only. Install an AsyncStorage version compatible with your app

@@ -126,7 +126,7 @@ function verifyLoads(snapshot, targetId, httpCounts) {
   return { sessions, callbacks: completion.payload, httpCounts };
 }
 async function main() {
-  const previousConfiguration = await readFile(join(fixture.root, 'bkb.local.json'));
+  const previousConfiguration = await readFile(join(fixture.root, 'bkb.config.json'));
   const cleanup = [];
   const agent = startAgent(join(directory, 'agent'));
   cleanup.push(() => stopOwnedProcess(agent.child));
@@ -187,7 +187,7 @@ async function main() {
     await writeFile(join(directory, 'metro.log'), metro?.output() ?? 'Metro did not start.');
     await cleanUpResources(cleanup);
     emulator(serial, ['kill']);
-    result.configurationRestored = (await readFile(join(fixture.root, 'bkb.local.json'))).equals(
+    result.configurationRestored = (await readFile(join(fixture.root, 'bkb.config.json'))).equals(
       previousConfiguration,
     );
     assert(result.configurationRestored);
@@ -201,7 +201,7 @@ async function main() {
 await main();
 
 async function configureImages(root, port) {
-  const configFile = join(root, 'bkb.local.json');
+  const configFile = join(root, 'bkb.config.json');
   const config = JSON.parse(await readFile(configFile, 'utf8'));
   await writeFile(
     configFile,

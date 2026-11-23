@@ -10,33 +10,37 @@ using its existing package manager. Do not install the desktop workspace into th
 
 ## Quick start
 
-Connect the project in BKB first; it writes `bkb.local.json` with the detected native
-application ID. Then import this before the app registers its root component:
+Two changes per project, then connect the project in BKB (it writes `bkb.config.json` with the
+detected native application ID; keep that file out of version control):
 
-```ts
-import * as ReactNative from 'react-native';
-import { startBkb } from '@bkb/core/auto';
-import configuration from './bkb.local.json';
+```js
+// babel.config.js
+plugins: ['@bkb/core/babel'],
 
-startBkb(configuration, ReactNative);
+// index.js: the first import
+import '@bkb/core/register';
 ```
 
-`startBkb` creates the logger with the element inspector, finds the root view through
-`AppRegistry.setWrapperComponentProvider` (replacing any wrapper provider set earlier),
-and registers `DevSettings.reload()` for Refresh. It stays inert outside `__DEV__` and
-returns the same logger on repeated calls. Use the APIs below for manual control.
+Restart Metro with `--reset-cache` once. In development the plugin gives `register` the
+project's configuration, the element inspector and Reload start by themselves, and logging
+needs no configuration import: `getLogger().log('Loaded orders', { count: 3 })`.
 
-`createLogger` also returns the first logger created for the same app, so `startBkb` must
-run before any module calls `createLogger`. ES imports run before the importing file's own
-code: put `startBkb(...)` in its own file and import that file first in the entry file, or
-use the logger `startBkb` returns instead of calling `createLogger`. If a logger already
-exists, `startBkb` logs a warning and the Inspect tab reports no inspector.
+- The plugin acts only for a Metro development bundle. Release builds, Jest and other tools
+  get an empty module, no configuration and no token.
+- Another configuration location: `['@bkb/core/babel', { config: './config/bkb.json' }]` or the
+  `BKB_CONFIG` environment variable (the file must be inside the project, so Metro can read it).
+- Without `bkb.config.json` (a teammate who does not use BKB) the app builds and runs unchanged.
+- List BKB plugin packages with `bkbPlugins`; switch built-in features off with `inspector: false`
+  or `reload: false`.
+- `startBkb(configuration, ReactNative)` from `@bkb/core/auto` remains for projects that manage
+  the configuration themselves. Never import the configuration file statically in code that
+  ships: Metro bundles a static import into release builds, token included.
 
 ## Generic logging contract
 
 ```ts
 import { createLogger, installConsoleCapture } from '@bkb/core';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 
 const logger = createLogger({ ...configuration, enabled: __DEV__ && configuration.enabled });
 logger.log('Loaded orders', { count: 3 }, { level: 'info', correlationId: 'load-orders' });
@@ -111,7 +115,7 @@ runtime connection; matching app names do not associate transports or devices.
 
 ```ts
 import { createAssetRegistry } from '@bkb/core/assets';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 
 export const assets = createAssetRegistry({
   ...configuration,

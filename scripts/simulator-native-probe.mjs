@@ -39,7 +39,7 @@ try {
     setupFile,
     `import {DevSettings} from 'react-native';
 import {createLogger} from '@bkb/core';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 createLogger({...configuration, enabled: __DEV__ && configuration.enabled, reload: () => DevSettings.reload()});
 `,
     { flag: 'wx' },

@@ -21,7 +21,7 @@ conflict, [UX-REDESIGN.md](UX-REDESIGN.md) and [DESIGN.md](../DESIGN.md) win:
   input is forwarded to the bound device only. The capture-frame flow is retired
   once the live inspector is delivered.
 - Connection: Connections becomes Setup, a checklist. Connect project writes
-  `bkb.local.json`, the SDK offers one auto entry import, BKB manages `adb reverse`
+  `bkb.config.json`, the SDK offers one auto entry import, BKB manages `adb reverse`
   and selects a single connected runtime automatically.
 - Copy: no descriptive subtitles or standing setup paragraphs on tool surfaces.
 

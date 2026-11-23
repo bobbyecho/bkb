@@ -91,12 +91,21 @@ export async function checkGuidedSetup(application, page) {
   await expect(coverage).toContainText('Authenticated custom SDK events.');
   await expect(coverage).not.toContainText('Collector integration is pending');
   await expect(coverage).toContainText('No current usable Images provider.');
-  for (const label of ['Logging example', 'Storage example', 'RN Images example']) {
+  for (const label of ['Setup', 'Logging example']) {
+    await page.locator('summary').filter({ hasText: label }).click();
+    await page.getByRole('button', { name: 'Copy ' + label, exact: true }).click();
+    const copied = await application.evaluate(({ clipboard }) => clipboard.readText());
+    expect(copied).toContain(label === 'Setup' ? "import '@bkb/core/register'" : 'getLogger()');
+    expect(copied).not.toContain('bkb.config.json');
+    await page.locator('summary').filter({ hasText: label }).click();
+  }
+  // The explicit Storage and Images examples still build their own configuration.
+  for (const label of ['Storage example', 'RN Images example']) {
     await page.locator('summary').filter({ hasText: label }).click();
     await page.getByRole('button', { name: 'Copy ' + label, exact: true }).click();
     const copied = await application.evaluate(({ clipboard }) => clipboard.readText());
     expect(copied).toContain('enabled: __DEV__ && configuration.enabled');
-    expect(copied).toContain("from './bkb.local.json'");
+    expect(copied).toContain("from './bkb.config.json'");
     await page.locator('summary').filter({ hasText: label }).click();
   }
 }

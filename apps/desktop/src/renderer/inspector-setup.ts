@@ -1,12 +1,9 @@
-// The setup text the device panel copies when an app has no BKB element inspector. It
-// describes the SDK as it is today; the SDK simplification (BKB-120, BKB-121) replaces it.
-export const INSPECTOR_SETUP = `// bkb.js: import this file before anything that creates a BKB logger.
-import * as ReactNative from 'react-native';
-import { startBkb } from '@bkb/core/auto';
-import configuration from './bkb.local.json';
+// The setup text the device panel copies when an app has no BKB element inspector.
+export const INSPECTOR_SETUP = `// 1. babel.config.js: add the plugin.
+plugins: ['@bkb/core/babel'],
 
-startBkb(configuration, ReactNative);
+// 2. index.js: make this the first import.
+import '@bkb/core/register';
 
-// index.js: make this the first import.
-import './bkb';
+// 3. Restart Metro with --reset-cache, then reload the app.
 `;

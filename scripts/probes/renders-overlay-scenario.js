@@ -11,7 +11,7 @@ import {
 import { createLogger } from '@bkb/core';
 import { createRenderObserver, createRenderOverlay } from '@bkb/core/renders';
 import { createRenderOverlayHost } from '@bkb/core/renders/react';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 const observer = createRenderObserver({ enabled: __DEV__ });
 const overlay = createRenderOverlay({
   enabled: __DEV__,

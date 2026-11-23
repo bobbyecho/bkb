@@ -11,7 +11,7 @@ export async function prepareInspectorFixture(fixture, cleanup) {
     `import * as ReactNative from 'react-native';
 import {createReactNativeInspector} from '@bkb/core/inspector';
 import {createLogger} from '@bkb/core';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 let root;
 let suspended = false;
 const inspector = createReactNativeInspector({enabled: __DEV__ && configuration.enabled, root: () => suspended ? null : root, native: () => ReactNative});

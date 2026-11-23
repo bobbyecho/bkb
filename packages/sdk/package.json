@@ -19,10 +19,18 @@
     "inspector",
     "network",
     "renders",
-    "auto"
+    "auto",
+    "register",
+    "babel.cjs"
   ],
   "sideEffects": false,
   "exports": {
+    ".": {
+      "types": "./dist/sdk/src/index.d.ts",
+      "react-native": "./dist/index.js",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
     "./renders": {
       "types": "./dist/sdk/src/renders/index.d.ts",
       "react-native": "./dist/renders.js",
@@ -47,12 +55,6 @@
       "react-native": "./dist/assets.js",
       "import": "./dist/assets.js",
       "require": "./dist/assets.cjs"
-    },
-    ".": {
-      "types": "./dist/sdk/src/index.d.ts",
-      "react-native": "./dist/index.js",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
     },
     "./images": {
       "types": "./dist/sdk/src/images/index.d.ts",
@@ -93,7 +95,14 @@
       "react-native": "./dist/renders-react.js",
       "import": "./dist/renders-react.js",
       "require": "./dist/renders-react.cjs"
-    }
+    },
+    "./register": {
+      "types": "./dist/sdk/src/register.d.ts",
+      "react-native": "./dist/register.js",
+      "import": "./dist/register.js",
+      "require": "./dist/register.cjs"
+    },
+    "./babel": "./babel.cjs"
   },
   "react-native": "./dist/index.js",
   "peerDependencies": {

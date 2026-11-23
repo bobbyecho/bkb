@@ -2,7 +2,7 @@ import ImageScenario from './ImageScenario';
 import React, {useEffect, useRef, useState} from 'react';
 import {Button, StyleSheet, Text, View} from 'react-native';
 import {createLogger} from '@bkb/core';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 import InspectorTarget from './InspectorTarget';
 import {installInspectorProbe} from './inspector-probe';
 

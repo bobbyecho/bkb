@@ -14,6 +14,7 @@ async function checkEmittedJavaScript() {
   parse(cjs, { ecmaVersion: 2015, sourceType: 'script' });
   parse(esm, { ecmaVersion: 2015, sourceType: 'module' });
   for (const stem of [
+    'register',
     'assets',
     'storage',
     'images',

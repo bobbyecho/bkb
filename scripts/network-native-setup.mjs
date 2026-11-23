@@ -2,7 +2,7 @@ export function networkProbeSource(fixture, port) {
   return `import {createLogger} from '@bkb/core';
 import {installNetworkCapture, installAndroidNetworkCapture, createNetworkReporter, javascriptCoverage} from '@bkb/core/network';
 import {NativeModules, DeviceEventEmitter} from 'react-native';
-import configuration from './bkb.local.json';
+import configuration from './bkb.config.json';
 const logger = createLogger({...configuration, app: {...configuration.app, id: configuration.app.id + '.network'}});
 const endpoint = 'http://127.0.0.1:${port}';
 const events = [];

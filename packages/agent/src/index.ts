@@ -2,7 +2,7 @@ import { RefreshService } from './refresh';
 import { drainNativeStreams } from './native/platform';
 import { NativeService } from './native/service';
 import { MetroOutputService } from './metro-output';
-import type { AgentCommand, Device, MetroProcessState } from '@bkb/protocol';
+import type { AgentCommand, Device, MetroProcessState, PairingFileState } from '@bkb/protocol';
 import { agentRequestSchema } from '@bkb/protocol';
 import { SessionStore } from './store';
 import { inspectProject, loadProjects, saveProjects } from './projects';
@@ -199,7 +199,7 @@ async function addProject(root: string): Promise<void> {
   const project = await inspectProject(root);
   store.projects.set(project.workspaceId, project);
   await saveProjects(directory ?? '', store);
-  store.pairingFiles.set(
+  rememberPairing(
     project.workspaceId,
     await writePairingFile(project, store.endpoint, takenPorts(project.workspaceId)),
   );
@@ -214,10 +214,10 @@ async function metroProcess(projectId: string, action: 'start' | 'stop'): Promis
   let port = store.pairingFiles.get(projectId)?.metroPort;
   if (!port) {
     const state = await writePairingFile(project, store.endpoint, takenPorts(projectId));
-    store.pairingFiles.set(projectId, state);
+    rememberPairing(projectId, state);
     port = state.metroPort;
   }
-  if (!port) throw new Error('bkb.local.json belongs to another pairing; no Metro port is set.');
+  if (!port) throw new Error('bkb.config.json belongs to another pairing; no Metro port is set.');
   await metroProcesses.start(project, port);
 }
 
@@ -229,7 +229,7 @@ async function launchProject(projectId: string, deviceId: string): Promise<void>
   await metroProcess(projectId, 'start');
   const state = await metroReady(projectId);
   const appId = store.pairingFiles.get(projectId)?.appId;
-  if (!appId) throw new Error('Set app.id in bkb.local.json to the native application ID.');
+  if (!appId) throw new Error('Set app.id in bkb.config.json to the native application ID.');
   const device = await connectedDevice(deviceId);
   await launchApp(device, { appId, port: state.port, expoScheme: await expoScheme(project) });
   await syncForwarding();
@@ -269,7 +269,7 @@ async function pairingFile(projectId: string, action: 'write' | 'ignore'): Promi
   const project = store.projects.get(projectId);
   if (!project) throw new Error('Workspace is unavailable.');
   if (action === 'ignore') await ignorePairingFile(project);
-  store.pairingFiles.set(
+  rememberPairing(
     projectId,
     action === 'write'
       ? await writePairingFile(project, store.endpoint, takenPorts(projectId))
@@ -288,7 +288,16 @@ function takenPorts(workspaceId: string): Set<number> {
 
 async function loadPairingStates(): Promise<void> {
   for (const project of store.projects.values())
-    store.pairingFiles.set(project.workspaceId, await readPairingState(project));
+    rememberPairing(project.workspaceId, await readPairingState(project));
+}
+
+// Stores a project's pairing file state and tells the developer when the file was renamed.
+function rememberPairing(workspaceId: string, state: PairingFileState): void {
+  if (state.migrated) {
+    const name = store.projects.get(workspaceId)?.name ?? 'the project';
+    store.notice(`Renamed bkb.local.json to bkb.config.json in ${name}.`);
+  }
+  store.pairingFiles.set(workspaceId, state);
 }
 
 // Keeps `adb reverse` mappings current for Android devices that connect after startup.
