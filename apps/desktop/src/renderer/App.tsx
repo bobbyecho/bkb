@@ -1,4 +1,6 @@
 import { Preview } from './Preview';
+import { PluginSetup } from './PluginSetup';
+import { pluginState } from './plugin-state';
 import type { AgentSnapshot } from '@bkb/protocol';
 import { usePresentation } from './use-presentation';
 import { StatusNote } from './ui/StatusNote';
@@ -165,9 +167,12 @@ function AppBody({
   };
 }): React.JSX.Element {
   const { snapshot, selection, run, report } = tools;
+  const plugins = {
+    renders: pluginState(snapshot, selection.project?.workspaceId ?? '', 'reRenders'),
+  };
   return (
     <div className="app-body">
-      {layout.sidebar && <Sidebar view={view} select={select} />}
+      {layout.sidebar && <Sidebar view={view} select={select} plugins={plugins} />}
       <Workbench
         layout={layout}
         update={update}
@@ -378,9 +383,16 @@ function WorkspaceContent({
   report: (message: string) => void;
   logRequest?: LogRequest | undefined;
 }): React.JSX.Element {
+  const rendersState = pluginState(snapshot, selection.project?.workspaceId ?? '', 'reRenders');
   return (
     <>
-      {(view === 'images' || view === 'storage' || view === 'network' || view === 'renders') && (
+      {view === 'renders' && rendersState === 'setup' && (
+        <PluginSetup project={selection.project} state={rendersState} run={run} />
+      )}
+      {(view === 'images' ||
+        view === 'storage' ||
+        view === 'network' ||
+        (view === 'renders' && rendersState !== 'setup')) && (
         <RuntimeTools view={view} snapshot={snapshot} selection={selection} run={run} />
       )}
       {view === 'assets' && (

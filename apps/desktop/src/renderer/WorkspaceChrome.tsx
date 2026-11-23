@@ -2,9 +2,11 @@ import { ProjectEditorSettings } from './ProjectEditorSettings';
 import { Button, IconButton } from './ui/Button';
 import { StatusBadge } from './ui/StatusBadge';
 import { CheckboxField, Field, SelectField } from './ui/Fields';
+import { Icon } from './ui/Icon';
+import type { PluginState } from './plugin-state';
 import { useDevicePanel } from './use-device-panel';
 import { PanelSection } from './ui/Layout';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { applyTheme, readThemePreference } from './use-theme';
 import type { ThemePreference } from './use-theme';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
@@ -35,11 +37,11 @@ export const destinationGroups: { label: string; items: { view: View; label: str
     label: 'Runtime data',
     items: [
       { view: 'network', label: 'Network' },
-      { view: 'renders', label: 'Re-renders' },
       { view: 'images', label: 'Images' },
       { view: 'storage', label: 'Storage' },
     ],
   },
+  { label: 'Plugins', items: [{ view: 'renders', label: 'Re-renders' }] },
   {
     label: 'Build',
     items: [
@@ -54,27 +56,55 @@ const settingsDestinations: { view: View; label: string }[] = [
 ];
 export const toolDestinations = destinationGroups.flatMap((group) => group.items);
 
-type NavigationProps = { view: View; select: (view: View) => void };
+type NavigationProps = {
+  view: View;
+  select: (view: View) => void;
+  plugins: Partial<Record<View, PluginState>>;
+};
+
+// The status of a plugin item: a check when the app reports it, "Setup" when it does not.
+// The visible marker is decorative and the status is the button's description, kept outside
+// the button so it does not become part of the button's name.
+function PluginMarker({ state }: { state: PluginState | undefined }): React.JSX.Element | null {
+  if (state !== 'active' && state !== 'setup') return null;
+  return (
+    <span className="nav-marker" data-state={state} aria-hidden="true">
+      {state === 'active' ? <Icon name="check" /> : 'Setup'}
+    </span>
+  );
+}
 
 function NavigationItem({
   destination,
   view,
   select,
+  plugins,
   compact,
 }: NavigationProps & {
   destination: { view: View; label: string };
   compact: boolean;
 }): React.JSX.Element {
+  const markerId = useId();
+  const marked = plugins[destination.view] !== undefined && plugins[destination.view] !== 'unknown';
   return (
-    <Button
-      variant="navigation"
-      aria-current={view === destination.view ? 'page' : undefined}
-      popoverTarget={compact ? 'debugging-tools-menu' : undefined}
-      popoverTargetAction={compact ? 'hide' : undefined}
-      onClick={() => select(destination.view)}
-    >
-      {destination.label}
-    </Button>
+    <>
+      <Button
+        variant="navigation"
+        aria-describedby={marked ? markerId : undefined}
+        aria-current={view === destination.view ? 'page' : undefined}
+        popoverTarget={compact ? 'debugging-tools-menu' : undefined}
+        popoverTargetAction={compact ? 'hide' : undefined}
+        onClick={() => select(destination.view)}
+      >
+        {destination.label}
+        <PluginMarker state={plugins[destination.view]} />
+      </Button>
+      {marked && (
+        <span id={markerId} className="visually-hidden">
+          {plugins[destination.view] === 'active' ? 'On' : 'Needs setup'}
+        </span>
+      )}
+    </>
   );
 }
 

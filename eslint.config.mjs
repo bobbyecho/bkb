@@ -93,6 +93,7 @@ export default tseslint.config(
           './apps/desktop/tsconfig.electron.json',
           './apps/desktop/tsconfig.renderer.json',
           './packages/sdk/tsconfig.json',
+          './packages/plugins/renders/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
       },

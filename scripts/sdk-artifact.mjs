@@ -171,6 +171,12 @@ async function checkPackedDeclarations() {
   execFileSync('pnpm', ['--dir', 'packages/sdk', 'pack', '--pack-destination', artifacts], {
     stdio: 'pipe',
   });
+  // The Re-renders plugin ships beside the core archive; fixtures install both.
+  execFileSync(
+    'pnpm',
+    ['--dir', 'packages/plugins/renders', 'pack', '--pack-destination', artifacts],
+    { stdio: 'pipe' },
+  );
   execFileSync('tar', [
     '-xzf',
     join(artifacts, 'bkb-core-0.1.0.tgz'),

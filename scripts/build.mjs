@@ -64,6 +64,20 @@ for (const format of ['esm', 'cjs']) {
     sourcemap: true,
   });
 }
+for (const format of ['esm', 'cjs']) {
+  await build({
+    entryPoints: { index: 'packages/plugins/renders/src/index.ts' },
+    outdir: 'packages/plugins/renders/dist',
+    outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
+    // The plugin loads the installed @bkb/core at run time.
+    external: ['react', 'react-native', '@bkb/core', '@bkb/core/*'],
+    bundle: true,
+    platform: 'neutral',
+    format,
+    target: 'es2015',
+    sourcemap: true,
+  });
+}
 execFileSync('pnpm', ['exec', 'tsc', '-p', 'packages/sdk/tsconfig.build.json'], {
   stdio: 'inherit',
 });

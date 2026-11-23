@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import type { Project } from '@bkb/protocol';
-import { Button } from './ui/Button';
 import { Disclosure, PanelSection } from './ui/Layout';
-import { operationError } from './use-agent';
+import { CopySnippet } from './ui/CopySnippet';
 
 const setupExample = `// babel.config.js
 plugins: ['@bkb/core/babel'],
@@ -83,28 +81,9 @@ export function IntegrationExamples({ project }: { project: Project }): React.JS
   );
 }
 function SetupExample({ label, code }: { label: string; code: string }): React.JSX.Element {
-  const [message, setMessage] = useState('');
-  const copy = async (): Promise<void> => {
-    try {
-      await window.bkb.copyText(code);
-      setMessage('Example copied.');
-    } catch (error) {
-      setMessage(operationError(error));
-    }
-  };
   return (
     <Disclosure label={label}>
-      <div className="ui-example">
-        <pre>{code}</pre>
-        <Button
-          onClick={() => {
-            void copy();
-          }}
-        >
-          Copy {label}
-        </Button>
-        {message && <p role="status">{message}</p>}
-      </div>
+      <CopySnippet label={label} code={code} />
     </Disclosure>
   );
 }
