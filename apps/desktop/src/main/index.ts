@@ -1,11 +1,13 @@
 import { mkdirSync } from 'node:fs';
-import { app, BrowserWindow, Menu, net, protocol, session } from 'electron';
+import { app, BrowserWindow, Menu, net, protocol, screen, session } from 'electron';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { AgentClient } from './agent-client';
 import { withToolPath } from '../../../../packages/agent/src/tool-paths';
 import { registerIpc } from './ipc';
 import { NavigationSettingsStore } from './navigation-settings';
+import { minimumSize, restoredBounds } from './window-bounds';
+import { WindowStateStore } from './window-state';
 import { AssetsWorkbench } from '../../../../packages/agent/src/assets/workbench';
 
 // Finder/.dmg launches get launchd's minimal PATH; add Android SDK tool locations once so
@@ -42,16 +44,38 @@ function registerAssets(): void {
   });
 }
 
+// Saves the normal bounds after the user stops moving or resizing the window.
+function rememberBounds(window: BrowserWindow, store: WindowStateStore): void {
+  let timer: NodeJS.Timeout | undefined;
+  const save = (): void => {
+    if (!window.isDestroyed() && !window.isFullScreen()) store.save(window.getNormalBounds());
+  };
+  const schedule = (): void => {
+    clearTimeout(timer);
+    timer = setTimeout(save, 500);
+  };
+  window.on('resize', schedule);
+  window.on('move', schedule);
+  window.on('close', save);
+}
+
 async function createWindow(): Promise<void> {
   const directory = process.env.BKB_DATA_DIR ?? app.getPath('userData');
   agent = new AgentClient(directory);
   await agent.ready;
+  const windowState = new WindowStateStore(directory);
+  const primary = screen.getPrimaryDisplay().workArea;
+  const bounds = restoredBounds(
+    windowState.load(),
+    screen.getAllDisplays().map((display) => display.workArea),
+    primary,
+  );
+  const floor = minimumSize(primary);
   const window = new BrowserWindow({
     title: 'Dev Tools',
-    width: 1440,
-    height: 900,
-    minWidth: 960,
-    minHeight: 640,
+    ...bounds,
+    minWidth: floor.width,
+    minHeight: floor.height,
     show: false,
     backgroundColor: '#FAFAFA',
     webPreferences: {
@@ -81,6 +105,7 @@ async function createWindow(): Promise<void> {
   window.webContents.on('zoom-changed', () => {
     if (window.webContents.getZoomFactor() < 1) window.webContents.setZoomFactor(1);
   });
+  rememberBounds(window, windowState);
   await window.loadURL('bkb://app/');
   window.showInactive();
 }

@@ -284,6 +284,21 @@ Owner-approved on 2026-11-21 ([decision 0005](docs/decisions/0005-managed-metro.
 - [x] BKB-110: Start/Stop the project's Metro from BKB with the project's Node version (nvm, fnm, Volta, asdf, Homebrew), output in Console, attach to a Metro already on the port, stop on quit. Delivered: Setup Metro row with Start/Stop and status; verified on the RN 0.70 fixture (Node 16.20.2 from .nvmrc, running in 1-3 s on port 8081, banner lines in Console, endpoint registered automatically, Stop and quitting BKB end the process group). Expo start is implemented but not yet run.
 - [x] BKB-111: Connect: start Metro when needed and launch the installed development build on the selected device pointed at it (Android debug host or Expo dev-client link; Simulator launch argument or link). Delivered: header Connect (selected device, or the only connected one) starts or attaches Metro, waits until it is ready, then launches the installed build: Android RN CLI through the debug_http_host preference (other preferences kept) and `adb reverse`, Expo dev clients through the `exp+<slug>` link, Simulators through `-RCT_jsLocation` or the link. Console now shows Metro output with the selected runtime and events from runtimes without a device ID. Verified on the emulator: RN 0.70 (launched in 6 s, SDK runtime after 36 s with a cold bundle) and Expo 58 (Node 22.17.0, runtime after 33 s). Simulator launch is implemented but not run.
 - [x] BKB-112: Build & install the development app on the selected device through the project's own run-android/run-ios (or expo run) with output in Console. Delivered: command palette and Setup action; Metro starts first, then `expo run:*` (Expo), `run-ios --udid` (RN CLI Simulator) or `android/gradlew installDebug` with `ANDROID_SERIAL` (RN CLI Android, because older CLIs build every variant when given a device); output streams to Console on the `build` channel and Connect opens the app after success. Connect reads "Building…" meanwhile. Verified on the emulator after uninstalling each app: RN 0.70 (installed, SDK runtime after 13 s with warm Gradle; first run 154 s) and Expo 58 (installed in 24 s, runtime after 28 s); the attached phone was not touched. Simulator builds are implemented but not run.
+- [x] BKB-113: Window: larger default (90% of the work area, capped 1760×1100) and minimum (1280×800, clamped to the display); remember size and position. Verified in the real app on a 2560×1313 work area: opens at 1760×1100, minimum 1280×800, a resized and moved window reopens at the same bounds. Small-display clamping and the off-screen fallback are covered by unit tests only.
+- [ ] BKB-114: Shell: sidebar without Preview, full-height right device panel, minimize and "Device preview" switch, persistence, streaming stops while closed, Connect opens it.
+- [ ] BKB-115: Device panel content: top bar, Reload with Cmd+R, Inspect toggle, "⋯" menu, inspector-not-active block, automatic binding after Connect.
+- [ ] BKB-116: Compact header, simpler command trigger, header as title bar.
+- [ ] BKB-117: Plugins sidebar group with three-state markers and setup page (Re-renders). Needs BKB-122 and BKB-125.
+- [ ] BKB-118: Repair the stale desktop smokes (context, network, asset-explorer and others that select Metro or Unbound) and record decision 0006.
+- [ ] BKB-119: SDK spikes (Babel caller and Jest, pnpm resolution, config require, asset registry, Android build types, duplicate rules).
+- [ ] BKB-120: Rename @bkb/sdk to @bkb/core.
+- [ ] BKB-121: @bkb/core/register and @bkb/core/babel, bkb.config.json, release bundle without token.
+- [ ] BKB-122: Extract @bkb/plugin-renders, enabled through bkbPlugins.
+- [ ] BKB-123: Component-level Images, AsyncStorage and asset registry without developer code; Console and Network duplicate rules.
+- [ ] BKB-124: Native Android requests and image layer A with the release no-op proof.
+- [ ] BKB-125: Automatic --reset-cache for a BKB-run Metro when Babel configuration changes; Restart Metro.
+- [ ] BKB-126: SDK README rewrite, decision 0007 and documentation updates.
+      Plan and decisions: docs/WORKBENCH-AND-SDK-PLAN.md.
 
 ## Deferred profiling tasks, outside current delivery
 
