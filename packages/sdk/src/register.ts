@@ -108,7 +108,11 @@ function startImages(config: AutoConfig, registration: BkbRegistration): boolean
         enabled: true,
         app: { ...config.app, name: (config.app.name ?? config.app.id) + ' Images' },
       },
-      providers.map((provider) => ({ ...provider, platform })),
+      providers.map((provider) => ({
+        ...provider,
+        platform,
+        instrumentation: 'babel-jsx' as const,
+      })),
     );
     const pixelRatio = native.PixelRatio ? native.PixelRatio.get() : undefined;
     installAutomaticImages(images, pixelRatio === undefined ? {} : { pixelRatio });

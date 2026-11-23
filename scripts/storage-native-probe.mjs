@@ -54,7 +54,7 @@ async function storageSession(workspaceId, previousTarget) {
     (state) =>
       state.sessions.some(
         (session) =>
-          session.provider.id === 'async-storage' &&
+          session.provider.id === 'project-store' &&
           session.status === 'connected' &&
           session.scope.targetId !== previousTarget,
       ),
@@ -120,10 +120,26 @@ function press(label) {
     String((y + height / 2) / Number(dimensions[2])),
   ]);
 }
+// The SDK opens its own AsyncStorage connection by itself; the scenario's providers (and
+// the audit counters this probe reads) live on the connection that also holds project-store.
+async function findSessions(state) {
+  const custom = state.sessions.find((session) => session.provider.id === 'project-store');
+  const native = state.sessions.find(
+    (session) =>
+      session.provider.id === 'async-storage' && session.scope.targetId === custom.scope.targetId,
+  );
+  const automatic = state.sessions.find(
+    (session) =>
+      session.provider.id === 'async-storage' && session.scope.targetId !== custom.scope.targetId,
+  );
+  assert(automatic, 'The SDK did not open its own AsyncStorage connection.');
+  const automaticKeys = await readKeys(automatic.scope);
+  assert(automaticKeys.keys.some((key) => key.label.endsWith('000-json')));
+  return { custom, native, automaticKeys };
+}
 async function checkStorage(workspaceId) {
   const state = await storageSession(workspaceId);
-  const native = state.sessions.find((session) => session.provider.id === 'async-storage');
-  const custom = state.sessions.find((session) => session.provider.id === 'project-store');
+  const { custom, native, automaticKeys } = await findSessions(state);
   const listing = await readKeys(native.scope);
   assert.equal(listing.keys.length, 1000);
   assert(listing.truncated);
@@ -187,6 +203,7 @@ async function checkStorage(workspaceId) {
   assert(report.unchanged);
   assert.equal(report.cleanedKeys, 1005);
   return {
+    automaticConnectionKeys: automaticKeys.keys.length,
     nativeValues: true,
     unicode: true,
     truncated: true,

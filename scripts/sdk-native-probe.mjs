@@ -76,8 +76,6 @@ try {
   const ready = state.events.find((event) => event.name === 'BKB SDK ready ' + fixture.name);
   assert.deepEqual(ready.payload, {
     reused: true,
-    sameCapture: true,
-    restoredConsole: true,
     staleDisconnectSafe: true,
     getterReads: 0,
     disabled: 'disabled',
@@ -183,11 +181,8 @@ async function verifyCdp(agent, workspaceId, endpoint) {
   );
   assert.equal(event.workspaceId, workspaceId);
   assert.equal(event.metroEndpoint, endpoint);
-  assert(
-    !state.events.some(
-      (event) => event.source === 'sdk' && event.name === 'BKB SDK CDP ' + fixture.name,
-    ),
-  );
+  // The SDK's own console capture (on by default) reports the same line from the app. Both
+  // events exist; the desktop hides the Metro copy (use-selection duplicate rule).
   return {
     status: 'captured',
     source: event.source,

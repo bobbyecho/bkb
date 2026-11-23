@@ -6,20 +6,27 @@ import { createTrackedImage } from './react';
 
 type ImageComponent = ComponentType<{ source?: unknown; ref?: Ref<unknown> }>;
 type Provider = ImageProvider['providerId'];
-let installed: ImageDiagnostics | undefined;
-let pixelRatio: number | undefined;
+// `@bkb/core/register` and the Babel-injected wrappers load this module through different
+// bundles, so the installed integration lives on the global object, not in module state.
+interface AutomaticState {
+  installed?: ImageDiagnostics | undefined;
+  pixelRatio?: number | undefined;
+}
+const STATE_KEY = Symbol.for('bkb.automaticImages');
+const holder = globalThis as unknown as { [STATE_KEY]?: AutomaticState };
+const state: AutomaticState = holder[STATE_KEY] ?? (holder[STATE_KEY] = {});
 const wrappers = new WeakMap<object, Map<Provider, ImageComponent>>();
 
 export function installAutomaticImages(
   diagnostics: ImageDiagnostics,
   options: { pixelRatio?: number } = {},
 ): () => void {
-  if (installed && installed !== diagnostics)
+  if (state.installed && state.installed !== diagnostics)
     throw new Error('Dispose the existing automatic Images integration first.');
-  installed = diagnostics;
-  pixelRatio = options.pixelRatio;
+  state.installed = diagnostics;
+  state.pixelRatio = options.pixelRatio;
   return () => {
-    if (installed === diagnostics) installed = undefined;
+    if (state.installed === diagnostics) state.installed = undefined;
   };
 }
 
@@ -36,7 +43,7 @@ export function automaticImage(Component: ImageComponent, provider: Provider): I
     { source?: unknown; bkbSource?: unknown; bkbThumbnail?: unknown }
   >((props, ref) => {
     // Keep the mount's integration owner stable: late setup must not remount a native image.
-    const { owner, ratio } = useRef({ owner: installed, ratio: pixelRatio }).current;
+    const { owner, ratio } = useRef({ owner: state.installed, ratio: state.pixelRatio }).current;
     const Tracked = useMemo(
       () => (owner ? createTrackedImage(Component, owner, provider) : Component),
       [owner],

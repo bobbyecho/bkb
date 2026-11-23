@@ -1,5 +1,5 @@
 export function sdkProbeSource(fixture) {
-  return `import {createLogger, installConsoleCapture} from '@bkb/core';
+  return `import {createLogger} from '@bkb/core';
 import configuration from './bkb.config.json';
 const label = ${JSON.stringify(fixture.name)};
 const config = {...configuration, enabled: __DEV__ && configuration.enabled, app: {...configuration.app, name: label + ' SDK contract'}};
@@ -21,9 +21,6 @@ function begin() {
     setTimeout(begin, 100);
     return;
   }
-  const original = console.info;
-  const capture = installConsoleCapture({enabled: __DEV__, logger});
-  const sameCapture = installConsoleCapture({enabled: __DEV__, logger}) === capture;
   console.info('BKB SDK fallback ' + label, {unicode: '日本語 🌿'});
   logger.log('BKB SDK payload ' + label, payload);
   logger.table('BKB SDK table ' + label, [{id: 1, value: 'safe'}]);
@@ -32,12 +29,11 @@ function begin() {
   span.fail(new Error('duplicate settlement'));
   setTimeout(() => {
     logger.disconnect();
-    const restoredConsole = console.info === original;
     staleChannel.log('must-not-serialize-after-disconnect', payload);
     const next = createLogger(config);
     logger.disconnect();
     const staleDisconnectSafe = createLogger(config) === next;
-    next.log('BKB SDK ready ' + label, {reused, sameCapture, restoredConsole, staleDisconnectSafe, getterReads, disabled: disabled.getConnectionState(), development: __DEV__});
+    next.log('BKB SDK ready ' + label, {reused, staleDisconnectSafe, getterReads, disabled: disabled.getConnectionState(), development: __DEV__});
     ${process.env.BKB_SOURCE_PROBE === '1' ? "next.log('BKB source ' + label, {stack: new Error('BKB source location').stack});" : ''}
     setInterval(() => console.info('BKB SDK CDP ' + label), 1000);
   }, 1000);
