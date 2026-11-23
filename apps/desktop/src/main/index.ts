@@ -73,6 +73,10 @@ async function createWindow(): Promise<void> {
   const floor = minimumSize(primary);
   const window = new BrowserWindow({
     title: 'Dev Tools',
+    // The header doubles as the macOS title bar.
+    ...(process.platform === 'darwin'
+      ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 17 } }
+      : {}),
     ...bounds,
     // Smokes that exercise narrow layouts set BKB_WINDOW_MIN=0.
     minWidth: process.env.BKB_WINDOW_MIN === '0' ? 320 : floor.width,

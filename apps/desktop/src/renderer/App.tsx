@@ -289,9 +289,14 @@ function AppHeader({
           run={run}
           onConnected={() => panel.setOpen(true)}
         />
-        <Button size="compact" className="command-trigger" onClick={palette}>
+        <Button
+          size="compact"
+          className="command-trigger"
+          aria-label="Search or run a command"
+          title="Search or run a command"
+          onClick={palette}
+        >
           <Icon name="search" />
-          <span>Search or run a command</span>
           <kbd>⌘K</kbd>
         </Button>
         {panel.enabled && (

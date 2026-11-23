@@ -21,7 +21,8 @@ Content owns the screen. A populated tool gives its dataset or device view at le
 75% of the workspace height at 1440 x 900. Setup, policy and capability text lives
 in Setup or behind an info control, not on the primary surface.
 
-The window title is "Dev Tools". The header shows the BKB logo from `assets/brand/`.
+The window title is "Dev Tools". On macOS the header is also the title bar (the window
+buttons sit inset at its start); it shows the BKB logo from `assets/brand/`.
 Console contains Runtime/Metro/SDK sources; Native Logs is separate. No Metro Output
 destination. Refresh reloads selected development app/Metro clients, never BKB's
 renderer.
@@ -194,29 +195,40 @@ ESLint rejects raw button/input/select/label elements outside the primitive dire
 
 ## 7. Desktop layout
 
-Target 1440 x 900; also verify 1280 x 800 and 960 x 640.
+Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow layouts).
 
-- **Header**: logo, then labelled columns (label above the control): Project select with
-  a folder icon button ("Add project") beside it, Device select (no Metro
-  select: Metro is the project's own; App only when several live runtimes match),
-  then Refresh and the command trigger. The trigger reads like a search field: search
-  icon, muted "Search or run a command" text and a bold `⌘K` keycap. Connect (success
-  variant) starts the project's Metro and opens the installed development build on the
-  selected device; while a Build & install runs it reads "Building…". Build & install is
-  a command palette and Setup action, not a header button. Below 1200px the actions move
-  to the first row and the selects wrap below.
-- **Sidebar**: 208px, grouped as Inspect, Logs, Runtime data and Build, with
-  Connections and Preferences at the bottom. Current destination marked by fill,
-  weight and the accent marker. Cmd+B hides or shows it; below 1200px it becomes the
-  compact menu. An icon rail is not used: BKB has no tool icon set, and inventing one
-  is not justified by this change. A "not set up" marker arrives with BKB-101.
+- **Header**: one row of 48px, also the macOS title bar (empty header space drags the
+  window; every control is excluded from dragging). Logo, a Project select with a
+  folder icon button ("Add project") beside it, a Device select, Connect, a small
+  search-and-keycap button for the command palette (`⌘K`, keycap in a heavier weight,
+  tooltip "Search or run a command") and a toggle for the device panel. Labels are the
+  selects' own text and `aria-label`s, not text above the control: "Select project" and
+  "Select device" are the placeholders. There is no Metro select (Metro is the
+  project's own), no Refresh button (Reload lives in the device panel) and the App
+  select appears only when several live runtimes match. Connect (success variant)
+  starts the project's Metro and opens the installed development build on the selected
+  device, then opens the device panel; while a Build & install runs it reads
+  "Building…". Build & install is a command palette and Setup action. Below 1200px the
+  actions move to the first row and the selects wrap below.
+- **Sidebar**: 208px, grouped as Logs, Runtime data and Build, with Setup and
+  Preferences at the bottom. There is no Preview entry: the device panel has its own
+  toggle. Current destination marked by fill, weight and the accent marker. Cmd+B
+  hides or shows it; below 1200px it becomes the compact menu. An icon rail is not
+  used: BKB has no tool icon set, and inventing one is not justified by this change.
 - **Main**: ToolHeader plus tool content, list/detail via the existing InspectionPane
   rules (35-65% split, 12px divider hit area, keyboard resizing, narrow Back with
   focus and scroll restoration).
-- **Device dock**: right pane (320-720px, default 420px), resizable with pointer or
-  arrow keys, closed by default. The Preview destination opens it instead of
-  replacing the main tool, so preview and inspector stay visible with any tool.
-  Cmd+Alt+B toggles it.
+- **Device panel**: right pane beside the workbench (320-720px, default 420px),
+  resizable with pointer or arrow keys, closed until the first Connect. One bar holds
+  the device and app name, Reload (disabled without a connected app, tooltip with the
+  reason), Inspect, a "⋯" menu (manual device and process verification, About) and a
+  close button. The live screen follows; the "Inspector is not active in this app"
+  block with Copy setup appears when the app reports no inspector. A successful
+  Connect opens it. Cmd+Alt+B and the header toggle open or close it, and closing it
+  stops the live stream. Preferences has a "Device preview" switch that removes the
+  panel and its toggle; Reload (Cmd+R and the palette) works either way. Open state,
+  width and the switch are saved with the view preferences. BKB verifies the selected
+  app process by itself after Connect, independently of the panel.
 - **Drawer**: bottom pane (160-640px, default 280px) with Console, Network and
   Re-renders tabs; the tab matching the main tool is hidden. Cmd+J toggles it.
 - **Status bar**, 24px single line: agent state, runtime and drop counts, latest
@@ -224,9 +236,12 @@ Target 1440 x 900; also verify 1280 x 800 and 960 x 640.
 - **Keyboard**: Cmd+K command palette (Escape closes, focus returns), Cmd+1..9 tools,
   Cmd+B sidebar, Cmd+J drawer, Cmd+Alt+B dock. Shortcuts are ignored while a shortcut
   recorder is active. `I` inspect and Esc leave-inspect arrive with BKB-105.
-- **Narrow**: below 1200px the dock overlays the workbench as a sheet. Layout sizes
-  are session presentation state and are not persisted. No horizontal shell overflow
-  at any width.
+- **Narrow**: below 1200px the device panel overlays the workbench as a sheet. Drawer
+  and sidebar sizes are session presentation state; the device panel preferences are
+  the only saved layout state. No horizontal shell overflow at any width.
+- **Window**: opens at 90% of the display work area (at most 1760 x 1100), cannot be
+  smaller than 1280 x 800 (clamped to the display) and remembers its last size and
+  position. Narrow layouts remain reachable through zoom.
 
 Long names truncate with an accessible full value. Invalid, unavailable or
 disconnected selections stay explicit; switching panels never changes event or

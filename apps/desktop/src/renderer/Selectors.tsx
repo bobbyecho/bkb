@@ -1,4 +1,4 @@
-import { Field, SelectField } from './ui/Fields';
+import { SelectField } from './ui/Fields';
 import { IconButton } from './ui/Button';
 import { Icon } from './ui/Icon';
 import type { AgentSnapshot, Project, Target } from '@bkb/protocol';
@@ -20,30 +20,27 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
   return (
     <div className="context-selectors" data-runtime-id={props.targetId}>
       <div className="context-project">
-        <Field>
-          Project
-          <SelectField
-            compact
-            aria-label="Project"
-            value={props.workspaceId}
-            onChange={(event) => props.selectProject(event.target.value)}
-          >
-            <option value="" disabled>
-              Select project
+        <SelectField
+          compact
+          aria-label="Project"
+          value={props.workspaceId}
+          onChange={(event) => props.selectProject(event.target.value)}
+        >
+          <option value="" disabled>
+            Select project
+          </option>
+          {props.workspaceId && !props.project && (
+            <option value={props.workspaceId}>Unavailable project</option>
+          )}
+          {props.snapshot.projects.map((project) => (
+            <option key={project.workspaceId} value={project.workspaceId}>
+              {project.name}
+              {props.snapshot.projects.filter((entry) => entry.name === project.name).length > 1
+                ? ` (${project.root})`
+                : ''}
             </option>
-            {props.workspaceId && !props.project && (
-              <option value={props.workspaceId}>Unavailable project</option>
-            )}
-            {props.snapshot.projects.map((project) => (
-              <option key={project.workspaceId} value={project.workspaceId}>
-                {project.name}
-                {props.snapshot.projects.filter((entry) => entry.name === project.name).length > 1
-                  ? ` (${project.root})`
-                  : ''}
-              </option>
-            ))}
-          </SelectField>
-        </Field>
+          ))}
+        </SelectField>
         <IconButton label="Add project" size="compact" onClick={props.addProject}>
           <Icon name="folder" />
         </IconButton>
@@ -58,56 +55,50 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
 // otherwise the runtime follows the selection automatically.
 function AppSelector(props: SelectorProps): React.JSX.Element {
   return (
-    <Field>
-      App
-      <SelectField
-        compact
-        aria-label="App / runtime"
-        value={props.targetId}
-        onChange={(event) => props.selectTarget(event.target.value)}
-      >
-        <option value="all">All apps</option>
-        {props.runtimes.map((target) => (
-          <option key={target.id} value={target.id}>
-            {target.name}
-            {props.runtimes.filter((entry) => entry.name === target.name).length > 1
-              ? ' · ' + target.runtimeInstanceId.slice(0, 8)
-              : ''}
-          </option>
-        ))}
-      </SelectField>
-    </Field>
+    <SelectField
+      compact
+      aria-label="App / runtime"
+      value={props.targetId}
+      onChange={(event) => props.selectTarget(event.target.value)}
+    >
+      <option value="all">All apps</option>
+      {props.runtimes.map((target) => (
+        <option key={target.id} value={target.id}>
+          {target.name}
+          {props.runtimes.filter((entry) => entry.name === target.name).length > 1
+            ? ' · ' + target.runtimeInstanceId.slice(0, 8)
+            : ''}
+        </option>
+      ))}
+    </SelectField>
   );
 }
 
 function DeviceSelector(props: SelectorProps): React.JSX.Element {
   return (
-    <Field>
-      Device
-      <SelectField
-        compact
-        aria-label="Device"
-        disabled={!props.project}
-        value={props.deviceId}
-        onChange={(event) => props.selectDevice(event.target.value)}
-      >
-        <option value="all" disabled>
-          Select device
+    <SelectField
+      compact
+      aria-label="Device"
+      disabled={!props.project}
+      value={props.deviceId}
+      onChange={(event) => props.selectDevice(event.target.value)}
+    >
+      <option value="all" hidden>
+        Select device
+      </option>
+      {props.deviceId !== 'all' &&
+        !props.snapshot.devices.some((entry) => entry.id === props.deviceId) && (
+          <option value={props.deviceId}>Unavailable device</option>
+        )}
+      {props.snapshot.devices.map((device) => (
+        <option key={device.id} value={device.id}>
+          {device.name}
+          {device.status === 'connected' ? '' : ' · ' + device.status}
+          {props.snapshot.devices.filter((entry) => entry.name === device.name).length > 1
+            ? ' · ' + device.id
+            : ''}
         </option>
-        {props.deviceId !== 'all' &&
-          !props.snapshot.devices.some((entry) => entry.id === props.deviceId) && (
-            <option value={props.deviceId}>Unavailable device</option>
-          )}
-        {props.snapshot.devices.map((device) => (
-          <option key={device.id} value={device.id}>
-            {device.name}
-            {device.status === 'connected' ? '' : ' · ' + device.status}
-            {props.snapshot.devices.filter((entry) => entry.name === device.name).length > 1
-              ? ' · ' + device.id
-              : ''}
-          </option>
-        ))}
-      </SelectField>
-    </Field>
+      ))}
+    </SelectField>
   );
 }
