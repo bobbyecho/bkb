@@ -82,4 +82,19 @@ describe('metro port', () => {
     expect(await chooseMetroPort(undefined, ['http://127.0.0.1:8090'], new Set(), free)).toBe(8090);
     expect(await chooseMetroPort(undefined, [], new Set([8081]), free)).toBe(8083);
   });
+
+  it('treats a server on the IPv6 wildcard as taken', async () => {
+    const { portFree } = await import('../packages/agent/src/metro-port');
+    const { createServer } = await import('node:net');
+    const server = createServer();
+    await new Promise<void>((resolve) => server.listen(0, '::', resolve));
+    const address = server.address();
+    const port = typeof address === 'object' && address ? address.port : 0;
+    try {
+      expect(await portFree(port)).toBe(false);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+    expect(await portFree(port)).toBe(true);
+  });
 });

@@ -1,8 +1,24 @@
-import { createServer } from 'node:net';
+import { connect, createServer } from 'node:net';
 
 export const DEFAULT_METRO_PORT = 8081;
 
-export function portFree(port: number): Promise<boolean> {
+function accepts(port: number, host: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = connect({ port, host });
+    const done = (result: boolean): void => {
+      socket.destroy();
+      resolve(result);
+    };
+    socket.setTimeout(500, () => done(false));
+    socket.once('connect', () => done(true));
+    socket.once('error', () => done(false));
+  });
+}
+
+// A port counts as taken when anything answers on it, on IPv4 or IPv6 loopback, or when it
+// cannot be bound. Binding alone misses a server listening on the IPv6 wildcard.
+export async function portFree(port: number): Promise<boolean> {
+  if ((await accepts(port, '127.0.0.1')) || (await accepts(port, '::1'))) return false;
   return new Promise((resolve) => {
     const server = createServer();
     server.once('error', () => resolve(false));
