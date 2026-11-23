@@ -22,7 +22,9 @@ The existing generic SDK log/table/span API remains available.
 
 Preserve the Electron monorepo and existing project/Metro/device/runtime ownership.
 Add optional development integrations only when their implementation needs them;
-do not create empty packages or couple the logging SDK to storage/image libraries.
+do not create empty packages. The core SDK never imports a storage or image library:
+the Babel plugin detects installed ones in the project and hands them to `@bkb/core/register`
+(decision 0007).
 Use one owned debugger connection with logical consumers where a runtime supports
 only one client. An SDK command/event bridge is required where no suitable debugger
 transport exists; RN 0.62/JSC remains an explicit integration gate.

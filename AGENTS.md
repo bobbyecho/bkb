@@ -8,7 +8,9 @@ history persistence. Saved connection/editor preferences and build artifacts are
 `docs/DEVELOPMENT-TOOLS.md` for Assets, Images, read-only Storage and Re-renders.
 Historical profiling probes/docs do not authorize new profiling work. Re-render
 change/count diagnostics must not start profiler recordings. Preserve the generic
-SDK log/table/span API; the new Storage inspector is a separate optional integration.
+SDK log/table/span API. The core SDK never imports storage or image libraries; the Babel
+plugin detects installed ones and `@bkb/core/register` opens separate Storage and Images
+connections for them (decision 0007).
 
 Before scaffolding or changing application code, read
 [`docs/ENGINEERING.md`](docs/ENGINEERING.md) and the relevant scope in

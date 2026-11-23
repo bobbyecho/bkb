@@ -1,12 +1,12 @@
-# BKB custom logging SDK
+# @bkb/core
 
-Development package for structured logs, tables, and spans. No predefined Redux,
-SQLite, or AsyncStorage adapter is included. Native RN/Expo compatibility is under
-verification; consult the repository compatibility inventory before claiming support.
+The BKB development SDK: logs, network, console, element inspector, Reload, Storage and
+Images for the BKB desktop, started from one import. Development only; release builds
+contain no configuration and do not connect.
 
-Build the repository and run `pnpm test:sdk` to create and verify a local package
-archive under `.bkb-local/artifacts`. Install that archive in the target application
-using its existing package manager. Do not install the desktop workspace into the app.
+Install it in your app with its package manager (until it is published, build the repository
+and use the archive `pnpm test:sdk` writes to `.bkb-local/artifacts`). Do not install the
+desktop workspace into the app.
 
 ## Quick start
 
@@ -35,6 +35,29 @@ needs no configuration import: `getLogger().log('Loaded orders', { count: 3 })`.
 - `startBkb(configuration, ReactNative)` from `@bkb/core/auto` remains for projects that manage
   the configuration themselves. Never import the configuration file statically in code that
   ships: Metro bundles a static import into release builds, token included.
+
+## What starts by itself
+
+| Feature                           | Needs                                                  | Switch (Babel option)    |
+| --------------------------------- | ------------------------------------------------------ | ------------------------ |
+| Logger, `getLogger()`             | nothing                                                | none                     |
+| Console capture                   | nothing                                                | `console: false`         |
+| Network (JS `fetch` and XHR)      | nothing                                                | `network: false`         |
+| Element inspector                 | nothing                                                | `inspector: false`       |
+| Reload (Cmd+R in BKB)             | nothing                                                | `reload: false`          |
+| Source locations for jump to code | nothing                                                | `source: false`          |
+| Storage                           | `@react-native-async-storage/async-storage` installed  | `storage: false`         |
+| Images                            | `Image`, `ImageBackground` or `expo-image` in your JSX | `images: false`          |
+| Re-renders                        | `@bkb/plugin-renders` listed in `bkbPlugins`           | leave it out of the list |
+
+Each feature is checked by the BKB desktop from what the running app reports; the Plugins
+group of its sidebar shows which plugins are on.
+
+## Advanced
+
+Everything below is the explicit API behind the setup above, for projects that manage their
+own configuration, add custom channels or need a feature the automatic setup does not cover.
+It predates the Babel setup and still works.
 
 ## Generic logging contract
 
@@ -381,5 +404,5 @@ See [Re-renders setup](../../docs/RENDERS.md) for supported generations,
 context/hook limits, production guards and native evidence. Optional `createRenderOverlay` and `/renders/react` host setup add non-interactive
 outline/flash highlights, with reduced motion and bounded geometry updates.
 Forward scroll/layout changes to `overlay.invalidate()` and dispose the controller
-on teardown. The BKB-082 desktop Re-renders workbench provides scoped controls, ranked instances,
+on teardown. The desktop Re-renders tool provides scoped controls, ranked instances,
 bounded change history and source navigation.
