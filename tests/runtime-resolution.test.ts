@@ -49,6 +49,19 @@ describe('runtime resolution', () => {
     expect(resolveRuntime([old, ...live], live, 'old')).toBe('new');
   });
 
+  it('keeps a chosen runtime that disconnected even when another app is live', () => {
+    const gone = target('gone', { status: 'disconnected', appId: 'com.gone' });
+    const live = [target('other', { appId: 'com.other' })];
+    expect(resolveRuntime([gone, ...live], live, 'gone')).toBe('gone');
+  });
+
+  it('keeps a disconnected runtime selected while no live replacement exists', () => {
+    const gone = target('gone', { status: 'disconnected' });
+    const live = [target('a', { appId: 'com.a' }), target('b', { appId: 'com.b' })];
+    expect(resolveRuntime([gone, ...live], live, 'gone')).toBe('gone');
+    expect(resolveRuntime([gone], [], 'gone')).toBe('gone');
+  });
+
   it('falls back to all runtimes when the choice is ambiguous', () => {
     const live = [target('a'), target('b')];
     expect(resolveRuntime(live, live, 'missing')).toBe('all');

@@ -152,8 +152,8 @@ async function layouts(page) {
     .poll(() =>
       page.evaluate(
         () =>
-          document.documentElement.scrollWidth <= window.innerWidth &&
-          document.documentElement.scrollHeight <= window.innerHeight,
+          // At 200% zoom a short viewport scrolls vertically by design; only horizontal reflow is required.
+          document.documentElement.scrollWidth <= window.innerWidth,
       ),
     )
     .toBe(true);

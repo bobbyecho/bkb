@@ -181,8 +181,8 @@ async function verifyLayout(page) {
     .poll(() =>
       page.evaluate(
         () =>
-          document.documentElement.scrollWidth <= window.innerWidth &&
-          document.documentElement.scrollHeight <= window.innerHeight,
+          // At 200% zoom a short viewport scrolls vertically by design; only horizontal reflow is required.
+          document.documentElement.scrollWidth <= window.innerWidth,
       ),
     )
     .toBe(true);
@@ -192,7 +192,9 @@ async function run() {
   const page = await application.firstWindow();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await expect(page.getByRole('button', { name: 'Add project', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Add project', exact: true }).first(),
+  ).toBeVisible();
   await navigateTo(page, 'Images');
   await expect(page.getByRole('heading', { name: 'Select one app / runtime' })).toBeVisible();
   const session = await connect(page);

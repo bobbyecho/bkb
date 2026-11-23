@@ -207,13 +207,7 @@ async function verifyScopeAndControls(page, projects, clients) {
     id: projects[0].workspaceId,
     endpoint: servers[0].endpoint,
   });
-  await page.getByLabel('Metro', { exact: true }).selectOption(servers[0].endpoint);
-  await expect(
-    page.getByRole('heading', { name: 'Select one app / runtime', exact: true }),
-  ).toBeVisible();
-  await page.getByLabel('Metro', { exact: true }).selectOption('unbound');
-  await chooseRuntime(page, clients[0].runtime.id);
-  await page.getByLabel('Device', { exact: true }).selectOption('unbound');
+  await expect(page.getByLabel('Metro', { exact: true })).toHaveCount(0);
   await chooseRuntime(page, clients[0].runtime.id);
   await expect(
     page.getByRole('button', { name: 'POST ' + servers[0].endpoint + '/json', exact: true }),

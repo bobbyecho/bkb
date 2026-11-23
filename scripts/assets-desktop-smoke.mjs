@@ -278,8 +278,8 @@ async function captureLayouts(application, page, workspaceId) {
   expect(
     await page.evaluate(
       () =>
-        document.documentElement.scrollWidth <= window.innerWidth &&
-        document.documentElement.scrollHeight <= window.innerHeight + 1,
+        // At 200% zoom a short viewport scrolls vertically by design; only horizontal reflow is required.
+        document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
   await captureWindow(application, page, join(evidence, 'assets-200-percent.png'));

@@ -46,13 +46,20 @@ export function Selectors(props: SelectorProps): React.JSX.Element {
         </IconButton>
       </div>
       <DeviceSelector {...props} />
-      {props.runtimes.length > 1 && <AppSelector {...props} />}
+      {showApps(props) && <AppSelector {...props} />}
     </div>
   );
 }
 
-// Shown only when the selected project and device have more than one live app runtime;
-// otherwise the runtime follows the selection automatically.
+function showApps(props: SelectorProps): boolean {
+  const gone =
+    props.targetId !== 'all' && !props.runtimes.some((entry) => entry.id === props.targetId);
+  return props.runtimes.length > 1 || gone;
+}
+
+// Shown when the selected project and device have more than one live app runtime, or when
+// the selected app disconnected and its retained history is still shown; otherwise the
+// runtime follows the selection automatically.
 function AppSelector(props: SelectorProps): React.JSX.Element {
   return (
     <SelectField

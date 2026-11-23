@@ -6,14 +6,16 @@ workspace ID, not the project name or shared logical project ID. Same-name
 worktrees remain separate choices and show their canonical roots in the selector.
 
 A first installation with one registered workspace selects that workspace. With
-multiple workspaces and no saved selection, choose explicitly. Once a workspace
-has been selected, removing it shows **Unavailable project**, even if one other
-workspace remains. BKB does not silently move to that remaining workspace.
+multiple workspaces and no saved selection, choose explicitly. Removing the selected
+workspace clears the selection and selects the workspace that remains; with none left
+the selector shows **Select project**. The same applies to a saved workspace that is
+no longer registered.
 
 ## Available, disconnected and unbound choices
 
-Restoration preserves the chosen IDs and endpoint. A missing device/runtime or
-forgotten Metro stays selected as **Unavailable**. A discovered disconnected or
+Restoration preserves the chosen IDs. A missing device stays selected as
+**Unavailable device**; a runtime that is gone reads as all apps and is never replaced
+by a different app, and there is no Metro choice (Metro is the project's own). A discovered disconnected or
 unauthorized device keeps its explicit status. The header offers real devices only;
 the former **Unbound runtimes** and **No Metro binding** choices are gone, and a saved
 `unbound` device reads as no device selected (**Select device**). With exactly one

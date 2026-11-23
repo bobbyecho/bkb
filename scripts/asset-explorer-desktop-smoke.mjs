@@ -111,10 +111,11 @@ async function verifyBundleSettings(page, workspaceId) {
   await expect(page.getByRole('button', { name: 'Refresh assets', exact: true })).toBeEnabled();
   await page.getByText('Bundle settings', { exact: true }).click();
 }
+// There is no Metro selector: a second registered Metro must not change which Metro the
+// Assets tool reads (the project's own, or its first registered one).
 async function verifyMetroSwitch(page, fixture, workspaceId) {
-  let fail = true;
   const server = createServer((request, response) => {
-    response.writeHead(request.url === '/json/list' || !fail ? 200 : 500);
+    response.writeHead(request.url === '/json/list' ? 200 : 500);
     response.end('[]');
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -124,17 +125,9 @@ async function verifyMetroSwitch(page, fixture, workspaceId) {
       workspaceId,
       endpoint,
     });
-    await expect(
-      page.getByText('Select one Metro server in the toolbar', { exact: false }),
-    ).toBeVisible();
-    await page.getByLabel('Metro', { exact: true }).selectOption(endpoint);
-    await expect(page.getByRole('alert').filter({ hasText: 'HTTP 500' })).toBeVisible();
-    fail = false;
-    await page.getByRole('button', { name: 'Refresh assets', exact: true }).click();
-    await expect(page.getByText('No matching assets.', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Refresh assets', exact: true })).toBeEnabled();
-    await page.getByLabel('Metro', { exact: true }).selectOption(fixture.endpoint);
+    await expect(page.getByLabel('Metro', { exact: true })).toHaveCount(0);
     await expect(page.getByText('55 matching assets.', { exact: false })).toBeVisible();
+    expect(fixture.endpoint).not.toBe(endpoint);
   } finally {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));

@@ -55,6 +55,8 @@ try {
   await expect
     .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).registry.runtimes.length)
     .toBe(2);
+  // The renderer polls the agent; open Setup only once it shows both runtimes.
+  await expect(page.getByText('2 runtimes', { exact: false })).toBeVisible();
   await openSetup(page, 'Connected apps');
   const runtime = page
     .locator('.runtime-connections > li')

@@ -76,6 +76,8 @@ async function snapshot(page) {
   return page.evaluate(() => window.bkb.snapshot());
 }
 async function verifyLayouts(page, panel) {
+  // The first connected app moves a new project's view to Console; return to Setup.
+  await openSetup(page, 'LAN pairing');
   for (const theme of ['light', 'dark']) {
     await page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme;

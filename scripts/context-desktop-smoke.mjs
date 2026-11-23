@@ -79,24 +79,23 @@ try {
   application = undefined;
   page = await launch();
   await expect(page.getByLabel('Project', { exact: true })).toHaveValue(left.workspaceId);
-  // A runtime that disappeared is never replaced by a different app.
+  // A runtime that disappeared is never replaced by a different app, and a new runtime is
+  // a new scope: the old runtime's filters are not inherited.
   await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', 'all');
-  await expect(search(page)).toHaveValue('alpha');
-  await expect(page.getByLabel('Log channel').locator('option:checked')).toHaveText(
-    'Unavailable channel',
-  );
+  await expect(search(page)).toHaveValue('');
+  await expect(page.getByLabel('Log channel')).toHaveValue('all');
   await expect(page.getByRole('button', { name: 'Pause view', exact: true })).toBeVisible();
   await navigateTo(page, 'Native Logs');
-  await expect(search(page)).toHaveValue('native-only');
+  await expect(search(page)).toHaveValue('');
   await navigateTo(page, 'Console');
-  await expect(search(page)).toHaveValue('alpha');
+  await expect(search(page)).toHaveValue('');
   const restored = await snapshot(page);
   assert.equal(restored.events.length, 0);
   assert.equal(restored.registry.runtimes.length, 0);
   assert.equal(restored.nativeLogs.length, 0);
   assert.deepEqual(restored.lanPairings, []);
   await page.getByLabel('Project', { exact: true }).selectOption(right.workspaceId);
-  await expect(search(page)).toHaveValue('gamma');
+  await expect(search(page)).toHaveValue('');
   await page.getByLabel('Project', { exact: true }).selectOption(left.workspaceId);
   await simulateUnavailableContext(page, left.workspaceId);
   await expect(page.getByLabel('Device', { exact: true }).locator('option:checked')).toHaveText(
@@ -109,9 +108,8 @@ try {
   await verifyLayouts(page);
   await page.getByLabel('Project', { exact: true }).selectOption(right.workspaceId);
   await page.evaluate((id) => window.bkb.removeProject(id), right.workspaceId);
-  await expect(page.getByLabel('Project', { exact: true }).locator('option:checked')).toHaveText(
-    'Unavailable project',
-  );
+  // Removing the selected project selects the one that remains.
+  await expect(page.getByLabel('Project', { exact: true })).toHaveValue(left.workspaceId);
   assert.equal((await snapshot(page)).projects.length, 1);
   console.log(
     'Saved context passed: two same-name workspaces, target filters, restart, unavailable choices, command gates, no diagnostic/binding restoration, themes and zoom.',

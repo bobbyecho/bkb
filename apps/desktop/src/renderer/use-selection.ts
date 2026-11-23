@@ -8,7 +8,7 @@ import {
 } from './workspace-context';
 import type { WorkspaceContext } from './workspace-context';
 import { usePresentation } from './use-presentation';
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import type { AgentSnapshot, LogEvent, Target } from '@bkb/protocol';
 
 export function useSelection(snapshot: AgentSnapshot | undefined) {
@@ -39,7 +39,7 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
   const { metroEndpoint, metroTarget } = metroScope(project?.metroEndpoints ?? [], metroPort);
   const targets = snapshot?.targets ?? [];
   const runtimes = runtimeCandidates(targets, owner, deviceId, metroEndpoint);
-  const targetId = resolveRuntime(targets, runtimes, stored.targetId);
+  const targetId = useResolvedRuntime(targets, runtimes, owner, stored.targetId);
   const updateContext = (next: Partial<WorkspaceContext>): void =>
     update((previous) => ({
       ...previous,
@@ -88,6 +88,25 @@ export function useSelection(snapshot: AgentSnapshot | undefined) {
 function singleConnectedDevice(snapshot: AgentSnapshot | undefined): string | undefined {
   const connected = snapshot?.devices.filter((device) => device.status === 'connected') ?? [];
   return connected.length === 1 ? connected[0]?.id : undefined;
+}
+
+// An app BKB followed automatically is not a saved choice. When it disconnects and no app
+// is live, it stays shown so its retained history can still be read.
+function useResolvedRuntime(
+  targets: Target[],
+  runtimes: Target[],
+  owner: string,
+  storedTargetId: string,
+): string {
+  const followed = useRef(new Map<string, string>());
+  const remembered = followed.current.get(owner);
+  const base =
+    storedTargetId === 'all' && !runtimes.length && remembered ? remembered : storedTargetId;
+  const targetId = resolveRuntime(targets, runtimes, base);
+  useEffect(() => {
+    if (owner && targetId !== 'all') followed.current.set(owner, targetId);
+  }, [owner, targetId]);
+  return targetId;
 }
 
 // There is no Metro selector: logs are not filtered by Metro, and Assets/Refresh use the

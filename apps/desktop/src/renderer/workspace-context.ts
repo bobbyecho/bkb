@@ -64,10 +64,13 @@ export function resolveRuntime(
   storedTargetId: string,
 ): string {
   if (candidates.some((target) => target.id === storedTargetId)) return storedTargetId;
-  if (candidates.length === 1) return candidates[0]?.id ?? 'all';
   const previous = targets.find((target) => target.id === storedTargetId);
   const replacements = previous
     ? candidates.filter((target) => target.appId === previous.appId)
     : [];
-  return replacements.length === 1 ? (replacements[0]?.id ?? 'all') : 'all';
+  if (replacements.length === 1) return replacements[0]?.id ?? 'all';
+  // A chosen runtime that disconnected stays selected so its retained history can be read
+  // (the App selector offers the way out); one BKB no longer knows is never swapped.
+  if (previous) return storedTargetId;
+  return candidates.length === 1 ? (candidates[0]?.id ?? 'all') : 'all';
 }
