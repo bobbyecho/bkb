@@ -54,7 +54,6 @@ export function Console({
   const renderDetail = (close: () => void): React.JSX.Element => (
     <ConsoleDetail
       selected={selected}
-      source={source}
       devices={devices}
       report={report}
       close={close}
@@ -149,13 +148,11 @@ function useLogRequest(
 
 function ConsoleDetail({
   selected,
-  source,
   devices,
   report,
   close,
 }: {
   selected: LogEvent | undefined;
-  source: LogEvent[];
   devices: Device[];
   report: (message: string) => void;
   close: () => void;
@@ -163,7 +160,6 @@ function ConsoleDetail({
   return selected ? (
     <LogEventDetail
       event={selected}
-      events={source}
       device={devices.find((device) => device.id === selected.deviceId)}
       report={report}
       close={close}

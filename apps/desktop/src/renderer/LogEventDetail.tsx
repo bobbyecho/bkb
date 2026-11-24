@@ -1,20 +1,17 @@
 import { Fragment } from 'react';
 import { OpenSnippet } from './LogSource';
 import { LOG_LEVEL_LABEL } from './log-stream';
-import type { Device, LogEvent, JsonValue } from '@bkb/protocol';
+import type { Device, LogEvent } from '@bkb/protocol';
 import { Button, IconButton } from './ui/Button';
 import { Icon } from './ui/Icon';
-import { DataTable } from './ui/DataTable';
 
 export function LogEventDetail({
   event,
-  events,
   device,
   report,
   close,
 }: {
   event: LogEvent;
-  events: LogEvent[];
   device: Device | undefined;
   report: (message: string) => void;
   close: () => void;
@@ -54,20 +51,11 @@ export function LogEventDetail({
       </header>
       <section className="detail-content" aria-label="Log content">
         <h3>{event.name}</h3>
-        {event.kind === 'table' && Array.isArray(event.payload) ? (
-          <SdkTable values={event.payload} />
-        ) : event.kind.startsWith('span-') ? (
-          <SdkSpan event={event} events={events} />
-        ) : (
-          <pre>
-            {typeof event.payload === 'string'
-              ? event.payload
-              : JSON.stringify(event.payload, null, 2)}
-          </pre>
-        )}
-        {event.kind !== 'log' && (
-          <pre>{JSON.stringify(event.payload, null, 2)}</pre>
-        )}
+        <pre>
+          {typeof event.payload === 'string'
+            ? event.payload
+            : JSON.stringify(event.payload, null, 2)}
+        </pre>
       </section>
       <EventMeta event={event} device={device} />
     </aside>
@@ -103,59 +91,5 @@ function EventMeta({
         </Fragment>
       ))}
     </dl>
-  );
-}
-function SdkTable({ values }: { values: JsonValue[] }): React.JSX.Element {
-  const rows = values.filter(
-    (value): value is Record<string, JsonValue> =>
-      value !== null && typeof value === 'object' && !Array.isArray(value),
-  );
-  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))].slice(0, 8);
-  if (!columns.length) return <pre>{JSON.stringify(values, null, 2)}</pre>;
-  return (
-    <>
-      <DataTable caption="SDK table" headers={columns} layout="equal">
-        {rows.slice(0, 50).map((row, index) => (
-          <tr key={index}>
-            {columns.map((column) => (
-              <td key={column}>
-                {typeof row[column] === 'object'
-                  ? JSON.stringify(row[column])
-                  : String(row[column] ?? '')}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </DataTable>
-      <p className="muted">
-        Showing up to 50 rows and 8 columns; the raw payload preserves retained data.
-      </p>
-    </>
-  );
-}
-function SdkSpan({ event, events }: { event: LogEvent; events: LogEvent[] }): React.JSX.Element {
-  const related = events.filter(
-    (entry) =>
-      entry.targetId === event.targetId &&
-      entry.runtimeInstanceId === event.runtimeInstanceId &&
-      entry.spanId === event.spanId,
-  );
-  const start = related.find((entry) => entry.kind === 'span-start');
-  const end = related.find((entry) => entry.kind === 'span-end');
-  return (
-    <>
-      <dl>
-        <dt>SDK span</dt>
-        <dd className="code">{event.spanId}</dd>
-        <dt>Retained outcome</dt>
-        <dd>{end ? (end.level === 'error' ? 'Failed' : 'Completed') : 'No end retained'}</dd>
-        <dt>Duration</dt>
-        <dd>{end?.durationMs === undefined ? 'Unavailable' : end.durationMs.toFixed(2) + ' ms'}</dd>
-      </dl>
-      <h3>Start payload</h3>
-      <pre>{start ? JSON.stringify(start.payload, null, 2) : 'Not retained'}</pre>
-      <h3>End payload</h3>
-      <pre>{end ? JSON.stringify(end.payload, null, 2) : 'Not retained'}</pre>
-    </>
   );
 }
