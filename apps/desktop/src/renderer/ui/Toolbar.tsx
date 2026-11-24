@@ -83,8 +83,8 @@ export function PauseButton({
   const label = paused ? 'Resume capture' : 'Pause capture';
   return (
     <Button
-      // Blue when the button offers Play, green while capturing (it offers Pause).
-      variant={paused ? 'info-solid' : 'success'}
+      // Solid dark when the button offers Play, outlined while capturing (it offers Pause).
+      variant={paused ? 'primary' : 'secondary'}
       className="ui-toolbar__button ui-toolbar__button--icon"
       aria-label={label}
       title={label}
