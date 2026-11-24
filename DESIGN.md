@@ -142,7 +142,7 @@ can grow at 200% zoom.
 | Control inset    | 12px inline, derived block padding; 1px border                                   |
 | IconButton       | Square at the selected control size; accessible name and tooltip                 |
 | Field            | Stacked label/control/hint; 4px gaps                                             |
-| ToolHeader       | One row, 48px minimum: title, filter field, filters, actions; wraps below 1200px |
+| ToolHeader       | One row, 56px minimum: title, filter field, filters, actions; wraps below 1200px |
 | Log row          | 36px single line; Geist Mono; expands in place for structure                     |
 | Data row         | 36px single line; shared column grid; 12px cell inset                            |
 | Menu/list option | 32px minimum; grows when content wraps                                           |
@@ -197,7 +197,7 @@ ESLint rejects raw button/input/select/label elements outside the primitive dire
 
 Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow layouts).
 
-- **Header**: one row of 48px, also the macOS title bar (empty header space drags the
+- **Header**: one row of 56px, also the macOS title bar (empty header space drags the
   window; every control is excluded from dragging). Logo, a Project select with a
   folder icon button ("Add project") beside it, a Device select, Connect, a small
   search-and-keycap button for the command palette (`⌘K`, keycap in a heavier weight,

@@ -92,7 +92,8 @@ async function createWindow(): Promise<void> {
     title: 'Dev Tools',
     // The header doubles as the macOS title bar.
     ...(process.platform === 'darwin'
-      ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 17 } }
+      ? // y centres the window buttons in the 56px header (--toolbar-height).
+        { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 22 } }
       : {}),
     ...bounds,
     // Smokes that exercise narrow layouts set BKB_WINDOW_MIN=0.
