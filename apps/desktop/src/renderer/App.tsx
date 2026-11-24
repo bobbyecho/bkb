@@ -430,7 +430,15 @@ function WorkspaceContent({
   return (
     <>
       {entry && pluginStatus === 'setup' && (
-        <PluginSetup entry={entry} project={selection.project} state={pluginStatus} run={run} />
+        <PluginSetup
+          entry={entry}
+          project={selection.project}
+          state={pluginStatus}
+          metro={snapshot.metroProcesses?.find(
+            (process) => process.workspaceId === selection.project?.workspaceId,
+          )}
+          run={run}
+        />
       )}
       {toolView && (
         <RuntimeTools view={toolView} snapshot={snapshot} selection={selection} run={run} />

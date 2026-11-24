@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AgentSnapshot, Project } from '@bkb/protocol';
+import type { AgentSnapshot, MetroProcessState, Project } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { CodeSnippet } from './ui/CodeSnippet';
 import { SegmentedControl } from './ui/SegmentedControl';
@@ -7,6 +7,7 @@ import { StatusBadge } from './ui/StatusBadge';
 import { Step, Steps } from './ui/Steps';
 import { installCommand, PACKAGE_MANAGERS, rememberedManager, remember } from './package-manager';
 import type { PluginEntry } from './plugins';
+import { setupWaitText } from './plugin-state';
 import type { PluginState } from './plugin-state';
 
 const BABEL_CONFIG = (packageName: string): string =>
@@ -25,11 +26,13 @@ export function PluginSetup({
   entry,
   project,
   state,
+  metro,
   run,
 }: {
   entry: PluginEntry;
   project: Project | undefined;
   state: PluginState;
+  metro: MetroProcessState | undefined;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
   const [manager, setManager] = useState(rememberedManager);
@@ -73,7 +76,7 @@ export function PluginSetup({
         <Step title="Restart Metro, then reload the app">
           <p>BKB clears Metro&rsquo;s cache for you.</p>
           <Button
-            disabled={!project}
+            disabled={!project || metro?.status === 'starting'}
             onClick={() => {
               if (project) void run(() => window.bkb.metroProcess(project.workspaceId, 'restart'));
             }}
@@ -84,7 +87,7 @@ export function PluginSetup({
         <Step
           title={'Done when the app reports ' + entry.label}
           state="waiting"
-          aside={state === 'unknown' ? 'No app connected' : 'Waiting for the app…'}
+          aside={setupWaitText(state, metro)}
         >
           <p>This page switches to the tool by itself.</p>
         </Step>
