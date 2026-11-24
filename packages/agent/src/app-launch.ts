@@ -38,6 +38,24 @@ export function withDebugHost(xml: string | undefined, port: number): string {
   return current.replace('</map>', entry + '</map>');
 }
 
+// Whether the development build is installed on the device.
+export async function appInstalled(
+  device: Device,
+  appId: string,
+  run: RunNative = runNative,
+): Promise<boolean> {
+  // `pm path` exits with an error when the package is missing.
+  if (device.platform === 'android')
+    return run('adb', ['-s', device.id.slice(8), 'shell', 'pm', 'path', appId]).then(
+      (output) => !!output.trim(),
+      () => false,
+    );
+  return run('xcrun', ['simctl', 'get_app_container', device.id.slice(4), appId]).then(
+    () => true,
+    () => false,
+  );
+}
+
 // Launches the installed development build on the device, pointed at the project's Metro.
 export async function launchApp(
   device: Device,
@@ -52,7 +70,13 @@ export async function launchApp(
 
 async function launchAndroid(serial: string, plan: LaunchPlan, run: RunNative): Promise<void> {
   const adb = (args: string[]): Promise<string> => run('adb', ['-s', serial, ...args]);
-  if (!(await adb(['shell', 'pm', 'path', plan.appId])).trim())
+  if (
+    !(await appInstalled(
+      { id: 'android:' + serial, platform: 'android' } as Device,
+      plan.appId,
+      run,
+    ))
+  )
     throw new Error(`${plan.appId} is not installed on this device. Use Build & install first.`);
   await adb(['reverse', `tcp:${plan.port}`, `tcp:${plan.port}`]);
   await adb(['shell', 'am', 'force-stop', plan.appId]);

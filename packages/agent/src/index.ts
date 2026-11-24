@@ -10,9 +10,9 @@ import { inspectProject, loadProjects, saveProjects } from './projects';
 import { refreshDevices } from './devices';
 import { PortForwarding, forwardedPorts } from './port-forwarding';
 import { findTool } from './tool-paths';
-import { MetroProcessService, metroEndpointListening } from './metro-process';
+import { MetroProcessService, foreignMetro, metroEndpointListening } from './metro-process';
 import { CacheMemory } from './metro-cache';
-import { expoScheme, launchApp } from './app-launch';
+import { appInstalled, expoScheme, launchApp } from './app-launch';
 import { AppBuildService } from './app-build';
 import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
 import { startLocalListener } from './local-listener';
@@ -45,7 +45,7 @@ const metroProcesses = new MetroProcessService(
   new CacheMemory(join(process.argv[2] ?? '', 'metro-cache.json')),
 );
 const appBuilds = new AppBuildService(store, (project, deviceId) =>
-  launchProject(project.workspaceId, deviceId),
+  launchProject(project.workspaceId, deviceId, true),
 );
 const DEVICE_SYNC_MS = 5000;
 const directory = process.argv[2];
@@ -227,13 +227,31 @@ async function metroProcess(
     port = state.metroPort;
   }
   if (!port) throw new Error('bkb.config.json belongs to another pairing; no Metro port is set.');
+  const other = action === 'start' ? await foreignMetro(project, port) : undefined;
+  if (other) {
+    // Another project's Metro holds the saved port: pick a free one and save it.
+    const state = await writePairingFile(
+      project,
+      store.endpoint,
+      takenPorts(projectId),
+      new Set([port]),
+    );
+    rememberPairing(projectId, state);
+    port = state.metroPort;
+    store.notice(`Port busy with a Metro for ${other}. This project's Metro uses ${port}.`);
+    if (!port) throw new Error('No free Metro port was found.');
+  }
   if (action === 'restart') await metroProcesses.restart(project, port);
   else await metroProcesses.start(project, port);
 }
 
 // Connect: Metro first (started or attached), then the installed development build on the
 // device, pointed at that Metro.
-async function launchProject(projectId: string, deviceId: string): Promise<void> {
+async function launchProject(
+  projectId: string,
+  deviceId: string,
+  afterBuild = false,
+): Promise<void> {
   const project = store.projects.get(projectId);
   if (!project) throw new Error('Workspace is unavailable.');
   await metroProcess(projectId, 'start');
@@ -241,6 +259,15 @@ async function launchProject(projectId: string, deviceId: string): Promise<void>
   const appId = store.pairingFiles.get(projectId)?.appId;
   if (!appId) throw new Error('Set app.id in bkb.config.json to the native application ID.');
   const device = await connectedDevice(deviceId);
+  if (!(await appInstalled(device, appId))) {
+    if (afterBuild)
+      throw new Error(
+        `${appId} is not on the device after the build. Check app.id in bkb.config.json.`,
+      );
+    // First Connect on this device: build and install, which opens the app when it succeeds.
+    await appBuilds.start(project, device, state.port);
+    return;
+  }
   await launchApp(device, { appId, port: state.port, expoScheme: await expoScheme(project) });
   await syncForwarding();
 }

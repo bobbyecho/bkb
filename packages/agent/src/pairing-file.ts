@@ -49,6 +49,8 @@ export async function writePairingFile(
   project: Project,
   endpoint: string,
   takenPorts: Set<number> = new Set(),
+  // Ports that must not be chosen, such as one another project's Metro is serving.
+  busyPorts: Set<number> = new Set(),
 ): Promise<PairingFileState> {
   const migrated = await migrateLegacyFile(project.root);
   const path = join(project.root, PAIRING_FILE);
@@ -65,7 +67,11 @@ export async function writePairingFile(
       ? previousApp
       : await detectAppId(project.root);
   const savedPort = typeof existing?.metro?.port === 'number' ? existing.metro.port : undefined;
-  const port = await chooseMetroPort(savedPort, project.metroEndpoints, takenPorts);
+  const port = await chooseMetroPort(
+    savedPort && !busyPorts.has(savedPort) ? savedPort : undefined,
+    busyPorts.size ? [] : project.metroEndpoints,
+    new Set([...takenPorts, ...busyPorts]),
+  );
   const setup = {
     enabled: true,
     projectId: project.id,

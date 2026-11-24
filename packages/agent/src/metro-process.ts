@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { realpath } from 'node:fs/promises';
 import { delimiter, dirname, join } from 'node:path';
 import type { MetroProcessState, Project, Target } from '@bkb/protocol';
 import { announce, captureOutput, killGroup, processTarget } from './process-output';
@@ -28,6 +29,27 @@ export async function metroEndpointListening(endpoint: string): Promise<boolean>
   } catch {
     return false;
   }
+}
+
+// The project directory a Metro serves, from the header it sends with /status.
+async function metroProjectRoot(port: number): Promise<string | undefined> {
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/status`, {
+      signal: AbortSignal.timeout(1000),
+    });
+    return response.headers.get('x-react-native-project-root') ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// True when a Metro answers on the port but serves a different project directory. Attaching
+// to it would load another app's bundle ("Unable to resolve module ./index").
+export async function foreignMetro(project: Project, port: number): Promise<string | undefined> {
+  const root = await metroProjectRoot(port);
+  if (!root) return undefined;
+  const same = async (path: string): Promise<string> => realpath(path).catch(() => path);
+  return (await same(root)) === (await same(project.root)) ? undefined : root;
 }
 
 // The project's own bundler entry: Expo CLI for Expo projects, else the RN CLI.
@@ -84,6 +106,8 @@ export class MetroProcessService {
   async start(project: Project, port: number, forced?: string): Promise<void> {
     if (this.running.has(project.workspaceId)) return;
     if (await metroListening(port)) {
+      const other = await foreignMetro(project, port);
+      if (other) throw new Error(`Port ${port} is used by a Metro for ${other}, not this project.`);
       this.publish(project.workspaceId, {
         workspaceId: project.workspaceId,
         port,
