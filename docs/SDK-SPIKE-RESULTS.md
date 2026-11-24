@@ -57,6 +57,9 @@ Also verified:
 
 # State plugin spikes (BKB-136)
 
+SQLite was taken out of the state plugin plan on 2026-11-25. Its rows below are kept as
+evidence for a future decision; nothing in the repository depends on them.
+
 Date: 2026-11-25. Part of `docs/STATE-PLUGINS-PLAN.md` section 9. These ran in Node, outside
 the repository: a throw-away Babel transform against `@babel/core` from the Expo fixture, the
 published library packages unpacked into separate scratch directories (expo-sqlite 58.0.18,
@@ -129,6 +132,4 @@ transform, not about the apps.
 - Spike 1 inside Metro: pnpm's isolated layout, an Expo Router entry and cache invalidation
   when the listed plugins change. The transform itself is proven; the bundler integration is
   BKB-137's first step.
-- Spike 5 and 6 on a device: expo-sqlite statements and transactions in the Expo fixture, and
-  whether op-sqlite builds on the RN 0.70 fixture.
 - React Query v3 on RN 0.62 (JavaScriptCore): the behaviour table above is core logic only.

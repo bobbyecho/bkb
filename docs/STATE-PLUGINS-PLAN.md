@@ -1,8 +1,9 @@
-# Zustand, React Query and SQLite plugins plan
+# Zustand and React Query plugins plan
 
 Status: **owner-approved on 2026-11-24, revision 2** ([decision 0008](decisions/0008-state-plugins.md)).
-Nothing is implemented yet; the tasks are BKB-136 through BKB-143 in `TODO.md`. It replaces
-D20 of `docs/WORKBENCH-AND-SDK-PLAN.md` ("ideas for later").
+Nothing is implemented yet; the tasks are BKB-136 through BKB-141 in `TODO.md`. It replaces
+D20 of `docs/WORKBENCH-AND-SDK-PLAN.md` ("ideas for later"). **SQLite was part of this plan
+and was taken out on 2026-11-25 (owner); section 5 says what was kept.**
 
 How to read it: section 1 lists the decisions and the owner's answers.
 Section 2 sets the presentation principles shared by all three tools. Sections 3–5 describe
@@ -16,25 +17,23 @@ and scope limits.
 
 | #   | Proposal                                                                                                                                                                                                                                                          |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1  | Three packages: `@bkb/plugin-zustand`, `@bkb/plugin-react-query`, `@bkb/plugin-sqlite`, under `packages/plugins/<name>`, enabled only by listing them in `bkbPlugins` (D13 of the workbench plan).                                                                |
+| P1  | Two packages: `@bkb/plugin-zustand` and `@bkb/plugin-react-query`, under `packages/plugins/<name>`, enabled only by listing them in `bkbPlugins` (D13 of the workbench plan).                                                                                     |
 | P2  | Each plugin has its own tool in the Plugins sidebar group, next to Re-renders, with the same three-state marker and setup page.                                                                                                                                   |
 | P3  | Their events do **not** go to Console. Console stays the home of the generic SDK log/table/span API, which is unchanged. Each plugin has a typed provider protocol, like Re-renders.                                                                              |
 | P4  | No developer code beyond the two-touch setup and the `bkbPlugins` entry. The Babel plugin wraps the library's factory calls in project files with a tracker (no import is rewritten), or the plugin patches the library at run time, in development bundles only. |
-| P5  | Read-only, with one exception: React Query offers **Refetch** and **Invalidate** for a query (owner, 2026-11-24). No state editing, time travel, reset, `setQueryData` or SQL execution from BKB.                                                                 |
+| P5  | Read-only, with one exception: React Query offers **Refetch** and **Invalidate** for a query (owner, 2026-11-24). No state editing, time travel, reset, `setQueryData` or mutation retry from BKB.                                                                |
 | P6  | Names come from the code: a store is named after its variable (`useCartStore` → `cart`), an action after the state key that holds it (`addItem`), a query client after its variable.                                                                              |
 | P7  | Every row leads with what changed, not with a full snapshot. Full values are read on demand when the developer opens the detail, like Storage reads values on demand.                                                                                             |
 | P8  | History is bounded and in memory with Clear, as for every other tool. No persistence across restarts, no export (AGENTS.md).                                                                                                                                      |
-| P9  | Durations are shown as measured facts (statement time, fetch time), exactly like Network. No profiler, no flame chart, no "slow query" analysis (profiling is out of scope).                                                                                      |
-| P10 | Order of delivery: Zustand, then React Query, then SQLite. Zustand is the smallest surface and builds the shared value-diff primitive the other two reuse.                                                                                                        |
+| P9  | Durations are shown as measured facts (fetch time), exactly like Network. No profiler, no flame chart, no "slow query" analysis (profiling is out of scope).                                                                                                      |
+| P10 | Order of delivery: Zustand, then React Query. Zustand is the smallest surface and builds the shared value-diff primitive React Query and Re-renders reuse.                                                                                                        |
 
 ### Owner answers (2026-11-24)
 
-| #   | Question                                                                                      | Answer                                                                                       |
-| --- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Q1  | Any write actions?                                                                            | Read-only, except Refetch and Invalidate in React Query. No state editing anywhere.          |
-| Q2  | Which SQLite libraries first?                                                                 | `expo-sqlite` first, `@op-engineering/op-sqlite` second, others through an explicit adapter. |
-| Q3  | SQLite table browser in this round?                                                           | No. Statement log only; the browser is a later, separate decision.                           |
-| Q4  | Add `zustand`, `@tanstack/react-query`, `expo-sqlite` (and `op-sqlite`) to existing fixtures? | Yes, inside the three approved fixtures only. No new fixture projects.                       |
+| #   | Question                                                        | Answer                                                                              |
+| --- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Q1  | Any write actions?                                              | Read-only, except Refetch and Invalidate in React Query. No state editing anywhere. |
+| Q4  | Add `zustand` and `@tanstack/react-query` to existing fixtures? | Yes, inside the three approved fixtures only. No new fixture projects.              |
 
 ## 2. Presentation principles (all three tools)
 
@@ -44,20 +43,19 @@ Geist Mono for data, pink only for inspection) and apply to all three tools.
 
 1. **Lead with the change.** A row says what happened in the developer's words:
    `cart · addItem · items +1, total 12 → 15`, not `setState({…})`.
-2. **Use the names in the code.** Store, action, query key and SQL text appear as they are
+2. **Use the names in the code.** Store, action and query key appear as they are
    written in the source, in Geist Mono. BKB never invents labels like "Store #2".
 3. **One row, one line, 36 px.** Same Log row recipe as Console. Long values truncate with
    the full value in the detail and as accessible text.
 4. **Status is a word plus a tone.** `Fetching`, `Stale`, `Error`, `Rolled back` are spelled
    out with the semantic text colours; colour is never the only signal. No status dots.
 5. **Jump to code everywhere.** Every row that has a call site gets the same Jump to code
-   action as Console (BKB-132): the `set` call, the `useQuery` call, the SQL call.
+   action as Console (BKB-132): the `set` call and the `useQuery` call.
 6. **Quiet by default.** Bursts of identical events collapse into one row with a count
    (Console's rule). Unchanged keys are never listed. Filters are one search field plus at
    most two selects.
 7. **Copy as code.** Copy produces something the developer can paste and use: state as
-   JSON, a query key as a JavaScript array, SQL with its parameters inlined for the sqlite3
-   shell. Copy is disabled for redacted or truncated values, as in Storage.
+   JSON and a query key as a JavaScript array. Copy is disabled for redacted or truncated values, as in Storage.
 8. **Same layout in all three.** ToolHeader, a list on the left, the shared detail pane on
    the right (InspectionPane rules: split, Back or accordion in narrow panes). A developer
    who knows one tool knows the other two.
@@ -69,10 +67,10 @@ Geist Mono for data, pink only for inspection) and apply to all three tools.
 | Piece            | Use                                                                                                     | Owner                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | ValueDiff        | Changed paths as rows: path, before, after. Added and removed paths labelled with words, not only tone. | New primitive, first consumer Zustand. |
-| ValueTree        | Collapsible JSON-like tree for state, query data, SQL result rows. Keys in secondary text, values mono. | New primitive, first consumer Zustand. |
+| ValueTree        | Collapsible JSON-like tree for state and query data. Keys in secondary text, values mono.               | New primitive, first consumer Zustand. |
 | Log row          | 36 px timeline row with time, name, summary.                                                            | Existing Console row recipe, reused.   |
-| StatusBadge      | `Fresh`, `Stale`, `Fetching`, `Error`, `Committed`, `Rolled back`.                                      | Existing primitive.                    |
-| DataTable        | React Query cache list, SQL result preview, SQL parameters.                                             | Existing primitive.                    |
+| StatusBadge      | `Fresh`, `Stale`, `Fetching`, `Error`,                                                                  | Existing primitive.                    |
+| DataTable        | React Query cache list.                                                                                 | Existing primitive.                    |
 | SegmentedControl | React Query: Queries                                                                                    | Timeline.                              | Existing primitive. |
 
 RenderDetail's "Before / after" list is migrated to ValueDiff in the same change that
@@ -254,71 +252,21 @@ reports a `refetchable` flag per query, and the app checks it again before actin
   `mutation`. Failed rows use Console's error tint and the word `Failed`.
 - Selecting a query row in Timeline opens the same detail as in Queries.
 
-## 5. SQLite
+## 5. SQLite (taken out of this plan)
 
-### What it captures
+Removed by the owner on 2026-11-25. No SQLite package, tool, protocol module, capability or
+task remains here, and nothing was implemented. What the spikes learned is kept in
+`docs/SDK-SPIKE-RESULTS.md` for whoever picks it up again:
 
-- Every statement the app runs through a supported driver: SQL text, bound parameters,
-  duration, rows returned or affected, last insert id when reported, error, database name,
-  and call site.
-- Transactions as a group: begin, the statements inside, commit or rollback, total duration.
-- ORMs and query builders that sit on a supported driver (Drizzle, Kysely, TypeORM's
-  expo driver) are captured for free, because the driver call is what is observed. The SQL
-  shown is the SQL the driver received.
+- A statement log (SQL, parameters, duration, errors, transactions, Jump to code) needs a hook
+  in the driver. For `expo-sqlite`, patching the `SQLiteDatabase` prototype at run time covers
+  every database; redirecting imports would miss `SQLiteProvider`.
+- A table browser can read the database file instead of depending on a library: pull the file
+  with its `-wal` and `-shm` files (Android debug builds through `adb run-as`, iOS Simulator
+  from the host filesystem), open a copy read-only with `node:sqlite`. It shows contents, never
+  the history of queries, and cannot read encrypted databases.
 
-### How it attaches
-
-- No import is rewritten (spike 5): `SQLiteProvider` opens its database through an import
-  inside expo-sqlite, so a redirect would miss it. When `@bkb/plugin-sqlite` is listed, the
-  Babel plugin resolves the installed driver from the project root, as it does for
-  AsyncStorage, and the plugin's `start` patches the library at run time:
-  - expo-sqlite: the `SQLiteDatabase` prototype, which covers databases opened by the app,
-    by `SQLiteProvider` and by ORMs. It times `execAsync`, `runAsync`, `getFirstAsync`,
-    `getEachAsync`, `getAllAsync`, the statements made by `prepareAsync`, the `*Sync` twins
-    and the three transaction methods.
-  - op-sqlite: the object returned by `open()`, timing `execute`, `executeSync`,
-    `executeBatch`, `executeRaw` and `transaction`.
-- Transaction grouping is exact for `withExclusiveTransactionAsync` (its callback gets its
-  own transaction object). For `withTransactionAsync` and `withTransactionSync` the
-  statements run on the shared connection, so the group is labelled "may include other
-  statements".
-- Result rows are not sent with every statement. The event carries the row count; the first
-  rows are read on demand when the developer opens the detail, from a bounded copy the
-  wrapper keeps for the most recent statements (section 6).
-- Explicit fallback for other drivers: `trackDatabase(db, { name, driver })` with a small
-  documented adapter shape.
-
-### Tool layout
-
-```
-┌ SQLite ──────────────────────────────────────────────────────────────────────────┐
-│ [ Search SQL or tables         ]  [ All databases ▾ ]  [ All kinds ▾ ]  [ Clear ]│
-├──────────────────────────────────────────────┬───────────────────────────────────┤
-│ 12:06:10.004  app.db  SELECT * FROM todos WHERE done = ?  [0]   20 rows   3 ms │
-│ ▾ 12:06:11.120  app.db  Transaction  3 statements  Committed      9 ms         │
-│     INSERT INTO todos (title) VALUES (?)  ["Buy milk"]   1 row    2 ms         │
-│     UPDATE lists SET count = count + 1 WHERE id = ?  [4] 1 row    1 ms         │
-│     SELECT last_insert_rowid()                         1 row    0 ms           │
-│ 12:06:12.902  app.db  DELETE FROM sessions  Error: no such table: sessions     │
-├──────────────────────────────────────────────┴───────────────────────────────────┤
-│ Detail (right pane): formatted SQL · Parameters table · Result (first 50 rows)   │
-│ · database file · Jump to code · Copy SQL (parameters inlined)                    │
-└──────────────────────────────────────────────────────────────────────────────────┘
-```
-
-- The row shows the SQL on one line with whitespace collapsed, its parameters in muted text
-  right after it, then rows and duration in tabular numerals. Error rows use Console's error
-  tint and print the driver's message.
-- Transactions are one collapsible row (`Committed` or `Rolled back` in words); their
-  statements are indented by 16 px under it. A rolled-back transaction opens by default.
-- The kinds select filters by the statement's first keyword: Read (`SELECT`, `PRAGMA`
-  reads), Write (`INSERT`, `UPDATE`, `DELETE`, `REPLACE`), Schema (`CREATE`, `ALTER`,
-  `DROP`), Transaction.
-- SQL keywords get the secondary text tone and identifiers the primary tone; nothing uses
-  the inspect pink. No syntax theme beyond that.
-- Detail: SQL formatted over several lines, Parameters as a DataTable (position or name,
-  value, type), Result as a DataTable of the first 50 rows (read on demand), error text,
-  database name, Jump to code, Copy SQL.
+Reopening either needs a new decision.
 
 ## 6. Shared SDK pieces
 
@@ -344,9 +292,8 @@ interface PluginContext {
 
 `send` reuses the existing bounded transport (count and byte budgets, one batch in flight,
 visible drop counts). `onRequest` serves the on-demand reads (current store state, query
-data, SQL result rows) and React Query's two actions, modelled on the Storage read path with
-its deadlines. Each plugin validates the requests it accepts; Zustand and SQLite accept reads
-only.
+data) and React Query's two actions, modelled on the Storage read path with its deadlines.
+Each plugin validates the requests it accepts; Zustand accepts reads only.
 
 ### Babel changes
 
@@ -357,44 +304,41 @@ only.
    plugin wraps matching expressions in project files, never in `node_modules` and never
    inside the plugin itself, with the variable name, file and line. Each rule keeps its own
    helper identifier, so a file that uses two libraries calls the right tracker.
-2. It resolves the installed libraries a listed plugin names (`bkb.libraries`, for example
-   `expo-sqlite`) from the project root and hands their entries to `start`, the same
-   mechanism as AsyncStorage today.
+2. It resolves the installed libraries a listed plugin names (`bkb.libraries`) from the
+   project root and hands their entries to `start`, the same mechanism as AsyncStorage today.
+   Zustand and React Query do not need it, so it is built only when a plugin first needs it.
 
 Release builds, Jest and other tools are untouched, as today.
 
 ### Bounds and privacy
 
-| Boundary                        | Proposed limit                                                    |
-| ------------------------------- | ----------------------------------------------------------------- |
-| Changed paths per event         | 20, then "more changes omitted"                                   |
-| Diff depth                      | 3 levels; deeper changes report the deepest reached path          |
-| Value preview                   | 400 characters per value; 4,000 for on-demand reads (as Storage)  |
-| SQL text                        | 2,000 characters in the event; full text on demand up to 16,000   |
-| SQL parameters                  | 50 per statement, each previewed like a value                     |
-| SQL result rows kept by the app | First 50 rows of the last 20 statements                           |
-| Events retained by the agent    | Per tool, same count and byte budgets as Console                  |
-| Event rate                      | Bursts coalesced in the SDK at 60 events per second per store/key |
+| Boundary                     | Proposed limit                                                    |
+| ---------------------------- | ----------------------------------------------------------------- |
+| Changed paths per event      | 20, then "more changes omitted"                                   |
+| Diff depth                   | 3 levels; deeper changes report the deepest reached path          |
+| Value preview                | 400 characters per value; 4,000 for on-demand reads (as Storage)  |
+| Events retained by the agent | Per tool, same count and byte budgets as Console                  |
+| Event rate                   | Bursts coalesced in the SDK at 60 events per second per store/key |
 
 Values pass through the existing redaction before transport (credential keys, recognizable
 tokens), and the agent checks again. A store key named like a secret (`token`, `password`,
-`secret`, `authorization`) shows `(withheld)`. SQL parameters bound to a column whose name
-looks like a secret are withheld the same way.
+`secret`, `authorization`) shows `(withheld)`; so does a query key part or query data field
+named like one.
 
 ## 7. Protocol
 
-- One provider module per plugin in `packages/protocol/src/`: `state-store-provider.ts`,
-  `query-cache-provider.ts`, `sqlite-provider.ts`, each with its event union, request/reply
-  types and a validator, following `renders-provider.ts`.
-- One shared module for value previews and diffs (`value-preview.ts`), reused by the three
+- One provider module per plugin in `packages/protocol/src/`: `state-store-provider.ts` and
+  `query-cache-provider.ts`, each with its event union, request/reply types and a validator,
+  following `renders-provider.ts`.
+- One shared module for value previews and diffs (`value-preview.ts`), reused by both
   and by Re-renders' `RenderPreview` where the shapes already match. One owner for the
   preview shape.
-- New negotiated capabilities: `stateStores`, `queryCache`, `sqlite`. `pluginState` in the
+- New negotiated capabilities: `stateStores` and `queryCache`. `pluginState` in the
   renderer accepts them, so the Plugins markers work without new logic.
 
 ## 8. Desktop
 
-- Plugins group: Re-renders, Zustand, React Query, SQLite, in that order. Each entry follows
+- Plugins group: Re-renders, Zustand, React Query, in that order. Each entry follows
   the existing three states (check, "Setup", nothing without an app).
 - `PluginSetup` becomes data-driven: one small table of `{ id, label, description, install,
 babelOption }` and one component, instead of a Re-renders-only page. The Re-renders page
@@ -416,10 +360,8 @@ babelOption }` and one component, instead of a Re-renders-only page. The Re-rend
    are close enough to share one adapter, or v3 needs its own. Refetch and Invalidate
    behaviour with `exact: true` is **verified** on v3, v4 and v5 (section 4); the event
    shapes and JavaScriptCore run are still open.
-5. expo-sqlite: API surface and the transaction methods are **read from the package**
-   (58.0.18), which moved SQLite to a run-time patch; still to run on the Expo fixture.
-6. op-sqlite on RN 0.70 (its minimum RN version and architecture requirement). If it cannot
-   run on the RN 0.70 fixture, it is verified on the Expo fixture only and the gap recorded.
+5. Removed with SQLite (2026-11-25); the findings stay in `docs/SDK-SPIKE-RESULTS.md`.
+6. Removed with SQLite.
 7. Overhead: diffing cost on a store that updates on every animation frame, measured once as
    a go/no-go number (not a profiling feature).
 
@@ -434,23 +376,21 @@ Proposed task ids continue after BKB-135.
 | BKB-138 | ValueDiff and ValueTree primitives; RenderDetail migrated to ValueDiff.                                                             | Re-renders smoke passes; 14 px, both themes, 200% zoom.                                                                                                                                                                      |
 | BKB-139 | `@bkb/plugin-zustand` and the Zustand tool.                                                                                         | Expo and RN 0.70 fixtures: named stores, labelled actions, diffs, redaction, Jump to code, repeat grouping, Clear.                                                                                                           |
 | BKB-140 | `@bkb/plugin-react-query` and the React Query tool (Queries, Timeline, Refetch and Invalidate).                                     | Expo fixture with v5, RN 0.70 with v4: cache list, statuses, focus/online rows, mutations, call sites, on-demand data; Refetch and Invalidate touch only the selected key on the reporting runtime and show in the timeline. |
-| BKB-141 | `@bkb/plugin-sqlite` for expo-sqlite and the SQLite tool.                                                                           | Expo fixture: statements, parameters, transactions with rollback, errors, result preview on demand, Copy SQL.                                                                                                                |
-| BKB-142 | op-sqlite adapter and the explicit `trackDatabase` adapter.                                                                         | Per spike 6.                                                                                                                                                                                                                 |
-| BKB-143 | Documentation: plugin READMEs, `docs/PLUGINS.md`, DESIGN.md Plugins group and the three tools, decision 0008 updated.               | Docs match the shipped behaviour.                                                                                                                                                                                            |
+| BKB-141 | Documentation: plugin READMEs, `docs/PLUGINS.md`, DESIGN.md Plugins group and the two tools, decision 0008 updated.                 | Docs match the shipped behaviour.                                                                                                                                                                                            |
 
 Each tool task ends with the antislop Delivery Gate and real Electron screenshots in both
 themes, as required by DESIGN.md section 9.
 
 ## 11. Verification
 
-- Unit: diff and bounds, redaction of store keys and SQL parameters, call-site wrap rules, each
-  provider validator (including rejection of action requests by Zustand and SQLite), repeat
+- Unit: diff and bounds, redaction of store keys and query data, call-site wrap rules, each
+  provider validator (including rejection of action requests by Zustand), repeat
   grouping, Refetch/Invalidate routing to the reporting runtime only.
 - Desktop smoke per tool: list, filters, detail, Copy guards, Clear, narrow accordion,
   both themes, 200% zoom, 14 px minimum.
 - Native (Android emulator) per fixture, with the library versions actually installed:
-  - Expo 58: zustand 5, `@tanstack/react-query` 5, expo-sqlite.
-  - RN 0.70: zustand 4, `@tanstack/react-query` 4, op-sqlite if spike 6 allows.
+  - Expo 58: zustand 5, `@tanstack/react-query` 5.
+  - RN 0.70: zustand 4, `@tanstack/react-query` 4.
   - RN 0.62: zustand 3 and `react-query` 3 only if spikes 1 and 4 pass; otherwise the lower
     bound is recorded as not verified.
 - Release no-op: the existing `test:release-noop` and `test:core-setup` checks extended to
@@ -461,10 +401,9 @@ themes, as required by DESIGN.md section 9.
 ## 12. Out of scope
 
 - Writing into the app beyond React Query's Refetch and Invalidate: state edits, time travel,
-  reset/remove of queries, `setQueryData`, mutation retry, running SQL (Q1, P5).
-- SQLite table browser (Q3), and SQLite drivers beyond expo-sqlite and op-sqlite except
-  through the explicit adapter.
-- Redux, Jotai, MobX, Recoil, SWR, Apollo, WatermelonDB, Realm, MMKV.
+  reset/remove of queries, `setQueryData`, mutation retry (Q1, P5).
+- SQLite in any form (statement log, table browser), removed on 2026-11-25; see section 5.
+- Redux, Jotai, MobX, Recoil, SWR, Apollo, WatermelonDB, Realm, MMKV and any SQLite driver.
 - Statement plans, query analysis, render cost or any other profiling (P9).
 - Persisted or exported history (P8).
 - iOS verification, which follows the Android-first rule (D18).

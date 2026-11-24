@@ -310,18 +310,16 @@ Owner-approved on 2026-11-21 ([decision 0005](docs/decisions/0005-managed-metro.
 - [x] BKB-135: Connect opens the device panel at once with a view-only live mirror of the device (before an app is bound), and a floating progress card shows the stages (Metro, optional build with its latest output line, open the app, wait for the app to connect), elapsed time, a green Connected state and a red failure state with Retry and Open Console (60s connect timeout). Verified: unit tests, preview smoke (screenshot path), the card rendered in all four states in light theme. Not verified: the mirror and card in a real Connect run, dark theme, iOS.
       Plan and decisions: docs/WORKBENCH-AND-SDK-PLAN.md.
 
-## Zustand, React Query and SQLite plugins
+## Zustand and React Query plugins
 
-Owner-approved on 2026-11-24 ([decision 0008](docs/decisions/0008-state-plugins.md), [plan](docs/STATE-PLUGINS-PLAN.md)).
+Owner-approved on 2026-11-24; SQLite taken out on 2026-11-25 ([decision 0008](docs/decisions/0008-state-plugins.md), [plan](docs/STATE-PLUGINS-PLAN.md)).
 
-- [ ] BKB-136: Spikes for the state plugins, written up in docs/SDK-SPIKE-RESULTS.md. Part 1 done (Node only, no device): call-site wrapping transform, Zustand action labels on v3/v4/v5 with immer and persist, Refetch/Invalidate behaviour with `exact: true` on React Query v3/v4/v5, and the expo-sqlite and op-sqlite API shapes. They changed the design: no import redirect (call-site wrapping for Zustand and React Query, run-time patching for SQLite), Refetch refused without a `queryFn` and for disabled queries and sent with `cancelRefetch: false`. Not yet: the transform inside Metro (pnpm layout, Expo Router, cache reset), React Query call sites on Hermes, React Query v3 on RN 0.62, expo-sqlite and op-sqlite on a device, diff overhead.
-- [ ] BKB-137: `BkbPlugin.start` and its context, Babel `bkb.redirects`, shared value-preview protocol module, data-driven PluginSetup (Re-renders moved onto it).
+- [ ] BKB-136: Spikes for the state plugins, written up in docs/SDK-SPIKE-RESULTS.md. Part 1 done (Node only, no device): call-site wrapping transform, Zustand action labels on v3/v4/v5 with immer and persist, Refetch/Invalidate behaviour with `exact: true` on React Query v3/v4/v5, and the expo-sqlite and op-sqlite API shapes (SQLite has since been removed from the plan; the findings stay in the spike document). They changed the design: no import redirect (call-site wrapping for Zustand and React Query), Refetch refused without a `queryFn` and for disabled queries and sent with `cancelRefetch: false`. Not yet: the transform inside Metro (pnpm layout, Expo Router, cache reset), React Query call sites on Hermes, React Query v3 on RN 0.62, diff overhead.
+- [ ] BKB-137: `BkbPlugin.start` and its context, Babel `bkb.wrap` call-site rules, shared value-preview protocol module, data-driven PluginSetup (Re-renders moved onto it).
 - [ ] BKB-138: ValueDiff and ValueTree primitives; RenderDetail's before/after migrated to ValueDiff.
 - [ ] BKB-139: `@bkb/plugin-zustand` and the Zustand tool.
 - [ ] BKB-140: `@bkb/plugin-react-query` and the React Query tool (Queries, Timeline, Refetch and Invalidate for one key).
-- [ ] BKB-141: `@bkb/plugin-sqlite` for expo-sqlite and the SQLite statement log.
-- [ ] BKB-142: op-sqlite adapter and the explicit `trackDatabase` adapter.
-- [ ] BKB-143: Plugin READMEs, docs/PLUGINS.md, DESIGN.md Plugins group and the three tools, decision 0008 updated with what shipped.
+- [ ] BKB-141: Plugin READMEs, docs/PLUGINS.md, DESIGN.md Plugins group and the two tools, decision 0008 updated with what shipped.
 
 ## Deferred profiling tasks, outside current delivery
 
