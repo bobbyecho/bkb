@@ -1,10 +1,11 @@
+import { Fragment } from 'react';
 import { OpenSnippet } from './LogSource';
 import type { Device, LogEvent, JsonValue } from '@bkb/protocol';
 import { Button, IconButton } from './ui/Button';
 import { Icon } from './ui/Icon';
 import { Disclosure } from './ui/Layout';
 import { DataTable } from './ui/DataTable';
-const LEVEL_LABEL = { debug: 'DBG', info: 'INF', warn: 'WRN', error: 'ERR' } as const;
+const LEVEL_LABEL = { debug: 'Debug', info: 'Info', warn: 'Warning', error: 'Error' } as const;
 
 export function LogEventDetail({
   event,
@@ -41,10 +42,7 @@ export function LogEventDetail({
             {backLabel}
           </Button>
         )}
-        <div className="detail-bar__title">
-          <span className={`log-level ${event.level}`}>{LEVEL_LABEL[event.level]}</span>
-          <strong title={event.name}>{event.name}</strong>
-        </div>
+        <span className={`detail-level log-level ${event.level}`}>{LEVEL_LABEL[event.level]}</span>
         <div className="detail-bar__actions">
           <Button
             size="compact"
@@ -64,22 +62,25 @@ export function LogEventDetail({
           )}
         </div>
       </header>
-      {event.kind === 'table' && Array.isArray(event.payload) ? (
-        <SdkTable values={event.payload} />
-      ) : event.kind.startsWith('span-') ? (
-        <SdkSpan event={event} events={events} />
-      ) : (
-        <pre>
-          {typeof event.payload === 'string'
-            ? event.payload
-            : JSON.stringify(event.payload, null, 2)}
-        </pre>
-      )}
-      {event.kind !== 'log' && (
-        <Disclosure label="Raw event payload">
-          <pre>{JSON.stringify(event.payload, null, 2)}</pre>
-        </Disclosure>
-      )}
+      <section className="detail-content" aria-label="Log content">
+        <h3>{event.name}</h3>
+        {event.kind === 'table' && Array.isArray(event.payload) ? (
+          <SdkTable values={event.payload} />
+        ) : event.kind.startsWith('span-') ? (
+          <SdkSpan event={event} events={events} />
+        ) : (
+          <pre>
+            {typeof event.payload === 'string'
+              ? event.payload
+              : JSON.stringify(event.payload, null, 2)}
+          </pre>
+        )}
+        {event.kind !== 'log' && (
+          <Disclosure label="Raw event payload">
+            <pre>{JSON.stringify(event.payload, null, 2)}</pre>
+          </Disclosure>
+        )}
+      </section>
       <EventMeta event={event} device={device} />
     </aside>
   );
@@ -95,7 +96,6 @@ function EventMeta({
   const rows: Array<[string, string]> = [
     ['Channel', event.channel],
     ['Source', event.source],
-    ['Level', event.level],
     ...(device
       ? [
           ['Device', device.name + (device.osVersion ? ' · ' + device.osVersion : '')] as [
@@ -109,10 +109,10 @@ function EventMeta({
   return (
     <dl className="detail-meta">
       {rows.map(([name, value]) => (
-        <div key={name}>
+        <Fragment key={name}>
           <dt>{name}</dt>
           <dd>{value}</dd>
-        </div>
+        </Fragment>
       ))}
     </dl>
   );
