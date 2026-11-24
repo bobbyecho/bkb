@@ -3,7 +3,7 @@ import { desktopEntries, desktopBuildOptions } from './desktop-entries.mjs';
 import { buildDarwinProcess } from './build-darwin-process.mjs';
 import { build } from 'esbuild';
 import { build as buildRenderer } from 'vite';
-import { mkdir, cp } from 'node:fs/promises';
+import { chmod, mkdir, cp, readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 
 await mkdir('apps/desktop/dist', { recursive: true });
@@ -91,6 +91,20 @@ for (const format of ['esm', 'cjs']) {
     sourcemap: true,
   });
 }
+// The command-line tool runs on Node 14 (the oldest fixture's Node), so it is one CJS file
+// with its dependencies bundled in.
+const cliVersion = JSON.parse(await readFile('packages/cli/package.json', 'utf8')).version;
+await build({
+  entryPoints: ['packages/cli/src/bin.ts'],
+  outfile: 'packages/cli/dist/bkb.cjs',
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  target: 'node14',
+  banner: { js: '#!/usr/bin/env node' },
+  define: { BKB_CLI_VERSION: JSON.stringify(cliVersion) },
+});
+await chmod('packages/cli/dist/bkb.cjs', 0o755);
 execFileSync('pnpm', ['exec', 'tsc', '-p', 'packages/sdk/tsconfig.build.json'], {
   stdio: 'inherit',
 });

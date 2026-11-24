@@ -2,7 +2,8 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { detectAppId, writePairingFile } from '../packages/agent/src/pairing-file';
+import { detectAppId } from '../packages/agent/src/app-id';
+import { writePairingFile } from '../packages/agent/src/pairing-file';
 import { DEFAULT_SDK_ENDPOINT } from '../packages/protocol/src/bkb-config';
 import type { Project } from '../packages/protocol/src/models';
 
@@ -84,6 +85,17 @@ describe('pairing file', () => {
       app: { id: 'com.orders', name: 'Orders' },
       metro: { port: 8090 },
     });
+  });
+
+  it("keeps the developer's own app name when it rewrites the file", async () => {
+    const target = await project({
+      'bkb.config.json': JSON.stringify({
+        projectId: 'project-id',
+        app: { id: 'com.orders', name: 'My Orders' },
+      }),
+    });
+    await writePairingFile(target, DEFAULT_SDK_ENDPOINT);
+    expect(await read(target)).toMatchObject({ app: { id: 'com.orders', name: 'My Orders' } });
   });
 
   it('never overwrites a pairing that belongs to another project', async () => {

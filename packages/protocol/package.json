@@ -9,6 +9,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./wire": "./src/wire.ts",
+    "./bkb-config": "./src/bkb-config.ts",
+    "./models": "./src/models.ts",
+    "./package-manager": "./src/package-manager.ts",
     "./diagnostics": "./src/diagnostics/index.ts",
     "./storage-provider": "./src/storage-provider.ts",
     "./storage-workbench": "./src/storage-workbench.ts",

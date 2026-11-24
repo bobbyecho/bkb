@@ -3,7 +3,7 @@ import { mkdir, readFile, realpath, rename, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { z } from 'zod';
 import type { Project } from '@bkb/protocol';
-import { parseJsonFrame, projectSchema } from '@bkb/protocol';
+import { NOT_REACT_NATIVE_MESSAGE, parseJsonFrame, projectSchema } from '@bkb/protocol';
 import type { SessionStore } from './store';
 
 const packageSchema = z.object({
@@ -19,7 +19,7 @@ export async function inspectProject(root: string): Promise<Project> {
   );
   const dependencies = { ...metadata.devDependencies, ...metadata.dependencies };
   const rn = dependencies['react-native'];
-  if (!rn) throw new Error('Choose an application folder with a react-native dependency.');
+  if (!rn) throw new Error(NOT_REACT_NATIVE_MESSAGE);
   const identity = await configuredIdentity(canonicalRoot);
   const project: Project = {
     id: identity.projectId,

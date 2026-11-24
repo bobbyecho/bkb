@@ -9,6 +9,9 @@ export const PAIRING_FILE = 'bkb.config.json';
 export const PLACEHOLDER_APP_ID = 'replace.with.your.application.id';
 export const APP_ID_PATTERN = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_-]*)+$/;
 
+export const NOT_REACT_NATIVE_MESSAGE =
+  'Choose an application folder with a react-native dependency.';
+
 export interface BkbConfigFile {
   projectId: string;
   token: string;

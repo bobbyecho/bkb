@@ -10,7 +10,8 @@ desktop workspace into the app.
 
 ## Quick start
 
-Two changes per project, then connect the project in BKB (it writes `bkb.config.json` with the
+`npx @bkb/cli init` makes the changes below and writes `bkb.config.json`. By hand it is two
+changes per project, then connect the project in BKB (it writes `bkb.config.json` with the
 detected native application ID; keep that file out of version control):
 
 ```js

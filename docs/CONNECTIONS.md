@@ -23,6 +23,11 @@ creates the file first generates the token; adding a project adopts the file's `
 and `token`. A file in the earlier shape (`enabled`, `connection.token`) is rewritten when
 you connect the project.
 
+`npx @bkb/cli init` (package `@bkb/cli`, Node 14 and later) does the project side from the
+terminal: it writes the same file with the same shape, adds the Babel plugin and the register
+import, and avoids Metro ports that other BKB projects hold. See
+[METRO-CLI-CONFIG-PLAN](METRO-CLI-CONFIG-PLAN.md).
+
 ## Register and reconnect
 
 Choose a project and open **Connections > Attach Metro**. Register each running

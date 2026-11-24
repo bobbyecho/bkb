@@ -1,12 +1,7 @@
-export const PACKAGE_MANAGERS = ['pnpm', 'npm', 'yarn'] as const;
-export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
+import { PACKAGE_MANAGERS } from '@bkb/protocol';
+import type { PackageManager } from '@bkb/protocol';
 
 const STORAGE_KEY = 'bkb.package-manager';
-
-export function installCommand(manager: PackageManager, packageName: string): string {
-  if (manager === 'npm') return 'npm install -D ' + packageName;
-  return manager + ' add -D ' + packageName;
-}
 
 // The choice is a convenience: if storage is blocked or holds something unexpected, pnpm.
 export function rememberedManager(): PackageManager {

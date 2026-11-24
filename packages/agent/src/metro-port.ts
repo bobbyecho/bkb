@@ -36,13 +36,21 @@ export async function chooseMetroPort(
 ): Promise<number> {
   if (saved && validPort(saved)) return saved;
   for (const endpoint of registered) {
-    const url = URL.canParse(endpoint) ? new URL(endpoint) : undefined;
+    const url = parseUrl(endpoint);
     const port = Number(url?.port);
     if (url && ['127.0.0.1', 'localhost'].includes(url.hostname) && validPort(port)) return port;
   }
   for (let port = DEFAULT_METRO_PORT; port < DEFAULT_METRO_PORT + 40; port++)
     if (!taken.has(port) && (await free(port))) return port;
   throw new Error('No free Metro port between 8081 and 8120.');
+}
+
+function parseUrl(text: string): URL | undefined {
+  try {
+    return new URL(text);
+  } catch {
+    return undefined;
+  }
 }
 
 function validPort(port: number): boolean {

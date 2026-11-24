@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { highlightLine } from '../apps/desktop/src/renderer/code-highlight';
-import { installCommand } from '../apps/desktop/src/renderer/package-manager';
+import { installCommand } from '../packages/protocol/src/package-manager';
 
 it('marks strings and comments and keeps every character', () => {
   const line = '  [\'@bkb/core/babel\', { a: "x" }], // note';

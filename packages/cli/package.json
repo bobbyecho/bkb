@@ -1,0 +1,20 @@
+{
+  "name": "@bkb/cli",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Sets up a React Native or Expo project for BKB: npx @bkb/cli init",
+  "bin": {
+    "bkb": "./dist/bkb.cjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=14"
+  },
+  "devDependencies": {
+    "@bkb/protocol": "workspace:*",
+    "acorn": "8.19.0"
+  }
+}

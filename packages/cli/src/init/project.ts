@@ -1,0 +1,76 @@
+import { readFile, realpath, stat } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
+import { NOT_REACT_NATIVE_MESSAGE } from '@bkb/protocol/bkb-config';
+import type { PackageManager } from '@bkb/protocol/package-manager';
+import { CliError } from '../result';
+
+export interface ProjectInfo {
+  root: string;
+  name: string;
+  isExpo: boolean;
+  hasCore: boolean;
+  // The package.json "main" value, as written.
+  main: string | undefined;
+  manager: PackageManager;
+}
+
+interface PackageJson {
+  name?: unknown;
+  main?: unknown;
+  packageManager?: unknown;
+  dependencies?: Record<string, unknown>;
+  devDependencies?: Record<string, unknown>;
+}
+
+const LOCKFILES: Array<[string, PackageManager]> = [
+  ['pnpm-lock.yaml', 'pnpm'],
+  ['yarn.lock', 'yarn'],
+  ['package-lock.json', 'npm'],
+  ['npm-shrinkwrap.json', 'npm'],
+];
+
+async function exists(path: string): Promise<boolean> {
+  return stat(path).then(
+    () => true,
+    () => false,
+  );
+}
+
+// The nearest lockfile wins, looking up through parent folders for monorepo roots.
+async function detectManager(root: string, declared: unknown): Promise<PackageManager> {
+  let directory = root;
+  for (let level = 0; level < 6; level++) {
+    for (const [file, manager] of LOCKFILES)
+      if (await exists(join(directory, file))) return manager;
+    const parent = dirname(directory);
+    if (parent === directory) break;
+    directory = parent;
+  }
+  const name = typeof declared === 'string' ? declared.split('@')[0] : undefined;
+  return name === 'pnpm' || name === 'yarn' ? name : 'npm';
+}
+
+export async function readProjectInfo(directory: string): Promise<ProjectInfo> {
+  const root = await realpath(resolve(directory)).catch(() => {
+    throw new CliError(`Folder not found: ${directory}`);
+  });
+  const text = await readFile(join(root, 'package.json'), 'utf8').catch(() => {
+    throw new CliError(`No package.json in ${root}. Run this inside your app folder.`);
+  });
+  let metadata: PackageJson;
+  try {
+    metadata = JSON.parse(text) as PackageJson;
+  } catch {
+    throw new CliError(`package.json in ${root} is not valid JSON.`);
+  }
+  const dependencies = { ...metadata.devDependencies, ...metadata.dependencies };
+  if (!dependencies['react-native']) throw new CliError(NOT_REACT_NATIVE_MESSAGE);
+  return {
+    root,
+    name: typeof metadata.name === 'string' && metadata.name ? metadata.name : basename(root),
+    isExpo: !!dependencies.expo,
+    hasCore: !!dependencies['@bkb/core'],
+    main: typeof metadata.main === 'string' ? metadata.main : undefined,
+    manager: await detectManager(root, metadata.packageManager),
+  };
+}

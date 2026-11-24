@@ -17,6 +17,19 @@ module.exports = {
       },
     },
     {
+      // `bkb init` runs on Node 14 as one bundled file; the agent modules it shares must not
+      // pull in the protocol's zod schemas or other desktop-only dependencies.
+      name: 'cli-stays-portable',
+      severity: 'error',
+      from: {
+        path: '^packages/(cli/|agent/src/(app-id|gitignore|json-file|metro-port|pairing-file)\\.ts)',
+      },
+      to: {
+        path: '^(apps/|packages/protocol/src/index\\.ts$|@bkb/protocol$)|(^|/)(electron|ws|zod)(/|$)',
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
       name: 'renderer-is-unprivileged',
       severity: 'error',
       from: { path: '^apps/desktop/src/renderer/' },

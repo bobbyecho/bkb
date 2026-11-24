@@ -132,6 +132,15 @@ importers:
         specifier: 8.23.0
         version: 8.23.0
 
+  packages/cli:
+    devDependencies:
+      '@bkb/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      acorn:
+        specifier: 8.19.0
+        version: 8.19.0
+
   packages/protocol:
     dependencies:
       zod:
@@ -2103,11 +2112,11 @@ snapshots:
 
   acorn-loose@8.5.2:
     dependencies:
-      acorn: 8.15.0
+      acorn: 8.19.0
 
   acorn-walk@8.3.5:
     dependencies:
-      acorn: 8.15.0
+      acorn: 8.19.0
 
   acorn@8.15.0: {}
 
