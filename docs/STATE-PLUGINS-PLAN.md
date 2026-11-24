@@ -1,7 +1,8 @@
 # Zustand and React Query plugins plan
 
-Status: **owner-approved on 2026-11-24, revision 2** ([decision 0008](decisions/0008-state-plugins.md)).
-Nothing is implemented yet; the tasks are BKB-136 through BKB-141 in `TODO.md`. It replaces
+Status: **owner-approved on 2026-11-24, revision 2, implemented** ([decision 0008](decisions/0008-state-plugins.md)).
+The tasks are BKB-136 through BKB-141 in `TODO.md`; where the result differs from this plan, the
+last section of the decision says how. The developer guide is [PLUGINS.md](PLUGINS.md). It replaces
 D20 of `docs/WORKBENCH-AND-SDK-PLAN.md` ("ideas for later"). **SQLite was part of this plan
 and was taken out on 2026-11-25 (owner); section 5 says what was kept.**
 

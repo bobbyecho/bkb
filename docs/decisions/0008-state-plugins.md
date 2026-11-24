@@ -1,7 +1,7 @@
 # 0008: Zustand and React Query plugins
 
-Status: owner-approved on 2026-11-24 ([plan](../STATE-PLUGINS-PLAN.md), revision 2).
-Not implemented yet; tasks BKB-136 through BKB-141. SQLite was taken out of scope on
+Status: owner-approved on 2026-11-24 ([plan](../STATE-PLUGINS-PLAN.md), revision 2) and
+implemented (BKB-136 through BKB-141); the guide is [PLUGINS.md](../PLUGINS.md). SQLite was taken out of scope on
 2026-11-25 (owner); see the last section.
 
 ## Context
@@ -50,3 +50,21 @@ The owner took SQLite out of this decision. The earlier text proposed `@bkb/plug
 later. Nothing was built. The spike findings (run-time patching of `SQLiteDatabase`, and a
 file-based table browser as a driver-independent alternative) are in
 `docs/SDK-SPIKE-RESULTS.md`; reopening SQLite needs a new decision.
+
+## What shipped, and where it differs from the text above
+
+- Events travel on reserved `bkb.*` channels through the normal bounded transport, announced by
+  `LoggerExtras.pluginProviders` and the hello `plugins` field. The generic `BkbPlugin.start`
+  with `send` and `onRequest` considered at first was not built.
+- Requests and replies (refetch, invalidate, read data, resync) use their own control channel:
+  `PluginProvider.handleCommand` on the app side, `PluginControl` in the agent.
+- Zustand and React Query are wrapped at the call site (`bkb.wrap` in each package's
+  `package.json`), not by redirecting library imports.
+- A store update carries at most twelve changed paths, not twenty: the serializer keeps 200
+  nodes per payload and would cut a larger update silently.
+- Zustand has no on-demand read of the current state, and neither plugin offers Jump to code or a
+  Pause control yet. The lists use the shared DataTable rather than the Console log-row recipe.
+- React Query gained an `Idle` status (a query with no data is not Fresh) and a `resync` command
+  so that Clear history does not empty the cache view.
+- Shared pieces: one sensitive-key rule, one value preview, one event hub (`@bkb/core/plugin`),
+  ValueDiff and ValueTree primitives and the `timeline` DataTable layout.

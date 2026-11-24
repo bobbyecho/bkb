@@ -1,0 +1,138 @@
+# Plugins: Re-renders, Zustand and React Query
+
+BKB plugins add a tool to the desktop for one library your app already uses. You install the
+package, list it in the Babel options and restart Metro. Nothing else in your app changes.
+This page is for developers using the plugins and for anyone adding one. The decision behind
+it is [0008](decisions/0008-state-plugins.md); the plan, with what changed along the way, is
+[STATE-PLUGINS-PLAN.md](STATE-PLUGINS-PLAN.md).
+
+| Plugin                                                       | Tool in the sidebar | Shows                                                         |
+| ------------------------------------------------------------ | ------------------- | ------------------------------------------------------------- |
+| [`@bkb/plugin-renders`](../packages/plugins/renders)         | Re-renders          | Committed renders per component and what caused them          |
+| [`@bkb/plugin-zustand`](../packages/plugins/zustand)         | Zustand             | Every store update, the action behind it and the values moved |
+| [`@bkb/plugin-react-query`](../packages/plugins/react-query) | React Query         | The query cache now, a timeline, and Refetch and Invalidate   |
+
+## Turn one on
+
+1. `pnpm add -D @bkb/plugin-zustand` (or the package of the plugin you want).
+2. List it in `babel.config.js`:
+
+   ```js
+   plugins: [['@bkb/core/babel', { bkbPlugins: ['@bkb/plugin-zustand'] }]],
+   ```
+
+3. Restart Metro and reload the app. BKB clears Metro's cache for its own Metro; Setup has a
+   Restart Metro button.
+
+The sidebar marks a plugin from what the running app reports: a check when it is on, "Setup"
+when an app is connected and does not report it, nothing while no app is connected. Clicking a
+plugin that needs setup opens these steps with the exact snippets.
+
+## How the code gets in
+
+`@bkb/core/babel` runs only for a Metro development bundle. Release builds, Jest and other
+tools get nothing: no wrapper, no token, no plugin code.
+
+- **Zustand.** Your `create(...)` and `createStore(...)` calls in project files are wrapped:
+  `const useCartStore = create(...)` becomes `trackStore(create(...), { variable, file, line })`.
+  Aliases, the zustand 3 default import, `zustand/vanilla`, curried calls (`create()(...)`) and
+  `export default` all work. Middleware (`persist`, `immer`, `devtools`) keeps working because
+  the wrapper watches the finished store.
+- **React Query.** Your `new QueryClient(...)` calls are wrapped the same way, for
+  `@tanstack/react-query`, `@tanstack/query-core` and `react-query`.
+- **Not seen.** Stores or clients created inside a library, through a namespace import
+  (`Z.create`) or in `node_modules`. Call `trackStore(store)` or `trackQueryClient(client)`
+  yourself for those; both come from the plugin package.
+
+Each plugin package declares its wrapping rules in its own `package.json` under `bkb.wrap`; the
+Babel plugin reads them from the project root, so the pnpm layout works.
+
+## What you see
+
+**Zustand.** One row per update, oldest first, following the newest while you stay at the end.
+A row says the store (`useCartStore` is shown as `cart`), the action (the state key that holds
+the function, `actions.reset` for a nested one, `setState` for an update from outside any
+action) and the change in a line: `count 2 → 3`, `items[0] added`. Identical updates in a row
+fold into one row with `×3`. The detail shows the changed paths as before and after, with
+Added, Removed or Changed in words. Search by store, action or path; filter by store; Clear
+history removes the plugin's history for the selected app.
+
+An update made while an `async` action is still running is labelled with that action, and the
+detail says it may come from elsewhere: after an `await` nothing says who made the call.
+
+**React Query.** Queries lists the cache as it is now: key as written in code
+(`['todos', { page: 2 }]`), status in words (Fetching, Paused, Error, Inactive, Idle, Stale,
+Fresh), observers and last update. Timeline lists fetches with their duration, failures with the
+error, invalidations, removals, mutations with their variables, the window regaining focus and
+the network returning (the moments React Query refetches on), and every request you make from
+BKB. The detail of a query has Refetch, Invalidate, its data as a folding tree and its recent
+events.
+
+**Refetch and Invalidate** act on exactly one query of one client. They are the only actions in
+the plugins, and the app checks them again before it acts:
+
+| Action     | Refused when                                                                                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Refetch    | the app is disconnected, the query has no `queryFn` (React Query would leave it in the error state), every component using it has it disabled (React Query 3 would run it, 4 and 5 would not), or it is already fetching |
+| Invalidate | the app is disconnected                                                                                                                                                                                                  |
+
+Refetch is sent with `cancelRefetch: false`, so a second click never restarts a running fetch.
+Invalidating a query nothing uses only marks it stale; the sentence under the buttons says so.
+
+## What is hidden, and what is bounded
+
+- Values pass through BKB's redaction in the app, before they are sent, and the agent checks
+  again. A key that looks like a credential (`token`, `password`, `secret`, `authorization`,
+  `cookie`, `apiKey`, `credential`) is shown as withheld, and the object under it is never
+  opened. This is one rule, `isSensitiveKey` in the protocol package.
+- Values are previews: 256 characters per value in an update, bounded depth and width, and a
+  query's data is cut to what fits one frame, with a note when parts were left out.
+- An update carries at most twelve changed paths; the rest are counted ("+4 more"). The limit
+  comes from the serializer, which keeps 200 nodes per payload.
+- History is in memory, bounded and shared with Console's budget; Clear removes it. Nothing is
+  saved across restarts and there is no export.
+- Neither tool writes into your app, except Refetch and Invalidate above. No state editing, no
+  time travel, no resetting or removing queries.
+
+## Verified
+
+| What                                                       | Evidence                                                                                                                    |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| zustand 3.7.2, 4.5.7 and 5.1.0 with `immer` and `persist`  | unit tests through `zustand/vanilla`                                                                                        |
+| react-query 3.39.3, query-core 4.44.0 and 5.108.4          | unit tests for tracking, rows, transitions and the actions with their guards                                                |
+| SDK to agent over a real socket                            | `tests/state-stores-session.test.ts`, `tests/query-cache-session.test.ts`, `tests/plugin-control-session.test.ts`           |
+| Wrapping through the real Babel plugin, dev and release    | `pnpm test:wrap-babel`, and a packed install in a consumer project                                                          |
+| The desktop tools in the real Electron app, light and dark | `pnpm test:zustand-desktop`, `pnpm test:react-query-desktop`: rendered contrast, no text under 14 px, every control clicked |
+
+**Not verified.** A real app through Metro and on a device (pnpm layout, Expo Router, Hermes),
+react-query 3 on RN 0.62, the tools at 200% zoom, at narrow widths and with the device panel
+open, and several query clients in one app in the UI. Jump to code is not available for stores
+or queries yet. `pnpm test:sdk` fails on a clean tree because `resolveConnection` reads
+`options.config` even when the SDK is disabled; that predates the plugins.
+
+## Adding a plugin
+
+A plugin has three parts and each has one owner.
+
+1. **The package** (`packages/plugins/<name>`). `package.json` declares `bkb.wrap` rules
+   (`tracker`, `from`, `imports`, `form: call | new`). The default export is a `BkbPlugin`
+   whose `extend()` returns `pluginProviders: [provider]`.
+2. **The provider.** `{ capability, instanceId, subscribe(listener), handleCommand? }`. Events
+   the plugin publishes through `createEventHub` (from `@bkb/core/plugin`, which also holds
+   early events until BKB listens) are sent by the logger on the plugin's reserved channel.
+   `handleCommand` is optional: it answers requests from the desktop with a result that fits
+   one frame, and whatever it throws is reported as a refusal.
+3. **The protocol and the desktop.** Add the capability and channel to `plugin-channels.ts`,
+   the capability name to `identity.ts` and `native.ts`, a payload schema in
+   `diagnostics/` registered in `plugin-payloads.ts` (the agent drops payloads that do not
+   match), a label in `RuntimeCapabilities.tsx`, a row in `plugins.ts`, the view in
+   `WorkspaceChrome.tsx` and the tool itself. Console, Console Clear and Console Pause skip a
+   plugin channel by themselves because they ask `isPluginChannel`.
+
+Requests use the control channel: the agent's `PluginControl` sends a command to one exact
+runtime (workspace, target and runtime id must all match), waits five seconds, allows eight
+pending requests per runtime and rejects them if the app disconnects. Add the command to
+`plugin-control.ts`.
+
+Keep the standards in [ENGINEERING.md](ENGINEERING.md): functions of at most 80 lines, one
+owner for shared rules, and a shared piece ships with its first consumer.

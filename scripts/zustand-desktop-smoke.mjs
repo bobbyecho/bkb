@@ -129,6 +129,8 @@ async function verifyDetail(page) {
   await expect(changes).toContainText('Added');
   await expect(changes).toContainText('None');
   await page.screenshot({ path: join(evidence, 'detail.png') });
+  await page.getByRole('button', { name: 'Close details', exact: true }).click();
+  await expect(detail).toHaveCount(0);
 }
 
 async function verifyFilters(page) {

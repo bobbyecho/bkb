@@ -176,7 +176,9 @@ One shared primitive owns each repeated interaction, inside
 site, and move existing consumers in the same change. Do not scaffold unused
 components.
 
-Implemented primitives: Button/IconButton, Field (stacked or inline), TextField,
+Implemented primitives: ValueDiff (changed values as path, before and after; Re-renders and
+Zustand) and ValueTree (a folding JSON tree on native `<details>`; React Query data),
+Button/IconButton, Field (stacked or inline), TextField,
 SelectField (default or compact), Stack, ActionGroup, PanelHeader, PanelSection,
 StatusBadge, SelectableRow, DataTable, TableAction, InspectionPane, StatusNote, Logo,
 Splitter (shared by InspectionPane, drawer and dock), CommandPalette and InfoPopover
@@ -210,7 +212,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   device, then opens the device panel; while a Build & install runs it reads
   "Building…". Build & install is a command palette and Setup action. Below 1200px the
   actions move to the first row and the selects wrap below.
-- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Plugins and Build, with Setup and
+- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Plugins (Re-renders, Zustand, React Query; each marked with a check when the app reports it, "Setup" when it does not) and Build, with Setup and
   Preferences at the bottom. There is no Preview entry: the device panel has its own
   toggle. Current destination marked by fill, weight and the accent marker. Cmd+B
   hides or shows it; below 1200px it becomes the compact menu. An icon rail is not
@@ -287,6 +289,16 @@ menus fit the viewport, handle Escape and return focus.
   "Search logs for <file>" and "Re-renders" cross-links. See [ELEMENT-INSPECTOR.md](docs/ELEMENT-INSPECTOR.md).
 - **Network, Assets, Images, Storage, Re-renders**: aligned tables, details in the
   shared list/detail pane, existing data and safety rules unchanged.
+- **Zustand**: one row per store update (time, store, action, the change in one line), oldest
+  first and following the newest, identical updates folded into one `×N` row. The detail is the
+  changed paths as ValueDiff (Added, Removed or Changed in words, None for a side that does not
+  exist) and where the store is created. See [PLUGINS.md](docs/PLUGINS.md).
+- **React Query**: a Queries | Timeline control in the toolbar. Queries are rows of key as written
+  in code, status in words, observers and last update; the detail has Refetch and Invalidate
+  (disabled with the reason in a tooltip), the data as a ValueTree and recent events. Timeline is
+  the `timeline` DataTable layout. The empty states of both plugin tools reuse the storage icon:
+  state and cache are data stores, and the icon set has five names that this redesign does not
+  extend.
 - **Setup** (sidebar label; view id `connections`): checklist rows for Project, SDK,
   App, Device and Metro, each with a Done/To do/Optional badge and at most one action.
   Connected apps, tool coverage, integration examples, Metro, devices, LAN pairing and

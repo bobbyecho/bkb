@@ -146,7 +146,25 @@ async function verifyDetail(page) {
   await expect(tree).toContainText('admin');
   await expect(tree).not.toContainText('hunter2');
   await expect(tree).toContainText('[redacted]');
+  await verifyTreeControls(page, tree);
   await page.screenshot({ path: join(evidence, 'detail.png') });
+}
+
+// The data tree folds and unfolds, Refresh data reads again, Close details hides the pane.
+async function verifyTreeControls(page, tree) {
+  const roles = tree.locator('summary', { hasText: 'roles' });
+  const admin = tree.getByText('"admin"');
+  await expect(admin).toBeVisible();
+  await roles.click();
+  await expect(admin).toBeHidden();
+  await roles.click();
+  await expect(admin).toBeVisible();
+  await detail(page).getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await expect(tree).toContainText('Ada');
+  await page.getByRole('button', { name: 'Close details', exact: true }).click();
+  await expect(detail(page)).toHaveCount(0);
+  await queryButton(page, "['user', 'me']").click();
+  await expect(detail(page)).toBeVisible();
 }
 
 async function verifyActions(page) {
