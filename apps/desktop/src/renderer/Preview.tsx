@@ -9,6 +9,9 @@ import { Icon } from './ui/Icon';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { ActionGroup, PanelSection } from './ui/Layout';
 import { InspectorMissing } from './InspectorMissing';
+import { ConnectProgress } from './ConnectProgress';
+import { useConnectProgress } from './connect-progress';
+import { launchDevice } from './launch-target';
 import { RefreshControl } from './RefreshControl';
 import type { useRefresh } from './RefreshControl';
 interface PreviewModel {
@@ -55,17 +58,23 @@ export function Preview({
   snapshot,
   selection,
   refresh,
+  connecting,
   close,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   refresh: Refresh;
+  connecting: boolean;
   close: () => void;
 }): React.JSX.Element {
   const model = previewModel(snapshot, selection);
   const [mode, setMode] = useState<Mode>('interact');
   const hasInspector = !!model.target?.inspectorInstanceId;
   const inspecting = mode === 'inspect' && hasInspector;
+  const mirror = launchDevice(snapshot, selection.deviceId);
+  const verifying = model.target?.status === 'connected' && !!model.device && !model.request;
+  const steps = useConnectProgress(snapshot, model.workspaceId, mirror, connecting, verifying);
+  const progress = steps && <ConnectProgress steps={steps} />;
   return (
     <section className="device-panel" aria-label="Device preview">
       <header className="device-bar">
@@ -93,56 +102,62 @@ export function Preview({
       </header>
       <div className="device-body">
         {model.request && !hasInspector && <InspectorMissing />}
-        {model.request ? (
+        {model.request || mirror?.id.startsWith('android:') ? (
           <PreviewSession
-            key={JSON.stringify(model.request)}
+            key={model.request ? JSON.stringify(model.request) : `mirror:${mirror?.id}`}
             request={model.request}
-            name={model.device?.name ?? model.request.deviceId}
+            deviceId={model.request?.deviceId ?? mirror?.id ?? ''}
+            name={model.device?.name ?? mirror?.name ?? ''}
             mode={inspecting ? 'inspect' : 'interact'}
             setMode={setMode}
             inspectable={hasInspector}
+            progress={progress}
           />
         ) : (
-          <NoPreview model={model} />
+          <NoPreview />
         )}
       </div>
     </section>
   );
 }
 
-function NoPreview({ model }: { model: PreviewModel }): React.JSX.Element {
+function NoPreview(): React.JSX.Element {
   return (
     <p className="device-note" role="status">
-      {model.device && model.target
-        ? 'Verifying the app on this device…'
-        : 'Select a device and an app in the header.'}
+      Select a device in the header to see its screen here.
     </p>
   );
 }
 function PreviewSession({
   request,
+  deviceId,
+  progress,
   name,
   mode,
   setMode,
   inspectable,
 }: {
-  request: PreviewRequest;
+  request: PreviewRequest | undefined;
+  deviceId: string;
+  progress: React.ReactNode;
   name: string;
   mode: Mode;
   setMode: (mode: Mode) => void;
   inspectable: boolean;
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const [inspecting, setInspecting] = useState(false);
-  const screenshot = inspecting ? (
+  const screenshot = !request ? null : inspecting ? (
     <ElementInspector request={request} close={() => setInspecting(false)} />
   ) : (
     <PreviewScreen request={request} inspect={() => setInspecting(true)} />
   );
   // Android streams live (emulator gRPC, physical scrcpy); Simulators keep screenshots.
-  return request.deviceId.startsWith('android:') ? (
+  return deviceId.startsWith('android:') ? (
     <LivePreview
       request={request}
+      deviceId={deviceId}
       name={name}
+      progress={progress}
       fallback={screenshot}
       mode={mode}
       setMode={setMode}

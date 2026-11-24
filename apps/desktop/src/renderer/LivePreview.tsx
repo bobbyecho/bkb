@@ -24,15 +24,20 @@ const FORWARDED_KEYS = new Set([
 // render the screenshot preview passed as fallback.
 export function LivePreview({
   request,
+  deviceId,
   name,
   fallback,
+  progress,
   mode,
   setMode,
   inspectable,
 }: {
-  request: PreviewRequest;
+  // Absent before an app is bound: the screen is then a view-only mirror of the device.
+  request: PreviewRequest | undefined;
+  deviceId: string;
   name: string;
   fallback: ReactNode;
+  progress: ReactNode;
   mode: Mode;
   setMode: (mode: Mode) => void;
   inspectable: boolean;
@@ -45,8 +50,7 @@ export function LivePreview({
     // Ask for about the size the screen is shown at, so the picture stays sharp.
     const shown = (host.current?.clientWidth ?? 400) * window.devicePixelRatio;
     const width = Math.min(1080, Math.max(400, Math.round(shown)));
-    window.bkb
-      .startLive(scope, width)
+    (scope ? window.bkb.startLive(scope, width) : window.bkb.startLiveMirror(deviceId, width))
       .then((result) => active && setStart(result))
       .catch((failure: unknown) => active && setStart({ error: operationError(failure) }));
     return () => {
@@ -57,18 +61,19 @@ export function LivePreview({
   return (
     <div className="device-host" ref={host}>
       {!start ? (
-        <DeviceSkeleton label="Connecting to the device…" />
+        <DeviceSkeleton label="Connecting to the device…" progress={progress} />
       ) : 'error' in start ? (
         <>
           {fallback}
           <p role="alert">{start.error}</p>
         </>
       ) : !start.available ? (
-        fallback
+        (scope && fallback) || <DeviceSkeleton label={start.reason} progress={progress} />
       ) : (
         <LiveScreen
           request={scope}
           name={name}
+          progress={progress}
           input={start.input}
           mode={mode}
           setMode={setMode}
@@ -84,20 +89,22 @@ type Mode = 'interact' | 'inspect';
 function LiveScreen({
   request,
   name,
+  progress,
   input,
   mode,
   setMode,
   inspectable,
 }: {
-  request: PreviewRequest;
+  request: PreviewRequest | undefined;
   name: string;
+  progress: ReactNode;
   input: boolean;
   mode: Mode;
   setMode: (mode: Mode) => void;
   inspectable: boolean;
 }): React.JSX.Element {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const inspector = useLiveInspector(request, inspectable);
+  const inspector = useLiveInspector(request, inspectable && !!request);
   const bindings = useSourceBindings();
   const [pinned, setPinned] = useState<LiveHover | null>(null);
   const pointer = useLivePointer(
@@ -125,6 +132,7 @@ function LiveScreen({
           <div className="device-screen" data-ready={ready}>
             <canvas ref={canvas} tabIndex={0} aria-label={`Live screen of ${name}`} {...pointer} />
             {!ready && <DevicePlaceholder label="Waiting for the device screen…" />}
+            {progress}
             {ready && shown && <InspectBox hover={shown} pinned={!inspector.hover && !!pinned} />}
           </div>
         </div>
@@ -186,13 +194,20 @@ function DevicePlaceholder({ label }: { label: string }): React.JSX.Element {
   );
 }
 
-function DeviceSkeleton({ label }: { label: string }): React.JSX.Element {
+function DeviceSkeleton({
+  label,
+  progress,
+}: {
+  label: string;
+  progress: ReactNode;
+}): React.JSX.Element {
   return (
     <div className="device-stage" data-mode="interact">
       <div className="live-screen">
         <div className="device-frame">
           <div className="device-screen">
             <DevicePlaceholder label={label} />
+            {progress}
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@ import type { BrowserWindow } from 'electron';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { previewRequestSchema } from '@bkb/protocol';
-import type { AgentSnapshot, LiveFrame, LiveStart, PreviewRequest } from '@bkb/protocol';
+import type { AgentSnapshot, Device, LiveFrame, LiveStart, PreviewRequest } from '@bkb/protocol';
 import type { AgentClient } from './agent-client';
 import { currentPreview } from './preview-service';
 import { EmulatorSession, findEmulator } from './emulator-stream';
@@ -107,7 +107,8 @@ async function swipeUp(backend: LiveBackend): Promise<void> {
 // bundled scrcpy server. Input only reaches the device bound to the selected runtime,
 // checked on start and re-checked at most once per second, in order.
 export class LiveService {
-  private session: { scope: PreviewRequest; backend: LiveBackend } | undefined;
+  // `scope` is absent for a view-only mirror: it shows the screen but accepts no input.
+  private session: { scope?: PreviewRequest; backend: LiveBackend } | undefined;
   private queue: Promise<void> = Promise.resolve();
   private validatedAt = 0;
 
@@ -119,11 +120,29 @@ export class LiveService {
   async start(scope: PreviewRequest, width: number): Promise<LiveStart> {
     this.stop();
     const { device } = currentPreview(await this.snapshot(), scope);
+    return this.open(device, width, { ...scope });
+  }
+
+  async mirror(deviceId: string, width: number): Promise<LiveStart> {
+    this.stop();
+    const device = (await this.snapshot()).devices.find((entry) => entry.id === deviceId);
+    if (device?.status !== 'connected')
+      return { available: false, reason: 'The device is not connected.' };
+    return this.open(device, width, undefined);
+  }
+
+  private async open(
+    device: Device,
+    width: number,
+    scope: PreviewRequest | undefined,
+  ): Promise<LiveStart> {
     // BKB_LIVE_PREVIEW=0 keeps the screenshot preview, for checks that cover that path.
     if (process.env.BKB_LIVE_PREVIEW === '0')
       return { available: false, reason: 'This device uses screenshot preview.' };
     if (device.platform === 'ios') {
-      this.session = { scope: { ...scope }, backend: simulatorBackend(device.id.slice(4)) };
+      if (device.kind !== 'simulator')
+        return { available: false, reason: 'Physical iOS preview is not supported.' };
+      this.session = { ...(scope && { scope }), backend: simulatorBackend(device.id.slice(4)) };
       return { available: true, input: false };
     }
     const serial = device.id.slice('android:'.length);
@@ -131,8 +150,8 @@ export class LiveService {
       ? await emulatorBackend(serial, this.files.protos, width)
       : await scrcpyBackend(serial, this.files.scrcpy, width);
     if (!backend) return { available: false, reason: 'The emulator gRPC endpoint was not found.' };
-    this.session = { scope: { ...scope }, backend };
-    return { available: true, input: true };
+    this.session = { ...(scope && { scope }), backend };
+    return { available: true, input: !!scope };
   }
 
   frame(after: number): LiveFrame | null {
@@ -148,7 +167,7 @@ export class LiveService {
 
   private async send(raw: unknown): Promise<void> {
     const session = this.session;
-    if (!session) throw new Error('Live preview is not running.');
+    if (!session?.scope) throw new Error('Live preview is not running.');
     if (Date.now() - this.validatedAt > 1000) {
       currentPreview(await this.snapshot(), session.scope);
       this.validatedAt = Date.now();
@@ -185,6 +204,10 @@ export function registerLiveIpc(
     const fields = z.strictObject({ scope: previewRequestSchema, width }).parse(input);
     return live.start(fields.scope, fields.width);
   });
+  handle('bkb:live-mirror', (input) => {
+    const fields = z.strictObject({ deviceId: z.string().min(1).max(128), width }).parse(input);
+    return live.mirror(fields.deviceId, fields.width);
+  });
   handle('bkb:live-frame', (input) => live.frame(z.number().int().min(0).parse(input)));
   handle('bkb:live-input', (input) => live.input(input));
   handle('bkb:live-resize', (input) => live.resize(width.parse(input)));
@@ -193,7 +216,7 @@ export function registerLiveIpc(
   window.on('hide', () => live.stop());
   window.once('closed', () => {
     live.stop();
-    for (const name of ['start', 'frame', 'input', 'resize', 'stop'])
+    for (const name of ['start', 'mirror', 'frame', 'input', 'resize', 'stop'])
       ipcMain.removeHandler(`bkb:live-${name}`);
   });
 }

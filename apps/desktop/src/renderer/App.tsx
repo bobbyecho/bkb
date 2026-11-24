@@ -47,6 +47,7 @@ export function App(): React.JSX.Element {
   const [view, setView] = useState<View>('console');
   const { layout, update, toggle } = useWorkbenchLayout();
   const panel = useDevicePanel();
+  const [connecting, setConnecting] = useState(false);
   const select = (next: View): void => {
     if (next !== 'preview') setView(next);
     else if (panel.enabled) panel.setOpen(true);
@@ -75,6 +76,8 @@ export function App(): React.JSX.Element {
               palette={() => toggle('palette')}
               panel={panel}
               run={run}
+              connecting={connecting}
+              setConnecting={setConnecting}
               connect={() => {
                 void run(() => window.bkb.addProject());
               }}
@@ -98,6 +101,7 @@ export function App(): React.JSX.Element {
               snapshot={snapshot}
               selection={selection}
               refresh={refresh}
+              connecting={connecting}
             />
           )}
           <CommandPalette
@@ -156,12 +160,14 @@ function DevicePanelView({
   snapshot,
   selection,
   refresh,
+  connecting,
 }: {
   panel: DevicePanel;
   shell: RefObject<HTMLDivElement | null>;
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   refresh: ReturnType<typeof useRefresh>;
+  connecting: boolean;
 }): React.JSX.Element {
   return (
     <DeviceColumn
@@ -172,6 +178,7 @@ function DevicePanelView({
           snapshot={snapshot}
           selection={selection}
           refresh={refresh}
+          connecting={connecting}
           close={() => panel.setOpen(false)}
         />
       }
@@ -303,12 +310,16 @@ function AppHeader({
   palette,
   panel,
   connect,
+  connecting,
+  setConnecting,
   run,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   palette: () => void;
   panel: DevicePanel;
+  connecting: boolean;
+  setConnecting: (connecting: boolean) => void;
   connect: () => void;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
@@ -321,6 +332,8 @@ function AppHeader({
           snapshot={snapshot}
           selection={selection}
           run={run}
+          connecting={connecting}
+          setConnecting={setConnecting}
           onConnected={() => panel.setOpen(true)}
         />
         <Button

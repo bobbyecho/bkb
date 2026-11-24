@@ -82,6 +82,8 @@ const api: DesktopApi = {
   },
   startLive: async (request, width) =>
     liveStartSchema.parse(await ipcRenderer.invoke('bkb:live-start', { scope: request, width })),
+  startLiveMirror: async (deviceId, width) =>
+    liveStartSchema.parse(await ipcRenderer.invoke('bkb:live-mirror', { deviceId, width })),
   liveFrame: async (after) =>
     liveFrameSchema.nullable().parse(await ipcRenderer.invoke('bkb:live-frame', after)),
   liveInput: async (input) => {

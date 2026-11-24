@@ -118,6 +118,8 @@ export interface DesktopApi {
   openInspectorAt(point: InspectionPoint): Promise<void>;
   closeInspection(): Promise<void>;
   startLive(request: PreviewRequest, width: number): Promise<LiveStart>;
+  // A view-only mirror of a connected device, available before an app is bound to it.
+  startLiveMirror(deviceId: string, width: number): Promise<LiveStart>;
   liveFrame(after: number): Promise<LiveFrame | null>;
   liveInput(input: LiveInput): Promise<void>;
   resizeLive(width: number): Promise<void>;

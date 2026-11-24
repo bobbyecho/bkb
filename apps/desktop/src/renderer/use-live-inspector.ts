@@ -9,7 +9,7 @@ const STALE = /expired|ownership changed|reopen|Capture again/i;
 // Live inspection over the streamed device. The session is prepared once when the screen
 // appears (not per Interact/Inspect switch), so switching modes is instant. Hovers ask only
 // the renderer hit test, latest-wins and at most one in flight; `open` jumps to the source.
-export function useLiveInspector(request: PreviewRequest, available: boolean) {
+export function useLiveInspector(request: PreviewRequest | undefined, available: boolean) {
   const [session, setSession] = useState<{ id: string }>();
   const [hover, setHover] = useState<LiveHover | null>(null);
   const [error, setError] = useState('');
@@ -17,7 +17,7 @@ export function useLiveInspector(request: PreviewRequest, available: boolean) {
   const inFlight = useRef(false);
   const queued = useRef<Point | undefined>(undefined);
   useEffect(() => {
-    if (!available) return;
+    if (!available || !request) return;
     let active = true;
     window.bkb
       .startLiveInspection(request)

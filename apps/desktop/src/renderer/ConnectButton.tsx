@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { AgentSnapshot } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { Button } from './ui/Button';
@@ -10,14 +9,17 @@ export function ConnectButton({
   snapshot,
   selection,
   run,
+  connecting,
+  setConnecting,
   onConnected,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
+  connecting: boolean;
+  setConnecting: (connecting: boolean) => void;
   onConnected: () => void;
 }): React.JSX.Element {
-  const [pending, setPending] = useState(false);
   const device = launchDevice(snapshot, selection.deviceId);
   const building = appBuild(snapshot, selection.project?.workspaceId)?.status === 'building';
   const reason = !selection.project
@@ -31,20 +33,19 @@ export function ConnectButton({
     <Button
       size="compact"
       variant="success"
-      disabled={pending || building || !selection.project || !device}
+      disabled={connecting || building || !selection.project || !device}
       title={reason}
       onClick={() => {
         const project = selection.project;
         if (!project || !device) return;
-        setPending(true);
-        void run(async () => {
-          const next = await window.bkb.launchApp(project.workspaceId, device.id);
-          onConnected();
-          return next;
-        }).finally(() => setPending(false));
+        setConnecting(true);
+        onConnected();
+        void run(() => window.bkb.launchApp(project.workspaceId, device.id)).finally(() =>
+          setConnecting(false),
+        );
       }}
     >
-      {building ? 'Building…' : pending ? 'Connecting…' : 'Connect'}
+      {building ? 'Building…' : connecting ? 'Connecting…' : 'Connect'}
     </Button>
   );
 }

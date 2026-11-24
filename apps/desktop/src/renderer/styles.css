@@ -1028,6 +1028,43 @@ dd {
     animation: none;
   }
 }
+.connect-progress {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-5);
+  list-style: none;
+  border-radius: 26px;
+  background: rgb(10 10 12 / 0.72);
+  color: #f4f4f5;
+  line-height: 1.4;
+  backdrop-filter: blur(2px);
+}
+.connect-progress li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.connect-progress li[data-state='pending'] {
+  color: #a1a1aa;
+}
+.connect-progress__mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  color: #86efac;
+}
+.connect-progress .device-spinner {
+  inline-size: 18px;
+  block-size: 18px;
+  border-width: 2px;
+}
 .inspect-box {
   position: absolute;
   outline: var(--border-marker) solid var(--accent);
