@@ -22,7 +22,7 @@ export interface NetworkCapture {
   dispose(): void;
 }
 export interface NetworkCaptureOptions {
-  enabled: boolean;
+  enabled?: boolean;
   onEvent: (event: NetworkEvent) => void;
   target?: object;
 }
@@ -50,7 +50,7 @@ function isOwner(value: unknown): value is Owner {
   );
 }
 export function installNetworkCapture(options: NetworkCaptureOptions): NetworkCapture {
-  if (!loggingEnabled(options.enabled)) return empty('disabled');
+  if (!loggingEnabled(options.enabled ?? true)) return empty('disabled');
   const restorers: Array<() => void> = [];
   let session: NetworkSession | undefined;
   try {

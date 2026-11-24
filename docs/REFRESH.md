@@ -37,11 +37,7 @@ reuses the same logger configuration:
 import { DevSettings } from 'react-native';
 import { createLogger } from '@bkb/core';
 
-const logger = createLogger({
-  ...configuration,
-  enabled: __DEV__ && configuration.enabled,
-  reload: () => DevSettings.reload(),
-});
+const logger = createLogger({ reload: () => DevSettings.reload() });
 ```
 
 The SDK advertises `sdk-reload-v1` only when that function is present. The base SDK

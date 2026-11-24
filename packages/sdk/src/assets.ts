@@ -2,7 +2,8 @@ import { loggingEnabled } from './environment';
 import { LoggerTransport } from './transport';
 import type { TransportExtension } from './transport';
 import { createId } from './types';
-import type { ConnectionState, LoggerConfig } from './types';
+import { resolveCompanion } from './configuration';
+import type { ConnectionOptions, ConnectionState, LoggerConfig } from './types';
 import type { RegisteredAsset } from '../../protocol/src/asset-registration';
 import { MAX_ASSET_REGISTRATIONS } from '../../protocol/src/asset-registration';
 
@@ -12,7 +13,8 @@ export interface AssetRegistry {
   getConnectionState(): ConnectionState;
   disconnect(): void;
 }
-export function createAssetRegistry(config: LoggerConfig): AssetRegistry {
+export function createAssetRegistry(options: ConnectionOptions = {}): AssetRegistry {
+  const config = resolveCompanion(options, ' Assets');
   if (!loggingEnabled(config.enabled))
     return {
       register: () => false,

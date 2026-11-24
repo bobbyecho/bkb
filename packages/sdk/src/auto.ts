@@ -3,9 +3,8 @@ import type { ComponentType, ReactNode } from 'react';
 import { createLogger } from './index';
 import type { AndroidNetworkBridge } from './network/android';
 import { createReactNativeInspector } from './inspector-native';
-import type { Logger, LoggerConfig } from './types';
-
-export type AutoConfig = Omit<LoggerConfig, 'inspector' | 'reload'>;
+import { resolveConnection } from './configuration';
+import type { ConnectionOptions, Logger, LoggerExtras } from './types';
 
 // The parts of the app's own react-native module this entry uses. The app passes its
 // module in, so the SDK never resolves or bundles react-native itself.
@@ -32,27 +31,23 @@ export interface AutoNative {
 
 let started: Logger | undefined;
 
-export interface StartOptions {
+export interface StartOptions extends ConnectionOptions {
   // Both default to on; a plugin list entry or the Babel options can switch them off.
   inspector?: boolean;
   reload?: boolean;
   // Logger settings contributed by plugins, merged after the configuration.
-  extend?: Partial<LoggerConfig>;
+  extend?: LoggerExtras;
 }
 
 // One-call development setup: logger, element inspector with an automatic root view,
-// and Reload through DevSettings. `@bkb/core/register` calls it with the project's
-// configuration; call it yourself only when you manage the configuration explicitly.
+// and Reload through DevSettings. `@bkb/core/register` calls it; call it yourself only when
+// you manage the setup explicitly (pass `config` when the Babel plugin cannot find the file).
 // Production builds stay inert through the same __DEV__ guard as createLogger. The root
 // wrapper replaces any AppRegistry wrapper provider the app set before this call.
-export function startBkb(
-  configuration: AutoConfig,
-  native: AutoNative,
-  options: StartOptions = {},
-): Logger {
+export function startBkb(native: AutoNative, options: StartOptions = {}): Logger {
   if (started) return started;
   let root: unknown;
-  const enabled = configuration.enabled;
+  const enabled = resolveConnection(options).enabled;
   const inspector = createReactNativeInspector({
     enabled: enabled && options.inspector !== false,
     root: () => root,
@@ -76,7 +71,7 @@ export function startBkb(
         },
     );
   started = createLogger({
-    ...configuration,
+    ...(options.config ? { config: options.config } : {}),
     ...options.extend,
     enabled,
     ...(inspector.enabled ? { inspector } : {}),

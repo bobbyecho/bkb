@@ -80,12 +80,12 @@ it('leaves production diagnostics disabled without accessing WebSocket or provid
     },
   );
   const client = createImageDiagnostics(
-    { enabled: false, projectId: '', connection: { endpoint: '', token: '' }, app: { id: '' } },
     new Proxy([], {
       get() {
         throw new Error('Disabled diagnostics inspected providers');
       },
     }),
+    { enabled: false },
   );
   expect(client.enabled).toBe(false);
   expect(client.active('react-native-image')).toBe(false);

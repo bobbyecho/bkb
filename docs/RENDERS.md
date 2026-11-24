@@ -29,8 +29,8 @@ For hosts without the Babel plugin, create the observer yourself:
 import { createLogger } from '@bkb/core';
 import { createRenderObserver } from '@bkb/core/renders';
 
-const renders = createRenderObserver({ enabled: __DEV__ });
-const logger = createLogger({ ...configuration, renders });
+const renders = createRenderObserver();
+const logger = createLogger({ renders });
 
 // When the debug session or owning development module ends:
 logger.disconnect();
@@ -109,7 +109,7 @@ import { View, UIManager, AccessibilityInfo, Dimensions, AppState } from 'react-
 import { createRenderObserver, createRenderOverlay } from '@bkb/core/renders';
 import { createRenderOverlayHost } from '@bkb/core/renders/react';
 
-const renders = createRenderObserver({ enabled: __DEV__ });
+const renders = createRenderObserver();
 const overlay = createRenderOverlay({
   enabled: __DEV__,
   observer: renders,

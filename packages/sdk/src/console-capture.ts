@@ -22,15 +22,16 @@ export function releaseConsole(logger: Logger): void {
   const current = owner();
   if (current?.logger === logger) current.handle.dispose();
 }
+// `enabled` defaults to on; the SDK still stays inert outside development builds.
 export function installConsoleCapture(options: {
-  enabled: boolean;
+  enabled?: boolean;
   logger: Logger;
 }): ConsoleCapture {
   const empty = (status: 'disabled' | 'unavailable'): ConsoleCapture => ({
     status,
     dispose: () => undefined,
   });
-  if (!loggingEnabled(options.enabled)) return empty('disabled');
+  if (!loggingEnabled(options.enabled ?? true)) return empty('disabled');
   if (options.logger.getConnectionState() === 'disabled') return empty('disabled');
   const existing = owner();
   if (existing) return existing.logger === options.logger ? existing.handle : empty('unavailable');

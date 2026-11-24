@@ -18,7 +18,7 @@ export type {
 } from '../../../protocol/src/renders-provider';
 export type { RenderObserverOptions };
 declare const global: object | undefined;
-export function createRenderObserver(options: RenderObserverOptions): RenderProvider {
+export function createRenderObserver(options: RenderObserverOptions = {}): RenderProvider {
   const state: RenderTrackingState = {
     status: 'disabled',
     reason: 'Development observer disabled',
@@ -33,7 +33,7 @@ export function createRenderObserver(options: RenderObserverOptions): RenderProv
     subscribe: () => () => undefined,
     dispose: () => undefined,
   };
-  if (!loggingEnabled(options.enabled)) return disabled;
+  if (!loggingEnabled(options.enabled ?? true)) return disabled;
   const target = options.target ?? (typeof global === 'undefined' ? undefined : global);
   if (!target) return disabled;
   return new RenderObserver(target, options.includeNames?.slice(0, 100));

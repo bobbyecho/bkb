@@ -27,20 +27,14 @@ An entry-point setup module imported before the application is one workable patt
 import * as ReactNative from 'react-native';
 import { createLogger } from '@bkb/core';
 import { createReactNativeInspector } from '@bkb/core/inspector';
-import configuration from './bkb.config.json';
 
 let applicationRoot: unknown;
 const inspector = createReactNativeInspector({
-  enabled: __DEV__ && configuration.enabled,
   root: () => applicationRoot,
   native: () => ReactNative,
 });
 
-export const logger = createLogger({
-  ...configuration,
-  enabled: __DEV__ && configuration.enabled,
-  inspector,
-});
+export const logger = createLogger({ inspector });
 
 export const setInspectorRoot = (view: unknown): void => {
   applicationRoot = view;

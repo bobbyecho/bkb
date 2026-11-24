@@ -10,7 +10,7 @@ export interface AndroidNetworkBridge {
   stop(): void;
 }
 export interface AndroidNetworkCaptureOptions {
-  enabled: boolean;
+  enabled?: boolean;
   bridge: AndroidNetworkBridge | undefined;
   subscribe: (receive: (event: unknown) => void) => () => void;
   onEvent: (event: NetworkEvent) => void;
@@ -21,7 +21,7 @@ export function installAndroidNetworkCapture(options: AndroidNetworkCaptureOptio
   coverage: NetworkCoverage;
   dispose: () => void;
 } {
-  const available = loggingEnabled(options.enabled);
+  const available = loggingEnabled(options.enabled ?? true);
   const coverage: NetworkCoverage = {
     mode: 'android-okhttp',
     apis: [

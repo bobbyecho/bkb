@@ -16,12 +16,12 @@ import type {
 } from '../../protocol/src/inspector-provider';
 declare const global: { __REACT_DEVTOOLS_GLOBAL_HOOK__?: unknown };
 export interface ReactNativeInspectorConfig {
-  enabled: boolean;
+  enabled?: boolean;
   root(): unknown;
   native(): unknown;
 }
 export function createReactNativeInspector(config: ReactNativeInspectorConfig): InspectorProvider {
-  if (!loggingEnabled(config.enabled))
+  if (!loggingEnabled(config.enabled ?? true))
     return {
       instanceId: 'disabled',
       enabled: false,

@@ -5,6 +5,35 @@ import type { LogLevel, RuntimeMetadata } from '../../protocol/src/wire';
 export type { JsonValue, LogLevel, RuntimeMetadata } from '../../protocol/src/wire';
 export type ConnectionState = 'disabled' | 'connecting' | 'connected' | 'disconnected';
 
+// The content of bkb.config.json: what the Babel plugin injects from the project root, and
+// what you pass as `config` only when the plugin cannot find the file.
+export interface BkbConfig {
+  enabled?: boolean;
+  projectId: string;
+  connection: { endpoint: string; token: string };
+  app: { id: string; name?: string; version?: string };
+  metro?: { port?: number };
+}
+
+// Settings that sit beside the configuration.
+export interface LoggerExtras {
+  inspector?: InspectorProvider;
+  renders?: RenderProvider;
+  reload?: () => void;
+  runtimeMetadata?: RuntimeMetadata;
+  tags?: Record<string, string>;
+}
+
+// Every SDK entry point that connects takes these: nothing is needed when the project's
+// bkb.config.json is injected by `@bkb/core/register`. `enabled` defaults to the file's value.
+export interface ConnectionOptions {
+  config?: BkbConfig;
+  enabled?: boolean;
+}
+
+export type LoggerOptions = ConnectionOptions & LoggerExtras;
+
+// The resolved settings the transports use.
 export interface LoggerConfig {
   enabled: boolean;
   inspector?: InspectorProvider;

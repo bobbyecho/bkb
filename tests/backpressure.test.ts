@@ -24,9 +24,11 @@ it('bounds SDK capture and permits only one unacknowledged batch', async () => {
   if (typeof address !== 'object' || !address) throw new Error('Missing server address');
   const logger = createLogger({
     enabled: true,
-    projectId: 'project',
-    connection: { endpoint: `ws://127.0.0.1:${address.port}`, token: 'test-pairing-token' },
-    app: { id: 'app' },
+    config: {
+      projectId: 'project',
+      connection: { endpoint: `ws://127.0.0.1:${address.port}`, token: 'test-pairing-token' },
+      app: { id: 'app' },
+    },
   });
   try {
     for (let index = 0; index < 1000; index++) logger.log('event', { index });

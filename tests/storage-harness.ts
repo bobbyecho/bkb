@@ -34,13 +34,15 @@ export async function storageHarness(custom?: ReadOnlyStorageProvider) {
     });
   const closeServer = await startSdkServer(store);
   const client = createStorageDiagnostics(
+    [{ provider, version: 'test', enumeration: 'native-all-keys' }],
     {
       enabled: true,
-      projectId: project.id,
-      connection: { endpoint: store.endpoint, token: project.token },
-      app: { id: 'storage-app' },
+      config: {
+        projectId: project.id,
+        connection: { endpoint: store.endpoint, token: project.token },
+        app: { id: 'storage-app' },
+      },
     },
-    [{ provider, version: 'test', enumeration: 'native-all-keys' }],
   );
   await expect.poll(() => client.getConnectionState()).toBe('connected');
   const state = () =>

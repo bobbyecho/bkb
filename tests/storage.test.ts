@@ -163,10 +163,7 @@ it('supports the modern read interface and discloses truncated whole-store enume
         throw new Error('Disabled provider was inspected.');
       },
     });
-    const client = createStorageDiagnostics(
-      { enabled: false, projectId: '', connection: { endpoint: '', token: '' }, app: { id: '' } },
-      integrations,
-    );
+    const client = createStorageDiagnostics(integrations, { enabled: false });
     expect(client.getConnectionState()).toBe('disabled');
     expect(connect).not.toHaveBeenCalled();
     client.disconnect();

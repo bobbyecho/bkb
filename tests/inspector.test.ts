@@ -42,9 +42,11 @@ it('routes inspector commands over the authenticated logger socket and rejects a
   };
   const logger = createLogger({
     enabled: true,
-    projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
-    app: { id: 'com.example.inspector' },
+    config: {
+      projectId: project.id,
+      connection: { endpoint: store.endpoint, token: project.token },
+      app: { id: 'com.example.inspector' },
+    },
     inspector: provider,
   });
   cleanup.push(() => {

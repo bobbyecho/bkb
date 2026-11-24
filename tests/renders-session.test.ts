@@ -15,9 +15,11 @@ it('routes observer controls and events through the paired SDK socket and reject
   const overlay = createRenderOverlay({ enabled: true, observer, measure: () => undefined });
   const logger = createLogger({
     enabled: true,
-    projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
-    app: { id: 'renders', name: 'Render test' },
+    config: {
+      projectId: project.id,
+      connection: { endpoint: store.endpoint, token: project.token },
+      app: { id: 'renders', name: 'Render test' },
+    },
     renders: observer,
   });
   try {

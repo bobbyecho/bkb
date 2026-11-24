@@ -13,9 +13,11 @@ it('delivers optional runtime assets through authenticated SDK pairing without c
   const close = await startSdkServer(store);
   const client = createAssetRegistry({
     enabled: true,
-    projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
-    app: { id: 'assets-app' },
+    config: {
+      projectId: project.id,
+      connection: { endpoint: store.endpoint, token: project.token },
+      app: { id: 'assets-app' },
+    },
   });
   const state = () =>
     store.assetExplorer.request({ operation: 'state', workspaceId: project.workspaceId })
@@ -46,9 +48,7 @@ it('does not access assets or a transport when the registry is disabled', () => 
   try {
     const client = createAssetRegistry({
       enabled: false,
-      projectId: '',
-      connection: { endpoint: '', token: '' },
-      app: { id: '' },
+      config: { projectId: '', connection: { endpoint: '', token: '' }, app: { id: '' } },
     });
     const assets = new Proxy([], {
       get() {

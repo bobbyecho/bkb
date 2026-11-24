@@ -2,7 +2,8 @@ import { loggingEnabled } from '../environment';
 import { LoggerTransport } from '../transport';
 import type { TransportExtension } from '../transport';
 import { createId } from '../types';
-import type { LoggerConfig } from '../types';
+import { resolveCompanion } from '../configuration';
+import type { ConnectionOptions, LoggerConfig } from '../types';
 import type {
   ImageCaptureCommand,
   ImageObservation,
@@ -31,9 +32,10 @@ function connectionRegistry(): Map<string, ImageDiagnostics> {
   return global.__BKB_IMAGES_V1__;
 }
 export function createImageDiagnostics(
-  config: LoggerConfig,
   providers: ProviderConfiguration,
+  options: ConnectionOptions = {},
 ): ImageDiagnostics {
+  const config = resolveCompanion(options, ' Images');
   if (!loggingEnabled(config.enabled)) return new ImageDiagnosticsConnection(config, providers);
   const key = JSON.stringify([config.projectId, config.connection, config.app, providers]);
   const registry = connectionRegistry();

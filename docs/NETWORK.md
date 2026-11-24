@@ -21,12 +21,9 @@ import {
   javascriptCoverage,
 } from '@bkb/core/network';
 
-const logger = createLogger(configuration);
+const logger = createLogger();
 const reporter = createNetworkReporter(logger);
-const capture = installNetworkCapture({
-  enabled: __DEV__,
-  onEvent: reporter.onEvent,
-});
+const capture = installNetworkCapture({ onEvent: reporter.onEvent });
 reporter.reportCoverage(javascriptCoverage(capture));
 
 // At the end of this debugging session:

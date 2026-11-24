@@ -32,19 +32,15 @@ and register once before the first render:
 import { PixelRatio, Platform } from 'react-native';
 import { createImageDiagnostics } from '@bkb/core/images';
 import { installAutomaticImages } from '@bkb/core/images/automatic';
-import configuration from './bkb.config.json';
 
-const images = createImageDiagnostics(
-  { ...configuration, enabled: __DEV__ && configuration.enabled },
-  [
-    {
-      providerId: 'react-native-image',
-      version: '0.70.15', // Use the installed RN version.
-      platform: Platform.OS === 'ios' ? 'ios' : 'android',
-      instrumentation: 'babel-jsx',
-    },
-  ],
-);
+const images = createImageDiagnostics([
+  {
+    providerId: 'react-native-image',
+    version: '0.70.15', // Use the installed RN version.
+    platform: Platform.OS === 'ios' ? 'ios' : 'android',
+    instrumentation: 'babel-jsx',
+  },
+]);
 const releaseAutomaticImages = installAutomaticImages(images, {
   pixelRatio: PixelRatio.get(),
 });
@@ -87,18 +83,14 @@ import { Image, ImageBackground, Platform } from 'react-native';
 import type { ImageProps, ImageBackgroundProps } from 'react-native';
 import { createImageDiagnostics } from '@bkb/core/images';
 import { createTrackedImage } from '@bkb/core/images/react';
-import configuration from './bkb.config.json';
 
-export const images = createImageDiagnostics(
-  { ...configuration, enabled: __DEV__ && configuration.enabled },
-  [
-    {
-      providerId: 'react-native-image',
-      version: '0.70.15', // Use the application's installed RN version.
-      platform: Platform.OS === 'ios' ? 'ios' : 'android',
-    },
-  ],
-);
+export const images = createImageDiagnostics([
+  {
+    providerId: 'react-native-image',
+    version: '0.70.15', // Use the application's installed RN version.
+    platform: Platform.OS === 'ios' ? 'ios' : 'android',
+  },
+]);
 export const DebugImage = createTrackedImage<ImageProps, Image>(Image, images);
 export const DebugBackground = createTrackedImage<ImageBackgroundProps, ImageBackground>(
   ImageBackground,
@@ -113,10 +105,9 @@ Application callback exceptions propagate unchanged. Static functions such as
 so their identity remains stable. Explicit generic parameters preserve the app's
 component prop/ref types, including older React declarations.
 
-The Images connection appears as its own authenticated SDK runtime. Give
-`configuration.app.name` a recognizable name, optionally ending in `images`.
-In BKB, select its project and that exact App / runtime, choose the provider, then
-start capture. All-runtime selections cannot start Images capture. SDK identities
+The Images connection appears as its own authenticated SDK runtime named
+"<app> Images"; the SDK adds the suffix itself. BKB picks it automatically and starts
+capture while the Images view is open. SDK identities
 are not evidence of a Metro endpoint, device, native process or installed binary.
 The device/Metro selectors filter existing bindings; BKB does not invent a binding.
 

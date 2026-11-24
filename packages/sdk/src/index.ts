@@ -1,17 +1,20 @@
 import { diagnosticChannels } from './diagnostic-channels';
 import { loggingEnabled } from './environment';
-import { snapshotConfig, safeTags } from './configuration';
+import { resolveLogger, snapshotConfig, safeTags } from './configuration';
 import { releaseConsole } from './console-capture';
 export { installConsoleCapture } from './console-capture';
 export type { ConsoleCapture } from './console-capture';
 import { createChannel } from './channel';
 import { LoggerTransport } from './transport';
 import { createId } from './types';
-import type { Logger, LoggerConfig, LogChannel } from './types';
+import type { Logger, LoggerConfig, LoggerOptions, LogChannel } from './types';
 
 export type {
   Logger,
-  LoggerConfig,
+  LoggerOptions,
+  LoggerExtras,
+  ConnectionOptions,
+  BkbConfig,
   RuntimeMetadata,
   LogOptions,
   LogChannel,
@@ -63,10 +66,16 @@ export function getLogger(): Logger {
   return registry().values().next().value ?? disabledLogger();
 }
 
-export function createLogger(config: LoggerConfig): Logger {
-  if (!loggingEnabled(config.enabled)) return disabledLogger();
+// Connects the app to BKB. With no arguments it uses the project's bkb.config.json that
+// `@bkb/core/register` reads; pass `config` only when the Babel plugin cannot find that file.
+export function createLogger(options: LoggerOptions = {}): Logger {
+  // Release builds and an explicit `enabled: false` return before anything is read.
+  if (!loggingEnabled(options.enabled ?? true)) return disabledLogger();
+  let config: LoggerConfig;
   try {
-    config = snapshotConfig(config);
+    const resolved = resolveLogger(options);
+    if (!loggingEnabled(resolved.enabled)) return disabledLogger();
+    config = snapshotConfig(resolved);
   } catch {
     return disabledLogger('disconnected');
   }

@@ -1,4 +1,71 @@
-import type { LoggerConfig } from './types';
+import type { BkbConfig, ConnectionOptions, LoggerConfig, LoggerOptions } from './types';
+
+declare const global: { __BKB_CONFIG_V1__?: { value: BkbConfig | null } };
+declare const __DEV__: boolean | undefined;
+
+// `@bkb/core/register` publishes the project's configuration here (null when this machine is
+// not paired), so entry points can run without being handed it. Absent means register never ran.
+let localHolder: { value: BkbConfig | null } | undefined;
+export function publishConfig(config: BkbConfig | null): void {
+  if (typeof global === 'undefined') localHolder = { value: config };
+  else global.__BKB_CONFIG_V1__ = { value: config };
+}
+function published(): { value: BkbConfig | null } | undefined {
+  return typeof global === 'undefined' ? localHolder : global.__BKB_CONFIG_V1__;
+}
+
+// What every entry point sees when there is no configuration: a disabled connection.
+const DISABLED: LoggerConfig = {
+  enabled: false,
+  projectId: '',
+  connection: { endpoint: '', token: '' },
+  app: { id: '' },
+};
+
+let warned = false;
+function warnMissing(): void {
+  if (warned || typeof __DEV__ === 'undefined' || !__DEV__) return;
+  warned = true;
+  console.warn(
+    '[BKB] No configuration found. Import "@bkb/core/register" first in your entry file (it ' +
+      'reads bkb.config.json from the project root), or pass { config } yourself.',
+  );
+}
+
+// The connection settings for an entry point: the explicit `config`, else the project's
+// bkb.config.json published by register. `enabled` outside the config wins over the file's.
+export function resolveConnection(options: ConnectionOptions = {}): LoggerConfig {
+  const config = options.config ?? published()?.value;
+  if (!config) {
+    if (!options.config && published() === undefined) warnMissing();
+    return DISABLED;
+  }
+  return {
+    enabled: options.enabled ?? config.enabled ?? true,
+    projectId: config.projectId,
+    connection: config.connection,
+    app: config.app,
+  };
+}
+
+// Storage, Images and Assets connect beside the app as their own runtimes, named "<app> Images".
+export function resolveCompanion(options: ConnectionOptions, suffix: string): LoggerConfig {
+  const base = resolveConnection(options);
+  return { ...base, app: { ...base.app, name: (base.app.name ?? base.app.id) + suffix } };
+}
+
+export function resolveLogger(options: LoggerOptions = {}): LoggerConfig {
+  const base = resolveConnection(options);
+  return {
+    ...base,
+    ...(options.inspector ? { inspector: options.inspector } : {}),
+    ...(options.renders ? { renders: options.renders } : {}),
+    ...(options.reload ? { reload: options.reload } : {}),
+    ...(options.runtimeMetadata ? { runtimeMetadata: options.runtimeMetadata } : {}),
+    ...(options.tags ? { tags: options.tags } : {}),
+  };
+}
+
 export function safeTags(tags: Record<string, string> | undefined): Record<string, string> {
   const result: Record<string, string> = {};
   for (const key of Object.keys(tags ?? {}).slice(0, 20)) {

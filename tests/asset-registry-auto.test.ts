@@ -46,7 +46,7 @@ describe('startAssetRegistration', () => {
   it('reports assets registered before and after it started, in batches of 20', async () => {
     vi.useFakeTimers();
     const registry = bundlerRegistry(25);
-    expect(startAssetRegistration(config, () => registry)).toBe(true);
+    expect(startAssetRegistration(() => registry, { config })).toBe(true);
     await vi.advanceTimersByTimeAsync(0);
     expect(sent[0]).toHaveLength(20);
     registry.registerAsset({ name: 'late', type: 'jpg', scales: [1] });
@@ -58,7 +58,7 @@ describe('startAssetRegistration', () => {
   it('keeps entries queued while the connection refuses them', async () => {
     vi.useFakeTimers();
     accepting = false;
-    startAssetRegistration(config, () => bundlerRegistry(2));
+    startAssetRegistration(() => bundlerRegistry(2), { config });
     await vi.advanceTimersByTimeAsync(3000);
     expect(sent).toHaveLength(0);
     accepting = true;
@@ -67,6 +67,6 @@ describe('startAssetRegistration', () => {
   });
 
   it('does nothing when the module is not a registry', () => {
-    expect(startAssetRegistration(config, () => ({}))).toBe(false);
+    expect(startAssetRegistration(() => ({}), { config })).toBe(false);
   });
 });

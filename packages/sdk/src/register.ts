@@ -13,8 +13,9 @@ import type { ReadOnlyStorageProvider } from './storage/index';
 import { startAssetRegistration } from './asset-registration';
 import { createImageDiagnostics } from './images/index';
 import { installAutomaticImages } from './images/automatic';
-import type { AutoConfig, AutoNative } from './auto';
-import type { LoggerConfig } from './types';
+import { publishConfig } from './configuration';
+import type { AutoNative } from './auto';
+import type { BkbConfig, LoggerExtras } from './types';
 import type { NetworkEvent } from '../../protocol/src/network-provider';
 
 // What the Babel plugin (`@bkb/core/babel`) puts in place of __BKB_REGISTRATION__ while it
@@ -22,7 +23,7 @@ import type { NetworkEvent } from '../../protocol/src/network-provider';
 // module, the listed BKB plugins and the built-in feature switches. In any other build it
 // puts `null`, and without the plugin the identifier stays undefined.
 export interface BkbRegistration {
-  config: AutoConfig | null;
+  config: BkbConfig | null;
   native: AutoNative;
   plugins: unknown[];
   // AsyncStorage when the project has it installed; loaded lazily so a missing native module
@@ -45,7 +46,7 @@ export interface BkbRegistration {
 // A BKB plugin package's entry: logger settings it contributes before the logger exists.
 export interface BkbPlugin {
   name: string;
-  extend?: (context: { config: AutoConfig; native: AutoNative }) => Partial<LoggerConfig>;
+  extend?: (context: { config: BkbConfig; native: AutoNative }) => LoggerExtras;
 }
 
 declare const __BKB_REGISTRATION__: BkbRegistration | null | undefined;
@@ -64,7 +65,7 @@ function pluginsOf(registration: BkbRegistration): BkbPlugin[] {
 
 // Read-only Storage as its own connection named "<app> Storage", like a manual setup would.
 function startStorage(
-  config: AutoConfig,
+  config: BkbConfig,
   storage: NonNullable<BkbRegistration['storage']>,
 ): boolean {
   try {
@@ -77,12 +78,11 @@ function startStorage(
       'Application',
     );
     createStorageDiagnostics(
-      {
-        ...config,
-        enabled: true,
-        app: { ...config.app, name: (config.app.name ?? config.app.id) + ' Storage' },
-      },
       [{ provider, version: storage.version, enumeration: 'native-all-keys' }],
+      {
+        config,
+        enabled: true,
+      },
     );
     return true;
   } catch (error) {
@@ -96,23 +96,22 @@ function startStorage(
 
 // Image loads as their own connection named "<app> Images"; the Babel plugin routes the
 // project's image components through it.
-function startImages(config: AutoConfig, registration: BkbRegistration): boolean {
+function startImages(config: BkbConfig, registration: BkbRegistration): boolean {
   const providers = registration.images;
   const native = registration.native;
   if (!providers || !native.Platform) return false;
   const platform = native.Platform.OS === 'ios' ? 'ios' : 'android';
   try {
     const images = createImageDiagnostics(
-      {
-        ...config,
-        enabled: true,
-        app: { ...config.app, name: (config.app.name ?? config.app.id) + ' Images' },
-      },
       providers.map((provider) => ({
         ...provider,
         platform,
         instrumentation: 'babel-jsx' as const,
       })),
+      {
+        config,
+        enabled: true,
+      },
     );
     const pixelRatio = native.PixelRatio ? native.PixelRatio.get() : undefined;
     installAutomaticImages(images, pixelRatio === undefined ? {} : { pixelRatio });
@@ -136,8 +135,12 @@ function register(): void {
     return;
   }
   const registration = __BKB_REGISTRATION__;
-  if (!registration) return;
+  if (!registration) {
+    publishConfig(null);
+    return;
+  }
   const { config, native } = registration;
+  publishConfig(config);
   if (!config) {
     say(
       'info',
@@ -146,14 +149,14 @@ function register(): void {
     return;
   }
   const plugins = pluginsOf(registration);
-  const extend = plugins.reduce<Partial<LoggerConfig>>(
+  const extend = plugins.reduce<LoggerExtras>(
     (merged, plugin) => ({
       ...merged,
       ...(plugin.extend ? plugin.extend({ config, native }) : {}),
     }),
     {},
   );
-  const logger = startBkb(config, native, { ...registration.options, extend });
+  const logger = startBkb(native, { config, ...registration.options, extend });
   if (registration.options.console) installConsoleCapture({ enabled: true, logger });
   if (registration.options.network) {
     const reporter = createNetworkReporter(logger);
@@ -170,7 +173,7 @@ function register(): void {
   const storage = registration.storage ? startStorage(config, registration.storage) : false;
   const images = registration.options.images ? startImages(config, registration) : false;
   const assets = registration.assetRegistry
-    ? startAssetRegistration(config, registration.assetRegistry.load)
+    ? startAssetRegistration(registration.assetRegistry.load, { config })
     : false;
   const features = [
     registration.options.inspector ? 'inspector' : '',

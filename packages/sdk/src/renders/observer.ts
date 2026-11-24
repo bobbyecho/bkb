@@ -25,7 +25,7 @@ interface Instance {
   active: boolean;
 }
 export interface RenderObserverOptions {
-  enabled: boolean;
+  enabled?: boolean;
   target?: object;
   includeNames?: string[];
 }

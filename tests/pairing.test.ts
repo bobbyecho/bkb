@@ -97,9 +97,11 @@ it('preserves the loopback endpoint over restart and reconnects with a new socke
   const endpoint = store.endpoint;
   const logger = createLogger({
     enabled: true,
-    projectId: project.id,
-    connection: { endpoint, token: project.token },
-    app: { id: 'com.example.app' },
+    config: {
+      projectId: project.id,
+      connection: { endpoint, token: project.token },
+      app: { id: 'com.example.app' },
+    },
   });
   cleanup.push(() => logger.disconnect());
   await expect.poll(() => store.targets.size).toBe(1);

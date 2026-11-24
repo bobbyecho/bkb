@@ -19,9 +19,7 @@ describe('generic SDK contracts', () => {
     };
     const logger = createLogger({
       enabled: false,
-      projectId: '',
-      connection: { endpoint: '', token: '' },
-      app: { id: '' },
+      config: { projectId: '', connection: { endpoint: '', token: '' }, app: { id: '' } },
     });
     logger.log('disabled', payload);
     logger.channel('sqlite').log('disabled', payload);
@@ -58,9 +56,11 @@ describe('generic SDK contracts', () => {
   it('reuses logger initialization and releases the identity after disconnect', () => {
     const config = {
       enabled: true,
-      projectId: 'test',
-      connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
-      app: { id: 'test' },
+      config: {
+        projectId: 'test',
+        connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
+        app: { id: 'test' },
+      },
     };
     const first = createLogger(config);
     loggers.push(first);
@@ -90,17 +90,19 @@ it('snapshots configuration and makes retained channels inert after disconnect',
   vi.stubGlobal('WebSocket', Socket);
   const config = {
     enabled: true,
-    projectId: 'snapshot',
-    connection: { endpoint: 'ws://127.0.0.1:1', token: 'original-token' },
-    app: { id: 'com.example', name: 'Original' },
+    config: {
+      projectId: 'snapshot',
+      connection: { endpoint: 'ws://127.0.0.1:1', token: 'original-token' },
+      app: { id: 'com.example', name: 'Original' },
+    },
     tags: { environment: 'original' },
   };
   const logger = createLogger(config);
   loggers.push(logger);
   const channel = logger.channel('retained');
   try {
-    config.connection.token = 'mutated-token';
-    config.app.name = 'Mutated';
+    config.config.connection.token = 'mutated-token';
+    config.config.app.name = 'Mutated';
     config.tags.environment = 'mutated';
     Socket.current.onopen?.();
     const greeting: unknown = Socket.current.send.mock.calls[0]?.[0];
@@ -131,9 +133,11 @@ describe('logger creation order', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const base = {
       enabled: true,
-      projectId: 'warn',
-      connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
-      app: { id: 'warn' },
+      config: {
+        projectId: 'warn',
+        connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
+        app: { id: 'warn' },
+      },
     };
     const inspector = {
       instanceId: 'inspector',
@@ -159,9 +163,11 @@ describe('logger creation order', () => {
     expect(getLogger().getConnectionState()).toBe('disabled');
     const created = createLogger({
       enabled: true,
-      projectId: 'get',
-      connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
-      app: { id: 'get' },
+      config: {
+        projectId: 'get',
+        connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
+        app: { id: 'get' },
+      },
     });
     loggers.push(created);
     expect(getLogger()).toBe(created);

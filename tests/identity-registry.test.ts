@@ -162,9 +162,11 @@ it('negotiates optional SDK metadata over the authenticated socket without treat
   const close = await startSdkServer(store);
   const logger = createLogger({
     enabled: true,
-    projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
-    app: { id: 'com.example.app' },
+    config: {
+      projectId: project.id,
+      connection: { endpoint: store.endpoint, token: project.token },
+      app: { id: 'com.example.app' },
+    },
     runtimeMetadata: {
       platform: 'android',
       reactNativeVersion: '0.70.15',

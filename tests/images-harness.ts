@@ -23,16 +23,18 @@ export function imageProject(workspaceId = 'workspace'): Project {
 }
 export function imageClient(store: SessionStore, project: Project) {
   return createImageDiagnostics(
-    {
-      enabled: true,
-      projectId: project.id,
-      connection: { endpoint: store.endpoint, token: project.token },
-      app: { id: 'image-app', name: 'Image app' },
-    },
     [
       { providerId: 'react-native-image', version: '0.70.15' },
       { providerId: 'expo-image', version: '58.0.18' },
     ],
+    {
+      enabled: true,
+      config: {
+        projectId: project.id,
+        connection: { endpoint: store.endpoint, token: project.token },
+        app: { id: 'image-app', name: 'Image app' },
+      },
+    },
   );
 }
 export function imageTarget(workspaceId = 'workspace', runtime = 'runtime') {

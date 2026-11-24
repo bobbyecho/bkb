@@ -152,9 +152,11 @@ it('delivers real SDK events and settles a span once', async () => {
   cleanup.push(await startSdkServer(store));
   const logger: Logger = createLogger({
     enabled: true,
-    projectId: workspace.id,
-    connection: { endpoint: store.endpoint, token: workspace.token },
-    app: { id: 'app.test' },
+    config: {
+      projectId: workspace.id,
+      connection: { endpoint: store.endpoint, token: workspace.token },
+      app: { id: 'app.test' },
+    },
   });
   cleanup.push(() => logger.disconnect());
   logger.channel('sqlite').log('query', { statement: 'SELECT 1', token: 'secret' });

@@ -12,13 +12,8 @@ const loggingExample = `import { getLogger } from '@bkb/core';
 getLogger().channel('app').log('connected', { ready: true });`;
 const storageExample = `import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/core/storage';
-import configuration from './bkb.config.json';
 
-export const storage = createStorageDiagnostics({
-  ...configuration,
-  enabled: __DEV__ && configuration.enabled,
-  app: { ...configuration.app, name: configuration.app.name + ' Storage' },
-}, [{
+export const storage = createStorageDiagnostics([{
   provider: createAsyncStorageProvider(AsyncStorage, 'Application'),
   version: require('@react-native-async-storage/async-storage/package.json').version,
   enumeration: 'native-all-keys',
@@ -27,13 +22,8 @@ function imagesExample(expo: boolean): string {
   return `import { Image, ImageBackground, Platform } from 'react-native';
 ${expo ? "import { Image as ExpoImage } from 'expo-image';\n" : ''}import { createImageDiagnostics } from '@bkb/core/images';
 import { createTrackedImage } from '@bkb/core/images/react';
-import configuration from './bkb.config.json';
 
-export const images = createImageDiagnostics({
-  ...configuration,
-  enabled: __DEV__ && configuration.enabled,
-  app: { ...configuration.app, name: configuration.app.name + ' Images' },
-}, [
+export const images = createImageDiagnostics([
   { providerId: 'react-native-image', version: require('react-native/package.json').version, platform: Platform.OS },
 ${expo ? "  { providerId: 'expo-image', version: require('expo-image/package.json').version, platform: Platform.OS },\n" : ''}]);
 export const DebugImage = createTrackedImage(Image, images);

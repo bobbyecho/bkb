@@ -2,7 +2,8 @@ import { loggingEnabled } from '../environment';
 import { LoggerTransport } from '../transport';
 import type { TransportExtension } from '../transport';
 import { createId } from '../types';
-import type { LoggerConfig, ConnectionState } from '../types';
+import { resolveCompanion } from '../configuration';
+import type { ConnectionOptions, LoggerConfig, ConnectionState } from '../types';
 import type {
   StorageIntegration,
   StorageProviderInfo,
@@ -23,9 +24,10 @@ export interface StorageDiagnostics {
   disconnect(): void;
 }
 export function createStorageDiagnostics(
-  config: LoggerConfig,
   integrations: ReadonlyArray<StorageIntegration>,
+  options: ConnectionOptions = {},
 ): StorageDiagnostics {
+  const config = resolveCompanion(options, ' Storage');
   if (!loggingEnabled(config.enabled))
     return {
       getConnectionState: () => 'disabled',

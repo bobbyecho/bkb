@@ -1,6 +1,7 @@
 import { createAssetRegistry } from './assets';
 import type { RegisteredAsset } from './assets';
-import type { AutoConfig } from './auto';
+import { resolveConnection } from './configuration';
+import type { ConnectionOptions } from './types';
 import { MAX_ASSET_ENTRIES, MAX_ASSET_REGISTRATIONS } from '../../protocol/src/asset-registration';
 
 interface PackagerAsset {
@@ -42,15 +43,14 @@ function describe(id: number, asset: PackagerAsset | undefined): RegisteredAsset
 
 // Reports the images the bundler has registered (those already loaded and those registered
 // later) to BKB as asset metadata, on a connection named "<app> Assets".
-export function startAssetRegistration(config: AutoConfig, load: () => unknown): boolean {
+export function startAssetRegistration(
+  load: () => unknown,
+  options: ConnectionOptions = {},
+): boolean {
   try {
     const registry = registryOf(load());
-    if (!registry) return false;
-    const connection = createAssetRegistry({
-      ...config,
-      enabled: true,
-      app: { ...config.app, name: (config.app.name ?? config.app.id) + ' Assets' },
-    });
+    if (!registry || !resolveConnection(options).enabled) return false;
+    const connection = createAssetRegistry(options);
     const queue: RegisteredAsset[] = [];
     let seen = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;

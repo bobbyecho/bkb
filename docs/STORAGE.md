@@ -17,27 +17,21 @@ unsupported.
 ### Explicit setup (advanced)
 
 Other stores, or several providers, need a provider you create. Initialize once outside
-render, with development-only enablement:
+render; the SDK stays inert outside development builds:
 
 ```ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkb/core/storage';
-import configuration from './bkb.config.json';
 
-export const storage = createStorageDiagnostics(
+// The configuration comes from bkb.config.json through '@bkb/core/register'. Pass
+// { config } as a second argument only when the Babel plugin cannot find that file.
+export const storage = createStorageDiagnostics([
   {
-    ...configuration,
-    enabled: __DEV__ && configuration.enabled,
-    app: { ...configuration.app, name: configuration.app.name + ' Storage' },
+    provider: createAsyncStorageProvider(AsyncStorage, 'Application'),
+    version: require('@react-native-async-storage/async-storage/package.json').version,
+    enumeration: 'native-all-keys',
   },
-  [
-    {
-      provider: createAsyncStorageProvider(AsyncStorage, 'Application'),
-      version: require('@react-native-async-storage/async-storage/package.json').version,
-      enumeration: 'native-all-keys',
-    },
-  ],
-);
+]);
 ```
 
 Either way this is a separate authenticated SDK runtime connection (the desktop treats it

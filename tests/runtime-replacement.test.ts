@@ -12,9 +12,11 @@ it('keeps one app runtime per project: the newest connection replaces the older 
   const connect = (name: string) =>
     createLogger({
       enabled: true,
-      projectId: project.id,
-      connection: { endpoint: store.endpoint, token: project.token },
-      app: { id: 'com.example', name },
+      config: {
+        projectId: project.id,
+        connection: { endpoint: store.endpoint, token: project.token },
+        app: { id: 'com.example', name },
+      },
     });
   const live = () =>
     [...store.targets.values()].filter(

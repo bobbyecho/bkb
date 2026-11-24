@@ -14,9 +14,11 @@ it('serializes real SDK target handover and late stop without affecting a replac
     const observer = createRenderObserver({ enabled: true, target: renderHarness().target });
     const logger = createLogger({
       enabled: true,
-      projectId: project.id,
-      connection: { endpoint: store.endpoint, token: project.token },
-      app: { id: name, name },
+      config: {
+        projectId: project.id,
+        connection: { endpoint: store.endpoint, token: project.token },
+        app: { id: name, name },
+      },
       renders: observer,
     });
     logger.log('Ready');

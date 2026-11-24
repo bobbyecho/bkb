@@ -32,9 +32,12 @@ needs no configuration import: `getLogger().log('Loaded orders', { count: 3 })`.
 - Without `bkb.config.json` (a teammate who does not use BKB) the app builds and runs unchanged.
 - List BKB plugin packages with `bkbPlugins`; switch built-in features off with `inspector: false`
   or `reload: false`.
-- `startBkb(configuration, ReactNative)` from `@bkb/core/auto` remains for projects that manage
-  the configuration themselves. Never import the configuration file statically in code that
-  ships: Metro bundles a static import into release builds, token included.
+- Every entry point reads that configuration by itself: `createLogger()`, `createStorageDiagnostics(providers)`,
+  `createImageDiagnostics(providers)`, `createAssetRegistry()` and `startBkb(ReactNative)` need no
+  arguments for it. Pass `{ config }` (the content of the file) only when the Babel plugin cannot
+  find it; `enabled` is a separate option beside `config` and defaults to the file's value.
+  Never import the configuration file statically in code that ships: Metro bundles a static
+  import into release builds, token included.
 
 ## What starts by itself
 
@@ -65,9 +68,9 @@ It predates the Babel setup and still works.
 
 ```ts
 import { createLogger, installConsoleCapture } from '@bkb/core';
-import configuration from './bkb.config.json';
 
-const logger = createLogger({ ...configuration, enabled: __DEV__ && configuration.enabled });
+// Needs `import '@bkb/core/register'` first; extras such as `tags` go in the options object.
+const logger = createLogger();
 logger.log('Loaded orders', { count: 3 }, { level: 'info', correlationId: 'load-orders' });
 logger.channel('sqlite').log('Query complete', { statement: 'SELECT id FROM orders' });
 logger.table('Orders', [{ id: 1, status: 'ready' }]);
@@ -75,7 +78,7 @@ const span = logger.startSpan('Load orders');
 span.end({ count: 3 });
 // Alternatively, call span.fail(error). Only the first settlement is recorded.
 
-const capture = installConsoleCapture({ enabled: false, logger });
+const capture = installConsoleCapture({ logger });
 capture.dispose();
 // Disconnect when the development integration is disposed.
 logger.disconnect();
@@ -140,13 +143,8 @@ runtime connection; matching app names do not associate transports or devices.
 
 ```ts
 import { createAssetRegistry } from '@bkb/core/assets';
-import configuration from './bkb.config.json';
 
-export const assets = createAssetRegistry({
-  ...configuration,
-  enabled: __DEV__ && configuration.enabled,
-  app: { ...configuration.app, name: configuration.app.name + ' Assets' },
-});
+export const assets = createAssetRegistry();
 
 export function registerKnownAssets(): boolean {
   return assets.register([{ id: 'brand-logo', name: 'logo', type: 'png', scales: [1, 2] }]);
@@ -189,14 +187,17 @@ repository for namespace identity, disposal, redaction and native compatibility.
 ```ts
 import { createLogger } from '@bkb/core';
 
+// Normally nothing else is needed: the project's bkb.config.json is used. Pass it yourself
+// only when the Babel plugin cannot find the file:
 export const debug = createLogger({
-  enabled: __DEV__,
-  projectId: 'copy-from-bkb',
-  connection: {
-    endpoint: 'ws://127.0.0.1:REPLACE_WITH_BKB_PORT',
-    token: 'copy-from-bkb',
+  config: {
+    projectId: 'copy-from-bkb',
+    connection: {
+      endpoint: 'ws://127.0.0.1:REPLACE_WITH_BKB_PORT',
+      token: 'copy-from-bkb',
+    },
+    app: { id: 'com.example.app.dev', name: 'Example application' },
   },
-  app: { id: 'com.example.app.dev', name: 'Example application' },
 });
 
 debug.log('checkout', { orderId: 'example-order' });
@@ -317,15 +318,10 @@ import { createReactNativeInspector } from '@bkb/core/inspector';
 
 let applicationRoot: unknown;
 const inspector = createReactNativeInspector({
-  enabled: __DEV__ && configuration.enabled,
   root: () => applicationRoot,
   native: () => ReactNative,
 });
-const logger = createLogger({
-  ...configuration,
-  enabled: __DEV__ && configuration.enabled,
-  inspector,
-});
+const logger = createLogger({ inspector });
 ```
 
 Set `applicationRoot` from a mounted native root View's callback ref, preserving

@@ -75,11 +75,9 @@ it('forces production capture off before inspecting configuration, console or pa
   vi.stubGlobal('WebSocket', socket);
   const logger = createLogger({
     enabled: true,
-    get connection(): { endpoint: string; token: string } {
-      throw new Error('read connection');
+    get config(): never {
+      throw new Error('read configuration');
     },
-    projectId: '',
-    app: { id: '' },
   });
   const payload = new Proxy(
     {},
