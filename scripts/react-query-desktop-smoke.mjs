@@ -37,6 +37,7 @@ const application = await electron.launch({
 });
 const counts = { todos: 0, user: 0 };
 const stops = [];
+const app = {};
 let logger;
 try {
   const page = await application.firstWindow();
@@ -50,6 +51,7 @@ try {
   await verifyDisabled(page);
   await verifyTimeline(page);
   await verifyFilterAndClear(page);
+  await verifyPause(page);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
   console.log('React Query desktop smoke passed.');
 } catch (error) {
@@ -85,6 +87,7 @@ async function startApp(project, serverEndpoint) {
     line: 4,
     column: 22,
   });
+  app.client = client;
   const observe = (options) => stops.push(new QueryObserver(client, options).subscribe(() => {}));
   observe({
     queryKey: ['todos', { page: 1 }],
@@ -284,4 +287,18 @@ async function verifyOpenInEditor(page) {
   const [file, line, column] = (await readFile(output, 'utf8')).trim().split('\n');
   expect(file.endsWith('/project/src/client.ts')).toBe(true);
   expect([line, column]).toEqual(['4', '22']);
+}
+
+// While paused the cache view stops following the app; resuming asks the app to send the cache
+// again, so a query that appeared meanwhile shows up.
+async function verifyPause(page) {
+  const table = queriesTable(page);
+  await page.getByRole('button', { name: 'Pause capture', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Resume capture', exact: true })).toBeVisible();
+  app.client.setQueryData(['made while paused'], { ok: true });
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await expect(table.locator('tbody tr')).toHaveCount(5);
+  await page.getByRole('button', { name: 'Resume capture', exact: true }).click();
+  await expect(table.locator('tbody tr')).toHaveCount(6);
+  await expect(table).toContainText("['made while paused']");
 }

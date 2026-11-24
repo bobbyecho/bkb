@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { describeCacheEvent, queryCacheView } from '@bkb/protocol';
 import type { LogEvent, QueryEntry, Target, TimelineEntry } from '@bkb/protocol';
 import { ReactQueryDetail } from './ReactQueryDetail';
@@ -9,7 +9,8 @@ import { DataTable, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { StatusBadge } from './ui/StatusBadge';
-import { ClearButton, Toolbar } from './ui/Toolbar';
+import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
+import type { CapturePause } from './use-capture-pause';
 import { FollowTail } from './ui/FollowTail';
 import { STATUS_LABEL } from './query-actions';
 import { sendQueryCommand } from './plugin-requests';
@@ -27,6 +28,16 @@ function matches(entry: QueryEntry, filter: Filter): boolean {
     (filter.status === 'all' || entry.row.status === filter.status) &&
     entry.row.key.toLowerCase().includes(filter.query.trim().toLowerCase())
   );
+}
+
+function applyFilters(
+  model: ReturnType<typeof queryCacheView> | undefined,
+  filter: Filter,
+): { queries: QueryEntry[]; timeline: TimelineEntry[] } {
+  return {
+    queries: (model?.queries ?? []).filter((entry) => matches(entry, filter)),
+    timeline: (model?.timeline ?? []).filter((entry) => timelineMatches(entry, filter.query)),
+  };
 }
 
 function timelineMatches(entry: TimelineEntry, query: string): boolean {
@@ -52,22 +63,38 @@ async function clearAndResync(
   );
 }
 
+// Rows that arrive while capture is paused are dropped, so when it resumes the app is asked to
+// send the cache again.
+function useResyncOnResume(paused: boolean, target: Target | undefined, clientIds: string[]): void {
+  const wasPaused = useRef(paused);
+  const clients = useRef(clientIds);
+  clients.current = clientIds;
+  useEffect(() => {
+    if (wasPaused.current && !paused && target)
+      for (const clientId of clients.current)
+        void sendQueryCommand(target, { operation: 'resync', clientId }).catch(() => undefined);
+    wasPaused.current = paused;
+  }, [paused, target]);
+}
+
 export function ReactQuery({
   target,
   events,
+  pause,
   clear,
 }: {
   target: Target | undefined;
   events: LogEvent[];
+  pause: CapturePause;
   clear: () => Promise<void>;
 }): React.JSX.Element {
   const [view, setView] = useState<View>('queries');
   const [filter, setFilter] = useState<Filter>({ query: '', status: 'all' });
   const [selectedId, select] = useState('');
   const model = target ? queryCacheView(events, target) : undefined;
-  const queries = (model?.queries ?? []).filter((entry) => matches(entry, filter));
-  const timeline = (model?.timeline ?? []).filter((entry) => timelineMatches(entry, filter.query));
+  const { queries, timeline } = applyFilters(model, filter);
   const selected = model?.queries.find((entry) => entry.id === selectedId);
+  useResyncOnResume(pause.paused, target, model?.clientIds ?? []);
   const change = (next: Partial<Filter>): void => {
     setFilter((previous) => ({ ...previous, ...next }));
     select('');
@@ -87,12 +114,14 @@ export function ReactQuery({
         }}
         filter={filter}
         change={change}
+        pause={pause}
         canClear={!!target && !!model?.timeline.length}
         clear={() => void clearAll()}
       />
       {empty ? (
         <QueryEmpty
           view={view}
+          paused={pause.paused}
           filtered={view === 'queries' ? !!model?.queries.length : !!model?.timeline.length}
           reset={() => change({ query: '', status: 'all' })}
         />
@@ -103,22 +132,14 @@ export function ReactQuery({
           selectedId={selected?.id ?? ''}
           close={() => select('')}
           list={
-            <>
-              {view === 'queries' ? (
-                <QueryTable rows={queries} selectedId={selectedId} select={select} />
-              ) : (
-                <TimelineTable
-                  rows={timeline}
-                  model={model}
-                  selectedId={selectedId}
-                  select={select}
-                />
-              )}
-              <FollowTail
-                count={view === 'timeline' ? timeline.length : 0}
-                active={view === 'timeline'}
-              />
-            </>
+            <QueryList
+              view={view}
+              queries={queries}
+              timeline={timeline}
+              model={model}
+              selectedId={selectedId}
+              select={select}
+            />
           }
           detail={
             selected && model ? (
@@ -131,11 +152,39 @@ export function ReactQuery({
   );
 }
 
+function QueryList({
+  view,
+  queries,
+  timeline,
+  model,
+  selectedId,
+  select,
+}: {
+  view: View;
+  queries: QueryEntry[];
+  timeline: TimelineEntry[];
+  model: ReturnType<typeof queryCacheView> | undefined;
+  selectedId: string;
+  select: (id: string) => void;
+}): React.JSX.Element {
+  return (
+    <>
+      {view === 'queries' ? (
+        <QueryTable rows={queries} selectedId={selectedId} select={select} />
+      ) : (
+        <TimelineTable rows={timeline} model={model} selectedId={selectedId} select={select} />
+      )}
+      <FollowTail count={view === 'timeline' ? timeline.length : 0} active={view === 'timeline'} />
+    </>
+  );
+}
+
 function QueryToolbar({
   view,
   setView,
   filter,
   change,
+  pause,
   canClear,
   clear,
 }: {
@@ -143,6 +192,7 @@ function QueryToolbar({
   setView: (view: View) => void;
   filter: Filter;
   change: (next: Partial<Filter>) => void;
+  pause: CapturePause;
   canClear: boolean;
   clear: () => void;
 }): React.JSX.Element {
@@ -167,6 +217,7 @@ function QueryToolbar({
               { value: 'timeline', label: 'Timeline' },
             ]}
           />
+          <PauseButton paused={pause.paused} onToggle={pause.toggle} />
           <ClearButton label="Clear history" disabled={!canClear} onClick={clear} />
         </>
       }
@@ -199,10 +250,12 @@ function StatusFilter({
 
 function QueryEmpty({
   view,
+  paused,
   filtered,
   reset,
 }: {
   view: View;
+  paused: boolean;
   filtered: boolean;
   reset: () => void;
 }): React.JSX.Element {
@@ -218,9 +271,11 @@ function QueryEmpty({
     );
   return (
     <EmptyState icon="storage" title={view === 'queries' ? 'No queries yet' : 'No history yet'}>
-      {view === 'queries'
-        ? 'Queries the app makes show up here with their status.'
-        : 'Fetches, invalidations, mutations and refetch requests show up here as they happen.'}
+      {paused
+        ? 'Capture is paused. Press the play button to see new activity.'
+        : view === 'queries'
+          ? 'Queries the app makes show up here with their status.'
+          : 'Fetches, invalidations, mutations and refetch requests show up here as they happen.'}
     </EmptyState>
   );
 }

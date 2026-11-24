@@ -18,6 +18,7 @@ import type {
 import type { ImageAction, ImageSession } from './images-workbench';
 import type { AssetExplorerApi } from './asset-explorer';
 import type { StorageAction, StorageResult } from './storage-workbench';
+import type { CaptureLayer } from './capture-layers';
 import type { PluginAction, PluginResult } from './plugin-control';
 import type { PluginSourceSelection } from './plugin-source-selection';
 import type { AssetsWorkbenchApi } from './assets-workbench';
@@ -78,7 +79,7 @@ export interface LogEvent extends SdkEvent {
 
 export interface AgentSnapshot {
   // Layers whose capture the developer paused: their incoming events are dropped.
-  capturePaused?: { workspaceId: string; layer: 'console' | 'network' }[] | undefined;
+  capturePaused?: { workspaceId: string; layer: CaptureLayer }[] | undefined;
   renders?: RenderSession[] | undefined;
   lanPairings?: LanPairingSession[] | undefined;
   lanInterfaces?: LanInterface[] | undefined;
@@ -153,7 +154,7 @@ export interface DesktopApi {
   clearEvents(input: EventScope): Promise<AgentSnapshot>;
   setCapturePaused(
     workspaceId: string,
-    layer: 'console' | 'network',
+    layer: CaptureLayer,
     paused: boolean,
   ): Promise<AgentSnapshot>;
   attachMetroOutput(workspaceId: string, endpoint: string): Promise<AgentSnapshot | null>;

@@ -78,7 +78,7 @@ async function appRuntime(previousRuntime) {
   );
 }
 
-async function checkStore() {
+async function checkStore(runtime) {
   press('Add item');
   press('Set token');
   press('Load later');
@@ -95,6 +95,15 @@ async function checkStore() {
   assert.deepEqual(token.changes[0].after, { status: 'redacted' });
   const later = updates.find((update) => update.action === 'loadLater');
   assert.equal(later.duringAsyncAction, true);
+  const current = await plugin(
+    runtime,
+    { operation: 'read-state', storeId: 'cart' },
+    'stateStores',
+  );
+  assert.equal(current.result.outcome, 'data');
+  const stateText = JSON.stringify(current.result.data);
+  assert(stateText.includes('item 1'), 'the state holds the item');
+  assert(!stateText.includes('addItem') && !stateText.includes('"b"'), 'no actions, no token');
   return { actions: updates.map((update) => update.action), source: add.source };
 }
 
@@ -108,6 +117,7 @@ async function checkQueries() {
     .filter((p) => p.kind === 'row' && p.row.key === TODOS)
     .at(-1).row;
   assert.equal(row.clientId, 'queryClient');
+  assert(row.source?.file.endsWith('scenario.js'), 'the client creation is located');
   press('Add todo');
   const after = await waitFor(snapshot, (s) =>
     payloads(s, QUERIES).some((p) => p.kind === 'mutation' && p.phase === 'succeeded'),
@@ -119,11 +129,11 @@ async function checkQueries() {
   return row;
 }
 
-function plugin(runtime, command) {
+function plugin(runtime, command, capability = 'queryCache') {
   return agent.request({
     type: 'plugin',
     action: {
-      capability: 'queryCache',
+      capability,
       workspaceId: runtime.workspaceId,
       targetId: runtime.id,
       runtimeInstanceId: runtime.runtimeInstanceId,
@@ -190,7 +200,7 @@ async function run(pairing) {
     await waitFor(snapshot, (s) => named(s, 'plugins-mounted')),
     'plugins-mounted',
   );
-  const store = await checkStore();
+  const store = await checkStore(runtime);
   const row = await checkQueries();
   const control = await checkControl(runtime, row);
   const burst = await checkBurst();

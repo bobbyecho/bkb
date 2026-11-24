@@ -107,7 +107,7 @@ it('keeps the channel out of Console and drops payloads that are not store updat
     const event = store.snapshot().events.find((e) => e.channel === STATE_STORES_CHANNEL);
     if (!event) throw new Error('No store update was stored');
     expect(storeUpdateSchema.safeParse(event.payload).success).toBe(true);
-    expect(captureLayer(event)).toBeUndefined();
+    expect(captureLayer(event)).toBe('stateStores');
     const consoleScope = {
       workspaceId: event.workspaceId,
       targetId: 'all',

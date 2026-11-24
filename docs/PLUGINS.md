@@ -54,8 +54,12 @@ A row says the store (`useCartStore` is shown as `cart`), the action (the state 
 the function, `actions.reset` for a nested one, `setState` for an update from outside any
 action) and the change in a line: `count 2 → 3`, `items[0] added`. Identical updates in a row
 fold into one row with `×3`. The detail shows the changed paths as before and after, with
-Added, Removed or Changed in words. Search by store, action or path; filter by store; Clear
-history removes the plugin's history for the selected app.
+Added, Removed or Changed in words. "State now" reads what the store holds at this moment from
+the app (data only, without its actions, credentials hidden); it is not the state at that update.
+Open in editor opens the line where the store is created. Search by store, action or path;
+filter by store; Pause holds back new updates (the next one after Resume shows its real
+before value, so the gap is visible); Clear history removes the plugin's history for the
+selected app.
 
 An update made while an `async` action is still running is labelled with that action, and the
 detail says it may come from elsewhere: after an `await` nothing says who made the call.
@@ -65,8 +69,10 @@ detail says it may come from elsewhere: after an `await` nothing says who made t
 Fresh), observers and last update. Timeline lists fetches with their duration, failures with the
 error, invalidations, removals, mutations with their variables, the window regaining focus and
 the network returning (the moments React Query refetches on), and every request you make from
-BKB. The detail of a query has Refetch, Invalidate, its data as a folding tree and its recent
-events.
+BKB. The detail of a query has Refetch, Invalidate, its data as a folding tree, its recent
+events and Open in editor, which opens the line where the query client is created (where a
+query is used is not captured). Pause stops the cache view following the app; on Resume the
+app sends the cache again.
 
 **Refetch and Invalidate** act on exactly one query of one client. They are the only actions in
 the plugins, and the app checks them again before it acts:
@@ -96,18 +102,19 @@ Invalidating a query nothing uses only marks it stale; the sentence under the bu
 
 ## Verified
 
-| What                                                       | Evidence                                                                                                                    |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| zustand 3.7.2, 4.5.7 and 5.1.0 with `immer` and `persist`  | unit tests through `zustand/vanilla`                                                                                        |
-| react-query 3.39.3, query-core 4.44.0 and 5.108.4          | unit tests for tracking, rows, transitions and the actions with their guards                                                |
-| SDK to agent over a real socket                            | `tests/state-stores-session.test.ts`, `tests/query-cache-session.test.ts`, `tests/plugin-control-session.test.ts`           |
-| Wrapping through the real Babel plugin, dev and release    | `pnpm test:wrap-babel`, and a packed install in a consumer project                                                          |
-| The desktop tools in the real Electron app, light and dark | `pnpm test:zustand-desktop`, `pnpm test:react-query-desktop`: rendered contrast, no text under 14 px, every control clicked |
+| What                                                                                                                                                                                                                                      | Evidence                                                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| zustand 3.7.2, 4.5.7 and 5.1.0 with `immer` and `persist`                                                                                                                                                                                 | unit tests through `zustand/vanilla`                                                                                                                                     |
+| react-query 3.39.3, query-core 4.44.0 and 5.108.4                                                                                                                                                                                         | unit tests for tracking, rows, transitions and the actions with their guards                                                                                             |
+| SDK to agent over a real socket                                                                                                                                                                                                           | `tests/state-stores-session.test.ts`, `tests/query-cache-session.test.ts`, `tests/plugin-control-session.test.ts`                                                        |
+| Wrapping through the real Babel plugin, dev and release                                                                                                                                                                                   | `pnpm test:wrap-babel`, and a packed install in a consumer project                                                                                                       |
+| On a device: Expo 58, Hermes, Fabric, zustand 5 and react-query 5, through a real agent (reload, a store's current state and a client's source location included). A burst of 2000 updates cost about 0.18 ms each in a development build | `BKB_ANDROID_SERIAL=... pnpm test:plugins-native`                                                                                                                        |
+| The desktop tools in the real Electron app, light and dark                                                                                                                                                                                | `pnpm test:zustand-desktop`, `pnpm test:react-query-desktop`: rendered contrast, no text under 14 px, every control clicked, the editor opened through a stand-in editor |
 
 **Not verified.** The pnpm layout and Expo Router (the Expo fixture uses npm and no router),
 react-query 3 on RN 0.62 and zustand 4 with react-query 4 on RN 0.70 on a device, iOS, the tools
 at 200% zoom, at narrow widths and with the device panel open, and several query clients in
-one app in the UI. Jump to code is not available for stores or queries yet. Updates the app
+one app in the UI. Updates the app
 drops before BKB receives them (the transport keeps the newest 200) are not shown in the UI.
 `pnpm test:sdk` fails on a clean tree because `resolveConnection` reads `options.config` even
 when the SDK is disabled; that predates the plugins.

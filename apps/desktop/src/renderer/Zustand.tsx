@@ -7,7 +7,8 @@ import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
 import { DataTable, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
-import { ClearButton, Toolbar } from './ui/Toolbar';
+import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
+import type { CapturePause } from './use-capture-pause';
 import { FollowTail } from './ui/FollowTail';
 import { formatUpdateTime, matchesUpdate } from './store-update-rows';
 
@@ -19,10 +20,12 @@ interface Filter {
 export function Zustand({
   target,
   events,
+  pause,
   clear,
 }: {
   target: Target | undefined;
   events: LogEvent[];
+  pause: CapturePause;
   clear: () => void;
 }): React.JSX.Element {
   const [filter, setFilter] = useState<Filter>({ query: '', store: 'all' });
@@ -41,41 +44,23 @@ export function Zustand({
   };
   return (
     <section className="zustand-view" aria-label="Zustand">
-      <Toolbar
-        search={{
-          value: filter.query,
-          onChange: (query) => change({ query }),
-          label: 'Search store updates',
-          title: 'Filter by store, action or path',
+      <ZustandToolbar
+        filter={filter}
+        change={change}
+        stores={stores}
+        pause={pause}
+        canClear={!!target && !!all.length}
+        clear={() => {
+          select('');
+          clear();
         }}
-        selectCount={1}
-        selects={
-          <SelectField
-            aria-label="Store"
-            value={filter.store}
-            onChange={(event) => change({ store: event.target.value })}
-          >
-            <option value="all">All stores</option>
-            {stores.map((storeId) => (
-              <option key={storeId} value={storeId}>
-                {storeId}
-              </option>
-            ))}
-          </SelectField>
-        }
-        actions={
-          <ClearButton
-            label="Clear updates"
-            disabled={!target || !all.length}
-            onClick={() => {
-              select('');
-              clear();
-            }}
-          />
-        }
       />
       {!target || !rows.length ? (
-        <ZustandEmpty filtered={!!all.length} reset={() => change({ query: '', store: 'all' })} />
+        <ZustandEmpty
+          paused={pause.paused}
+          filtered={!!all.length}
+          reset={() => change({ query: '', store: 'all' })}
+        />
       ) : (
         <InspectionPane
           scope={'zustand:' + target.id + ':' + target.runtimeInstanceId}
@@ -95,10 +80,60 @@ export function Zustand({
   );
 }
 
+function ZustandToolbar({
+  filter,
+  change,
+  stores,
+  pause,
+  canClear,
+  clear,
+}: {
+  filter: Filter;
+  change: (next: Partial<Filter>) => void;
+  stores: string[];
+  pause: CapturePause;
+  canClear: boolean;
+  clear: () => void;
+}): React.JSX.Element {
+  return (
+    <Toolbar
+      search={{
+        value: filter.query,
+        onChange: (query) => change({ query }),
+        label: 'Search store updates',
+        title: 'Filter by store, action or path',
+      }}
+      selectCount={1}
+      selects={
+        <SelectField
+          aria-label="Store"
+          value={filter.store}
+          onChange={(event) => change({ store: event.target.value })}
+        >
+          <option value="all">All stores</option>
+          {stores.map((storeId) => (
+            <option key={storeId} value={storeId}>
+              {storeId}
+            </option>
+          ))}
+        </SelectField>
+      }
+      actions={
+        <>
+          <PauseButton paused={pause.paused} onToggle={pause.toggle} />
+          <ClearButton label="Clear updates" disabled={!canClear} onClick={clear} />
+        </>
+      }
+    />
+  );
+}
+
 function ZustandEmpty({
+  paused,
   filtered,
   reset,
 }: {
+  paused: boolean;
   filtered: boolean;
   reset: () => void;
 }): React.JSX.Element {
@@ -114,7 +149,9 @@ function ZustandEmpty({
     );
   return (
     <EmptyState icon="storage" title="No store updates yet">
-      Use the app and every Zustand store update shows up here, with the action that made it.
+      {paused
+        ? 'Capture is paused. Press the play button to see new updates.'
+        : 'Use the app and every Zustand store update shows up here, with the action that made it.'}
     </EmptyState>
   );
 }
