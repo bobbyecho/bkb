@@ -9,7 +9,8 @@ import type {
   Project,
   EditorPreferences,
 } from '@bkb/protocol';
-import { stackFrames } from './stack-frames';
+import { CALLSITE_TAG } from '../../../../packages/protocol/src/callsite';
+import { callsiteFrames, isLibraryPath, stackFrames } from './stack-frames';
 import { symbolicateFrame } from './metro-symbolicate';
 import { resolveProjectSource, runConfiguredEditor } from './source-editor';
 import type { EditorCommandRunner, SourceLocation } from './source-editor';
@@ -48,7 +49,11 @@ export class LogSourceService {
     const frames: LogSourceResult['frames'] = [];
     const unavailable: string[] = [];
     const deadline = Date.now() + 8000;
-    for (const hint of stackFrames(event.payload)) {
+    // An error's own stack wins. Otherwise the call site the SDK recorded is used, and only
+    // the first frame in the app's code counts (frames in libraries are skipped).
+    const fromPayload = stackFrames(event.payload);
+    const callsite = !fromPayload.length;
+    for (const hint of callsite ? callsiteFrames(event.tags) : fromPayload) {
       if (Date.now() >= deadline) {
         unavailable.push('Source resolution deadline reached. Resolve fewer frames or retry.');
         break;
@@ -72,6 +77,7 @@ export class LogSourceService {
           )
         )
           throw new Error('Source belongs to another registered workspace.');
+        if (callsite && isLibraryPath(path)) continue;
         const root = await assetSourceRoot(await realpath(project.root), path);
         const source = await resolveProjectSource(root, { ...mapped, file: path });
         this.sameProject(project, await this.snapshot(), request, path);
@@ -85,6 +91,7 @@ export class LogSourceService {
           expires: Date.now() + 120000,
         });
         frames.push({ id, ...source, basis });
+        if (callsite) break;
       } catch (error) {
         unavailable.push(
           error instanceof Error ? error.message.slice(0, 512) : 'Source unavailable.',
@@ -94,7 +101,11 @@ export class LogSourceService {
     this.sameProject(project, await this.snapshot(), request);
     this.trim();
     if (!frames.length && !unavailable.length)
-      unavailable.push('No supported stack location is retained in this event.');
+      unavailable.push(
+        callsite && event.tags[CALLSITE_TAG]
+          ? 'This log was not made in your app code (the SDK, Metro or a library wrote it).'
+          : 'No supported stack location is retained in this event.',
+      );
     return { frames, unavailable };
   }
   async open(id: string): Promise<void> {

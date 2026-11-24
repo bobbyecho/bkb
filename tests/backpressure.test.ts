@@ -38,7 +38,9 @@ it('bounds SDK capture and permits only one unacknowledged batch', async () => {
     if (!client) throw new Error('Missing client');
     client.send(JSON.stringify({ type: 'ack', sequence: batches[0]?.at(-1)?.sequence }));
     await expect.poll(() => batches.length).toBe(2);
-    expect(batches[1]).toHaveLength(100);
+    // A batch is capped by size as well as by count, and each event now carries its call site.
+    expect(batches[1]?.length).toBeGreaterThanOrEqual(90);
+    expect(batches[1]?.length).toBeLessThanOrEqual(100);
   } finally {
     logger.disconnect();
     for (const socket of server.clients) socket.terminate();

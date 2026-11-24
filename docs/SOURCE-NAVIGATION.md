@@ -78,9 +78,13 @@ Select an event and choose **Jump to code** in the detail header. Supported V8/H
 strings can resolve local JS/TS sources or map development bundle locations through
 the project's registered Metro `/symbolicate` endpoint. Expo Hermes bundle URLs
 are normalized before mapping. Resolution happens on that click, is bounded to ten frames and opens the first resolved frame;
-unsupported stacks and missing sources have visible reasons. Capture does not
-invent caller locations for ordinary custom logs: pass an explicit stack string
-when needed, for example `{stack: new Error().stack}`.
+unsupported stacks and missing sources have visible reasons. The SDK records the call site of every log it captures (`console.*` calls and
+`logger.log`, `table` and `startSpan`, but not its own network and render events) as the
+`bkb.stack` tag, a few frames in one short string. **Jump to code** resolves the first
+frame that is not inside a dependency (`node_modules` or `@bkb/core`) through the live
+Metro source map and opens it, so a log written in your code opens the line that wrote it
+and a log written by the SDK, Metro or a library says so instead. An error's own stack
+in the payload takes precedence over the call site.
 
 **Jump to code** opens the saved project editor override or current global default. The desktop verifies the retained event,
 connected runtime, workspace registration and canonical source path again before

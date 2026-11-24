@@ -1,3 +1,4 @@
+import { CALLSITE_TAG, decodeCallsite } from '../../../../packages/protocol/src/callsite';
 import type { JsonValue } from '@bkb/protocol';
 export interface StackFrame {
   file: string;
@@ -52,4 +53,15 @@ function parseFrame(line: string): StackFrame | undefined {
   )
     return;
   return { file: match[1], line: lineNumber, column: bytecode ? column + 1 : column };
+}
+
+// The frames the SDK recorded at the log call, from the event's tags.
+export function callsiteFrames(tags: Record<string, string> | undefined): StackFrame[] {
+  return decodeCallsite(tags?.[CALLSITE_TAG]);
+}
+
+// Frames inside a dependency (the SDK, React Native, other packages) are not where the app
+// defined the log.
+export function isLibraryPath(path: string): boolean {
+  return /[\\/]node_modules[\\/]|[\\/]@bkb[\\/]core[\\/]/.test(path);
 }

@@ -1,4 +1,5 @@
 import { safeTags } from './configuration';
+import { callsiteTag } from './callsite';
 import type { SdkEvent } from '../../protocol/src/wire';
 import { serialize } from './serialize';
 import { createId } from './types';
@@ -35,7 +36,11 @@ export function createChannel(
             ? options.level
             : 'info',
         payload: serialize(data),
-        tags: safeTags(options.tags),
+        // Internal channels (network, renders) are not log calls in the app's code.
+        tags: safeTags({
+          ...(channel.startsWith('bkb.') ? {} : callsiteTag()),
+          ...options.tags,
+        }),
         ...extra,
         ...(options.correlationId ? { correlationId: options.correlationId.slice(0, 256) } : {}),
       });
