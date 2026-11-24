@@ -76,10 +76,10 @@ async function checkLogInteractions(page) {
   await page.getByRole('button', { name: 'Copy logs' }).click();
   await page.getByRole('button', { name: 'Close details' }).click();
   await page.getByRole('searchbox', { name: 'Search logs' }).fill('not-present');
-  await expect(page.getByText('No matching events')).toBeVisible();
+  await expect(page.getByText('No matching logs')).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search logs' }).fill('');
   await page.getByLabel('Level', { exact: true }).selectOption('error');
-  await expect(page.getByText('Waiting for application logs')).toBeVisible();
+  await expect(page.getByText('No matching logs')).toBeVisible();
   await page.getByLabel('Level', { exact: true }).selectOption('all');
 }
 
@@ -167,9 +167,13 @@ async function checkThemeAndLayout(application, page) {
 }
 
 async function recordSourceShortcuts(page) {
-  await expect(page.getByText('Middle click (scroll wheel)', { exact: true })).toBeVisible();
+  // The default is a modified left click (Command on macOS, Control elsewhere).
+  await expect(page.getByText(/^(Command|Control) \+ Left click$/)).toBeVisible();
   const area = page.getByRole('region', { name: 'Shortcut test area', exact: true });
+  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
   await area.click({ button: 'middle' });
+  await expect(page.getByText('Shortcut detected (1).', { exact: true })).toHaveCount(0);
+  await area.click({ modifiers: [modifier] });
   await expect(page.getByText('Shortcut detected (1).', { exact: true })).toBeVisible();
   await area.dispatchEvent('wheel', { deltaY: 100 });
   await expect(page.getByText('Shortcut detected (1).', { exact: true })).toBeVisible();
@@ -250,7 +254,7 @@ async function checkSourcePreferences(application, page, directory) {
   await page.getByRole('button', { name: 'Save source navigation' }).click();
   await expect(page.getByText('Settings saved.', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Preferred editor', { exact: true })).toHaveValue('vscode');
-  await expect(page.getByText('Middle click (scroll wheel)', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^(Command|Control) \+ Left click$/)).toBeVisible();
 }
 
 async function main() {

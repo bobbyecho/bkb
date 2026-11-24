@@ -1200,3 +1200,55 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
 .device-dock {
   border-inline-start: var(--border-thin) solid var(--divider);
 }
+
+/* Empty states: centred, calm, with the next step in reach. */
+.ui-empty {
+  flex: 1;
+  align-self: center;
+  justify-self: center;
+  max-inline-size: 26rem;
+  min-block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+.ui-empty__badge {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  background: var(--code-surface);
+  color: var(--secondary);
+}
+.ui-empty h2 {
+  margin: 0;
+  font-size: var(--text-title);
+}
+.ui-empty__text {
+  display: grid;
+  gap: var(--space-3);
+  color: var(--secondary);
+}
+.ui-empty__text p,
+.ui-empty__text ol {
+  margin: 0;
+}
+.ui-empty__text ol {
+  padding-inline-start: var(--space-5);
+  text-align: start;
+}
+.ui-empty__text li + li {
+  margin-block-start: var(--space-1);
+}
+.ui-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}

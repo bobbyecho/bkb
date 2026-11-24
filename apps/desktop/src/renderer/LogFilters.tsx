@@ -135,6 +135,12 @@ function ChannelSelect({
   );
 }
 
+export function isFiltered(state: LogFilterState): boolean {
+  return (
+    !!state.query || state.level !== 'all' || state.sourceKind !== 'all' || state.channel !== 'all'
+  );
+}
+
 export function matchesLogFilter(event: LogEvent, state: LogFilterState): boolean {
   return (
     (state.level === 'all' || event.level === state.level) &&

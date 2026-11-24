@@ -1,11 +1,13 @@
 import { SetupLink } from './navigation';
+import { Button } from './ui/Button';
+import { EmptyState } from './ui/EmptyState';
 import { InspectionPane } from './ui/InspectionPane';
 import { useConsolePreferences } from './use-presentation';
 import { useEffect, useReducer } from 'react';
 import type { ReactNode } from 'react';
 import { EventList, logEventKey } from './EventList';
 import { LogEventDetail } from './LogEventDetail';
-import { LogFilters, matchesLogFilter } from './LogFilters';
+import { LogFilters, isFiltered, matchesLogFilter } from './LogFilters';
 import { clearLogView, hiddenLogKeys } from './log-clear';
 import type { LogFilterState } from './LogFilters';
 import type { Device, LogEvent, Project } from '@bkb/protocol';
@@ -80,7 +82,11 @@ export function Console({
               }
             />
           ) : (
-            <ConsoleEmpty query={state.query} native={layer === 'native'} />
+            <ConsoleEmpty
+              filtered={isFiltered(state)}
+              native={layer === 'native'}
+              reset={() => change({ query: '', level: 'all', sourceKind: 'all', channel: 'all' })}
+            />
           )
         }
         detail={({ close, wide }) => (
@@ -141,24 +147,41 @@ function ConsoleDetail({
     </p>
   );
 }
-function ConsoleEmpty({ query, native }: { query: string; native: boolean }): React.JSX.Element {
+function ConsoleEmpty({
+  filtered,
+  native,
+  reset,
+}: {
+  filtered: boolean;
+  native: boolean;
+  reset: () => void;
+}): React.JSX.Element {
+  if (filtered)
+    return (
+      <EmptyState
+        icon="search"
+        title="No matching logs"
+        actions={<Button onClick={reset}>Clear search and filters</Button>}
+      >
+        Nothing in this view matches the search or the level, source and channel filters.
+      </EmptyState>
+    );
+  if (native)
+    return (
+      <EmptyState icon="terminal" title="No native logs yet">
+        Verify the device and app process in the bar above, then start native logs. Output from the
+        app&apos;s process appears here.
+      </EmptyState>
+    );
   return (
-    <div className="empty-state">
-      <h2>
-        {query
-          ? 'No matching events'
-          : native
-            ? 'Waiting for native process logs'
-            : 'Waiting for application logs'}
-      </h2>
-      <p>
-        {query
-          ? 'Adjust your search or filters.'
-          : native
-            ? 'Verify the device binding above, then start native logs.'
-            : 'No logs yet. Open the app with the BKB SDK, or attach Metro in Setup.'}
-      </p>
-      {!query && !native && <SetupLink />}
-    </div>
+    <EmptyState icon="terminal" title="No logs yet" actions={<SetupLink />}>
+      <p>Run the app on a device and its logs show up here as they happen.</p>
+      <ol>
+        <li>
+          Press <strong>Connect</strong> in the header to start Metro and open the app.
+        </li>
+        <li>Or attach a Metro you already run from the Setup guide.</li>
+      </ol>
+    </EmptyState>
   );
 }

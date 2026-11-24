@@ -140,7 +140,7 @@ async function verifyViewOnlyClear(page, logger) {
   assert(before > 0);
   await page.getByRole('button', { name: 'Clear logs', exact: true }).click();
   await expect(page.getByRole('button', { name: /Late event/ })).toHaveCount(0);
-  await expect(page.getByText('Waiting for application logs')).toBeVisible();
+  await expect(page.getByText('No matching logs')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Clear logs', exact: true })).toBeDisabled();
   assert.equal((await page.evaluate(() => window.bkb.snapshot())).events.length, before);
   logger.log('After clear');
