@@ -8,8 +8,6 @@ import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { PanelSection } from './ui/Layout';
 import { EmptyState } from './ui/EmptyState';
-import { Icon } from './ui/Icon';
-import { InfoPopover } from './ui/InfoPopover';
 import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
 import { FollowTail } from './ui/FollowTail';
 import type { CapturePause } from './use-capture-pause';
@@ -144,7 +142,6 @@ function ImageToolbar({
       }
       actions={
         <>
-          <ImageInfo session={session} />
           <PauseButton paused={pause.paused} onToggle={pause.toggle} />
           <ClearButton label="Clear images" disabled={!session.loads.length} onClick={clear} />
         </>
@@ -172,25 +169,6 @@ function ImagesEmpty({
         ? session.reason
         : 'Images the app loads show up here as they happen.'}
     </EmptyState>
-  );
-}
-
-function ImageInfo({ session }: { session: ImageSession }): React.JSX.Element {
-  return (
-    <InfoPopover title="About image capture" label={<Icon name="info" />}>
-      <p>{session.reason}</p>
-      <p>
-        {session.provider.instrumentation === 'babel-jsx'
-          ? 'Configured Babel JSX capture covers transformed application files only. Dynamic createElement/require and dependency components are not observed.'
-          : 'Explicit wrapper capture covers only components wrapped by the application.'}
-      </p>
-      <p>
-        Coverage: {session.provider.coverage.join(', ')}. Fields are available only when observed.
-        Retained loads: {session.loads.length}; evicted loads: {session.dropped}; missed events:{' '}
-        {session.droppedEvents}. Repeated counts group retained loads by redacted source label;
-        distinct signed URLs can share a label.
-      </p>
-    </InfoPopover>
   );
 }
 

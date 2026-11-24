@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { networkRows } from '@bkb/protocol';
-import type { LogEvent, Target, NetworkRow, NetworkCoverage } from '@bkb/protocol';
+import type { LogEvent, Target, NetworkRow } from '@bkb/protocol';
 import { NetworkDetail } from './NetworkDetail';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
-import { Icon } from './ui/Icon';
-import { InfoPopover } from './ui/InfoPopover';
 import { DataTable, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
 import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
@@ -64,7 +62,6 @@ export function Network({
       <NetworkToolbar
         filter={filter}
         change={change}
-        coverage={result.coverage}
         pause={pause}
         canClear={!!target && !!result.rows.length}
         clear={() => {
@@ -100,7 +97,6 @@ export function Network({
 function NetworkToolbar({
   filter,
   change,
-  coverage,
   pause,
   canClear,
   clear,
@@ -108,7 +104,6 @@ function NetworkToolbar({
   pause: CapturePause;
   filter: NetworkFilter;
   change: (next: Partial<NetworkFilter>) => void;
-  coverage: NetworkCoverage | undefined;
   canClear: boolean;
   clear: () => void;
 }): React.JSX.Element {
@@ -147,7 +142,6 @@ function NetworkToolbar({
       }
       actions={
         <>
-          <NetworkCoverageDetails coverage={coverage} />
           <PauseButton paused={pause.paused} onToggle={pause.toggle} />
           <ClearButton label="Clear requests" disabled={!canClear} onClick={clear} />
         </>
@@ -225,36 +219,5 @@ function NetworkTable({
         </tr>
       )}
     </DataTable>
-  );
-}
-function NetworkCoverageDetails({
-  coverage,
-}: {
-  coverage: NetworkCoverage | undefined;
-}): React.JSX.Element {
-  return (
-    <InfoPopover title="Network coverage" label={<Icon name="info" />}>
-      {coverage ? (
-        <DataTable
-          caption="Network API coverage"
-          headers={['API', 'Status', 'Scope']}
-          layout="details"
-        >
-          {coverage.apis.map((api) => (
-            <tr key={api.api}>
-              <th scope="row">{api.api}</th>
-              <td>{api.status}</td>
-              <td>{api.reason}</td>
-            </tr>
-          ))}
-        </DataTable>
-      ) : (
-        <p>Coverage not reported by this runtime. Events alone do not prove all API coverage.</p>
-      )}
-      <p>
-        Headers are bounded and credential fields are redacted. Body previews are limited to 2 KiB.
-        Fetch finishes at headers. Stream and binary bodies are omitted.
-      </p>
-    </InfoPopover>
   );
 }
