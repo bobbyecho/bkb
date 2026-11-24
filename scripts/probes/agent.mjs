@@ -24,7 +24,11 @@ function requestAgent(child, command) {
       if (reply?.id !== id) return;
       finish(
         reply.ok ? undefined : new Error(reply.error),
-        command.type === 'storage' ? reply.storage : reply.snapshot,
+        command.type === 'storage'
+          ? reply.storage
+          : command.type === 'plugin'
+            ? reply.plugin
+            : reply.snapshot,
       );
     }
     function exited() {

@@ -74,6 +74,37 @@ export function pressFixtureButton(serial, appId) {
   return { action: 'Send custom event', bounds: button.bounds };
 }
 
+// The innermost clickable node of the app whose text, description or children name the label.
+function findLabelled(node, label) {
+  const children = node.children ?? [];
+  const text = [node.text, node.contentDesc, JSON.stringify(children)].join(' ').toLowerCase();
+  if (
+    node.clickable &&
+    text.includes(label.toLowerCase()) &&
+    !children.some((c) => findLabelled(c, label))
+  )
+    return node;
+  for (const child of children) {
+    const found = findLabelled(child, label);
+    if (found) return found;
+  }
+}
+
+// Taps the button of the foreground app that carries the label.
+export function pressButton(serial, label) {
+  const button = findLabelled(emulator(serial, ['ax']), label);
+  if (!button) throw new Error('The button "' + label + '" was not found in the observed tree.');
+  const size = android(serial)(['shell', 'wm', 'size']);
+  const dimensions = [...size.matchAll(/(\d+)x(\d+)/g)].at(-1);
+  if (!dimensions) throw new Error('Device dimensions are unavailable.');
+  const { left, right, top, bottom } = button.bounds;
+  emulator(serial, [
+    'tap',
+    String((left + right) / (2 * Number(dimensions[1]))),
+    String((top + bottom) / (2 * Number(dimensions[2]))),
+  ]);
+}
+
 export function launchFixture(serial, fixture) {
   android(serial)(['shell', 'am', 'force-stop', fixture.appId]);
   if (fixture.expo) {

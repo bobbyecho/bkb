@@ -104,11 +104,13 @@ Invalidating a query nothing uses only marks it stale; the sentence under the bu
 | Wrapping through the real Babel plugin, dev and release    | `pnpm test:wrap-babel`, and a packed install in a consumer project                                                          |
 | The desktop tools in the real Electron app, light and dark | `pnpm test:zustand-desktop`, `pnpm test:react-query-desktop`: rendered contrast, no text under 14 px, every control clicked |
 
-**Not verified.** A real app through Metro and on a device (pnpm layout, Expo Router, Hermes),
-react-query 3 on RN 0.62, the tools at 200% zoom, at narrow widths and with the device panel
-open, and several query clients in one app in the UI. Jump to code is not available for stores
-or queries yet. `pnpm test:sdk` fails on a clean tree because `resolveConnection` reads
-`options.config` even when the SDK is disabled; that predates the plugins.
+**Not verified.** The pnpm layout and Expo Router (the Expo fixture uses npm and no router),
+react-query 3 on RN 0.62 and zustand 4 with react-query 4 on RN 0.70 on a device, iOS, the tools
+at 200% zoom, at narrow widths and with the device panel open, and several query clients in
+one app in the UI. Jump to code is not available for stores or queries yet. Updates the app
+drops before BKB receives them (the transport keeps the newest 200) are not shown in the UI.
+`pnpm test:sdk` fails on a clean tree because `resolveConnection` reads `options.config` even
+when the SDK is disabled; that predates the plugins.
 
 ## Adding a plugin
 
