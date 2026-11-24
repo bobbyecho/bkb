@@ -446,6 +446,10 @@ nav {
 .ui-row--log :is(time, .log-source, .log-channel, .log-preview) {
   color: var(--log-meta, var(--muted));
 }
+.ui-row--log.selected {
+  /* The selected row matches the content block of the detail pane. */
+  background: var(--code-surface);
+}
 .ui-row--log.selected :is(time, .log-source, .log-channel, .log-preview) {
   color: var(--selected-secondary);
 }
@@ -511,8 +515,7 @@ nav {
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-popover);
-  /* A little darker than the pane in both themes. */
-  background: color-mix(in srgb, var(--text) 4%, var(--surface));
+  background: var(--code-surface);
 }
 .detail-content h3 {
   margin: 0;

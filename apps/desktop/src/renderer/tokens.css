@@ -29,6 +29,8 @@
   --surface: #fbfbfa;
   --hover: #efefec;
   --selected: #e8e8e4;
+  /* Code and log content blocks: a little off the pane colour, in both themes. */
+  --code-surface: color-mix(in srgb, var(--text) 4%, var(--surface));
   --on-selected: #171717;
   --selected-secondary: #525252;
   --text-selection: #f5c6dc;
