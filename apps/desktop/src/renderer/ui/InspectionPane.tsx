@@ -10,6 +10,7 @@ export function InspectionPane({
   selectedId,
   listReady = true,
   list,
+  inline = false,
   detail,
   close,
 }: {
@@ -17,13 +18,17 @@ export function InspectionPane({
   label: string;
   selectedId: string;
   listReady?: boolean;
-  list: ReactNode;
+  // A function receives the pane's mode; with `inline`, a narrow pane keeps the list on screen
+  // and the list shows the detail itself (an accordion) instead of swapping to a detail view.
+  list: ReactNode | ((context: { wide: boolean }) => ReactNode);
+  inline?: boolean;
   // A function lets the detail draw its own close control (the pane then adds no back row).
   detail: ReactNode | ((controls: { close: () => void; wide: boolean }) => ReactNode);
   close: () => void;
 }): React.JSX.Element {
   const pane = useInspectionLayout(scope, selectedId, listReady);
   const id = useId();
+  const accordion = inline && !pane.wide;
   return (
     <div
       className="ui-inspection"
@@ -45,13 +50,13 @@ export function InspectionPane({
         role="region"
         aria-label={label + ' list'}
         tabIndex={-1}
-        hidden={!pane.wide && !!selectedId}
+        hidden={!pane.wide && !!selectedId && !accordion}
         onScrollCapture={pane.rememberScroll}
         onClickCapture={pane.rememberFocus}
       >
-        {list}
+        {typeof list === 'function' ? list({ wide: pane.wide }) : list}
       </div>
-      {selectedId && (
+      {selectedId && !accordion && (
         <>
           {pane.wide && (
             <InspectionSplitter

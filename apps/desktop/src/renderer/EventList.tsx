@@ -1,7 +1,7 @@
 import { eventIdentity as logEventKey } from '@bkb/protocol';
 export { logEventKey };
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent, RefObject } from 'react';
+import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Virtualizer } from '@tanstack/react-virtual';
 import type { LogEvent } from '@bkb/protocol';
@@ -17,16 +17,112 @@ import {
 } from './log-stream';
 import type { LogItem } from './log-stream';
 
+function useAccordion(
+  viewport: RefObject<HTMLDivElement | null>,
+  selectedId: string,
+  inline: boolean,
+  select: (event: LogEvent) => void,
+  close: () => void,
+) {
+  const [direction, setDirection] = useState<Direction>('down');
+  // The row opened by the latest click (its detail adjusts the scroll once), and the current
+  // selection as the detail's cleanup sees it.
+  const fresh = useRef('');
+  const selection = useRef(selectedId);
+  selection.current = selectedId;
+  // Closing the accordion hands the focus back to its row.
+  const closeAndFocus = (): void => {
+    const key = selection.current;
+    close();
+    requestAnimationFrame(() =>
+      Array.from(viewport.current?.querySelectorAll<HTMLElement>('[data-inspection-key]') ?? [])
+        .find((row) => row.dataset.inspectionKey === key)
+        ?.focus({ preventScroll: true }),
+    );
+  };
+  const choose = (event: LogEvent, row: HTMLElement): void => {
+    const key = logEventKey(event);
+    if (inline && key === selectedId) {
+      closeAndFocus();
+      return;
+    }
+    if (inline) {
+      setDirection(directionFor(row, viewport.current));
+      fresh.current = key;
+    }
+    select(event);
+  };
+  return { direction, fresh, selection, choose, closeAndFocus };
+}
+
+function AccordionRow({
+  item,
+  selectedId,
+  accordion,
+  viewport,
+  inlineDetail,
+}: {
+  item: LogItem;
+  selectedId: string;
+  accordion: ReturnType<typeof useAccordion>;
+  viewport: RefObject<HTMLDivElement | null>;
+  inlineDetail: (() => ReactNode) | undefined;
+}): React.JSX.Element {
+  const key = logEventKey(item.event);
+  const { direction } = accordion;
+  const detail = inlineDetail && key === selectedId && (
+    <InlineDetail
+      direction={direction}
+      viewport={viewport}
+      fresh={accordion.fresh}
+      selection={accordion.selection}
+      itemKey={key}
+      close={accordion.closeAndFocus}
+    >
+      {inlineDetail()}
+    </InlineDetail>
+  );
+  return (
+    <>
+      {direction === 'up' && detail}
+      <LogRow item={item} selected={key === selectedId} select={accordion.choose} />
+      {direction === 'down' && detail}
+    </>
+  );
+}
+
 interface Props {
   events: LogEvent[];
   selectedId: string;
   select: (event: LogEvent) => void;
+  close: () => void;
+  // When given, the selected row opens its detail in place (an accordion) instead of the
+  // parent showing a separate detail view.
+  inlineDetail?: (() => ReactNode) | undefined;
+}
+
+type Direction = 'up' | 'down';
+
+// Expand away from the nearer edge: a row in the lower half opens upward, so the detail has
+// room and the row stays where the reader's pointer is.
+function directionFor(row: HTMLElement, viewport: HTMLElement | null): Direction {
+  if (!viewport) return 'down';
+  const rect = row.getBoundingClientRect();
+  const view = viewport.getBoundingClientRect();
+  return rect.top + rect.height / 2 - view.top > view.height / 2 ? 'up' : 'down';
 }
 
 const ROW_ESTIMATE = 36;
 
-export function EventList({ events, selectedId, select }: Props): React.JSX.Element {
+export function EventList({
+  events,
+  selectedId,
+  select,
+  close,
+  inlineDetail,
+}: Props): React.JSX.Element {
   const viewport = useRef<HTMLDivElement>(null);
+  const accordion = useAccordion(viewport, selectedId, inlineDetail !== undefined, select, close);
   const items = useMemo(() => groupLogItems(events), [events]);
   const itemKey = useCallback(
     (index: number) => (items[index] ? logEventKey(items[index].event) : index),
@@ -41,8 +137,17 @@ export function EventList({ events, selectedId, select }: Props): React.JSX.Elem
     getItemKey: itemKey,
     overscan: 10,
   });
-  const tail = useTailFollow(viewport, rows, items.length);
+  const tail = useTailFollow(viewport, rows, items.length, !!inlineDetail && !!selectedId);
   useScrollResync(viewport);
+  const renderRow = (item: LogItem): ReactNode => (
+    <AccordionRow
+      item={item}
+      selectedId={selectedId}
+      accordion={accordion}
+      viewport={viewport}
+      inlineDetail={inlineDetail}
+    />
+  );
   return (
     <div className="event-stream-frame">
       <div
@@ -51,7 +156,10 @@ export function EventList({ events, selectedId, select }: Props): React.JSX.Elem
         data-inspection-scroll
         aria-label="Captured events"
         onScroll={tail.track}
-        onKeyDown={(event) => moveFocus(event, viewport, rows, items)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && inlineDetail && selectedId) accordion.closeAndFocus();
+          else moveFocus(event, viewport, rows, items);
+        }}
       >
         <div className="event-spacer" style={{ height: rows.getTotalSize() }}>
           {rows.getVirtualItems().map((row) => {
@@ -70,11 +178,7 @@ export function EventList({ events, selectedId, select }: Props): React.JSX.Elem
                     {formatGap(item.gapMs)}
                   </div>
                 )}
-                <LogRow
-                  item={item}
-                  selected={selectedId === logEventKey(item.event)}
-                  select={select}
-                />
+                {renderRow(item)}
               </div>
             );
           })}
@@ -96,7 +200,7 @@ function LogRow({
 }: {
   item: LogItem;
   selected: boolean;
-  select: (event: LogEvent) => void;
+  select: (event: LogEvent, row: HTMLElement) => void;
 }): React.JSX.Element {
   const { event, count } = item;
   const duration =
@@ -110,7 +214,7 @@ function LogRow({
       className={`event-row log-row--${event.level}`}
       data-inspection-key={logEventKey(event)}
       selected={selected}
-      onClick={() => select(event)}
+      onClick={(click) => select(event, click.currentTarget)}
     >
       <span className={`log-level ${event.level}`}>{LOG_LEVEL_LABEL[event.level]}</span>
       <time dateTime={new Date(event.timestamp).toISOString()}>
@@ -146,6 +250,7 @@ function useTailFollow(
   viewport: RefObject<HTMLDivElement | null>,
   rows: Virtualizer<HTMLDivElement, Element>,
   count: number,
+  holding: boolean,
 ) {
   const atBottom = useRef(true);
   const previous = useRef(count);
@@ -166,7 +271,7 @@ function useTailFollow(
     const added = count - previous.current;
     previous.current = count;
     if (added <= 0) return;
-    if (atBottom.current) jump();
+    if (atBottom.current && !holding) jump();
     else setUnseen((value) => value + added);
   }, [count, jump]);
   const track = (): void => {
@@ -213,4 +318,78 @@ function moveFocus(
   requestAnimationFrame(() =>
     viewport.current?.querySelector<HTMLElement>(`[data-index="${next}"] .event-row`)?.focus(),
   );
+}
+
+// The detail of the selected row, open in the list. When it opens above the row, the scroll
+// position moves by its height so the row stays under the pointer.
+function InlineDetail({
+  direction,
+  viewport,
+  fresh,
+  selection,
+  itemKey,
+  close,
+  children,
+}: {
+  direction: Direction;
+  viewport: RefObject<HTMLDivElement | null>;
+  fresh: RefObject<string>;
+  selection: RefObject<string>;
+  itemKey: string;
+  close: () => void;
+  children: ReactNode;
+}): React.JSX.Element {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = box.current;
+    const scroller = viewport.current;
+    if (!element || !scroller) return;
+    // A detail that remounts because its row scrolled back into view must not move the scroll.
+    let adjust = fresh.current === itemKey;
+    fresh.current = '';
+    let known = 0;
+    const measure = (): void => {
+      const height = element.getBoundingClientRect().height;
+      if (adjust && direction === 'up') scrollWhenGrown(scroller, height - known);
+      known = height;
+      adjust = true;
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    element.scrollIntoView({ block: 'nearest' });
+    return () => {
+      observer.disconnect();
+      // Closed or replaced (not merely scrolled out of the rendered window): give the space back.
+      if (direction === 'up' && selection.current !== itemKey) scroller.scrollTop -= known;
+    };
+  }, [direction, itemKey, viewport, fresh, selection]);
+  return (
+    <div
+      ref={box}
+      className="event-inline"
+      data-direction={direction}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.stopPropagation();
+          close();
+        }
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// The virtual list's total height catches up a frame or two after a row grows, and a scroll
+// position past the old end is clamped; keep trying until the new position sticks.
+function scrollWhenGrown(scroller: HTMLElement, delta: number): void {
+  const target = scroller.scrollTop + delta;
+  let frames = 0;
+  const attempt = (): void => {
+    scroller.scrollTop = target;
+    if (delta > 0 && scroller.scrollTop < target - 1 && frames++ < 12)
+      requestAnimationFrame(attempt);
+  };
+  requestAnimationFrame(attempt);
 }

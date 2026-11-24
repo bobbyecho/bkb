@@ -3,8 +3,9 @@ import { Button } from './ui/Button';
 import { EmptyState } from './ui/EmptyState';
 import { InspectionPane } from './ui/InspectionPane';
 import { useConsolePreferences } from './use-presentation';
+import type { ConsoleState } from './use-presentation';
 import { useEffect, useReducer } from 'react';
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { EventList, logEventKey } from './EventList';
 import { LogEventDetail } from './LogEventDetail';
 import { LogFilters, isFiltered, matchesLogFilter } from './LogFilters';
@@ -51,6 +52,15 @@ export function Console({
   const filtered = source.filter((event) => matchesLogFilter(event, state));
   const selected = filtered.find((event) => logEventKey(event) === state.selectedId);
   const title = layer === 'native' ? 'Native Logs' : 'Console';
+  const renderDetail = (close: () => void): React.JSX.Element => (
+    <ConsoleDetail
+      selected={selected}
+      source={source}
+      devices={devices}
+      report={report}
+      close={close}
+    />
+  );
   return (
     <section className="logs-view" aria-label={title}>
       {toolbar}
@@ -72,38 +82,59 @@ export function Console({
         label={title}
         selectedId={state.selectedId}
         close={closeDetail}
-        list={
-          filtered.length ? (
-            <EventList
-              events={filtered}
-              selectedId={state.selectedId}
-              select={(event) =>
-                setState((previous) => ({ ...previous, selectedId: logEventKey(event) }))
-              }
-            />
-          ) : (
-            <ConsoleEmpty
-              filtered={isFiltered(state)}
-              native={layer === 'native'}
-              reset={() => change({ query: '', level: 'all', sourceKind: 'all', channel: 'all' })}
-            />
-          )
-        }
-        detail={({ close, wide }) => (
-          <ConsoleDetail
-            selected={selected}
-            source={source}
-            devices={devices}
-            report={report}
-            close={close}
+        inline
+        list={({ wide }) => (
+          <ConsoleList
             wide={wide}
-            backLabel={'Back to ' + title}
+            filtered={filtered}
+            state={state}
+            setState={setState}
+            change={change}
+            native={layer === 'native'}
+            detail={() => renderDetail(closeDetail)}
           />
         )}
+        detail={({ close }) => renderDetail(close)}
       />
     </section>
   );
 }
+function ConsoleList({
+  wide,
+  filtered,
+  state,
+  setState,
+  change,
+  native,
+  detail,
+}: {
+  wide: boolean;
+  filtered: LogEvent[];
+  state: ConsoleState;
+  setState: Dispatch<SetStateAction<ConsoleState>>;
+  change: (next: Partial<LogFilterState>) => void;
+  native: boolean;
+  detail: () => React.JSX.Element;
+}): React.JSX.Element {
+  if (!filtered.length)
+    return (
+      <ConsoleEmpty
+        filtered={isFiltered(state)}
+        native={native}
+        reset={() => change({ query: '', level: 'all', sourceKind: 'all', channel: 'all' })}
+      />
+    );
+  return (
+    <EventList
+      events={filtered}
+      selectedId={state.selectedId}
+      select={(event) => setState((previous) => ({ ...previous, selectedId: logEventKey(event) }))}
+      close={() => change({})}
+      inlineDetail={wide ? undefined : detail}
+    />
+  );
+}
+
 // Applies each external search request once, identified by its nonce.
 function useLogRequest(
   request: LogRequest | undefined,
@@ -120,16 +151,12 @@ function ConsoleDetail({
   devices,
   report,
   close,
-  wide,
-  backLabel,
 }: {
   selected: LogEvent | undefined;
   source: LogEvent[];
   devices: Device[];
   report: (message: string) => void;
   close: () => void;
-  wide: boolean;
-  backLabel: string;
 }): React.JSX.Element {
   return selected ? (
     <LogEventDetail
@@ -138,8 +165,6 @@ function ConsoleDetail({
       device={devices.find((device) => device.id === selected.deviceId)}
       report={report}
       close={close}
-      wide={wide}
-      backLabel={backLabel}
     />
   ) : (
     <p className="ui-inspection-unavailable" role="status">

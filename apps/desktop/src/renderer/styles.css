@@ -1143,6 +1143,18 @@ dd {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  white-space: nowrap;
+}
+/* A narrow device panel shows the icon only, so the bar stays on one tidy row. */
+@container (max-width: 380px) {
+  .reload-button {
+    inline-size: var(--control-min);
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .reload-button__label {
+    display: none;
+  }
 }
 .device-bar__actions {
   display: flex;
@@ -1251,4 +1263,16 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
   justify-content: center;
   gap: var(--space-3);
   margin-block-start: var(--space-2);
+}
+
+/* A log's detail open inside the list (narrow panes). */
+.event-inline {
+  padding: var(--space-3) var(--log-inset) var(--space-4);
+  background: var(--surface);
+  border-block: var(--border-thin) solid var(--divider);
+  /* Keeps the pointer over a row while the list grows around it. */
+  overflow-anchor: none;
+}
+.event-inline .event-detail {
+  padding: 0;
 }

@@ -30,7 +30,7 @@ function scopeKey(scope: EventScope): string {
     scope.targetId,
   ]);
 }
-type ConsoleState = ConsolePreferences & { selectedId: string };
+export type ConsoleState = ConsolePreferences & { selectedId: string };
 const useSelectedEvent = createViewState<string>(() => '');
 
 export function useConsolePreferences(

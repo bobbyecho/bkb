@@ -55,16 +55,18 @@ export async function checkInspectionPane(application, page, logger, evidence) {
   await expect(page.getByRole('region', { name: 'Console details', exact: true })).toBeVisible();
   await expect(page.getByRole('separator')).toHaveAttribute('aria-valuenow', '50');
   await expect.poll(() => stream.evaluate((element) => element.scrollTop)).toBe(offset);
+  // In a narrow pane the detail opens inside the list (an accordion), with no separate view.
   await resize(application, 960);
-  const back = page.getByRole('button', { name: 'Back to Console', exact: true });
-  await expect(back).toBeFocused();
-  await expect(page.getByRole('region', { name: 'Console list', exact: true })).toBeHidden();
+  const inline = page.locator('.event-inline');
+  await expect(page.getByRole('region', { name: 'Console list', exact: true })).toBeVisible();
+  await expect(inline).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Back to/ })).toHaveCount(0);
   await page.screenshot({ path: join(evidence, 'inspection-narrow-details.png') });
-  await back.press('Enter');
+  await inline.getByRole('button', { name: 'Close details', exact: true }).click();
+  await expect(inline).toHaveCount(0);
   await expect(row).toBeFocused();
-  await expect.poll(() => stream.evaluate((element) => element.scrollTop)).toBe(offset);
   await row.press('Enter');
-  await expect(back).toBeFocused();
+  await expect(inline).toBeVisible();
   await resize(application, 1440);
   await page.getByRole('button', { name: 'Close details', exact: true }).click();
   await expect(row).toBeFocused();

@@ -76,10 +76,11 @@ export function RefreshControl({ state }: { state: RefreshState }): React.JSX.El
         void state.refresh();
       }}
       title={state.label}
+      aria-label="Reload"
       aria-describedby="refresh-status"
     >
       <Icon name="refresh" size={16} />
-      {state.pending ? 'Reloading…' : 'Reload'}
+      <span className="reload-button__label">{state.pending ? 'Reloading…' : 'Reload'}</span>
     </Button>
   );
 }

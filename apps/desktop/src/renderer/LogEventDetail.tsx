@@ -13,16 +13,12 @@ export function LogEventDetail({
   device,
   report,
   close,
-  wide,
-  backLabel,
 }: {
   event: LogEvent;
   events: LogEvent[];
   device: Device | undefined;
   report: (message: string) => void;
   close: () => void;
-  wide: boolean;
-  backLabel: string;
 }): React.JSX.Element {
   const copy = async (): Promise<void> => {
     try {
@@ -37,11 +33,6 @@ export function LogEventDetail({
   return (
     <aside className="event-detail" aria-label="Selected event">
       <header className="detail-bar">
-        {!wide && (
-          <Button size="compact" onClick={close}>
-            {backLabel}
-          </Button>
-        )}
         <span className={`detail-level log-level ${event.level}`}>
           {LOG_LEVEL_LABEL[event.level]}
         </span>
@@ -57,11 +48,9 @@ export function LogEventDetail({
             Copy logs
           </Button>
           <OpenSnippet event={event} />
-          {wide && (
-            <IconButton label="Close details" variant="ghost" size="compact" onClick={close}>
-              <Icon name="close" size={20} />
-            </IconButton>
-          )}
+          <IconButton label="Close details" variant="ghost" size="compact" onClick={close}>
+            <Icon name="close" size={20} />
+          </IconButton>
         </div>
       </header>
       <section className="detail-content" aria-label="Log content">
