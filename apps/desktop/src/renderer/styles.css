@@ -512,7 +512,7 @@ nav {
   padding: var(--space-4);
   border-radius: var(--radius-popover);
   /* A little darker than the pane in both themes. */
-  background: color-mix(in srgb, var(--text) 7%, var(--surface));
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
 }
 .detail-content h3 {
   margin: 0;
