@@ -3,17 +3,18 @@ import {Image, ImageBackground, Text, View} from 'react-native';
 import {createLogger} from '@bkb/core';
 import {createImageDiagnostics} from '@bkb/core/images';
 import {createTrackedImage} from '@bkb/core/images/react';
+// Only the scenario's own endpoint comes from the file; the connection itself is automatic.
 import configuration from './bkb.config.json';
 
-const enabled = __DEV__ && configuration.enabled && Boolean(configuration.imageScenario);
-const diagnostics = createImageDiagnostics({...configuration, enabled, app: {...configuration.app, name: 'rn-070 images'}}, [
+const enabled = __DEV__ && Boolean(configuration.imageScenario);
+const diagnostics = createImageDiagnostics([
   {providerId: 'react-native-image', version: '0.70.15', platform: 'android'},
 
-]);
+], {enabled});
 const TrackedImage = createTrackedImage(Image, diagnostics);
 const TrackedBackground = createTrackedImage(ImageBackground, diagnostics);
 
-const logger = createLogger({...configuration, enabled: __DEV__ && configuration.enabled});
+const logger = createLogger();
 const callbacks = {started: 0, succeeded: 0, failed: 0, ended: 0};
 const local = require('react-native/Libraries/LogBox/UI/LogBoxImages/close.png');
 const sourceLocation = {file: 'ImageScenario.js', line: 1, column: 1};

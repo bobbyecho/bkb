@@ -2,11 +2,11 @@ import ImageScenario from './ImageScenario';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 import { createLogger } from '@bkb/core';
-import configuration from './bkb.config.json';
 import InspectorTarget from './InspectorTarget';
 import { installInspectorProbe } from './inspector-probe';
 
-const logger = createLogger({ ...configuration, enabled: __DEV__ && configuration.enabled });
+// bkb.config.json is read by '@bkb/core/register' (the first import in index.js).
+const logger = createLogger();
 const fixture = 'expo-058';
 
 function sendCustomEvent() {
@@ -22,7 +22,7 @@ export default function App() {
   const rootRef = useRef(null);
   const [count, setCount] = useState(0);
   useEffect(() => {
-    const inspector = installInspectorProbe(rootRef, configuration.enabled);
+    const inspector = installInspectorProbe(rootRef, true);
     logger.log(fixture + '-mounted', {
       runtime: global.HermesInternal ? 'hermes' : 'jsc',
       reactNative: '0.88.1',
