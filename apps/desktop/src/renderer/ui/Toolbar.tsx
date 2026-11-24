@@ -83,14 +83,13 @@ export function PauseButton({
   const label = paused ? 'Resume capture' : 'Pause capture';
   return (
     <Button
-      className="ui-toolbar__button"
+      className="ui-toolbar__button ui-toolbar__button--icon"
       aria-label={label}
       title={label}
       disabled={disabled}
       onClick={onToggle}
     >
       <Icon name={paused ? 'play' : 'pause'} size={20} />
-      <span className="ui-toolbar__button-label">{paused ? 'Resume' : 'Pause'}</span>
     </Button>
   );
 }

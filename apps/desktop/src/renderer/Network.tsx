@@ -178,7 +178,7 @@ function NetworkEmpty({
   return (
     <EmptyState icon="network" title="No requests yet">
       {paused
-        ? 'Capture is paused. Press Resume to see new requests.'
+        ? 'Capture is paused. Press the play button to see new requests.'
         : 'Requests the app makes show up here as they happen.'}
     </EmptyState>
   );

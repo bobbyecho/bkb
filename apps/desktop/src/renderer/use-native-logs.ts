@@ -64,6 +64,6 @@ function nativeNote(
   if (playing) return "Waiting for output from the app's process.";
   return (
     sessionReason ??
-    "Native logs are paused because they are verbose. Press Resume to capture the app's process output."
+    "Native logs are paused because they are verbose. Press the play button to capture the app's process output."
   );
 }

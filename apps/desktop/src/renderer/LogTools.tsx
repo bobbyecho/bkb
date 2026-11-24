@@ -53,7 +53,7 @@ export function LogTools({
         layer === 'native'
           ? native.note
           : consolePause.paused
-            ? 'Capture is paused. Press Resume to see new logs.'
+            ? 'Capture is paused. Press the play button to see new logs.'
             : undefined
       }
       pause={layer === 'native' ? native.pause : consolePause}
