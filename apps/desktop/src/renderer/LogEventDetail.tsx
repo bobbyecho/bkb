@@ -25,7 +25,10 @@ export function LogEventDetail({
 }): React.JSX.Element {
   const copy = async (): Promise<void> => {
     try {
-      await window.bkb.copyText(JSON.stringify(event, null, 2));
+      // Only the log content, as shown below, not the event's metadata.
+      await window.bkb.copyText(
+        typeof event.payload === 'string' ? event.payload : JSON.stringify(event.payload, null, 2),
+      );
     } catch (error) {
       report(error instanceof Error ? error.message : 'Copy failed.');
     }
@@ -45,7 +48,7 @@ export function LogEventDetail({
         <div className="detail-bar__actions">
           <Button
             size="compact"
-            title="Copy this log as JSON"
+            title="Copy the log content"
             onClick={() => {
               void copy();
             }}
