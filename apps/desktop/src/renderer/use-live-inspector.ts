@@ -4,6 +4,10 @@ import { operationError } from './use-agent';
 
 type Point = { x: number; y: number };
 
+// A start cancelled by a close or a newer start is not a problem to show.
+export const isCancelled = (failure: unknown): boolean =>
+  failure instanceof Error && /AbortError|Inspection cancelled/.test(failure.message);
+
 const STALE = /expired|ownership changed|reopen|Capture again/i;
 
 // Live inspection over the streamed device. The session is prepared once when the screen
@@ -16,6 +20,10 @@ export function useLiveInspector(request: PreviewRequest | undefined, available:
   const [epoch, setEpoch] = useState(0);
   const inFlight = useRef(false);
   const queued = useRef<Point | undefined>(undefined);
+  // The request object is rebuilt on every snapshot; only the binding it names matters.
+  const requestKey = request
+    ? `${request.targetId}:${request.runtimeInstanceId}:${request.bindingId}`
+    : '';
   useEffect(() => {
     if (!available || !request) return;
     let active = true;
@@ -25,7 +33,7 @@ export function useLiveInspector(request: PreviewRequest | undefined, available:
         if (active) setSession({ id: started.id });
       })
       .catch((failure: unknown) => {
-        if (active) setError(operationError(failure));
+        if (active && !isCancelled(failure)) setError(operationError(failure));
       });
     return () => {
       active = false;
@@ -33,7 +41,7 @@ export function useLiveInspector(request: PreviewRequest | undefined, available:
       setHover(null);
       void window.bkb.closeInspection().catch(() => undefined);
     };
-  }, [available, request, epoch]);
+  }, [available, requestKey, epoch]);
   const hoverAt = (point: Point): void => {
     if (!session) return;
     if (inFlight.current) {

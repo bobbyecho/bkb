@@ -19,7 +19,7 @@ export class EventBuffer {
   private dropped = 0;
   constructor(private readonly clock = () => performance.now()) {}
   add(event: LogEvent): boolean {
-    this.expire();
+    this.expireStreams();
     const key = eventIdentity(event);
     if (this.entries.has(key) || this.replayed(event)) return false;
     const bytes = Buffer.byteLength(JSON.stringify(event));
@@ -51,7 +51,7 @@ export class EventBuffer {
     return this.entries.has(key);
   }
   snapshot(): { events: LogEvent[]; retention: EventRetention[]; droppedEvents: number } {
-    this.expire();
+    this.expireStreams();
     return {
       events: [...this.entries.values()].map((entry) => entry.event),
       retention: [...this.workspaces.values()].map((state) => ({ ...state })),
@@ -81,14 +81,13 @@ export class EventBuffer {
         retainedEvents: 0,
         retainedBytes: 0,
         evictedEvents: 0,
-        expiredEvents: 0,
         oversizedEvents: 0,
       };
       this.workspaces.set(workspaceId, state);
     }
     return state;
   }
-  private remove(key: string, reason?: 'evictedEvents' | 'expiredEvents'): void {
+  private remove(key: string, reason?: 'evictedEvents'): void {
     const entry = this.entries.get(key);
     if (!entry) return;
     const workspace = this.workspace(entry.event.workspaceId);
@@ -101,12 +100,10 @@ export class EventBuffer {
       this.dropped++;
     }
   }
-  private expire(): void {
-    const cutoff = this.clock() - limits.lifetimeMs;
-    for (const [key, entry] of this.entries) {
-      if (entry.receivedAt > cutoff) break;
-      this.remove(key, 'expiredEvents');
-    }
+  // Events are never removed by age, only by quota or an explicit Clear. Idle stream markers
+  // of the replay window do expire.
+  private expireStreams(): void {
+    const cutoff = this.clock() - limits.idleStreamMs;
     for (const [key, sequence] of this.sequences)
       if (sequence.receivedAt <= cutoff) this.sequences.delete(key);
   }

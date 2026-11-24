@@ -81,7 +81,7 @@ it('evicts by workspace memory budget without losing another workspace history',
   for (let index = 0; index < 1000; index++) session.addEvent(event(index));
   const snapshot = session.snapshot();
   expect(snapshot.events.filter((event) => event.workspaceId === 'workspace').length).toBeLessThan(
-    110,
+    limits.workspaceEvents,
   );
   expect(snapshot.events.some((event) => event.workspaceId === 'other')).toBe(true);
   expect(snapshot.droppedEvents).toBeGreaterThan(0);
@@ -101,20 +101,21 @@ it('enforces global and workspace event counts and includes every retained event
   expect(snapshot.eventRetention?.reduce((sum, state) => sum + state.retainedEvents, 0)).toBe(
     snapshot.events.length,
   );
-  expect(snapshot.droppedEvents).toBe(1006);
+  expect(snapshot.droppedEvents).toBe(
+    workspaces.length * (limits.workspaceEvents + 1) - limits.maxEvents,
+  );
 });
-it('expires using receive time rather than client timestamps and keeps byte accounting exact', () => {
+it('never removes events by age and keeps byte accounting exact', () => {
   let now = 0;
   const session = store(() => now);
   session.addEvent({ ...event(1), timestamp: -1 });
-  now = limits.lifetimeMs - 1;
+  now = limits.idleStreamMs * 10;
   session.addEvent({ ...event(2), timestamp: Number.MAX_SAFE_INTEGER });
-  now++;
   const snapshot = session.snapshot();
-  expect(snapshot.events.map((event) => event.eventId)).toEqual(['2']);
-  expect(snapshot.eventRetention?.[0]).toMatchObject({ retainedEvents: 1, expiredEvents: 1 });
+  expect(snapshot.events.map((event) => event.eventId)).toEqual(['1', '2']);
+  expect(snapshot.eventRetention?.[0]).toMatchObject({ retainedEvents: 2, evictedEvents: 0 });
   expect(snapshot.eventRetention?.[0]?.retainedBytes).toBe(
-    Buffer.byteLength(JSON.stringify(snapshot.events[0])),
+    snapshot.events.reduce((sum, entry) => sum + Buffer.byteLength(JSON.stringify(entry)), 0),
   );
 });
 it('clears only the selected layer/device/Metro and suppresses SDK replay after Clear', () => {
@@ -147,7 +148,7 @@ it('enforces the shared byte limit across workspaces and keeps loss counts scope
   const workspaces = ['workspace', 'b', 'c', 'd', 'e'];
   const session = store(undefined, workspaces);
   for (const workspace of workspaces)
-    for (let index = 0; index < 100; index++) session.addEvent(event(index, workspace));
+    for (let index = 0; index < 200; index++) session.addEvent(event(index, workspace));
   const snapshot = session.snapshot();
   expect(
     snapshot.eventRetention?.reduce((bytes, state) => bytes + state.retainedBytes, 0),
@@ -155,5 +156,5 @@ it('enforces the shared byte limit across workspaces and keeps loss counts scope
   expect(snapshot.eventRetention?.reduce((count, state) => count + state.evictedEvents, 0)).toBe(
     snapshot.droppedEvents,
   );
-  expect(snapshot.events.length).toBeLessThan(500);
+  expect(snapshot.events.length).toBeLessThan(1000);
 });

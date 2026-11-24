@@ -21,6 +21,9 @@ interface Registration {
   timer?: ReturnType<typeof setTimeout>;
   sequence: number;
 }
+// Image history is only trimmed by size, oldest first; Clear is the only other way out.
+const IMAGE_LOAD_LIMIT = 1000;
+const IMAGE_LOAD_BYTES = 1024 * 1024;
 export class ImageRegistry {
   private readonly registrations = new Map<string, Registration>();
   register(target: Target, providers: ImageProvider[], send: (message: unknown) => void): void {
@@ -206,8 +209,8 @@ export class ImageRegistry {
   private trim(registration: Registration): void {
     const { session } = registration;
     while (
-      session.loads.length > 200 ||
-      Buffer.byteLength(JSON.stringify(session.loads)) > 256 * 1024
+      session.loads.length > IMAGE_LOAD_LIMIT ||
+      Buffer.byteLength(JSON.stringify(session.loads)) > IMAGE_LOAD_BYTES
     ) {
       session.loads.shift();
       session.dropped++;

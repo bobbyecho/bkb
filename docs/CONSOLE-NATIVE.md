@@ -4,13 +4,13 @@ Console contains JS runtime events, custom SDK logs and explicitly attached Metr
 build output. Native Logs is a separate destination. Both use the selected workspace,
 runtime and device; Console additionally respects the selected Metro endpoint.
 Filters cover source, channel, level and text. Pause stops new events entering the view;
-expired/evicted/cleared events still disappear.
+evicted/cleared events still disappear.
 Clear scope removes retained events in the current context and layer, regardless of
 search filters. Copy is available for one selected event. No export is provided.
 SDK tables have bounded column/row views; spans pair within one runtime generation.
 
 See [event routing and retention](EVENT-RETENTION.md) for workspace/global quotas,
-30-minute receive-time expiry, loss counts and redaction limits.
+quota eviction (no age-based expiry), loss counts and redaction limits.
 
 ## JavaScript console fallback
 

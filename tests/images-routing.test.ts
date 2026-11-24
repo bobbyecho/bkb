@@ -85,9 +85,9 @@ it('bounds retained loads and invalidates pending capture on runtime replacement
   const { registry, selection, start } = harness();
   const request = start();
   registry.receive(selection.targetId, acknowledgement(request));
-  for (let sequence = 0; sequence < 205; sequence++)
+  for (let sequence = 0; sequence < 1005; sequence++)
     registry.receive(selection.targetId, started(request, sequence));
-  expect(registry.snapshot()[0]?.loads).toHaveLength(200);
+  expect(registry.snapshot()[0]?.loads).toHaveLength(1000);
   expect(registry.snapshot()[0]?.dropped).toBe(5);
   registry.disconnect(selection.targetId);
   expect(registry.snapshot()[0]?.loads.every((load) => load.outcome !== 'loading')).toBe(true);
