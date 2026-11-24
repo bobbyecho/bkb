@@ -315,7 +315,7 @@ Release builds, Jest and other tools are untouched, as today.
 
 | Boundary                     | Proposed limit                                                    |
 | ---------------------------- | ----------------------------------------------------------------- |
-| Changed paths per event      | 20, then "more changes omitted"                                   |
+| Changed paths per event      | 12, then "more changes omitted"                                   |
 | Diff depth                   | 3 levels; deeper changes report the deepest reached path          |
 | Value preview                | 400 characters per value; 4,000 for on-demand reads (as Storage)  |
 | Events retained by the agent | Per tool, same count and byte budgets as Console                  |
