@@ -3,6 +3,7 @@ import { rendersActionSchema, renderSessionSchema } from './renders';
 export * from './renders';
 export { isSensitiveKey } from './sensitive-key';
 export * from './plugin-channels';
+export * from './state-store-rows';
 export * from './render-rows';
 export type * from './renders-provider';
 export * from './inspector';

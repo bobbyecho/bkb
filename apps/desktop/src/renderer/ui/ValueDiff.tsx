@@ -2,7 +2,8 @@ import { DataTable } from './DataTable';
 import { Stack } from './Layout';
 import type { DiffPreview, DiffRow } from './diff-row';
 
-function DiffValue({ preview }: { preview: DiffPreview }): React.JSX.Element {
+function DiffValue({ preview }: { preview: DiffPreview | null }): React.JSX.Element {
+  if (preview === null) return <span>None</span>;
   if (preview.status === 'available' || preview.status === 'truncated')
     return (
       <Stack>

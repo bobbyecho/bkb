@@ -1,0 +1,175 @@
+import { _electron as electron, expect } from '@playwright/test';
+import { build } from 'esbuild';
+import electronPath from 'electron';
+import { createRequire } from 'node:module';
+import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { navigateTo } from './desktop-navigation.mjs';
+import { captureWindow } from './theme-desktop-checks.mjs';
+import { verifyRenderedContrast } from './theme-control-checks.mjs';
+
+// The Zustand tool in the real desktop app: a real zustand store tracked by the plugin build,
+// the real SDK logger and agent, then the list, the detail, the filters, Clear and both themes.
+process.env.BKB_WINDOW_MIN = '0';
+process.env.BKB_DEVICE_DISCOVERY = '0';
+const require = createRequire(import.meta.url);
+const { createLogger } = require('../packages/sdk/dist/index.cjs');
+const { createStore } = require('zustand5/vanilla');
+const directory = await realpath(await mkdtemp(join(tmpdir(), 'bkb-zustand-ui-')));
+// The plugin loads the installed @bkb/core at run time; here it is bundled from source with
+// the core's preview module pointed at the SDK build.
+const pluginBundle = join(directory, 'zustand-plugin.cjs');
+await build({
+  entryPoints: ['packages/plugins/zustand/src/index.ts'],
+  outfile: pluginBundle,
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  alias: { '@bkb/core/preview': resolve('packages/sdk/dist/preview.cjs') },
+});
+const { default: plugin, trackStore } = require(pluginBundle);
+const evidence = resolve('.bkb-local/evidence/zustand-desktop');
+await mkdir(evidence, { recursive: true });
+const application = await electron.launch({
+  executablePath: electronPath,
+  args: ['apps/desktop/dist/main.cjs'],
+  env: { ...process.env, BKB_DATA_DIR: join(directory, 'state') },
+});
+let logger;
+try {
+  const page = await application.firstWindow();
+  const project = await connectProject(page);
+  const cart = startStore(project, await endpoint(page));
+  await page.getByRole('button', { name: 'Zustand', exact: true }).waitFor();
+  await navigateTo(page, 'Zustand');
+  await verifyList(page, cart);
+  await verifyDetail(page);
+  await verifyFilters(page);
+  for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
+  await verifyClear(page);
+  console.log('Zustand desktop smoke passed.');
+} catch (error) {
+  await captureWindow(application, await application.firstWindow(), join(evidence, 'failure.png'));
+  throw error;
+} finally {
+  logger?.disconnect();
+  await application.close();
+  await rm(directory, { recursive: true, force: true });
+}
+
+async function endpoint(page) {
+  return (await page.evaluate(() => window.bkb.snapshot())).endpoint;
+}
+
+async function connectProject(page) {
+  const root = join(directory, 'project');
+  await mkdir(root);
+  await writeFile(
+    join(root, 'package.json'),
+    JSON.stringify({ name: 'zustand-ui', dependencies: { 'react-native': '0.70.15' } }),
+  );
+  await application.evaluate(({ dialog }, folder) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+  }, root);
+  await page.getByRole('button', { name: 'Add project', exact: true }).first().click();
+  return (await page.evaluate(() => window.bkb.snapshot())).projects[0];
+}
+
+function startStore(project, serverEndpoint) {
+  const cart = trackStore(
+    createStore((set) => ({
+      count: 0,
+      items: [],
+      token: 'a',
+      label: '',
+      bump: () => set((state) => ({ count: state.count + 1 })),
+      addItem: (item) => set((state) => ({ items: [...state.items, item] })),
+      setToken: (token) => set({ token }),
+      rename: (label) => set({ label }),
+    })),
+    { variable: 'useCartStore', file: 'src/cart-store.ts', line: 7, column: 22 },
+  );
+  const config = {
+    projectId: project.id,
+    connection: { endpoint: serverEndpoint, token: project.token },
+    app: { id: 'zustand-ui', name: 'Zustand UI' },
+  };
+  logger = createLogger({ enabled: true, config, ...plugin.extend({ config, native: {} }) });
+  logger.log('Ready');
+  return cart;
+}
+
+async function verifyList(page, cart) {
+  const state = cart.getState();
+  state.bump();
+  state.bump();
+  state.bump();
+  state.addItem('milk');
+  state.setToken('b');
+  state.rename('hello');
+  const table = page.getByRole('table', { name: 'Store updates' });
+  await expect(table.getByRole('row')).toHaveCount(5);
+  await expect(table.locator('tbody tr').first()).toContainText('bump ×3');
+  await expect(table.locator('tbody tr').first()).toContainText('count 2 → 3');
+  await expect(table).toContainText('items[0] added');
+  await expect(table).toContainText('token (withheld) → (withheld)');
+  await expect(table).not.toContainText('"b"');
+  await page.screenshot({ path: join(evidence, 'list.png') });
+}
+
+async function verifyDetail(page) {
+  const table = page.getByRole('table', { name: 'Store updates' });
+  await table.getByRole('button', { name: /cart/ }).nth(1).click();
+  const detail = page.getByRole('region', { name: 'Zustand details', exact: true });
+  await expect(detail).toContainText('cart · addItem');
+  await expect(detail).toContainText('src/cart-store.ts:7:22');
+  const changes = detail.getByRole('table', { name: 'Store value changes' });
+  await expect(changes).toContainText('items[0]');
+  await expect(changes).toContainText('Added');
+  await expect(changes).toContainText('None');
+  await page.screenshot({ path: join(evidence, 'detail.png') });
+}
+
+async function verifyFilters(page) {
+  const table = page.getByRole('table', { name: 'Store updates' });
+  await page.getByLabel('Search store updates', { exact: true }).fill('token');
+  await expect(table.locator('tbody tr')).toHaveCount(1);
+  await page.getByLabel('Search store updates', { exact: true }).fill('nothing-matches');
+  await expect(page.getByText('No matching updates')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search and filters' }).click();
+  await expect(table.locator('tbody tr')).toHaveCount(4);
+  await page.getByLabel('Store', { exact: true }).selectOption('cart');
+  await expect(table.locator('tbody tr')).toHaveCount(4);
+}
+
+async function verifyTheme(page, theme) {
+  await navigateTo(page, 'Preferences');
+  await page.getByLabel('Theme', { exact: true }).selectOption(theme);
+  await navigateTo(page, 'Zustand');
+  await page.getByRole('table', { name: 'Store updates' }).waitFor();
+  const samples = await verifyRenderedContrast(page);
+  expect(samples.length).toBeGreaterThan(0);
+  const small = await page.evaluate(() => {
+    const view = document.querySelector('.zustand-view');
+    const tiny = [];
+    for (const element of view.querySelectorAll('*')) {
+      if (
+        !element.childNodes.length ||
+        ![...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim())
+      )
+        continue;
+      const size = parseFloat(getComputedStyle(element).fontSize);
+      if (size < 14) tiny.push(element.tagName + ' ' + size);
+    }
+    return tiny;
+  });
+  expect(small, 'text below 14px in ' + theme).toEqual([]);
+  await captureWindow(application, page, join(evidence, 'zustand-' + theme + '.png'));
+}
+
+async function verifyClear(page) {
+  await page.getByRole('button', { name: 'Clear updates', exact: true }).click();
+  await expect(page.getByText('No store updates yet')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear updates', exact: true })).toBeDisabled();
+}

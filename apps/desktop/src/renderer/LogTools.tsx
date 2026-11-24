@@ -1,4 +1,4 @@
-import { NETWORK_CHANNEL, RENDERS_CHANNEL } from '@bkb/protocol';
+import { NETWORK_CHANNEL, RENDERS_CHANNEL, isPluginChannel } from '@bkb/protocol';
 import type { AgentSnapshot } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { Console } from './Console';
@@ -42,7 +42,10 @@ export function LogTools({
       key={JSON.stringify(scope)}
       scope={JSON.stringify(scope)}
       events={selection.events.filter(
-        (event) => event.channel !== NETWORK_CHANNEL && event.channel !== RENDERS_CHANNEL,
+        (event) =>
+          event.channel !== NETWORK_CHANNEL &&
+          event.channel !== RENDERS_CHANNEL &&
+          !isPluginChannel(event.channel),
       )}
       project={selection.project}
       report={report}

@@ -18,6 +18,7 @@ export type View =
   | 'native-logs'
   | 'network'
   | 'renders'
+  | 'zustand'
   | 'assets'
   | 'bundle-analysis'
   | 'images'
@@ -36,7 +37,13 @@ export const destinationGroups: { label: string; items: { view: View; label: str
       { view: 'storage', label: 'AsyncStorage' },
     ],
   },
-  { label: 'Plugins', items: [{ view: 'renders', label: 'Re-renders' }] },
+  {
+    label: 'Plugins',
+    items: [
+      { view: 'renders', label: 'Re-renders' },
+      { view: 'zustand', label: 'Zustand' },
+    ],
+  },
   {
     label: 'Build',
     items: [

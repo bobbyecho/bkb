@@ -6,7 +6,8 @@ import { Storage } from './Storage';
 import { Network } from './Network';
 import { useCapturePause } from './use-capture-pause';
 import { ReRenders } from './ReRenders';
-import { RENDERS_CHANNEL } from '@bkb/protocol';
+import { Zustand } from './Zustand';
+import { RENDERS_CHANNEL, STATE_STORES_CHANNEL } from '@bkb/protocol';
 import { NETWORK_CHANNEL } from '@bkb/protocol';
 
 export function RuntimeTools({
@@ -15,7 +16,7 @@ export function RuntimeTools({
   selection,
   run,
 }: {
-  view: 'images' | 'storage' | 'network' | 'renders';
+  view: 'images' | 'storage' | 'network' | 'renders' | 'zustand';
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
@@ -28,18 +29,7 @@ export function RuntimeTools({
     'network',
     run,
   );
-  const clearHistory = (channel: string): void => {
-    void run(() =>
-      window.bkb.clearEvents({
-        workspaceId: selection.project?.workspaceId ?? '',
-        targetId: targets[0]?.id ?? 'all',
-        deviceId: selection.deviceId,
-        metroEndpoint: selection.metroEndpoint,
-        layer: 'console',
-        channel,
-      }),
-    );
-  };
+  const clearHistory = clearHistoryFor(selection, targets[0]?.id ?? 'all', run);
   if (view === 'renders')
     return (
       <ReRenders
@@ -53,6 +43,15 @@ export function RuntimeTools({
         events={snapshot.events}
         run={run}
         clear={() => clearHistory(RENDERS_CHANNEL)}
+      />
+    );
+  if (view === 'zustand')
+    return (
+      <Zustand
+        key={key + ':' + targets[0]?.runtimeInstanceId}
+        target={targets[0]}
+        events={snapshot.events}
+        clear={() => clearHistory(STATE_STORES_CHANNEL)}
       />
     );
   if (view === 'network')
@@ -81,6 +80,26 @@ export function RuntimeTools({
       sessions={(snapshot.images ?? []).filter((session) => session.scope.targetId === images?.id)}
     />
   );
+}
+
+// Clears the retained events of one channel for the selected runtime, in the agent.
+function clearHistoryFor(
+  selection: ReturnType<typeof useSelection>,
+  targetId: string,
+  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>,
+): (channel: string) => void {
+  return (channel) => {
+    void run(() =>
+      window.bkb.clearEvents({
+        workspaceId: selection.project?.workspaceId ?? '',
+        targetId,
+        deviceId: selection.deviceId,
+        metroEndpoint: selection.metroEndpoint,
+        layer: 'console',
+        channel,
+      }),
+    );
+  };
 }
 
 function selectedTargets(

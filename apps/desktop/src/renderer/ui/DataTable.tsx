@@ -10,7 +10,8 @@ export function DataTable({
   caption: string;
   headers: string[];
   children: ReactNode;
-  layout?: 'source' | 'equal' | 'details';
+  // `timeline`: short leading columns (time, source, kind) and one wide last column.
+  layout?: 'source' | 'equal' | 'details' | 'timeline';
 }): React.JSX.Element {
   return (
     <div className="ui-table-scroll" role="region" aria-label={caption} tabIndex={0}>

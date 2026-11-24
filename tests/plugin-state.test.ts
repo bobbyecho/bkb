@@ -36,3 +36,13 @@ it('needs setup when a connected app does not report it', () => {
   expect(pluginState(snapshot(target()), 'w', 'reRenders')).toBe('setup');
   expect(pluginState(snapshot(target(reports('unavailable'))), 'w', 'reRenders')).toBe('setup');
 });
+
+it('reads the Zustand plugin from its own capability, independent of Re-renders', () => {
+  const zustand = (status: string) => ({
+    capabilities: { stateStores: { status, reason: 'x' } },
+  });
+  expect(pluginState(snapshot(target(zustand('available'))), 'w', 'stateStores')).toBe('active');
+  expect(pluginState(snapshot(target(zustand('available'))), 'w', 'reRenders')).toBe('setup');
+  expect(pluginState(snapshot(target(zustand('unavailable'))), 'w', 'stateStores')).toBe('setup');
+  expect(pluginState(snapshot(), 'w', 'stateStores')).toBe('unknown');
+});

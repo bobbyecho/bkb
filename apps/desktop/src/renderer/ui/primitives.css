@@ -478,6 +478,19 @@
   inline-size: auto;
 }
 
+.ui-table--timeline {
+  min-inline-size: 45rem;
+}
+.ui-table--timeline th:first-child {
+  inline-size: 9rem;
+}
+.ui-table--timeline th:nth-child(2) {
+  inline-size: 9rem;
+}
+.ui-table--timeline th:nth-child(3) {
+  inline-size: 11rem;
+}
+
 .ui-table--details th:first-child {
   inline-size: 28%;
 }

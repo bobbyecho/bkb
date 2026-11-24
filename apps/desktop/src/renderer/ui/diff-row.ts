@@ -11,6 +11,7 @@ export interface DiffRow {
   path: string;
   // One short sentence under the path, for example why equal-looking values count as changed.
   note?: string;
-  before: DiffPreview;
-  after: DiffPreview;
+  // Null where the path does not exist on that side: an added path has no `before`.
+  before: DiffPreview | null;
+  after: DiffPreview | null;
 }

@@ -1,6 +1,8 @@
 import { Preview } from './Preview';
 import { PluginSetup } from './PluginSetup';
 import { pluginState } from './plugin-state';
+import type { PluginState } from './plugin-state';
+import { pluginEntries, pluginEntryFor } from './plugins';
 import type { AgentSnapshot } from '@bkb/protocol';
 import { usePresentation } from './use-presentation';
 import { StatusNote } from './ui/StatusNote';
@@ -211,9 +213,13 @@ function AppBody({
   };
 }): React.JSX.Element {
   const { snapshot, selection, report } = tools;
-  const plugins = {
-    renders: pluginState(snapshot, selection.project?.workspaceId ?? '', 'reRenders'),
-  };
+  const plugins: Partial<Record<View, PluginState>> = {};
+  for (const entry of pluginEntries)
+    plugins[entry.view] = pluginState(
+      snapshot,
+      selection.project?.workspaceId ?? '',
+      entry.capability,
+    );
   return (
     <div className="app-body">
       {layout.sidebar && <Sidebar view={view} select={select} plugins={plugins} />}
@@ -411,17 +417,23 @@ function WorkspaceContent({
   report: (message: string) => void;
   logRequest?: LogRequest | undefined;
 }): React.JSX.Element {
-  const rendersState = pluginState(snapshot, selection.project?.workspaceId ?? '', 'reRenders');
+  const entry = pluginEntryFor(view);
+  const pluginStatus = entry
+    ? pluginState(snapshot, selection.project?.workspaceId ?? '', entry.capability)
+    : undefined;
+  const toolView =
+    view === 'images' || view === 'storage' || view === 'network'
+      ? view
+      : entry && pluginStatus !== 'setup'
+        ? entry.view
+        : undefined;
   return (
     <>
-      {view === 'renders' && rendersState === 'setup' && (
-        <PluginSetup project={selection.project} state={rendersState} run={run} />
+      {entry && pluginStatus === 'setup' && (
+        <PluginSetup entry={entry} project={selection.project} state={pluginStatus} run={run} />
       )}
-      {(view === 'images' ||
-        view === 'storage' ||
-        view === 'network' ||
-        (view === 'renders' && rendersState !== 'setup')) && (
-        <RuntimeTools view={view} snapshot={snapshot} selection={selection} run={run} />
+      {toolView && (
+        <RuntimeTools view={toolView} snapshot={snapshot} selection={selection} run={run} />
       )}
       {view === 'assets' && (
         <Assets
