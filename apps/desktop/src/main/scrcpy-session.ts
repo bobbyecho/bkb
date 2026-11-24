@@ -13,6 +13,7 @@ import {
   TOUCH_UP,
   VideoStreamParser,
   keycodeMessage,
+  NAVIGATION_KEYCODES,
   textMessage,
   touchMessage,
 } from './scrcpy-protocol';
@@ -99,6 +100,12 @@ export class ScrcpySession {
     return this.write(
       touchMessage(action, x * (width - 1), y * (height - 1), width, height, pressure),
     );
+  }
+
+  async navigate(button: keyof typeof NAVIGATION_KEYCODES): Promise<void> {
+    const code = NAVIGATION_KEYCODES[button];
+    await this.write(keycodeMessage(0, code));
+    await this.write(keycodeMessage(1, code));
   }
 
   async key(key: string): Promise<void> {

@@ -19,12 +19,17 @@ const inputSchema = z.discriminatedUnion('type', [
     pressure: z.union([z.literal(0), z.literal(1)]),
   }),
   z.strictObject({ type: z.literal('key'), key: z.string().min(1).max(32) }),
+  z.strictObject({
+    type: z.literal('button'),
+    button: z.enum(['back', 'home', 'recents', 'drawer']),
+  }),
 ]);
 
 interface LiveBackend {
   frame(after: number): LiveFrame | null;
   touch(x: number, y: number, pressure: number): Promise<void>;
   key(key: string): Promise<void>;
+  navigate(button: 'back' | 'home' | 'recents'): Promise<void>;
   resize(width: number): void;
   close(): void;
 }
@@ -42,6 +47,7 @@ async function emulatorBackend(
     frame: (after) => emulator.frame(after),
     touch: (x, y, pressure) => emulator.touch(x, y, pressure),
     key: (key) => emulator.key(key),
+    navigate: (button) => emulator.navigate(button),
     resize: (next) => emulator.start(next),
     close: () => emulator.close(),
   };
@@ -66,6 +72,7 @@ async function scrcpyBackend(serial: string, jar: string, width: number): Promis
     },
     touch: (x, y, pressure) => session.touch(x, y, pressure),
     key: (key) => session.key(key),
+    navigate: (button) => session.navigate(button),
     resize: () => undefined,
     close: () => session.close(),
   };
@@ -79,9 +86,21 @@ function simulatorBackend(udid: string): LiveBackend {
     frame: (after) => simulator.frame(after),
     touch: unsupported,
     key: unsupported,
+    navigate: unsupported,
     resize: () => undefined,
     close: () => simulator.close(),
   };
+}
+
+// The app drawer has no key: it is the swipe up from the bottom of the home screen.
+async function swipeUp(backend: LiveBackend): Promise<void> {
+  const steps = 8;
+  await backend.touch(0.5, 0.88, 1);
+  for (let step = 1; step <= steps; step++) {
+    await new Promise((resolve) => setTimeout(resolve, 16));
+    await backend.touch(0.5, 0.88 - (0.5 * step) / steps, 1);
+  }
+  await backend.touch(0.5, 0.38, 0);
 }
 
 // Live device mirror for the dock: Android Emulator over gRPC, physical Android over the
@@ -136,7 +155,9 @@ export class LiveService {
     }
     const input = inputSchema.parse(raw);
     if (input.type === 'touch') await session.backend.touch(input.x, input.y, input.pressure);
-    else await session.backend.key(input.key);
+    else if (input.type === 'key') await session.backend.key(input.key);
+    else if (input.button === 'drawer') await swipeUp(session.backend);
+    else await session.backend.navigate(input.button);
   }
 
   resize(width: number): void {

@@ -115,6 +115,7 @@ export interface DesktopApi {
   prepareInspection(request: PreviewRequest): Promise<InspectionFrame>;
   inspectPoint(point: InspectionPoint): Promise<InspectorResult>;
   openInspectorSource(id: string): Promise<void>;
+  openInspectorAt(point: InspectionPoint): Promise<void>;
   closeInspection(): Promise<void>;
   startLive(request: PreviewRequest, width: number): Promise<LiveStart>;
   liveFrame(after: number): Promise<LiveFrame | null>;
@@ -179,8 +180,11 @@ export type LiveFrame =
   | { kind: 'rgba'; sequence: number; width: number; height: number; data: Uint8Array }
   | { kind: 'jpeg'; sequence: number; width: number; height: number; data: Uint8Array }
   | { kind: 'h264'; sequence: number; width: number; height: number; packets: LiveVideoPacket[] };
+export type LiveButton = 'back' | 'home' | 'recents' | 'drawer';
 export type LiveInput =
-  { type: 'touch'; x: number; y: number; pressure: 0 | 1 } | { type: 'key'; key: string };
+  | { type: 'touch'; x: number; y: number; pressure: 0 | 1 }
+  | { type: 'key'; key: string }
+  | { type: 'button'; button: LiveButton };
 export interface LiveHover {
   name: string;
   bounds: { x: number; y: number; width: number; height: number };

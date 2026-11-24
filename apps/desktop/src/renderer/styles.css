@@ -878,20 +878,65 @@ dd {
   grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
   gap: var(--space-3);
 }
-.live-screen {
+/* Live device: the screen fills the pane (with room around it) and the navigation buttons
+   sit under it. Inspect mode is told apart by an accent frame and a crosshair. */
+.device-host {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+.device-note {
+  margin: auto;
+  padding: var(--space-6);
+  color: var(--secondary);
+  text-align: center;
+}
+.device-stage {
   position: relative;
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  margin-inline: auto;
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: color-mix(in srgb, var(--divider) 35%, var(--canvas));
+}
+.live-screen {
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.device-frame {
+  position: relative;
+  --bezel: 8px;
+  padding: var(--bezel);
+  border-radius: 34px;
+  background: #0d0d0f;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 12px 32px rgb(0 0 0 / 0.28);
+  transition:
+    box-shadow 140ms ease,
+    background-color 140ms ease;
 }
 .live-screen canvas {
   display: block;
   inline-size: auto;
   block-size: auto;
-  max-inline-size: 100%;
-  max-block-size: calc(100dvh - 18rem);
-  border: var(--border-thin) solid var(--divider);
+  max-inline-size: calc(100cqw - 2 * var(--bezel));
+  max-block-size: calc(100cqh - 2 * var(--bezel));
+  border-radius: 26px;
   touch-action: none;
+}
+.live-screen[data-mode='inspect'] .device-frame {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 28px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 .live-screen[data-mode='inspect'] canvas {
   cursor: crosshair;
@@ -900,22 +945,98 @@ dd {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
+.device-screen {
+  position: relative;
+  line-height: 0;
+}
+.device-screen[data-ready='false'] canvas {
+  display: none;
+}
+.device-placeholder {
+  /* A 9:19.5 phone screen that fits the pane, like the real picture will. */
+  inline-size: min(calc(100cqw - 2 * var(--bezel)), calc((100cqh - 2 * var(--bezel)) * 9 / 19.5));
+  aspect-ratio: 9 / 19.5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: 26px;
+  background: linear-gradient(160deg, #1c1c20, #101012);
+  color: #d4d4d8;
+  line-height: var(--line-body, 1.4);
+  text-align: center;
+}
+.device-spinner {
+  inline-size: 28px;
+  block-size: 28px;
+  border: 3px solid rgb(255 255 255 / 0.18);
+  border-block-start-color: #d4d4d8;
+  border-radius: 50%;
+  animation: device-spin 0.9s linear infinite;
+}
+@keyframes device-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .device-spinner {
+    animation: none;
+  }
+}
 .inspect-box {
   position: absolute;
   outline: var(--border-marker) solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   pointer-events: none;
+}
+.inspect-box--pinned {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .inspect-box > span {
   position: absolute;
   inset-block-end: 100%;
   inset-inline-start: 0;
   padding-inline: var(--space-1);
+  border-radius: 4px 4px 0 0;
   background: var(--accent);
   color: var(--on-accent);
   font-size: var(--text-small);
   line-height: var(--line-small);
   white-space: nowrap;
+}
+.device-tools {
+  flex: 0 0 auto;
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+}
+.device-tools .ui-icon-button {
+  border-radius: 999px;
+}
+.device-toast {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline: var(--space-4);
+  margin: 0 auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--space-4));
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--canvas);
+  font-size: var(--text-small);
+  line-height: var(--line-small);
+  box-shadow: var(--shadow-popover);
+}
+.device-toast--error {
+  background: var(--danger-fill);
+  color: var(--on-fill);
 }
 @container (min-width: 720px) {
   .inspector-content {
@@ -975,23 +1096,17 @@ dd {
   padding: var(--space-2) var(--space-4);
   border-block-end: var(--border-thin) solid var(--divider);
 }
-.device-title {
-  display: grid;
-  min-inline-size: 0;
-  margin-inline-end: auto;
-}
-.device-title strong,
-.device-title span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.device-title span {
-  color: var(--secondary);
+.device-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
 }
 .device-body {
   flex: 1 1 auto;
   min-block-size: 0;
+  display: flex;
+  flex-direction: column;
   overflow: auto;
 }
 .device-menu {

@@ -42,15 +42,7 @@ export class InspectorNavigation {
         reason: 'No source metadata is available for this component.',
       };
     try {
-      if ((await realpath(project.root)) !== project.root)
-        throw new Error('Workspace path changed.');
-      const hint = selection.source.file.startsWith('file:')
-        ? fileURLToPath(selection.source.file)
-        : selection.source.file;
-      const file = await realpath(resolve(project.root, hint));
-      assertSourceOwner(snapshot, project, file);
-      const root = await assetSourceRoot(await realpath(project.root), file);
-      const source = await resolveProjectSource(root, { ...selection.source, file });
+      const { file, root, source } = await this.locate(snapshot, project, selection);
       const id = randomUUID();
       this.source = {
         id,
@@ -70,6 +62,32 @@ export class InspectorNavigation {
       };
     }
   }
+  // Opens the selected component's source at once, without remembering it for a later call.
+  async openSelection(
+    snapshot: AgentSnapshot,
+    project: Project,
+    selection: InspectorSelection,
+  ): Promise<void> {
+    if (!selection.source) throw new Error('No source metadata is available for this component.');
+    const { source } = await this.locate(snapshot, project, selection);
+    await runConfiguredEditor(source, await this.editor(project.workspaceId), this.run);
+  }
+
+  private async locate(
+    snapshot: AgentSnapshot,
+    project: Project,
+    selection: InspectorSelection,
+  ): Promise<{ file: string; root: string; source: SourceLocation }> {
+    if ((await realpath(project.root)) !== project.root) throw new Error('Workspace path changed.');
+    const location = selection.source;
+    if (!location) throw new Error('No source metadata is available for this component.');
+    const hint = location.file.startsWith('file:') ? fileURLToPath(location.file) : location.file;
+    const file = await realpath(resolve(project.root, hint));
+    assertSourceOwner(snapshot, project, file);
+    const root = await assetSourceRoot(await realpath(project.root), file);
+    return { file, root, source: await resolveProjectSource(root, { ...location, file }) };
+  }
+
   async open(
     id: string,
     reselect: (point: InspectionPoint) => Promise<InspectorSelection>,

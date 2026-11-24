@@ -3,10 +3,9 @@ import { ElementInspector } from './ElementInspector';
 import { LivePreview } from './LivePreview';
 import type { AgentSnapshot, Device, PreviewRequest, Target } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
-import { NativeControls } from './NativeControls';
 import { usePreview } from './use-preview';
 import { Button, IconButton } from './ui/Button';
-import { InfoPopover } from './ui/InfoPopover';
+import { SegmentedControl } from './ui/SegmentedControl';
 import { ActionGroup, PanelSection } from './ui/Layout';
 import { DeviceMenu } from './DeviceMenu';
 import { InspectorMissing } from './InspectorMissing';
@@ -72,30 +71,34 @@ export function Preview({
   return (
     <section className="device-panel" aria-label="Device preview">
       <header className="device-bar">
-        <div className="device-title">
-          <strong>{model.device?.name ?? 'No device'}</strong>
-          {model.target && <span>{model.target.name}</span>}
-        </div>
-        <RefreshControl state={refresh} />
-        <Button
-          size="compact"
-          aria-pressed={inspecting}
-          disabled={!model.request || !hasInspector}
-          title="Inspect (⌘I). Escape returns to Interact."
-          onClick={() => setMode(inspecting ? 'interact' : 'inspect')}
-        >
-          Inspect
-        </Button>
-        <DeviceMenu
-          snapshot={snapshot}
-          workspaceId={model.workspaceId}
-          targetId={selection.targetId}
-          deviceId={selection.deviceId}
-          run={run}
+        <SegmentedControl
+          label="Preview mode"
+          value={inspecting ? 'inspect' : 'interact'}
+          onChange={setMode}
+          options={[
+            { value: 'interact', label: 'Interact', title: 'Use the device (Esc)' },
+            {
+              value: 'inspect',
+              label: 'Inspect',
+              tone: 'accent',
+              title: 'Inspect components (⌘I)',
+              disabled: !model.request || !hasInspector,
+            },
+          ]}
         />
-        <IconButton label="Close device panel" variant="ghost" size="compact" onClick={close}>
-          <span aria-hidden="true">×</span>
-        </IconButton>
+        <div className="device-bar__actions">
+          <DeviceMenu
+            snapshot={snapshot}
+            workspaceId={model.workspaceId}
+            targetId={selection.targetId}
+            deviceId={selection.deviceId}
+            run={run}
+          />
+          <RefreshControl state={refresh} />
+          <IconButton label="Close device panel" variant="ghost" size="compact" onClick={close}>
+            <span aria-hidden="true">×</span>
+          </IconButton>
+        </div>
       </header>
       <div className="device-body">
         {model.request && !hasInspector && <InspectorMissing />}
@@ -106,35 +109,23 @@ export function Preview({
             name={model.device?.name ?? model.request.deviceId}
             mode={inspecting ? 'inspect' : 'interact'}
             setMode={setMode}
+            inspectable={hasInspector}
           />
         ) : (
-          <NoPreview snapshot={snapshot} model={model} selection={selection} run={run} />
+          <NoPreview model={model} />
         )}
       </div>
     </section>
   );
 }
 
-function NoPreview({
-  snapshot,
-  model,
-  selection,
-  run,
-}: {
-  snapshot: AgentSnapshot;
-  model: PreviewModel;
-  selection: ReturnType<typeof useSelection>;
-  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-}): React.JSX.Element {
+function NoPreview({ model }: { model: PreviewModel }): React.JSX.Element {
   return (
-    <NativeControls
-      snapshot={snapshot}
-      workspaceId={model.workspaceId}
-      targetId={selection.targetId}
-      deviceId={selection.deviceId}
-      run={run}
-      bindingOnly
-    />
+    <p className="device-note" role="status">
+      {model.device && model.target
+        ? 'Verifying the app on this device…'
+        : 'Select a device and an app in the header.'}
+    </p>
   );
 }
 function PreviewSession({
@@ -142,17 +133,19 @@ function PreviewSession({
   name,
   mode,
   setMode,
+  inspectable,
 }: {
   request: PreviewRequest;
   name: string;
   mode: Mode;
   setMode: (mode: Mode) => void;
+  inspectable: boolean;
 }): React.JSX.Element {
   const [inspecting, setInspecting] = useState(false);
   const screenshot = inspecting ? (
     <ElementInspector request={request} close={() => setInspecting(false)} />
   ) : (
-    <PreviewScreen request={request} name={name} inspect={() => setInspecting(true)} />
+    <PreviewScreen request={request} inspect={() => setInspecting(true)} />
   );
   // Android streams live (emulator gRPC, physical scrcpy); Simulators keep screenshots.
   return request.deviceId.startsWith('android:') ? (
@@ -162,6 +155,7 @@ function PreviewSession({
       fallback={screenshot}
       mode={mode}
       setMode={setMode}
+      inspectable={inspectable}
     />
   ) : (
     screenshot
@@ -169,11 +163,9 @@ function PreviewSession({
 }
 function PreviewScreen({
   request,
-  name,
   inspect,
 }: {
   request: PreviewRequest;
-  name: string;
   inspect: () => void;
 }): React.JSX.Element {
   const preview = usePreview(request);
@@ -193,12 +185,6 @@ function PreviewScreen({
             Stop preview
           </Button>
         )}
-        <InfoPopover title="About preview" label="About">
-          <p>
-            Screen of {name}, captured about once per second. It is read-only, can include other
-            apps and system UI, and protected content may be blank.
-          </p>
-        </InfoPopover>
       </ActionGroup>
       <p role="status">
         {preview.running

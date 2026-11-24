@@ -221,10 +221,16 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
 - **Device panel**: a full-height column at the right edge of the window, beside the header,
   the workbench and the status bar (the header and status bar span only the remaining
   width; the header's toggle sits at its right end, next to the panel) (320-720px, default 420px),
-  resizable with pointer or arrow keys, closed until the first Connect. One bar holds
-  the device and app name, Reload (disabled without a connected app, tooltip with the
-  reason), Inspect, a "⋯" menu (manual device and process verification, About) and a
-  close button. The live screen follows; the "Inspector is not active in this app"
+  resizable with pointer or arrow keys, closed until the first Connect. One 56px bar holds
+  an Interact | Inspect segmented control (the chosen segment is filled; Inspect uses the
+  accent), a "⋯" menu (manual device and process verification), an icon-only blue Reload
+  (disabled without a connected app, tooltip with the reason) and a close button; the device
+  and app names are not repeated there. The live screen follows, as large as the pane
+  allows with 20px around it, in a rounded bezel; Inspect mode adds an accent frame, a
+  crosshair and the outline of the component under the pointer. Under the screen a pill of
+  navigation buttons (Back, Home, Recents, App drawer) sends them to the device. Until the
+  first frame arrives a phone-shaped placeholder with a spinner and a one-line message stands
+  in, so the panel never shows an empty rectangle; the "Inspector is not active in this app"
   block with Copy setup appears when the app reports no inspector. A successful
   Connect opens it. Cmd+Alt+B and the header toggle open or close it, and closing it
   stops the live stream. Preferences has a "Device preview" switch that removes the
@@ -272,8 +278,11 @@ menus fit the viewport, handle Escape and return focus.
 - **Inspector**: live device mirror (Android emulators and phones; Apple Simulators
   view-only), Interact and Inspect
   modes (Cmd+I toggles, Escape returns to Interact), hover outline with the inspect box
-  and component name, click to select, middle click or remapped gesture to open source,
-  ancestry list with dimmed host views and per-node source, props as key/value rows,
+  and component name, a plain click pins the outline, Command-click (Ctrl-click on Windows
+  and Linux, remappable in Preferences) opens the source in the editor at once; no detail
+  panel in the live view. The inspector session is prepared once when the screen appears, so
+  switching modes is instant, and "Inspection cancelled" shows briefly when Inspect is left.
+  The screenshot preview keeps the ancestry list with dimmed host views and per-node source, props as key/value rows,
   "Search logs for <file>" and "Re-renders" cross-links. See [ELEMENT-INSPECTOR.md](docs/ELEMENT-INSPECTOR.md).
 - **Network, Assets, Images, Storage, Re-renders**: aligned tables, details in the
   shared list/detail pane, existing data and safety rules unchanged.

@@ -74,6 +74,9 @@ const api: DesktopApi = {
   openInspectorSource: async (id) => {
     await ipcRenderer.invoke('bkb:inspection-source', id);
   },
+  openInspectorAt: async (point) => {
+    await ipcRenderer.invoke('bkb:inspection-open', point);
+  },
   closeInspection: async () => {
     await ipcRenderer.invoke('bkb:inspection-close');
   },

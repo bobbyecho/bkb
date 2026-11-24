@@ -1,24 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import type { InspectorResult, LiveHover, PreviewRequest } from '@bkb/protocol';
+import type { LiveHover, PreviewRequest } from '@bkb/protocol';
 import { operationError } from './use-agent';
 
 type Point = { x: number; y: number };
 
-// Live inspection over the streamed device: hovers ask only the renderer hit test,
-// latest-wins and at most one in flight; clicks run the fully validated selection.
-export function useLiveInspector(request: PreviewRequest, enabled: boolean) {
+const STALE = /expired|ownership changed|reopen|Capture again/i;
+
+// Live inspection over the streamed device. The session is prepared once when the screen
+// appears (not per Interact/Inspect switch), so switching modes is instant. Hovers ask only
+// the renderer hit test, latest-wins and at most one in flight; `open` jumps to the source.
+export function useLiveInspector(request: PreviewRequest, available: boolean) {
   const [session, setSession] = useState<{ id: string }>();
   const [hover, setHover] = useState<LiveHover | null>(null);
-  const [selection, setSelection] = useState<InspectorResult>();
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [epoch, setEpoch] = useState(0);
   const inFlight = useRef(false);
   const queued = useRef<Point | undefined>(undefined);
   useEffect(() => {
-    if (!enabled) return;
+    if (!available) return;
     let active = true;
-    setBusy(true);
-    setError('');
     window.bkb
       .startLiveInspection(request)
       .then((started) => {
@@ -26,9 +26,6 @@ export function useLiveInspector(request: PreviewRequest, enabled: boolean) {
       })
       .catch((failure: unknown) => {
         if (active) setError(operationError(failure));
-      })
-      .finally(() => {
-        if (active) setBusy(false);
       });
     return () => {
       active = false;
@@ -36,7 +33,7 @@ export function useLiveInspector(request: PreviewRequest, enabled: boolean) {
       setHover(null);
       void window.bkb.closeInspection().catch(() => undefined);
     };
-  }, [enabled, request]);
+  }, [available, request, epoch]);
   const hoverAt = (point: Point): void => {
     if (!session) return;
     if (inFlight.current) {
@@ -55,24 +52,24 @@ export function useLiveInspector(request: PreviewRequest, enabled: boolean) {
         if (next) hoverAt(next);
       });
   };
-  const select = async (point: Point, index?: number, open = false): Promise<void> => {
-    if (!session || busy) return;
-    setBusy(true);
+  const open = async (point: Point): Promise<void> => {
+    if (!session) return;
     setError('');
     try {
-      const result = await window.bkb.inspectPoint({
-        id: session.id,
-        ...point,
-        ...(index === undefined ? {} : { index }),
-      });
-      setSelection(result);
-      if (open && result.navigation.status === 'available')
-        await window.bkb.openInspectorSource(result.navigation.id);
+      await window.bkb.openInspectorAt({ id: session.id, ...point });
     } catch (failure) {
-      setError(operationError(failure));
-    } finally {
-      setBusy(false);
+      const message = operationError(failure);
+      // A stale session is rebuilt; the next click works.
+      if (STALE.test(message)) setEpoch((count) => count + 1);
+      else setError(message);
     }
   };
-  return { ready: !!session, hover, selection, error, busy, hoverAt, select };
+  return {
+    ready: !!session,
+    hover,
+    error,
+    hoverAt,
+    open,
+    clearHover: () => setHover(null),
+  };
 }

@@ -26,6 +26,7 @@ export function registerPreviewIpc(
   handle('bkb:inspection-prepare', (input) => inspector.prepare(previewRequestSchema.parse(input)));
   handle('bkb:inspection-select', (input) => inspector.select(inspectionPointSchema.parse(input)));
   handle('bkb:inspection-source', (input) => inspector.openSource(z.uuid().parse(input)));
+  handle('bkb:inspection-open', (input) => inspector.openAt(inspectionPointSchema.parse(input)));
   handle('bkb:inspection-close', () => inspector.close());
   handle('bkb:inspection-live', (input) => inspector.startLive(previewRequestSchema.parse(input)));
   handle('bkb:inspection-hover', (input) => inspector.hover(inspectionPointSchema.parse(input)));

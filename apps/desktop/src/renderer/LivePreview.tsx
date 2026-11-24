@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode, RefObject } from 'react';
 import type { LiveHover, LiveStart, PreviewRequest } from '@bkb/protocol';
 import { LiveDecoder } from './live-decoder';
-import { PanelSection } from './ui/Layout';
+import { DeviceTools } from './DeviceTools';
 import { useLiveInspector } from './use-live-inspector';
 import { useSourceBindings } from './use-inspector';
 import { sourceMouseMatches } from './source-input';
-import { SelectionDetails } from './ElementInspector';
 import { operationError } from './use-agent';
 
 const FRAME_INTERVAL_MS = 33;
@@ -29,18 +28,23 @@ export function LivePreview({
   fallback,
   mode,
   setMode,
+  inspectable,
 }: {
   request: PreviewRequest;
   name: string;
   fallback: ReactNode;
   mode: Mode;
   setMode: (mode: Mode) => void;
+  inspectable: boolean;
 }): React.JSX.Element {
   const [scope] = useState(request);
   const [start, setStart] = useState<LiveStart | { error: string }>();
+  const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let active = true;
-    const width = Math.min(1080, Math.round(400 * window.devicePixelRatio));
+    // Ask for about the size the screen is shown at, so the picture stays sharp.
+    const shown = (host.current?.clientWidth ?? 400) * window.devicePixelRatio;
+    const width = Math.min(1080, Math.max(400, Math.round(shown)));
     window.bkb
       .startLive(scope, width)
       .then((result) => active && setStart(result))
@@ -50,17 +54,28 @@ export function LivePreview({
       void window.bkb.stopLive().catch(() => undefined);
     };
   }, [scope]);
-  if (!start) return <p role="status">Connecting to the emulator…</p>;
-  if ('error' in start)
-    return (
-      <>
-        {fallback}
-        <p role="alert">{start.error}</p>
-      </>
-    );
-  if (!start.available) return <>{fallback}</>;
   return (
-    <LiveScreen request={scope} name={name} input={start.input} mode={mode} setMode={setMode} />
+    <div className="device-host" ref={host}>
+      {!start ? (
+        <DeviceSkeleton label="Connecting to the device…" />
+      ) : 'error' in start ? (
+        <>
+          {fallback}
+          <p role="alert">{start.error}</p>
+        </>
+      ) : !start.available ? (
+        fallback
+      ) : (
+        <LiveScreen
+          request={scope}
+          name={name}
+          input={start.input}
+          mode={mode}
+          setMode={setMode}
+          inspectable={inspectable}
+        />
+      )}
+    </div>
   );
 }
 
@@ -72,18 +87,65 @@ function LiveScreen({
   input,
   mode,
   setMode,
+  inspectable,
 }: {
   request: PreviewRequest;
   name: string;
   input: boolean;
   mode: Mode;
   setMode: (mode: Mode) => void;
+  inspectable: boolean;
 }): React.JSX.Element {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const inspector = useLiveInspector(request, mode === 'inspect');
+  const inspector = useLiveInspector(request, inspectable);
   const bindings = useSourceBindings();
-  const pointer = useLivePointer(canvas, input ? mode : 'view', inspector, bindings.preferences);
-  useLiveFrames(canvas);
+  const [pinned, setPinned] = useState<LiveHover | null>(null);
+  const pointer = useLivePointer(
+    canvas,
+    input ? mode : 'view',
+    inspector,
+    bindings.preferences,
+    setPinned,
+  );
+  const [ready, setReady] = useState(false);
+  useLiveFrames(canvas, () => setReady(true));
+  const cancelled = useCancelledNotice(mode);
+  useModeShortcuts(mode, setMode);
+  useEffect(() => {
+    if (mode !== 'inspect') {
+      inspector.clearHover();
+      setPinned(null);
+    }
+  }, [mode]);
+  const shown = mode === 'inspect' ? (inspector.hover ?? pinned) : null;
+  return (
+    <div className="device-stage" role="group" aria-label="Live device" data-mode={mode}>
+      <div className="live-screen" data-mode={mode}>
+        <div className="device-frame">
+          <div className="device-screen" data-ready={ready}>
+            <canvas ref={canvas} tabIndex={0} aria-label={`Live screen of ${name}`} {...pointer} />
+            {!ready && <DevicePlaceholder label="Waiting for the device screen…" />}
+            {ready && shown && <InspectBox hover={shown} pinned={!inspector.hover && !!pinned} />}
+          </div>
+        </div>
+      </div>
+      {cancelled && (
+        <p className="device-toast" role="status">
+          Inspection cancelled
+        </p>
+      )}
+      {inspector.error && (
+        <p className="device-toast device-toast--error" role="alert">
+          {inspector.error}
+        </p>
+      )}
+      <DeviceTools disabled={!input} />
+    </div>
+  );
+}
+
+// ⌘I toggles the mode and Escape returns to Interact.
+function useModeShortcuts(mode: Mode, setMode: (mode: Mode) => void): void {
   const latest = useRef({ mode, setMode });
   latest.current = { mode, setMode };
   useEffect(() => {
@@ -96,46 +158,54 @@ function LiveScreen({
     window.addEventListener('keydown', toggle);
     return () => window.removeEventListener('keydown', toggle);
   }, []);
+}
+
+// A short notice after leaving Inspect.
+function useCancelledNotice(mode: Mode): boolean {
+  const [shown, setShown] = useState(false);
+  const previous = useRef(mode);
+  useEffect(() => {
+    const left = previous.current === 'inspect' && mode !== 'inspect';
+    previous.current = mode;
+    if (!left) return;
+    setShown(true);
+    const timer = setTimeout(() => setShown(false), 1600);
+    return () => clearTimeout(timer);
+  }, [mode]);
+  return shown;
+}
+
+// A phone-shaped stand-in shown until the first frame arrives, so the panel looks finished
+// while the device is still starting.
+function DevicePlaceholder({ label }: { label: string }): React.JSX.Element {
   return (
-    <PanelSection aria-label="Live device">
-      <p role="status">
-        {mode === 'interact'
-          ? input
-            ? 'Live · Interact'
-            : 'Live · view only (Simulator input is not available)'
-          : inspector.ready
-            ? 'Inspect · hover a component, click to select'
-            : 'Preparing the inspector…'}
-      </p>
-      {inspector.error && <p role="alert">{inspector.error}</p>}
-      <div className="live-screen" data-mode={mode}>
-        <canvas ref={canvas} tabIndex={0} aria-label={`Live screen of ${name}`} {...pointer} />
-        {mode === 'inspect' && inspector.hover && <InspectBox hover={inspector.hover} />}
-      </div>
-      {inspector.selection && (
-        <SelectionDetails
-          selection={inspector.selection}
-          busy={inspector.busy}
-          preferences={bindings.preferences}
-          choose={(index, open) => {
-            const last = pointer.lastPoint();
-            if (last) void inspector.select(last, index, open);
-          }}
-          open={() => {
-            const last = pointer.lastPoint();
-            if (last) void inspector.select(last, inspector.selection?.selectedIndex, true);
-          }}
-        />
-      )}
-    </PanelSection>
+    <div className="device-placeholder" role="status">
+      <span className="device-spinner" aria-hidden="true" />
+      <span>{label}</span>
+    </div>
   );
 }
 
-function InspectBox({ hover }: { hover: LiveHover }): React.JSX.Element {
+function DeviceSkeleton({ label }: { label: string }): React.JSX.Element {
+  return (
+    <div className="device-stage" data-mode="interact">
+      <div className="live-screen">
+        <div className="device-frame">
+          <div className="device-screen">
+            <DevicePlaceholder label={label} />
+          </div>
+        </div>
+      </div>
+      <DeviceTools disabled />
+    </div>
+  );
+}
+
+function InspectBox({ hover, pinned }: { hover: LiveHover; pinned: boolean }): React.JSX.Element {
   const { x, y, width, height } = hover.bounds;
   return (
     <div
-      className="inspect-box"
+      className={pinned ? 'inspect-box inspect-box--pinned' : 'inspect-box'}
       aria-hidden="true"
       style={{
         left: `${x * 100}%`,
@@ -149,7 +219,7 @@ function InspectBox({ hover }: { hover: LiveHover }): React.JSX.Element {
   );
 }
 
-function useLiveFrames(canvas: RefObject<HTMLCanvasElement | null>): void {
+function useLiveFrames(canvas: RefObject<HTMLCanvasElement | null>, onFrame: () => void): void {
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
@@ -170,6 +240,7 @@ function useLiveFrames(canvas: RefObject<HTMLCanvasElement | null>): void {
             if (!frame || !active) return;
             sequence = frame.sequence;
             decoder.push(frame);
+            onFrame();
           })
           .catch(() => undefined)
           .finally(() => {
@@ -198,20 +269,26 @@ function normalized(event: PointerEvent<HTMLCanvasElement> | React.MouseEvent<HT
 }
 
 // Pointer and key handlers for the canvas. Interact forwards touches and keys; Inspect
-// hovers, selects on click and opens source on the configured gesture.
+// outlines the component under the pointer, a plain click pins the outline and the source
+// gesture (Command-click, or Ctrl-click, by default) opens the source in the editor.
 function useLivePointer(
   canvas: RefObject<HTMLCanvasElement | null>,
   mode: 'interact' | 'inspect' | 'view',
   inspector: Inspector,
   preferences: Parameters<typeof sourceMouseMatches>[0],
+  pin: (hover: LiveHover | null) => void,
 ) {
   const down = useRef(false);
-  const last = useRef<{ x: number; y: number } | undefined>(undefined);
   const send = (point: { x: number; y: number }, pressure: 0 | 1): void => {
     void window.bkb.liveInput({ type: 'touch', ...point, pressure }).catch(() => undefined);
   };
+  const choose = (event: React.MouseEvent<HTMLCanvasElement>): void => {
+    if (sourceMouseMatches(preferences, event)) {
+      event.preventDefault();
+      void inspector.open(normalized(event));
+    } else pin(inspector.hover);
+  };
   return {
-    lastPoint: () => last.current,
     onPointerDown: (event: PointerEvent<HTMLCanvasElement>) => {
       if (mode !== 'interact' || event.button !== 0) return;
       canvas.current?.setPointerCapture(event.pointerId);
@@ -229,15 +306,10 @@ function useLivePointer(
       send(normalized(event), 0);
     },
     onClick: (event: React.MouseEvent<HTMLCanvasElement>) => {
-      if (mode !== 'inspect') return;
-      last.current = normalized(event);
-      void inspector.select(last.current, undefined, sourceMouseMatches(preferences, event));
+      if (mode === 'inspect') choose(event);
     },
     onAuxClick: (event: React.MouseEvent<HTMLCanvasElement>) => {
-      if (mode !== 'inspect' || !sourceMouseMatches(preferences, event)) return;
-      event.preventDefault();
-      last.current = normalized(event);
-      void inspector.select(last.current, undefined, true);
+      if (mode === 'inspect' && sourceMouseMatches(preferences, event)) choose(event);
     },
     onKeyDown: (event: React.KeyboardEvent<HTMLCanvasElement>) => {
       if (mode !== 'interact' || event.metaKey || event.ctrlKey) return;

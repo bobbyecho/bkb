@@ -84,6 +84,15 @@
   border-color: var(--danger-fill);
   color: var(--on-fill);
 }
+.ui-button--info-solid {
+  background: var(--info-fill);
+  border-color: var(--info-fill);
+  color: var(--on-fill);
+}
+.ui-button--info-solid:hover:enabled {
+  background: var(--info-fill-hover);
+  border-color: var(--info-fill-hover);
+}
 .ui-button--info {
   border-color: var(--info);
   color: var(--info);
@@ -527,4 +536,44 @@
   block-size: 16px;
   margin: 0;
   accent-color: var(--accent, currentColor);
+}
+
+/* Segmented control: one choice of a few, with the chosen segment filled. */
+.ui-segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-control, 8px);
+  background: var(--canvas);
+}
+.ui-segmented__option {
+  min-block-size: calc(var(--control-compact-height) - 6px);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: calc(var(--radius-control, 8px) - 2px);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ui-segmented__option:hover:enabled {
+  background: var(--hover);
+}
+.ui-segmented__option[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--action-text);
+}
+.ui-segmented__option[aria-pressed='true'][data-tone='accent'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ui-segmented__option:disabled {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+}
+.ui-segmented__option:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
 }

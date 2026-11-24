@@ -152,6 +152,12 @@ export class EmulatorSession {
     return this.unary('sendKey', { eventType: 'keypress', key });
   }
 
+  // The emulator's own names for the navigation buttons.
+  navigate(button: 'back' | 'home' | 'recents'): Promise<void> {
+    const key = { back: 'GoBack', home: 'GoHome', recents: 'AppSwitch' }[button];
+    return this.key(key);
+  }
+
   close(): void {
     this.stream?.cancel();
     this.stub.close();

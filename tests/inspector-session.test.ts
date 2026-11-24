@@ -7,13 +7,27 @@ import type {
   PreviewRequest,
 } from '../packages/protocol/src';
 import { InspectorService } from '../apps/desktop/src/main/inspector-service';
+import type { InspectorNavigation } from '../apps/desktop/src/main/inspector-navigation';
 import { imageProject, imageTarget } from './images-harness';
 const cleanup: Array<() => void> = [];
 afterEach(() => {
   cleanup.splice(0).forEach((close) => close());
   vi.useRealTimers();
 });
-function setup() {
+function previewScope(
+  project: ReturnType<typeof imageProject>,
+  target: ReturnType<typeof imageTarget>,
+  binding: { id: string; deviceId: string },
+): PreviewRequest {
+  return {
+    workspaceId: project.workspaceId,
+    targetId: target.id,
+    runtimeInstanceId: target.runtimeInstanceId,
+    deviceId: binding.deviceId,
+    bindingId: binding.id,
+  };
+}
+function setup(navigation?: InspectorNavigation) {
   const project = imageProject();
   const binding = {
     id: 'binding',
@@ -49,13 +63,7 @@ function setup() {
     notices: [],
     droppedEvents: 0,
   };
-  const scope: PreviewRequest = {
-    workspaceId: project.workspaceId,
-    targetId: target.id,
-    runtimeInstanceId: target.runtimeInstanceId,
-    deviceId: binding.deviceId,
-    bindingId: binding.id,
-  };
+  const scope = previewScope(project, target, binding);
   const geometry: InspectorGeometry = {
     root: { pageX: 0, pageY: 0, width: 100, height: 100 },
     pixelRatio: 1,
@@ -78,6 +86,7 @@ function setup() {
     preview,
     origin,
     () => Promise.resolve(true),
+    navigation,
   );
   cleanup.push(() => service.close());
   return {
@@ -154,4 +163,24 @@ it('cancels pending preparation before any capture starts when its owner leaves'
   release({ x: 0, y: 0 });
   await rejected;
   expect(test.preview.start).not.toHaveBeenCalled();
+});
+
+it('opens a live click with one inspect command and re-checks the process only when stale', async () => {
+  vi.useFakeTimers();
+  const openSelection = vi.fn(() => Promise.resolve());
+  const navigation = { openSelection, clear: vi.fn() } as unknown as InspectorNavigation;
+  const test = setup(navigation);
+  const live = await test.service.startLive(test.scope);
+  const operations = (): string[] =>
+    test.command.mock.calls.map(([action]) => action.command.operation);
+  expect(operations()).toEqual(['measure']);
+  await test.service.openAt({ id: live.id, x: 0.5, y: 0.5 });
+  expect(operations()).toEqual(['measure', 'inspect']);
+  expect(openSelection).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(4000);
+  await test.service.openAt({ id: live.id, x: 0.5, y: 0.5 });
+  expect(operations()).toEqual(['measure', 'inspect', 'measure', 'inspect']);
+  test.geometry.root.width = 90;
+  await vi.advanceTimersByTimeAsync(4000);
+  await expect(test.service.openAt({ id: live.id, x: 0.5, y: 0.5 })).rejects.toThrow('changed');
 });

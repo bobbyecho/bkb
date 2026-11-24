@@ -22,9 +22,19 @@ async function temporaryStore() {
   return { directory, store: new NavigationSettingsStore(directory, true) };
 }
 
-it('defaults to scroll-wheel click and a platform keyboard alternative', () => {
+it('defaults to a modified left click and a platform keyboard alternative', () => {
   const mac = defaultNavigationPreferences(true);
-  expect(mac.sourceShortcut).toMatchObject({ kind: 'mouse', button: 1 });
+  expect(mac.sourceShortcut).toMatchObject({
+    kind: 'mouse',
+    button: 0,
+    meta: true,
+    control: false,
+  });
+  expect(defaultNavigationPreferences(false).sourceShortcut).toMatchObject({
+    button: 0,
+    meta: false,
+    control: true,
+  });
   expect(mac.editor.kind).toBe('vscode');
   expect(mac.keyboardShortcut).toMatchObject({ meta: true, control: false });
   expect(defaultNavigationPreferences(false).keyboardShortcut).toMatchObject({
@@ -37,13 +47,14 @@ it('matches exact input kinds and modifiers rather than intercepting unrelated i
   const defaults = defaultNavigationPreferences(true);
   const middle = {
     kind: 'mouse' as const,
-    button: 1,
+    button: 0,
     altKey: false,
     ctrlKey: false,
-    metaKey: false,
+    metaKey: true,
     shiftKey: false,
   };
   expect(matchesSourceShortcut(defaults.sourceShortcut, middle)).toBe(true);
+  expect(matchesSourceShortcut(defaults.sourceShortcut, { ...middle, metaKey: false })).toBe(false);
   expect(matchesSourceShortcut(defaults.sourceShortcut, { ...middle, altKey: true })).toBe(false);
   expect(
     matchesSourceShortcut(defaults.sourceShortcut, { ...middle, kind: 'keyboard', code: 'Enter' }),

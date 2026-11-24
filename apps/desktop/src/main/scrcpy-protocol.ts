@@ -65,6 +65,9 @@ export const ANDROID_KEYCODES: Record<string, number> = {
   Delete: 112,
 };
 
+// Android KEYCODE_BACK, KEYCODE_HOME and KEYCODE_APP_SWITCH for the on-screen navigation buttons.
+export const NAVIGATION_KEYCODES = { back: 4, home: 3, recents: 187 } as const;
+
 export type VideoEvent =
   | { type: 'session'; width: number; height: number }
   | { type: 'packet'; config: boolean; key: boolean; data: Uint8Array };

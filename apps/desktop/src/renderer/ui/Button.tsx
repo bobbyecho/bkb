@@ -8,6 +8,7 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
     | 'danger'
     | 'destructive'
     | 'info'
+    | 'info-solid'
     | 'ghost'
     | 'navigation'
     | 'image';

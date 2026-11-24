@@ -27,8 +27,15 @@ interface Inspection {
   origin: ScreenOrigin;
   controller: AbortController;
   lease: ReturnType<typeof setTimeout>;
+  // When the native process and screen geometry were last confirmed unchanged.
+  checkedAt: number;
+  // When the screen origin was last read (reading it takes seconds, so it runs in the background).
+  originAt: number;
 }
 const LIVE_LEASE_MS = 10 * 60 * 1000;
+// A click re-checks the process and geometry only when the last check is older than this.
+const REVALIDATE_MS = 3000;
+const ORIGIN_REFRESH_MS = 15000;
 
 export interface LiveHover {
   name: string;
@@ -40,6 +47,9 @@ export class InspectorService {
   private hovering = false;
   private generation = 0;
   private busy = false;
+  private starting: Promise<unknown> = Promise.resolve();
+  private startController: AbortController | undefined;
+  private lane: Promise<unknown> = Promise.resolve();
   private preparing: AbortController | undefined;
   private captureId: string | undefined;
   constructor(
@@ -72,7 +82,7 @@ export class InspectorService {
           'Configure the optional SDK inspector before creating this runtime logger.',
         );
       const geometry = inspectorGeometrySchema.parse(
-        await this.command({ scope, instanceId, command: { operation: 'measure' } }),
+        await this.serial({ scope, instanceId, command: { operation: 'measure' } }),
       );
       const origin = await this.origin(
         binding,
@@ -86,7 +96,7 @@ export class InspectorService {
       this.preview.stop(sessionId);
       const frame = await this.normalize(captured, geometry, binding.platform, controller.signal);
       const latest = inspectorGeometrySchema.parse(
-        await this.command({ scope, instanceId, command: { operation: 'measure' } }),
+        await this.serial({ scope, instanceId, command: { operation: 'measure' } }),
       );
       if (JSON.stringify(latest) !== JSON.stringify(geometry) || generation !== this.generation)
         throw new Error('Inspector geometry or selection changed. Capture again.');
@@ -105,6 +115,8 @@ export class InspectorService {
         origin,
         controller,
         lease: setTimeout(() => this.close(), 15000),
+        checkedAt: Date.now(),
+        originAt: Date.now(),
       };
       return result;
     } finally {
@@ -114,14 +126,32 @@ export class InspectorService {
       this.busy = false;
     }
   }
+  // The agent allows one inspector command per app at a time; a click's command must not
+  // collide with a hover still in flight, so they run in order.
+  private serial(action: InspectorAction): Promise<InspectorGeometry | InspectorSelection> {
+    const run = this.lane.catch(() => undefined).then(() => this.command(action));
+    this.lane = run;
+    return run;
+  }
+
   // Live inspection: validate ownership and read origin/geometry once, then answer
   // hovers with the renderer hit test only. Explicit selection keeps full validation.
-  async startLive(scope: PreviewRequest): Promise<{ id: string; width: number; height: number }> {
+  // Starts are serialised: a start that follows a close (a remounted view) waits for the
+  // cancelled one to settle instead of failing as "already pending".
+  startLive(scope: PreviewRequest): Promise<{ id: string; width: number; height: number }> {
+    const run = this.starting.catch(() => undefined).then(() => this.beginLive(scope));
+    this.starting = run;
+    return run;
+  }
+  private async beginLive(
+    scope: PreviewRequest,
+  ): Promise<{ id: string; width: number; height: number }> {
     if (this.busy) throw new Error('Inspector operation already pending.');
     this.close();
     this.busy = true;
     const generation = this.generation;
     const controller = new AbortController();
+    this.startController = controller;
     try {
       const { project, target, binding } = currentPreview(await this.snapshot(), scope);
       const instanceId = target.inspectorInstanceId;
@@ -129,13 +159,12 @@ export class InspectorService {
         throw new Error(
           'This app has no BKB element inspector. Call startBkb first in the app entry file.',
         );
-      const geometry = inspectorGeometrySchema.parse(
-        await this.command({ scope, instanceId, command: { operation: 'measure' } }),
-      );
-      const origin = await this.origin(
-        binding,
-        AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
-      );
+      // The two reads are independent; the origin asks the device and is the slow one.
+      const [measured, origin] = await Promise.all([
+        this.serial({ scope, instanceId, command: { operation: 'measure' } }),
+        this.origin(binding, AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])),
+      ]);
+      const geometry = inspectorGeometrySchema.parse(measured);
       if (generation !== this.generation) throw new Error('Inspection cancelled.');
       const width = Math.round(geometry.screen.width * geometry.pixelRatio);
       const height = Math.round(geometry.screen.height * geometry.pixelRatio);
@@ -155,6 +184,8 @@ export class InspectorService {
         origin,
         controller,
         lease: setTimeout(() => this.close(), LIVE_LEASE_MS),
+        checkedAt: Date.now(),
+        originAt: Date.now(),
       };
       return { id: result.id, width, height };
     } finally {
@@ -170,7 +201,7 @@ export class InspectorService {
       const { geometry, origin } = owner;
       const mapped = inspectorPoint(frame, geometry, origin, point.x, point.y);
       const selection = inspectorSelectionSchema.parse(
-        await this.command({
+        await this.serial({
           scope: owner.scope,
           instanceId: owner.instanceId,
           command: { operation: 'inspect', ...mapped },
@@ -212,6 +243,75 @@ export class InspectorService {
       this.busy = false;
     }
   }
+  // Live click-to-source: one `inspect` command, geometry and process identity checked only
+  // when stale, then the editor opens. No second selection pass and no file hashing.
+  async openAt(point: InspectionPoint): Promise<void> {
+    if (this.busy) throw new Error('Inspector operation already pending.');
+    const owner = this.current(point.id);
+    this.busy = true;
+    try {
+      const snapshot = await this.snapshot();
+      const { project, binding } = currentPreview(snapshot, owner.scope);
+      if (project.root !== owner.root || project.token !== owner.token)
+        throw new Error('Workspace registration changed.');
+      if (Date.now() - owner.checkedAt > REVALIDATE_MS) await this.revalidate(owner, binding);
+      const mapped = inspectorPoint(
+        owner.result.frame,
+        owner.geometry,
+        owner.origin,
+        point.x,
+        point.y,
+      );
+      const selection = inspectorSelectionSchema.parse(
+        await this.serial({
+          scope: owner.scope,
+          instanceId: owner.instanceId,
+          command: { operation: 'inspect', ...mapped },
+        }),
+      );
+      if (this.owner !== owner) throw new Error('Inspector ownership changed. Capture again.');
+      await this.navigation.openSelection(snapshot, project, selection);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  // Cheap checks on the click path: the screen geometry and the native process. The screen
+  // origin is slow to read (it asks the device), so it refreshes in the background.
+  private async revalidate(
+    owner: Inspection,
+    binding: Parameters<typeof previewProcessValid>[0],
+  ): Promise<void> {
+    const signal = AbortSignal.any([owner.controller.signal, AbortSignal.timeout(8000)]);
+    const geometry = inspectorGeometrySchema.parse(
+      await this.serial({
+        scope: owner.scope,
+        instanceId: owner.instanceId,
+        command: { operation: 'measure' },
+      }),
+    );
+    if (
+      JSON.stringify(geometry) !== JSON.stringify(owner.geometry) ||
+      !(await this.valid(binding, signal))
+    )
+      throw new Error('Screen or native process changed. Reopen the inspector.');
+    owner.checkedAt = Date.now();
+    if (Date.now() - owner.originAt > ORIGIN_REFRESH_MS) void this.refreshOrigin(owner, binding);
+  }
+
+  private async refreshOrigin(
+    owner: Inspection,
+    binding: Parameters<typeof previewProcessValid>[0],
+  ): Promise<void> {
+    owner.originAt = Date.now();
+    try {
+      const origin = await this.origin(binding, AbortSignal.timeout(8000));
+      if (this.owner === owner) owner.origin = origin;
+    } catch {
+      /* The cached origin stays; a wrong one fails the point check on the next click. */
+    }
+  }
+
   private current(id: string): Inspection {
     const owner = this.owner;
     if (!owner || owner.result.id !== id || owner.result.expiresAt < Date.now())
@@ -228,7 +328,7 @@ export class InspectorService {
     const signal = AbortSignal.any([owner.controller.signal, AbortSignal.timeout(8000)]);
     const origin = await this.origin(binding, signal);
     const geometry = inspectorGeometrySchema.parse(
-      await this.command({
+      await this.serial({
         scope: owner.scope,
         instanceId: owner.instanceId,
         command: { operation: 'measure' },
@@ -241,7 +341,7 @@ export class InspectorService {
       throw new Error('Screen or root geometry changed. Capture a new frame.');
     const mapped = inspectorPoint(owner.result.frame, geometry, origin, point.x, point.y);
     const selection = inspectorSelectionSchema.parse(
-      await this.command({
+      await this.serial({
         scope: owner.scope,
         instanceId: owner.instanceId,
         command: {
@@ -252,7 +352,7 @@ export class InspectorService {
       }),
     );
     const after = inspectorGeometrySchema.parse(
-      await this.command({
+      await this.serial({
         scope: owner.scope,
         instanceId: owner.instanceId,
         command: { operation: 'measure' },
@@ -309,6 +409,7 @@ export class InspectorService {
     this.navigation.clear();
     this.generation++;
     this.preparing?.abort();
+    this.startController?.abort();
     if (this.captureId) this.preview.stop(this.captureId);
     this.owner?.controller.abort();
     clearTimeout(this.owner?.lease);

@@ -127,12 +127,13 @@ export function defaultNavigationPreferences(isMac: boolean): NavigationPreferen
   return navigationPreferencesSchema.parse({
     version: 1,
     editor: { kind: 'vscode', executable: '', arguments: ['--goto', '{file}:{line}:{column}'] },
+    // Command-click on macOS and Ctrl-click elsewhere, as in IDEs and browser DevTools.
     sourceShortcut: {
       kind: 'mouse',
-      button: 1,
+      button: 0,
       alt: false,
-      control: false,
-      meta: false,
+      control: !isMac,
+      meta: isMac,
       shift: false,
     },
     refreshShortcut: {
