@@ -79,7 +79,8 @@
   --menu-width: 224px;
   --splitter-hit: 12px;
   /* The side detail never gets narrower than its buttons and metadata need. */
-  --detail-min-width: 420px;}
+  --detail-min-width: 420px;
+}
 :root[data-theme='dark'] {
   color-scheme: dark;
   --canvas: #0e0e0f;
