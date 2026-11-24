@@ -1,13 +1,13 @@
-import { sourceMouseMatches, sourceKeyMatches } from './source-input';
 import { useEffect, useRef, useState } from 'react';
-import type { LogEvent, LogSourceResult, NavigationPreferences } from '@bkb/protocol';
+import type { LogEvent } from '@bkb/protocol';
 import { Button } from './ui/Button';
-import { Stack } from './ui/Layout';
+import { Icon } from './ui/Icon';
 import { operationError } from './use-agent';
-export function LogSource({ event }: { event: LogEvent }): React.JSX.Element {
-  const [result, setResult] = useState<LogSourceResult>();
-  const [preferences, setPreferences] = useState<NavigationPreferences>();
-  const [error, setError] = useState('');
+
+// "Jump to code": resolves where the log call was made and opens that line in the editor.
+// Resolving can take a moment (it may ask Metro for its source map), so it happens on click.
+export function OpenSnippet({ event }: { event: LogEvent }): React.JSX.Element {
+  const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const active = useRef(true);
   useEffect(() => {
@@ -16,105 +16,44 @@ export function LogSource({ event }: { event: LogEvent }): React.JSX.Element {
       active.current = false;
     };
   }, []);
-  const resolve = async (): Promise<void> => {
+  const open = async (): Promise<void> => {
     setBusy(true);
-    setError('');
+    setMessage('');
     try {
-      const data = await window.bkb.inspectLogSource({
+      const result = await window.bkb.inspectLogSource({
         workspaceId: event.workspaceId,
         targetId: event.targetId,
         runtimeInstanceId: event.runtimeInstanceId,
         eventId: event.eventId,
       });
-      const settings = await window.bkb.getNavigationSettings();
-      if (active.current) {
-        setResult(data);
-        setPreferences(settings.preferences);
-      }
+      const frame = result.frames[0];
+      if (frame) await window.bkb.openLogSource(frame.id);
+      else if (active.current)
+        setMessage(result.unavailable[0] ?? 'No source location for this event.');
     } catch (failure) {
-      if (active.current) setError(operationError(failure));
-    } finally {
-      if (active.current) setBusy(false);
-    }
-  };
-  const open = async (id: string): Promise<void> => {
-    if (busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      await window.bkb.openLogSource(id);
-    } catch (failure) {
-      if (active.current) setError(operationError(failure));
+      if (active.current) setMessage(operationError(failure));
     } finally {
       if (active.current) setBusy(false);
     }
   };
   return (
-    <Stack aria-label="Event source locations">
-      <h3>Source locations</h3>
+    <>
       <Button
+        size="compact"
         disabled={busy}
+        title="Open the line that logged this event in your editor"
         onClick={() => {
-          void resolve();
+          void open();
         }}
       >
-        {busy ? 'Working…' : 'Resolve source locations'}
+        <Icon name="code" size={16} />
+        {busy ? 'Opening…' : 'Jump to code'}
       </Button>
-      {result?.frames.map((frame) => (
-        <SourceFrameButton
-          key={frame.id}
-          frame={frame}
-          preferences={preferences}
-          busy={busy}
-          open={() => {
-            void open(frame.id);
-          }}
-        />
-      ))}
-      {result?.frames.some((frame) => frame.basis === 'live-metro') && (
-        <p>Resolved using the current Metro source map. Earlier builds may differ.</p>
-      )}
-      {result?.unavailable.map((reason, index) => (
-        <p key={index} role="status">
-          {reason}
+      {message && (
+        <p className="detail-note" role="alert">
+          {message}
         </p>
-      ))}
-      {error && <p role="alert">{error}</p>}
-    </Stack>
-  );
-}
-
-function SourceFrameButton({
-  frame,
-  preferences,
-  busy,
-  open,
-}: {
-  frame: LogSourceResult['frames'][number];
-  preferences: NavigationPreferences | undefined;
-  busy: boolean;
-  open: () => void;
-}): React.JSX.Element {
-  return (
-    <Button
-      disabled={busy}
-      onClick={() => {
-        open();
-      }}
-      onAuxClick={(input) => {
-        if (sourceMouseMatches(preferences, input)) {
-          input.preventDefault();
-          open();
-        }
-      }}
-      onKeyDown={(input) => {
-        if (sourceKeyMatches(preferences, input)) {
-          input.preventDefault();
-          open();
-        }
-      }}
-    >
-      Open {frame.file}:{frame.line}:{frame.column}
-    </Button>
+      )}
+    </>
   );
 }

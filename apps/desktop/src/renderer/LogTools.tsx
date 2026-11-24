@@ -37,6 +37,7 @@ export function LogTools({
       project={selection.project}
       report={report}
       layer={layer}
+      devices={snapshot.devices}
       logRequest={logRequest}
       toolbar={
         layer === 'native' ? (

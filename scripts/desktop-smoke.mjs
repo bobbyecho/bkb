@@ -73,7 +73,7 @@ async function checkLogInteractions(page) {
   await expect(
     page.getByLabel('Selected event').getByText('[redacted]', { exact: false }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Copy event' }).click();
+  await page.getByRole('button', { name: 'Copy logs' }).click();
   await page.getByRole('button', { name: 'Close details' }).click();
   await page.getByRole('searchbox', { name: 'Search logs' }).fill('not-present');
   await expect(page.getByText('No matching events')).toBeVisible();

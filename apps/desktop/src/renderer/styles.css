@@ -491,11 +491,50 @@ nav {
   display: grid;
   gap: var(--space-4);
 }
-.detail-heading {
+.detail-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+.detail-bar__title {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.detail-bar__title strong {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail-bar__actions {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.detail-bar .ui-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.detail-note {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--danger);
+}
+.detail-meta {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-thin) solid var(--divider);
+}
+.detail-meta > div {
+  display: grid;
+  grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+  gap: var(--space-2);
 }
 dl {
   display: grid;

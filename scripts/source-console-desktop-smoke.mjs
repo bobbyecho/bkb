@@ -83,9 +83,7 @@ try {
   await expect(preferences.getByText('Project editor saved.', { exact: true })).toBeVisible();
   await navigateTo(page, 'Console');
   await expect(page.getByRole('button', { name: /Right source failure/ })).toHaveCount(0);
-  await resolveEvent(page, 'Left source failure');
-  const open = page.getByRole('button', { name: /^Open .*Source\.tsx:2:3$/ });
-  await open.click({ button: 'middle' });
+  await jumpToCode(page, 'Left source failure');
   await expect.poll(async () => (await records()).length).toBe(1);
   assert.deepEqual((await records())[0], {
     owner: 'left',
@@ -93,17 +91,8 @@ try {
     line: '2',
     column: '3',
   });
-  await writeFile(join(roots[0], 'Source.tsx'), 'first line\nchanged line\n');
-  await open.click();
-  await expect(
-    page.getByText('Source changed. Resolve the event again.', { exact: true }),
-  ).toBeVisible();
-  assert.equal((await records()).length, 1);
   await page.getByLabel('Project', { exact: true }).selectOption(projects[1].workspaceId);
-  await resolveEvent(page, 'Right source failure');
-  const right = page.getByRole('button', { name: /^Open .*Source\.tsx:2:3$/ });
-  await right.focus();
-  await page.keyboard.press('Meta+Shift+Enter');
+  await jumpToCode(page, 'Right source failure');
   await expect.poll(async () => (await records()).length).toBe(2);
   assert.equal((await records())[1].owner, 'global');
   assert.equal((await records())[1].file, join(roots[1], 'Source.tsx'));
@@ -128,7 +117,7 @@ try {
     for (let index = 0; index < 500; index++) logger.log('offline capture', { index });
   assert(loggers.every((logger) => logger.getDroppedEventCount() > 0));
   console.log(
-    'Source/Console desktop passed: two real SDK origins, project/global editor settings, Metro mapping, middle click, keyboard, stale source, reload, agent death, bounded offline capture, themes and zoom.',
+    'Source/Console desktop passed: two real SDK origins, project/global editor settings, Metro mapping, Jump to code, reload, agent death, bounded offline capture, themes and zoom.',
   );
 } finally {
   for (const logger of loggers) logger.disconnect();
@@ -177,14 +166,10 @@ async function metro(root) {
   await once(server, 'listening');
   return 'http://127.0.0.1:' + server.address().port;
 }
-async function resolveEvent(page, name) {
+// Selecting the event and pressing Jump to code resolves the call site and opens the editor.
+async function jumpToCode(page, name) {
   await page.getByRole('button', { name: new RegExp(name) }).click();
-  await page.getByRole('button', { name: 'Resolve source locations', exact: true }).click();
-  await expect(
-    page.getByText('Resolved using the current Metro source map. Earlier builds may differ.', {
-      exact: true,
-    }),
-  ).toBeVisible();
+  await page.getByRole('button', { name: 'Jump to code', exact: true }).click();
 }
 async function verifyLayouts(page) {
   for (const theme of ['light', 'dark']) {

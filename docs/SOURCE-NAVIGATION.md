@@ -74,17 +74,15 @@ Metro and shell reload boundaries.
 
 ## Console source locations
 
-Expand an event and choose **Resolve source locations**. Supported V8/Hermes stack
+Select an event and choose **Jump to code** in the detail header. Supported V8/Hermes stack
 strings can resolve local JS/TS sources or map development bundle locations through
 the project's registered Metro `/symbolicate` endpoint. Expo Hermes bundle URLs
-are normalized before mapping. Resolution is explicit and bounded to ten frames;
+are normalized before mapping. Resolution happens on that click, is bounded to ten frames and opens the first resolved frame;
 unsupported stacks and missing sources have visible reasons. Capture does not
 invent caller locations for ordinary custom logs: pass an explicit stack string
 when needed, for example `{stack: new Error().stack}`.
 
-Use a visible **Open** button, the configured mouse gesture (middle click by default),
-or keyboard alternative on a source action. These controls open the saved project
-editor override or current global default. The desktop verifies the retained event,
+**Jump to code** opens the saved project editor override or current global default. The desktop verifies the retained event,
 connected runtime, workspace registration and canonical source path again before
 launching. A changed file, cleared event, disconnected/replaced runtime or changed
 registration requires resolving again. Source handles expire after two minutes;

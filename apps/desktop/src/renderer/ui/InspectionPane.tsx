@@ -18,7 +18,8 @@ export function InspectionPane({
   selectedId: string;
   listReady?: boolean;
   list: ReactNode;
-  detail: ReactNode;
+  // A function lets the detail draw its own close control (the pane then adds no back row).
+  detail: ReactNode | ((controls: { close: () => void; wide: boolean }) => ReactNode);
   close: () => void;
 }): React.JSX.Element {
   const pane = useInspectionLayout(scope, selectedId, listReady);
@@ -67,10 +68,7 @@ export function InspectionPane({
             aria-label={label + ' details'}
             onScroll={pane.rememberDetail}
           >
-            <div className="ui-inspection-back">
-              <Button onClick={close}>{pane.wide ? 'Close details' : 'Back to ' + label}</Button>
-            </div>
-            {detail}
+            <DetailContent detail={detail} close={close} wide={pane.wide} label={label} />
           </div>
         </>
       )}
@@ -102,5 +100,27 @@ function InspectionSplitter({
       }}
       change={pane.resize}
     />
+  );
+}
+
+function DetailContent({
+  detail,
+  close,
+  wide,
+  label,
+}: {
+  detail: ReactNode | ((controls: { close: () => void; wide: boolean }) => ReactNode);
+  close: () => void;
+  wide: boolean;
+  label: string;
+}): React.JSX.Element {
+  if (typeof detail === 'function') return <>{detail({ close, wide })}</>;
+  return (
+    <>
+      <div className="ui-inspection-back">
+        <Button onClick={close}>{wide ? 'Close details' : 'Back to ' + label}</Button>
+      </div>
+      {detail}
+    </>
   );
 }

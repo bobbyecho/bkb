@@ -60,7 +60,7 @@ try {
     .last()
     .click();
   await expect(page.getByText('Completed', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Copy event', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy logs', exact: true }).click();
   await page.keyboard.press('Escape');
   logger.log('Late event');
   await expect(page.getByRole('button', { name: /Late event/ })).toBeVisible();
@@ -127,7 +127,7 @@ async function verifyRetentionAndCopy(page, logger) {
   logger.log('Credential sample', { nested: { api_key: 'retention-private-value' } });
   await expect(page.getByRole('button', { name: /Credential sample/ })).toBeVisible();
   await page.getByRole('button', { name: /Credential sample/ }).click();
-  await page.getByRole('button', { name: 'Copy event', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy logs', exact: true }).click();
   const copied = await application.evaluate(({ clipboard }) => clipboard.readText());
   assert(!copied.includes('retention-private-value'));
   assert(copied.includes('[redacted]'));

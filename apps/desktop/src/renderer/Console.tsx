@@ -8,7 +8,7 @@ import { LogEventDetail } from './LogEventDetail';
 import { LogFilters, matchesLogFilter } from './LogFilters';
 import { clearLogView, hiddenLogKeys } from './log-clear';
 import type { LogFilterState } from './LogFilters';
-import type { LogEvent, Project } from '@bkb/protocol';
+import type { Device, LogEvent, Project } from '@bkb/protocol';
 // A search requested from elsewhere, such as the inspector's "Search logs for <file>" link.
 export interface LogRequest {
   query: string;
@@ -21,6 +21,7 @@ interface ConsoleProps {
   report: (message: string) => void;
   layer?: 'console' | 'native';
   toolbar?: ReactNode;
+  devices?: Device[];
   logRequest?: LogRequest | undefined;
 }
 export function Console({
@@ -30,6 +31,7 @@ export function Console({
   scope,
   layer = 'console',
   toolbar,
+  devices = [],
   logRequest,
 }: ConsoleProps): React.JSX.Element {
   const [state, setState] = useConsolePreferences(scope);
@@ -81,7 +83,17 @@ export function Console({
             <ConsoleEmpty query={state.query} native={layer === 'native'} />
           )
         }
-        detail={<ConsoleDetail selected={selected} source={source} report={report} />}
+        detail={({ close, wide }) => (
+          <ConsoleDetail
+            selected={selected}
+            source={source}
+            devices={devices}
+            report={report}
+            close={close}
+            wide={wide}
+            backLabel={'Back to ' + title}
+          />
+        )}
       />
     </section>
   );
@@ -99,14 +111,30 @@ function useLogRequest(
 function ConsoleDetail({
   selected,
   source,
+  devices,
   report,
+  close,
+  wide,
+  backLabel,
 }: {
   selected: LogEvent | undefined;
   source: LogEvent[];
+  devices: Device[];
   report: (message: string) => void;
+  close: () => void;
+  wide: boolean;
+  backLabel: string;
 }): React.JSX.Element {
   return selected ? (
-    <LogEventDetail event={selected} events={source} report={report} />
+    <LogEventDetail
+      event={selected}
+      events={source}
+      device={devices.find((device) => device.id === selected.deviceId)}
+      report={report}
+      close={close}
+      wide={wide}
+      backLabel={backLabel}
+    />
   ) : (
     <p className="ui-inspection-unavailable" role="status">
       This event is no longer retained in this context.

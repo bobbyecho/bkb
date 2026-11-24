@@ -1,17 +1,27 @@
-import { LogSource } from './LogSource';
-import { logEventKey } from './EventList';
-import type { LogEvent, JsonValue } from '@bkb/protocol';
-import { Button } from './ui/Button';
+import { OpenSnippet } from './LogSource';
+import type { Device, LogEvent, JsonValue } from '@bkb/protocol';
+import { Button, IconButton } from './ui/Button';
+import { Icon } from './ui/Icon';
 import { Disclosure } from './ui/Layout';
 import { DataTable } from './ui/DataTable';
+const LEVEL_LABEL = { debug: 'DBG', info: 'INF', warn: 'WRN', error: 'ERR' } as const;
+
 export function LogEventDetail({
   event,
   events,
+  device,
   report,
+  close,
+  wide,
+  backLabel,
 }: {
   event: LogEvent;
   events: LogEvent[];
+  device: Device | undefined;
   report: (message: string) => void;
+  close: () => void;
+  wide: boolean;
+  backLabel: string;
 }): React.JSX.Element {
   const copy = async (): Promise<void> => {
     try {
@@ -22,40 +32,35 @@ export function LogEventDetail({
   };
   return (
     <aside className="event-detail" aria-label="Selected event">
-      <div className="detail-heading">
-        <h2>Event details</h2>
-        <Button
-          onClick={() => {
-            void copy();
-          }}
-        >
-          Copy event
-        </Button>
-      </div>
-      <dl>
-        <dt>Channel</dt>
-        <dd>{event.channel}</dd>
-        <dt>Source</dt>
-        <dd>{event.source}</dd>
-        <dt>Level</dt>
-        <dd>{event.level}</dd>
-        <dt>Runtime</dt>
-        <dd className="code path">{event.runtimeInstanceId}</dd>
-        {event.deviceId && (
-          <>
-            <dt>Device</dt>
-            <dd>{event.deviceId}</dd>
-          </>
+      <header className="detail-bar">
+        {!wide && (
+          <Button size="compact" onClick={close}>
+            {backLabel}
+          </Button>
         )}
-        {event.processId && (
-          <>
-            <dt>Process</dt>
-            <dd>PID {event.processId}</dd>
-          </>
-        )}
-      </dl>
-      <LogSource key={logEventKey(event)} event={event} />
-      <h3>{event.name}</h3>
+        <div className="detail-bar__title">
+          <span className={`log-level ${event.level}`}>{LEVEL_LABEL[event.level]}</span>
+          <strong title={event.name}>{event.name}</strong>
+        </div>
+        <div className="detail-bar__actions">
+          <Button
+            size="compact"
+            title="Copy this log as JSON"
+            onClick={() => {
+              void copy();
+            }}
+          >
+            <Icon name="copy" size={16} />
+            Copy logs
+          </Button>
+          <OpenSnippet event={event} />
+          {wide && (
+            <IconButton label="Close details" variant="ghost" size="compact" onClick={close}>
+              <Icon name="close" size={20} />
+            </IconButton>
+          )}
+        </div>
+      </header>
       {event.kind === 'table' && Array.isArray(event.payload) ? (
         <SdkTable values={event.payload} />
       ) : event.kind.startsWith('span-') ? (
@@ -72,7 +77,41 @@ export function LogEventDetail({
           <pre>{JSON.stringify(event.payload, null, 2)}</pre>
         </Disclosure>
       )}
+      <EventMeta event={event} device={device} />
     </aside>
+  );
+}
+
+function EventMeta({
+  event,
+  device,
+}: {
+  event: LogEvent;
+  device: Device | undefined;
+}): React.JSX.Element {
+  const rows: Array<[string, string]> = [
+    ['Channel', event.channel],
+    ['Source', event.source],
+    ['Level', event.level],
+    ...(device
+      ? [
+          ['Device', device.name + (device.osVersion ? ' · ' + device.osVersion : '')] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
+    ...(event.processId ? [['Process', 'PID ' + event.processId] as [string, string]] : []),
+  ];
+  return (
+    <dl className="detail-meta">
+      {rows.map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 function SdkTable({ values }: { values: JsonValue[] }): React.JSX.Element {
