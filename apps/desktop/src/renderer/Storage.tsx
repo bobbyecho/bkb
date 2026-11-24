@@ -25,13 +25,13 @@ export function Storage({
   workspaceId: string;
   targetId: string;
 }): React.JSX.Element {
-  const { sessions, error } = useStorageSessions(workspaceId);
+  const { sessions, ready, error } = useStorageSessions(workspaceId);
   const available = sessions.filter((session) => session.scope.targetId === targetId);
   const session = available.find((entry) => entry.status === 'connected') ?? available[0];
   return (
     <section className="storage-view" aria-label="AsyncStorage">
       {error && <StatusNote role="alert">{error}</StatusNote>}
-      {session?.status === 'connected' ? (
+      {!ready ? null : session?.status === 'connected' ? (
         <StorageBrowser key={session.provider.instanceId} session={session} />
       ) : (
         <EmptyState icon="storage" title="No AsyncStorage data yet">
@@ -54,10 +54,12 @@ function StorageBrowser({ session }: { session: StorageSession }): React.JSX.Ele
     shown.map((key) => key.id),
   );
   const selected = keys.keys.find((key) => key.id === selectedId);
+  // Nothing is drawn until the first read finishes, so the view does not flash empty states.
+  if (!keys.ready) return <></>;
   if (!keys.keys.length)
     return (
-      <EmptyState icon="storage" title={keys.loading ? 'Reading AsyncStorage…' : 'No keys yet'}>
-        {keys.error ?? (keys.loading ? '' : 'AsyncStorage has no keys in the running app.')}
+      <EmptyState icon="storage" title="No keys yet">
+        {keys.error || 'AsyncStorage has no keys in the running app.'}
       </EmptyState>
     );
   const close = (): void => select('');

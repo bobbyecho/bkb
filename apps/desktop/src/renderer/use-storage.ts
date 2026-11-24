@@ -6,11 +6,13 @@ import { operationError } from './use-agent';
 
 export function useStorageSessions(workspaceId: string) {
   const [sessions, setSessions] = useState<StorageSession[]>([]);
+  const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
     let current = true;
     if (!workspaceId) {
       setSessions([]);
+      setReady(true);
       return;
     }
     const refresh = async (): Promise<void> => {
@@ -22,6 +24,8 @@ export function useStorageSessions(workspaceId: string) {
         }
       } catch (error) {
         if (current) setError(operationError(error));
+      } finally {
+        if (current) setReady(true);
       }
     };
     void refresh();
@@ -33,7 +37,7 @@ export function useStorageSessions(workspaceId: string) {
       clearInterval(timer);
     };
   }, [workspaceId]);
-  return { sessions, error };
+  return { sessions, ready, error };
 }
 export function useStorageScope(session: StorageSession): StorageIdentity {
   const { workspaceId, targetId, runtimeInstanceId, providerInstanceId } = session.scope;
@@ -49,6 +53,8 @@ export function useStorageKeys(scope: StorageIdentity) {
   const [loading, setLoading] = useState(false);
   const [truncated, setTruncated] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(0);
+  // True once the first listing has finished, so an empty list is never shown while reading.
+  const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
     let current = true;
@@ -82,7 +88,10 @@ export function useStorageKeys(scope: StorageIdentity) {
       } catch (error) {
         if (current) setError(operationError(error));
       } finally {
-        if (current) setLoading(false);
+        if (current) {
+          setLoading(false);
+          setReady(true);
+        }
       }
     };
     void refresh();
@@ -105,6 +114,7 @@ export function useStorageKeys(scope: StorageIdentity) {
     keys,
     listingId,
     loading,
+    ready,
     truncated,
     updatedAt,
     error,
