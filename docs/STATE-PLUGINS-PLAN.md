@@ -272,28 +272,29 @@ Reopening either needs a new decision.
 
 ### Plugin entry
 
-Today `BkbPlugin` has only `extend`, which contributes logger settings before the logger
-exists. These plugins need to send events after start. Proposed addition, nothing more:
+Revised on 2026-11-25 after mapping how Re-renders reaches the desktop (the earlier draft
+proposed a generic `BkbPlugin.start` with `send` and `onRequest`). Events and requests are
+separate problems, and only events are needed first.
 
-```ts
-export interface BkbPlugin {
-  name: string;
-  extend?: (context: { config: BkbConfig; native: AutoNative }) => LoggerExtras;
-  // New: called once after the logger connects. Returns a cleanup.
-  start?: (context: PluginContext) => () => void;
-}
+**Events.** A plugin's `extend()` returns `LoggerExtras.pluginProviders`: a list of providers,
+each `{ capability, instanceId, subscribe(listener) }`. The logger creates the provider's
+reserved channel (`bkb.state-stores`, later `bkb.query-cache`; the names live in one protocol
+constant, like `RENDERS_CHANNEL`), logs every event on it through the normal bounded transport,
+and adds the provider to the hello message so the agent can report the capability. No new
+transport exists for events. The agent validates each payload per channel before storing it,
+and three places keep these channels out of Console: the Console filter, Console Clear and
+Console Pause (`LogTools.tsx`, `event-scope.ts`, `capture-layer.ts`).
 
-interface PluginContext {
-  capability: (status: 'available' | 'limited', detail?: string) => void;
-  send: (event: PluginEvent) => void; // bounded queue, dropped count reported
-  onRequest: (handler: (request: PluginRequest) => Promise<PluginReply>) => void;
-}
-```
+Limits that shape the design, found in the transport: the serializer keeps at most 200 nodes
+and five levels per payload, so one update carries at most twelve changed paths (twenty would
+be cut silently, and the agent would then drop the invalid payload); all channels share one
+event buffer with no per-channel quota, so a store that updates every frame can evict Console
+logs, which is why the plugin coalesces bursts and reports what it dropped.
 
-`send` reuses the existing bounded transport (count and byte budgets, one batch in flight,
-visible drop counts). `onRequest` serves the on-demand reads (current store state, query
-data) and React Query's two actions, modelled on the Storage read path with its deadlines.
-Each plugin validates the requests it accepts; Zustand accepts reads only.
+**Requests and replies** (current store state, query data, Refetch and Invalidate) do not exist
+in the event path. They arrive with React Query, their first consumer (BKB-140): a control
+channel with a registry in the agent, identity-checked routing to one runtime, a five second
+deadline and bounded replies, modelled on Storage.
 
 ### Babel changes
 
@@ -372,14 +373,14 @@ first consumer): ValueDiff ships now because Re-renders already needs it; the pl
 the Babel rules, ValueTree and the data-driven setup page ship with Zustand, their first real
 consumer, and React Query reuses them.
 
-| Task    | Scope                                                                                                                                                                                                                                                                | Acceptance                                                                                                                                                                                                                   |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BKB-136 | Spikes 1–7, written up in `docs/SDK-SPIKE-RESULTS.md`.                                                                                                                                                                                                               | Go/no-go per library and fixture, with evidence.                                                                                                                                                                             |
-| BKB-137 | ValueDiff primitive; RenderDetail's before/after list migrated to it.                                                                                                                                                                                                | Re-renders smoke passes; 14 px, both themes, 200% zoom.                                                                                                                                                                      |
-| BKB-138 | Zustand, SDK side: `@bkb/plugin-zustand` (diff, action labels, `trackStore`, event hub), Babel `bkb.wrap` rules, `@bkb/core/preview`, one owner each for the sensitive-key rule and the value preview. No wire, no UI.                                               | Unit tests across zustand 3, 4 and 5 (immer, persist), wrap rules through the real Babel plugin, packed install, nothing wrapped in release.                                                                                 |
-| BKB-139 | Zustand, wire, agent and desktop: `BkbPlugin.start` with the generic plugin channel (`capability`, `send`, `onRequest`), provider protocol, agent ingest and on-demand reads, the Zustand tool, ValueTree, data-driven PluginSetup (Zustand is its second consumer). | Expo and RN 0.70 fixtures: named stores, labelled actions, diffs, redaction, Jump to code, repeat grouping, Clear.                                                                                                           |
-| BKB-140 | `@bkb/plugin-react-query` and the React Query tool (Queries, Timeline, Refetch and Invalidate).                                                                                                                                                                      | Expo fixture with v5, RN 0.70 with v4: cache list, statuses, focus/online rows, mutations, call sites, on-demand data; Refetch and Invalidate touch only the selected key on the reporting runtime and show in the timeline. |
-| BKB-141 | Documentation: plugin READMEs, `docs/PLUGINS.md`, DESIGN.md Plugins group and the two tools, decision 0008 updated.                                                                                                                                                  | Docs match the shipped behaviour.                                                                                                                                                                                            |
+| Task    | Scope                                                                                                                                                                                                                                                                                 | Acceptance                                                                                                                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BKB-136 | Spikes 1–7, written up in `docs/SDK-SPIKE-RESULTS.md`.                                                                                                                                                                                                                                | Go/no-go per library and fixture, with evidence.                                                                                                                                                                             |
+| BKB-137 | ValueDiff primitive; RenderDetail's before/after list migrated to it.                                                                                                                                                                                                                 | Re-renders smoke passes; 14 px, both themes, 200% zoom.                                                                                                                                                                      |
+| BKB-138 | Zustand, SDK side: `@bkb/plugin-zustand` (diff, action labels, `trackStore`, event hub), Babel `bkb.wrap` rules, `@bkb/core/preview`, one owner each for the sensitive-key rule and the value preview. No wire, no UI.                                                                | Unit tests across zustand 3, 4 and 5 (immer, persist), wrap rules through the real Babel plugin, packed install, nothing wrapped in release.                                                                                 |
+| BKB-139 | Zustand end to end, events only: protocol (channel constant, payload schema, `stateStores` capability, hello field), `LoggerExtras.pluginProviders` and the logger channel, agent validation and capability, the Zustand tool (rows, detail with ValueDiff), data-driven PluginSetup. | An SDK-to-agent session test with a real store; Console never shows the channel; the desktop lists stores and updates.                                                                                                       |
+| BKB-140 | `@bkb/plugin-react-query` end to end: events as for Zustand, plus the control channel (requests and replies, agent registry, IPC), on-demand data reads, ValueTree, Queries and Timeline views, Refetch and Invalidate.                                                               | Expo fixture with v5, RN 0.70 with v4: cache list, statuses, focus/online rows, mutations, call sites, on-demand data; Refetch and Invalidate touch only the selected key on the reporting runtime and show in the timeline. |
+| BKB-141 | Documentation: plugin READMEs, `docs/PLUGINS.md`, DESIGN.md Plugins group and the two tools, decision 0008 updated.                                                                                                                                                                   | Docs match the shipped behaviour.                                                                                                                                                                                            |
 
 Each tool task ends with the antislop Delivery Gate and real Electron screenshots in both
 themes, as required by DESIGN.md section 9.

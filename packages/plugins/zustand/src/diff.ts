@@ -2,7 +2,9 @@ import { isSensitiveKey, previewValue } from '@bkb/core/preview';
 import type { StateChange } from '../../../protocol/src/state-store-provider';
 
 export const MAX_DIFF_DEPTH = 3;
-export const MAX_CHANGES_PER_UPDATE = 20;
+// Twelve, not more: the serializer that carries an update keeps 200 nodes, and one change
+// takes about eleven of them.
+export const MAX_CHANGES_PER_UPDATE = 12;
 const MAX_ARRAY_ITEMS = 100;
 
 export interface StateDiff {
@@ -103,7 +105,7 @@ function walk(
   leaf(out, path, key, before, after);
 }
 
-// The paths that differ between two states, to three levels deep and at most twenty of them.
+// The paths that differ between two states, to three levels deep and at most twelve of them.
 // Object keys and array indexes are compared one by one; anything deeper, or not a plain object
 // or array, is compared by identity and shown as one changed value. Credential-like keys are
 // withheld by the shared preview.
