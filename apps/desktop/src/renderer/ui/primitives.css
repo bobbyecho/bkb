@@ -541,6 +541,9 @@
 /* Segmented control: one choice of a few, with the chosen segment filled. */
 .ui-segmented {
   display: inline-flex;
+  box-sizing: border-box;
+  /* Same height as a compact button beside it. */
+  min-block-size: var(--control-compact-height);
   padding: 2px;
   gap: 2px;
   border: var(--border-thin) solid var(--divider);

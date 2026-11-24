@@ -213,6 +213,34 @@ function DevicePlaceholder({ label }: { label: string }): React.JSX.Element {
   );
 }
 
+// A black phone with instructions, shown while no app is connected: mirroring the device
+// then would look usable although nothing in it can be inspected.
+export function OfflineDevice({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}): React.JSX.Element {
+  return (
+    <div className="device-stage" data-mode="interact">
+      <div className="live-screen">
+        <div className="device-frame">
+          <div className="device-screen">
+            <div className="device-placeholder device-placeholder--off" role="status">
+              <div className="device-offline">
+                <strong>{title}</strong>
+                <span>{children}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <DeviceTools disabled />
+    </div>
+  );
+}
+
 function DeviceSkeleton({
   label,
   progress,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ElementInspector } from './ElementInspector';
-import { LivePreview } from './LivePreview';
+import { LivePreview, OfflineDevice } from './LivePreview';
 import type { AgentSnapshot, Device, PreviewRequest, Target } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { usePreview } from './use-preview';
@@ -109,7 +109,9 @@ export function Preview({
       </header>
       <div className="device-body">
         {model.request && !hasInspector && <InspectorMissing />}
-        {model.request || mirror?.id.startsWith('android:') ? (
+        {!model.request && view.phase.kind === 'idle' && isOffline(model.target, mirror) ? (
+          <NotConnected deviceName={mirror?.name} />
+        ) : model.request || mirror?.id.startsWith('android:') ? (
           <PreviewSession
             key={deviceKey ?? JSON.stringify(model.request)}
             request={model.request}
@@ -125,6 +127,22 @@ export function Preview({
         )}
       </div>
     </section>
+  );
+}
+
+// Until an app is connected (and while no Connect is running) the mirrored screen would only
+// be a picture that cannot be used, so the panel says what to do instead.
+function isOffline(target: Target | undefined, mirror: { id: string } | undefined): boolean {
+  return target?.status !== 'connected' && !!mirror?.id.startsWith('android:');
+}
+
+function NotConnected({ deviceName }: { deviceName: string | undefined }): React.JSX.Element {
+  return (
+    <OfflineDevice title="App not connected">
+      Press <b className="device-offline__action">Connect</b> in the header to start Metro and open
+      the app on {deviceName ?? 'this device'}. If you already run Metro yourself, attach it from
+      the Setup guide.
+    </OfflineDevice>
   );
 }
 
