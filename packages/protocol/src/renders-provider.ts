@@ -1,8 +1,6 @@
+import type { ValuePreview } from './value-preview';
 export type RenderCategory = 'props' | 'state' | 'hooks' | 'context';
-export type RenderPreview =
-  | { status: 'available' | 'truncated'; format: 'javascript-preview'; text: string }
-  | { status: 'redacted' }
-  | { status: 'unavailable' | 'omitted'; reason: string };
+export type RenderPreview = ValuePreview;
 export type RenderCause =
   | { kind: RenderCategory; confidence: 'observed' }
   | { kind: 'parent'; confidence: 'possible'; parentInstanceId: string }

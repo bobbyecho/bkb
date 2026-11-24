@@ -1,11 +1,10 @@
-import type { RenderPreview } from '../../../protocol/src/renders-provider';
-import { serialize } from '../serialize';
-import { isSensitiveKey } from '../../../protocol/src/sensitive-key';
+import type { ValuePreview } from '../../../protocol/src/value-preview';
+import { serializedPreview, withheldPreview } from '../value-preview';
 import { read, object } from './access';
 interface SavedValue {
   identity: unknown;
   reference: boolean;
-  preview: RenderPreview;
+  preview: ValuePreview;
 }
 const unavailable = Symbol('unobserved');
 export class RenderValues {
@@ -25,24 +24,8 @@ export class RenderValues {
         preview: { status: 'unavailable', reason: 'Accessor or missing field' },
       };
     const value: unknown = descriptor.value;
-    if (isSensitiveKey(key))
-      return { identity: unavailable, reference: false, preview: { status: 'redacted' } };
-    if (typeof value === 'symbol' || typeof value === 'bigint')
-      return {
-        identity: unavailable,
-        reference: false,
-        preview: { status: 'omitted', reason: 'Unsupported scalar identity' },
-      };
-    if (typeof value === 'string' && value.length > 256)
-      return {
-        identity: unavailable,
-        reference: false,
-        preview: {
-          status: 'truncated',
-          format: 'javascript-preview',
-          text: JSON.stringify(value.slice(0, 64)).slice(0, 256),
-        },
-      };
+    const withheld = withheldPreview(key, value);
+    if (withheld) return { identity: unavailable, reference: false, preview: withheld };
     const reference = object(value);
     let identity: unknown = value;
     if (reference) {
@@ -53,16 +36,7 @@ export class RenderValues {
       }
       identity = id;
     }
-    const text = JSON.stringify(serialize(value));
-    const preview: RenderPreview = {
-      status:
-        text.length > 256 ||
-        /\[(?:(?:depth|size|property|array) limit|unavailable|unserializable)\]/.test(text)
-          ? 'truncated'
-          : 'available',
-      format: 'javascript-preview',
-      text: text.slice(0, 256),
-    };
+    const preview = serializedPreview(value);
     return { identity, reference, preview };
   }
 }
