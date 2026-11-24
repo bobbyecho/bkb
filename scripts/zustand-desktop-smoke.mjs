@@ -134,6 +134,7 @@ async function verifyDetail(page) {
   await expect(changes).toContainText('Added');
   await expect(changes).toContainText('None');
   await page.screenshot({ path: join(evidence, 'detail.png') });
+  await verifyCurrentState(page, detail);
   await verifyOpenInEditor(page, detail);
   await page.getByRole('button', { name: 'Close details', exact: true }).click();
   await expect(detail).toHaveCount(0);
@@ -209,4 +210,16 @@ async function verifyOpenInEditor(page, detail) {
   const [file, line, column] = (await readFile(output, 'utf8')).trim().split('\n');
   expect(file.endsWith('/project/src/cart-store.ts')).toBe(true);
   expect([line, column]).toEqual(['7', '22']);
+}
+
+// The detail also reads the store's state now: the data, without the actions, credentials hidden.
+async function verifyCurrentState(page, detail) {
+  const tree = detail.getByRole('list', { name: 'State of cart' });
+  await expect(tree).toContainText('count');
+  await expect(tree).toContainText('milk');
+  await expect(tree).toContainText('[redacted]');
+  await expect(tree).not.toContainText('addItem');
+  await expect(tree).not.toContainText('bump');
+  await detail.getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await expect(tree).toContainText('count');
 }

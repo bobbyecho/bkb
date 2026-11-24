@@ -341,7 +341,7 @@
   flex: 1;
   min-inline-size: 0;
   min-block-size: 320px;
-  block-size: min(600px, 70dvh);
+  block-size: max(320px, 70dvh);
   overflow: hidden;
 }
 .ui-inspection-list,

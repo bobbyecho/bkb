@@ -1,16 +1,16 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { QueryEntry, Target, TimelineEntry } from '@bkb/protocol';
 import { describeCacheEvent } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { ActionGroup, PanelSection } from './ui/Layout';
 import { StatusBadge } from './ui/StatusBadge';
 import { PluginSource } from './PluginSource';
-import { ValueTree } from './ui/ValueTree';
 import { formatUpdateTime } from './store-update-rows';
-import { actionNote, refetchBlocker, sendQueryCommand, STATUS_LABEL } from './query-requests';
+import { actionNote, refetchBlocker, STATUS_LABEL } from './query-actions';
+import { sendQueryCommand } from './plugin-requests';
 import { operationError } from './use-agent';
-import { useQueryData } from './use-query-data';
-import type { QueryDataState } from './use-query-data';
+import { RemoteValueView } from './RemoteValueView';
+import { useRemoteValue } from './use-remote-value';
 
 // One query: its state, Refetch and Invalidate for it alone, the data it holds, and what
 // happened to it lately.
@@ -27,7 +27,12 @@ export function ReactQueryDetail({
   const connected = target.status === 'connected';
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const { state: data, refresh } = useQueryData(target, entry);
+  const { clientId, queryId } = row;
+  const load = useCallback(
+    () => sendQueryCommand(target, { operation: 'read-data', clientId, queryId }),
+    [target, clientId, queryId],
+  );
+  const { state: data, refresh } = useRemoteValue(load, connected, entry.id + row.updatedAt);
   const command = { clientId: row.clientId, queryId: row.queryId };
   const run = async (action: 'refetch' | 'invalidate'): Promise<void> => {
     setBusy(true);
@@ -76,30 +81,12 @@ export function ReactQueryDetail({
       </PanelSection>
       <PanelSection>
         <h3>Data</h3>
-        <QueryData state={data} refresh={refresh} />
+        <RemoteValueView state={data} refresh={refresh} label="Query data" />
       </PanelSection>
       <PanelSection>
         <h3>Recent events</h3>
         <RecentEvents queryId={row.queryId} timeline={timeline} />
       </PanelSection>
-    </>
-  );
-}
-
-function QueryData({
-  state,
-  refresh,
-}: {
-  state: QueryDataState;
-  refresh: () => void;
-}): React.JSX.Element {
-  if (state.kind === 'loading') return <p role="status">Reading the data…</p>;
-  if (state.kind === 'unavailable') return <p role="status">{state.reason || 'No data.'}</p>;
-  return (
-    <>
-      <ValueTree value={state.value} label="Query data" />
-      {state.truncated && <p role="status">Parts of this value were left out.</p>}
-      <Button onClick={refresh}>Refresh data</Button>
     </>
   );
 }

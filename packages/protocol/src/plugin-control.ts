@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { diagnosticIdSchema } from './diagnostics/common';
 import { PLUGIN_CAPABILITIES } from './plugin-channels';
 
-// What the desktop can ask a plugin in the app. Today only React Query takes requests: refetch
-// or invalidate one query, and read its data.
+// What the desktop can ask a plugin in the app. React Query takes requests (refetch or invalidate
+// one query, read its data, resend its rows) and Zustand one (read a store's state).
 
 const queryTarget = {
   clientId: diagnosticIdSchema,
@@ -18,16 +18,29 @@ export const queryCommandSchema = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('resync'), clientId: diagnosticIdSchema }),
 ]);
 
+const refusedResult = z.strictObject({
+  outcome: z.literal('refused'),
+  reason: z.string().max(256),
+});
+const dataResult = z.strictObject({
+  outcome: z.literal('data'),
+  data: z.json(),
+  // True when the value was cut or contains parts the serializer left out.
+  truncated: z.boolean(),
+});
+
 export const queryResultSchema = z.discriminatedUnion('outcome', [
   z.strictObject({ outcome: z.literal('done'), fetchStarted: z.boolean() }),
-  z.strictObject({ outcome: z.literal('refused'), reason: z.string().max(256) }),
-  z.strictObject({
-    outcome: z.literal('data'),
-    data: z.json(),
-    // True when the value was cut or contains parts the serializer left out.
-    truncated: z.boolean(),
-  }),
+  refusedResult,
+  dataResult,
 ]);
+
+// A Zustand store takes one request: read the state it holds now.
+export const stateCommandSchema = z.strictObject({
+  operation: z.literal('read-state'),
+  storeId: diagnosticIdSchema,
+});
+export const stateResultSchema = z.discriminatedUnion('outcome', [refusedResult, dataResult]);
 
 const scope = {
   workspaceId: diagnosticIdSchema,
@@ -37,10 +50,12 @@ const scope = {
 
 export const pluginActionSchema = z.discriminatedUnion('capability', [
   z.strictObject({ capability: z.literal('queryCache'), ...scope, command: queryCommandSchema }),
+  z.strictObject({ capability: z.literal('stateStores'), ...scope, command: stateCommandSchema }),
 ]);
 
 export const pluginResultSchema = z.discriminatedUnion('capability', [
   z.strictObject({ capability: z.literal('queryCache'), result: queryResultSchema }),
+  z.strictObject({ capability: z.literal('stateStores'), result: stateResultSchema }),
 ]);
 
 // What a plugin sends back over the wire, before its result is checked for the capability.
@@ -56,3 +71,5 @@ export type PluginAction = z.infer<typeof pluginActionSchema>;
 export type PluginResult = z.infer<typeof pluginResultSchema>;
 export type QueryCommand = z.infer<typeof queryCommandSchema>;
 export type QueryResult = z.infer<typeof queryResultSchema>;
+export type StateCommand = z.infer<typeof stateCommandSchema>;
+export type StateResult = z.infer<typeof stateResultSchema>;

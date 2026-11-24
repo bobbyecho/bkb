@@ -1,8 +1,12 @@
 import type { StoreUpdateRow, Target } from '@bkb/protocol';
+import { useCallback } from 'react';
 import { PanelSection } from './ui/Layout';
 import { PluginSource } from './PluginSource';
 import { ValueDiff } from './ui/ValueDiff';
 import { formatUpdateTime, storeUpdateRows } from './store-update-rows';
+import { sendStateCommand } from './plugin-requests';
+import { RemoteValueView } from './RemoteValueView';
+import { useRemoteValue } from './use-remote-value';
 
 // One store update: which store and action, when, from where, and what changed.
 export function ZustandDetail({
@@ -13,6 +17,13 @@ export function ZustandDetail({
   target: Target;
 }): React.JSX.Element {
   const update = row.update;
+  const connected = target.status === 'connected';
+  const { storeId } = update;
+  const load = useCallback(
+    () => sendStateCommand(target, { operation: 'read-state', storeId }),
+    [target, storeId],
+  );
+  const { state, refresh } = useRemoteValue(load, connected, row.id);
   return (
     <>
       <PanelSection>
@@ -48,6 +59,13 @@ export function ZustandDetail({
             {update.omittedChanges} more changed paths were left out of this update.
           </p>
         )}
+      </PanelSection>
+      <PanelSection>
+        <h3>State now</h3>
+        <p>
+          What the store holds at this moment, not as it was at {formatUpdateTime(row.timestamp)}.
+        </p>
+        <RemoteValueView state={state} refresh={refresh} label={'State of ' + update.store} />
       </PanelSection>
     </>
   );

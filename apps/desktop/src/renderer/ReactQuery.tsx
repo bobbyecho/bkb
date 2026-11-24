@@ -11,7 +11,8 @@ import { SegmentedControl } from './ui/SegmentedControl';
 import { StatusBadge } from './ui/StatusBadge';
 import { ClearButton, Toolbar } from './ui/Toolbar';
 import { FollowTail } from './ui/FollowTail';
-import { STATUS_LABEL, sendQueryCommand } from './query-requests';
+import { STATUS_LABEL } from './query-actions';
+import { sendQueryCommand } from './plugin-requests';
 import { formatUpdateTime } from './store-update-rows';
 
 type View = 'queries' | 'timeline';

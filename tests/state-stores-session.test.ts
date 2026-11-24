@@ -157,3 +157,48 @@ it('stops reporting when the logger disconnects and starts a backlog again', asy
     await close();
   }
 });
+
+it('serves the current state of a store to the desktop through the socket', async () => {
+  const store = new SessionStore();
+  const project = imageProject();
+  store.projects.set(project.workspaceId, project);
+  const close = await startSdkServer(store);
+  const cart = cartStore();
+  const config: BkbConfig = {
+    projectId: project.id,
+    connection: { endpoint: store.endpoint, token: project.token },
+    app: { id: 'zustand', name: 'Zustand test' },
+  };
+  const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};
+  const logger = createLogger({ enabled: true, config, ...extras });
+  try {
+    cart.getState().addItem();
+    cart.getState().setToken('hunter2');
+    await expect
+      .poll(
+        () =>
+          store
+            .snapshot()
+            .targets.some((target) => target.capabilities?.stateStores?.status === 'available'),
+        { timeout: 5000 },
+      )
+      .toBe(true);
+    const target = store.snapshot().targets.find((candidate) => candidate.source === 'sdk');
+    if (!target) throw new Error('The app has not connected');
+    const reply = await store.pluginControl.request({
+      capability: 'stateStores',
+      workspaceId: target.workspaceId,
+      targetId: target.id,
+      runtimeInstanceId: target.runtimeInstanceId,
+      command: { operation: 'read-state', storeId: 'cart' },
+    });
+    expect(reply).toMatchObject({ capability: 'stateStores', result: { outcome: 'data' } });
+    const text = JSON.stringify(reply);
+    expect(text).toContain('"count":1');
+    expect(text).not.toContain('hunter2');
+    expect(text).not.toContain('addItem');
+  } finally {
+    logger.disconnect();
+    await close();
+  }
+});

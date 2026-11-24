@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { pluginActionSchema, pluginWireResultSchema, queryResultSchema } from '@bkb/protocol';
+import { pluginActionSchema, pluginResultSchema, pluginWireResultSchema } from '@bkb/protocol';
 import type {
   PluginAction,
   PluginCapability,
@@ -116,8 +116,11 @@ export class PluginControl {
       return;
     peer.pending.delete(parsed.data.requestId);
     clearTimeout(pending.timer);
-    const result = queryResultSchema.safeParse(parsed.data.result);
-    if (result.success) pending.resolve({ capability: 'queryCache', result: result.data });
+    const result = pluginResultSchema.safeParse({
+      capability: parsed.data.capability,
+      result: parsed.data.result,
+    });
+    if (result.success) pending.resolve(result.data);
     else pending.reject(new Error('The app sent a reply BKB does not understand.'));
   }
 

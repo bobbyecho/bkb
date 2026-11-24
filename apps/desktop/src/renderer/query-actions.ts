@@ -1,5 +1,4 @@
-import type { QueryCommand, QueryResult, Target } from '@bkb/protocol';
-import type { QueryRowPayload } from '@bkb/protocol';
+import type { QueryResult, QueryRowPayload } from '@bkb/protocol';
 
 export const STATUS_LABEL: Record<QueryRowPayload['status'], string> = {
   fetching: 'Fetching',
@@ -10,21 +9,6 @@ export const STATUS_LABEL: Record<QueryRowPayload['status'], string> = {
   stale: 'Stale',
   fresh: 'Fresh',
 };
-
-// Asks the app to do something with a query and returns what it answered.
-export async function sendQueryCommand(
-  target: Target,
-  command: QueryCommand,
-): Promise<QueryResult> {
-  const reply = await window.bkb.pluginRequest({
-    capability: 'queryCache',
-    workspaceId: target.workspaceId,
-    targetId: target.id,
-    runtimeInstanceId: target.runtimeInstanceId,
-    command,
-  });
-  return reply.result;
-}
 
 // Why Refetch is unavailable for a query right now, or undefined when it may run. The app checks
 // again before it acts; this only keeps the button honest.

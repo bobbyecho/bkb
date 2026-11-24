@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Target } from '@bkb/protocol';
 import { Button } from './ui/Button';
-import { Stack } from './ui/Layout';
+import { ActionGroup, Stack } from './ui/Layout';
 import { operationError } from './use-agent';
 
 // Where a plugin entry comes from, with a button that opens it in the editor. The main process
@@ -41,9 +41,11 @@ export function PluginSource({
       <p className="code path">
         {source.file}:{source.line}:{source.column} · {meaning}
       </p>
-      <Button disabled={busy} onClick={() => void open()}>
-        {busy ? 'Opening…' : 'Open in editor'}
-      </Button>
+      <ActionGroup>
+        <Button disabled={busy} onClick={() => void open()}>
+          {busy ? 'Opening…' : 'Open in editor'}
+        </Button>
+      </ActionGroup>
       {error && <p role="alert">{error}</p>}
     </Stack>
   );

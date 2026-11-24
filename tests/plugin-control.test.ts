@@ -127,3 +127,30 @@ it('does not send when the socket is gone and reports why', async () => {
   });
   await expect(control.request(action())).rejects.toThrow('authorization expired');
 });
+
+it('validates a reply against the capability that was asked, not any capability', async () => {
+  control.register(target, project, ['stateStores'], (message) => sent.push(message as never));
+  const read = { operation: 'read-state', storeId: 'cart' };
+  const state = { ...action({ capability: 'stateStores', command: read }) };
+  const good = control.request(state);
+  control.receive(
+    target,
+    wire(sent[0]?.requestId ?? '', {
+      capability: 'stateStores',
+      result: { outcome: 'data', data: { items: [] }, truncated: false },
+    }),
+  );
+  await expect(good).resolves.toEqual({
+    capability: 'stateStores',
+    result: { outcome: 'data', data: { items: [] }, truncated: false },
+  });
+  const bad = control.request(state);
+  control.receive(
+    target,
+    wire(sent[1]?.requestId ?? '', {
+      capability: 'stateStores',
+      result: { outcome: 'done', fetchStarted: true },
+    }),
+  );
+  await expect(bad).rejects.toThrow('does not understand');
+});

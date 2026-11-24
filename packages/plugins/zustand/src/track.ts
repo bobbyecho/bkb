@@ -29,7 +29,7 @@ export function trackStore<T extends TrackableStore>(store: T, meta?: TrackMeta)
   if (tracked.has(store)) return store;
   tracked.add(store);
   const source = trackSource(meta);
-  const info = registerStore(meta ? meta.variable : null, source);
+  const info = registerStore(meta ? meta.variable : null, source, store);
   const actions = createActionTracker();
   // Wrapping happens before the subscription below, so it is not reported as an update.
   try {

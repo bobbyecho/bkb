@@ -1,4 +1,5 @@
 import type { PluginProvider } from '@bkb/core/register';
+import { handleStateCommand } from './commands';
 import { onStoreUpdate } from './hub';
 
 // Hands the store updates to the logger: it sends each one on the `bkb.state-stores` channel
@@ -8,5 +9,6 @@ export function stateStoreProvider(): PluginProvider {
     capability: 'stateStores',
     instanceId: 'zustand-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     subscribe: (listener) => onStoreUpdate((update) => listener(update)),
+    handleCommand: handleStateCommand,
   };
 }
