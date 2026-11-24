@@ -3,6 +3,8 @@ const { existsSync, readFileSync } = require('node:fs');
 const { resolve, isAbsolute, dirname, join } = require('node:path');
 const sourceMetadata = require('./inspector/babel.cjs');
 const automaticImages = require('./images/babel.cjs');
+const createWrapper = require('./wrap.cjs');
+const { pluginRules } = createWrapper;
 
 const MARKER = '__BKB_REGISTRATION__';
 const REGISTER_FILE = /[\\/]@bkb[\\/]core[\\/]dist[\\/]register\.c?js$/;
@@ -122,18 +124,39 @@ module.exports = function bkbBabelPlugin(api, options = {}) {
   );
   const useSource = active && options.source !== false;
   const useImages = active && options.images !== false;
+  const useWrap = active && (options.bkbPlugins || []).length > 0;
+  const rulesByRoot = new Map();
+  const rulesFor = (root) => {
+    if (!rulesByRoot.has(root)) rulesByRoot.set(root, pluginRules(root, options.bkbPlugins));
+    return rulesByRoot.get(root);
+  };
   return {
     name: 'bkb-core',
     visitor: {
-      Program(path, state) {
-        const root = options.projectRoot || callerRoot || state.file.opts.cwd;
-        if (!isAbsolute(root)) throw new Error('@bkb/core/babel needs an absolute project root.');
-        if (REGISTER_FILE.test(state.filename || ''))
-          replaceMarker(api, path, active, root, options);
-        else {
-          if (useSource) state.bkbSource = sourceMetadata(api, { root }).visitor;
-          if (useImages) state.bkbImages = automaticImages(api, { root }).visitor;
-        }
+      Program: {
+        enter(path, state) {
+          const root = options.projectRoot || callerRoot || state.file.opts.cwd;
+          if (!isAbsolute(root)) throw new Error('@bkb/core/babel needs an absolute project root.');
+          if (REGISTER_FILE.test(state.filename || ''))
+            replaceMarker(api, path, active, root, options);
+          else {
+            if (useSource) state.bkbSource = sourceMetadata(api, { root }).visitor;
+            if (useImages) state.bkbImages = automaticImages(api, { root }).visitor;
+            if (useWrap) {
+              const wrapper = createWrapper(api, { root, rules: rulesFor(root) });
+              if (wrapper.appliesTo(state.filename)) state.bkbWrap = wrapper;
+            }
+          }
+        },
+        exit(path, state) {
+          if (state.bkbWrap) state.bkbWrap.finish(path, state);
+        },
+      },
+      CallExpression(path, state) {
+        if (state.bkbWrap) state.bkbWrap.visitor.CallExpression(path, state);
+      },
+      NewExpression(path, state) {
+        if (state.bkbWrap) state.bkbWrap.visitor.NewExpression(path, state);
       },
       JSXOpeningElement(path, state) {
         if (state.bkbSource) state.bkbSource.JSXOpeningElement(path, state);

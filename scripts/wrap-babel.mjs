@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+// The call-site wrapping the Babel plugin does for listed BKB plugin packages, run through the
+// real `@bkb/core/babel` plugin and the Babel of a fixture.
+const babel = createRequire(resolve('fixtures/expo-058/package.json'))('@babel/core');
+const plugin = resolve('packages/sdk/babel.cjs');
+const root = await realpath(await mkdtemp(join(tmpdir(), 'bkb-wrap-')));
+try {
+  await installPackage(
+    '@bkb/plugin-zustand',
+    await readFile('packages/plugins/zustand/package.json', 'utf8'),
+  );
+  await installPackage(
+    '@bkb/plugin-fake',
+    JSON.stringify({
+      name: '@bkb/plugin-fake',
+      version: '0.0.0',
+      bkb: {
+        wrap: [{ tracker: 'trackFake', from: ['fake-lib'], imports: ['Thing'], form: 'new' }],
+      },
+    }),
+  );
+  development();
+  release();
+  boundaries();
+  optIn();
+  twoLibraries();
+  await invalidRule();
+  console.log('wrap rules: development wrapping, release, dependency and opt-in checks passed.');
+} finally {
+  await rm(root, { recursive: true, force: true });
+}
+
+async function installPackage(name, manifest) {
+  const directory = join(root, 'node_modules', name);
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, 'package.json'), manifest);
+}
+
+function transform(
+  code,
+  { file = 'src/store.js', isDev = true, bkbPlugins = ['@bkb/plugin-zustand'] } = {},
+) {
+  return babel.transformSync(code, {
+    filename: file.startsWith('/') ? file : join(root, file),
+    babelrc: false,
+    configFile: false,
+    caller: { name: 'metro', isDev, projectRoot: root },
+    plugins: [[plugin, { bkbPlugins, source: false, images: false }]],
+  }).code;
+}
+
+function development() {
+  const curried = transform(
+    "import { create } from 'zustand';\nexport const useCartStore = create()((set) => ({ n: 0 }));",
+  );
+  assert.match(curried, /from ["']@bkb\/plugin-zustand["']/);
+  assert.match(curried, /_bkb_trackStore\(create\(\)\(/);
+  assert.match(curried, /variable: "useCartStore"/);
+  assert.match(curried, /file: "src\/store\.js"/);
+  assert.match(curried, /line: 2/);
+  const shapes = [
+    ["import create from 'zustand';\nexport const a = create(() => ({}));", /variable: "a"/],
+    [
+      "import { createStore as make } from 'zustand/vanilla';\nexport const b = make(() => ({}));",
+      /variable: "b"/,
+    ],
+    ["import { create } from 'zustand';\nexport default create(() => ({}));", /variable: null/],
+    [
+      "import { create } from 'zustand';\nexport const f = () => create(() => ({}));",
+      /variable: null/,
+    ],
+  ];
+  for (const [code, expected] of shapes) {
+    const output = transform(code);
+    assert.match(output, /_bkb_trackStore\(/, code);
+    assert.match(output, expected, code);
+  }
+}
+
+function release() {
+  const code = "import { create } from 'zustand';\nexport const useCartStore = create(() => ({}));";
+  assert.doesNotMatch(transform(code, { isDev: false }), /trackStore|plugin-zustand/);
+}
+
+function boundaries() {
+  const code = "import { create } from 'zustand';\nexport const s = create(() => ({}));";
+  assert.doesNotMatch(transform(code, { file: 'node_modules/lib/index.js' }), /trackStore/);
+  assert.doesNotMatch(transform(code, { file: '/somewhere/else/outside.js' }), /trackStore/);
+  const other =
+    "import { create } from './mine';\nexport const s = create(() => 1);\nconst t = new QueryClient();";
+  assert.doesNotMatch(transform(other), /trackStore/);
+}
+
+function optIn() {
+  const code = "import { create } from 'zustand';\nexport const s = create(() => ({}));";
+  assert.doesNotMatch(transform(code, { bkbPlugins: [] }), /trackStore/);
+}
+
+function twoLibraries() {
+  const output = transform(
+    [
+      "import { create } from 'zustand';",
+      "import { Thing } from 'fake-lib';",
+      'export const store = create(() => ({}));',
+      'export const thing = new Thing();',
+    ].join('\n'),
+    { bkbPlugins: ['@bkb/plugin-zustand', '@bkb/plugin-fake'] },
+  );
+  assert.match(
+    output,
+    /import \{ trackStore as (_bkb_trackStore\d*) \} from ["']@bkb\/plugin-zustand["']/,
+  );
+  assert.match(
+    output,
+    /import \{ trackFake as (_bkb_trackFake\d*) \} from ["']@bkb\/plugin-fake["']/,
+  );
+  assert.match(output, /store = _bkb_trackStore\d*\(create\(/);
+  assert.match(output, /thing = _bkb_trackFake\d*\(new Thing\(\)/);
+}
+
+async function invalidRule() {
+  await installPackage(
+    '@bkb/plugin-broken',
+    JSON.stringify({ name: '@bkb/plugin-broken', bkb: { wrap: [{ tracker: 5 }] } }),
+  );
+  assert.throws(
+    () => transform('export const x = 1;', { bkbPlugins: ['@bkb/plugin-broken'] }),
+    /@bkb\/plugin-broken: "bkb\.wrap" in package\.json is not a list of valid rules/,
+  );
+}

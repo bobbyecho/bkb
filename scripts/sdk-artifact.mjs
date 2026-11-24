@@ -162,6 +162,13 @@ function checkDisabledOverlay(sdk) {
   overlay.dispose();
 }
 
+function packPlugin(name, artifacts) {
+  execFileSync(
+    'pnpm',
+    ['--dir', 'packages/plugins/' + name, 'pack', '--pack-destination', artifacts],
+    { stdio: 'pipe' },
+  );
+}
 async function checkPackedDeclarations() {
   const artifacts = resolve('.bkb-local/artifacts');
   const consumer = resolve('.bkb-local/sdk-consumer');
@@ -171,12 +178,8 @@ async function checkPackedDeclarations() {
   execFileSync('pnpm', ['--dir', 'packages/sdk', 'pack', '--pack-destination', artifacts], {
     stdio: 'pipe',
   });
-  // The Re-renders plugin ships beside the core archive; fixtures install both.
-  execFileSync(
-    'pnpm',
-    ['--dir', 'packages/plugins/renders', 'pack', '--pack-destination', artifacts],
-    { stdio: 'pipe' },
-  );
+  // The plugins ship beside the core archive; fixtures install what they list.
+  for (const plugin of ['renders', 'zustand']) packPlugin(plugin, artifacts);
   execFileSync('tar', [
     '-xzf',
     join(artifacts, 'bkb-core-0.1.0.tgz'),

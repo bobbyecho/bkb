@@ -94,6 +94,7 @@ export default tseslint.config(
           './apps/desktop/tsconfig.renderer.json',
           './packages/sdk/tsconfig.json',
           './packages/plugins/renders/tsconfig.json',
+          './packages/plugins/zustand/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
       },

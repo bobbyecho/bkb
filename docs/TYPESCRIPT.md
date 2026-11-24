@@ -77,6 +77,10 @@ omitting a field is not necessarily equivalent to assigning `undefined`.
   and a tracking/removal condition; it must not hide a genuine application defect.
 - Exceptions for third-party declaration problems must be narrowly scoped and recorded.
   Do not weaken the shared compiler baseline to silence one dependency.
+  Recorded exception: `tsconfig.node.json` sets `skipLibCheck` because zustand's `devtools`
+  declaration uses `Window`, a DOM global the Node project deliberately does not load. It only
+  skips checking dependency declaration files in that one project; BKB's own sources are still
+  checked in full (BKB-138).
 
 ## 4. Asynchronous behavior and resource ownership
 

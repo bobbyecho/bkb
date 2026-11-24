@@ -19,9 +19,11 @@
     "inspector",
     "network",
     "renders",
+    "preview",
     "auto",
     "register",
     "babel.cjs",
+    "wrap.cjs",
     "android"
   ],
   "sideEffects": false,
@@ -31,6 +33,12 @@
       "react-native": "./dist/index.js",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./preview": {
+      "types": "./dist/sdk/src/preview.d.ts",
+      "react-native": "./dist/preview.js",
+      "import": "./dist/preview.js",
+      "require": "./dist/preview.cjs"
     },
     "./renders": {
       "types": "./dist/sdk/src/renders/index.d.ts",
