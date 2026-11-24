@@ -514,7 +514,6 @@ nav {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-popover);
   background: var(--code-surface);
 }
 .detail-content h3 {
