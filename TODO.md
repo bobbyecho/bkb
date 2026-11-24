@@ -310,6 +310,19 @@ Owner-approved on 2026-11-21 ([decision 0005](docs/decisions/0005-managed-metro.
 - [x] BKB-135: Connect opens the device panel at once with a view-only live mirror of the device (before an app is bound), and a floating progress card shows the stages (Metro, optional build with its latest output line, open the app, wait for the app to connect), elapsed time, a green Connected state and a red failure state with Retry and Open Console (60s connect timeout). Verified: unit tests, preview smoke (screenshot path), the card rendered in all four states in light theme. Not verified: the mirror and card in a real Connect run, dark theme, iOS.
       Plan and decisions: docs/WORKBENCH-AND-SDK-PLAN.md.
 
+## Zustand, React Query and SQLite plugins
+
+Owner-approved on 2026-11-24 ([decision 0008](docs/decisions/0008-state-plugins.md), [plan](docs/STATE-PLUGINS-PLAN.md)).
+
+- [ ] BKB-136: Spikes for the state plugins (Babel import redirect, Zustand action labels with middleware, React Query call sites and Refetch/Invalidate behaviour per version, React Query v3 on RN 0.62, expo-sqlite APIs, op-sqlite on RN 0.70, diff overhead), written up in docs/SDK-SPIKE-RESULTS.md.
+- [ ] BKB-137: `BkbPlugin.start` and its context, Babel `bkb.redirects`, shared value-preview protocol module, data-driven PluginSetup (Re-renders moved onto it).
+- [ ] BKB-138: ValueDiff and ValueTree primitives; RenderDetail's before/after migrated to ValueDiff.
+- [ ] BKB-139: `@bkb/plugin-zustand` and the Zustand tool.
+- [ ] BKB-140: `@bkb/plugin-react-query` and the React Query tool (Queries, Timeline, Refetch and Invalidate for one key).
+- [ ] BKB-141: `@bkb/plugin-sqlite` for expo-sqlite and the SQLite statement log.
+- [ ] BKB-142: op-sqlite adapter and the explicit `trackDatabase` adapter.
+- [ ] BKB-143: Plugin READMEs, docs/PLUGINS.md, DESIGN.md Plugins group and the three tools, decision 0008 updated with what shipped.
+
 ## Deferred profiling tasks, outside current delivery
 
 The following IDs preserve historical proposals; they are not scheduled, completed,
