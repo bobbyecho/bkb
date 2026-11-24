@@ -991,6 +991,8 @@ dd {
 .device-screen {
   position: relative;
   line-height: 0;
+  border-radius: 26px;
+  overflow: hidden;
 }
 .device-screen[data-ready='false'] canvas {
   display: none;
@@ -1029,18 +1031,40 @@ dd {
   }
 }
 /* Connect's progress card, floated over the bottom of the device screen. */
-.connect-card {
+.connect-overlay {
   position: absolute;
-  inset-inline: var(--space-3);
-  inset-block-end: var(--space-3);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  border-radius: 26px;
+  background: rgb(0 0 0 / 0.5);
+  animation: connect-fade-in 200ms ease-out;
+}
+/* The success state fades away together with the card instead of cutting off. */
+.connect-overlay[data-phase='success'] {
+  animation: connect-fade-out 300ms ease 850ms forwards;
+}
+@keyframes connect-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes connect-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.connect-card {
+  inline-size: min(100%, 22rem);
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
   border: var(--border-thin) solid color-mix(in srgb, var(--text) 12%, transparent);
   border-radius: 18px;
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   color: var(--text);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.28);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
   backdrop-filter: blur(14px) saturate(1.4);
   line-height: var(--line-body);
   animation: connect-card-in 220ms ease-out;
@@ -1200,6 +1224,7 @@ dd {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .connect-overlay,
   .connect-card,
   .connect-card__bar > span,
   .connect-card__dot {

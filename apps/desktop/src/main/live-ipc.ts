@@ -123,6 +123,18 @@ export class LiveService {
     return this.open(device, width, { ...scope });
   }
 
+  // Gives a running mirror the input rights of a verified binding without restarting its
+  // stream, so the picture does not flicker when the app finishes connecting.
+  async bind(scope: PreviewRequest, width: number): Promise<LiveStart> {
+    const session = this.session;
+    if (!session) return this.start(scope, width);
+    const { device } = currentPreview(await this.snapshot(), scope);
+    if (device.platform === 'ios') return this.start(scope, width);
+    session.scope = { ...scope };
+    this.validatedAt = Date.now();
+    return { available: true, input: true };
+  }
+
   async mirror(deviceId: string, width: number): Promise<LiveStart> {
     this.stop();
     const device = (await this.snapshot()).devices.find((entry) => entry.id === deviceId);
@@ -204,6 +216,10 @@ export function registerLiveIpc(
     const fields = z.strictObject({ scope: previewRequestSchema, width }).parse(input);
     return live.start(fields.scope, fields.width);
   });
+  handle('bkb:live-bind', (input) => {
+    const fields = z.strictObject({ scope: previewRequestSchema, width }).parse(input);
+    return live.bind(fields.scope, fields.width);
+  });
   handle('bkb:live-mirror', (input) => {
     const fields = z.strictObject({ deviceId: z.string().min(1).max(128), width }).parse(input);
     return live.mirror(fields.deviceId, fields.width);
@@ -216,7 +232,7 @@ export function registerLiveIpc(
   window.on('hide', () => live.stop());
   window.once('closed', () => {
     live.stop();
-    for (const name of ['start', 'mirror', 'frame', 'input', 'resize', 'stop'])
+    for (const name of ['start', 'bind', 'mirror', 'frame', 'input', 'resize', 'stop'])
       ipcMain.removeHandler(`bkb:live-${name}`);
   });
 }

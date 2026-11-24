@@ -80,6 +80,7 @@ export function Preview({
     bound: !!model.request,
     failure: connect.failure,
   });
+  const deviceKey = mirror?.id.startsWith('android:') ? mirror.id : undefined;
   const progress = <ConnectCard view={view} retry={connect.start} />;
   return (
     <section className="device-panel" aria-label="Device preview">
@@ -110,7 +111,7 @@ export function Preview({
         {model.request && !hasInspector && <InspectorMissing />}
         {model.request || mirror?.id.startsWith('android:') ? (
           <PreviewSession
-            key={model.request ? JSON.stringify(model.request) : `mirror:${mirror?.id}`}
+            key={deviceKey ?? JSON.stringify(model.request)}
             request={model.request}
             deviceId={model.request?.deviceId ?? mirror?.id ?? ''}
             name={model.device?.name ?? mirror?.name ?? ''}

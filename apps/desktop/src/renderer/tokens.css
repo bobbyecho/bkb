@@ -81,7 +81,9 @@
   /* The side detail never gets narrower than its buttons and metadata need. */
   --detail-min-width: 420px;
 }
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+/* Connect's card floats over the dark device screen in both themes. */
+.connect-card {
   color-scheme: dark;
   --canvas: #0e0e0f;
   --sidebar: #1e1e21;

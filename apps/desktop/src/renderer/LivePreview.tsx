@@ -42,22 +42,41 @@ export function LivePreview({
   setMode: (mode: Mode) => void;
   inspectable: boolean;
 }): React.JSX.Element {
-  const [scope] = useState(request);
   const [start, setStart] = useState<LiveStart | { error: string }>();
   const host = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let active = true;
+  const latest = useRef(request);
+  latest.current = request;
+  // The binding the running session already accepts input for.
+  const bound = useRef<string | undefined>(undefined);
+  const width = (): number => {
     // Ask for about the size the screen is shown at, so the picture stays sharp.
     const shown = (host.current?.clientWidth ?? 400) * window.devicePixelRatio;
-    const width = Math.min(1080, Math.max(400, Math.round(shown)));
-    (scope ? window.bkb.startLive(scope, width) : window.bkb.startLiveMirror(deviceId, width))
+    return Math.min(1080, Math.max(400, Math.round(shown)));
+  };
+  // One stream per device: it starts as a view-only mirror and is upgraded in place when an
+  // app is bound, so the picture never restarts when Connect finishes.
+  useEffect(() => {
+    let active = true;
+    const first = latest.current;
+    bound.current = first?.bindingId;
+    (first ? window.bkb.startLive(first, width()) : window.bkb.startLiveMirror(deviceId, width()))
       .then((result) => active && setStart(result))
       .catch((failure: unknown) => active && setStart({ error: operationError(failure) }));
     return () => {
       active = false;
       void window.bkb.stopLive().catch(() => undefined);
     };
-  }, [scope]);
+  }, [deviceId]);
+  const bindingId = request?.bindingId;
+  const running = !!start && !('error' in start) && start.available;
+  useEffect(() => {
+    if (!request || !running || bound.current === bindingId) return;
+    bound.current = bindingId;
+    window.bkb
+      .bindLive(request, width())
+      .then(setStart)
+      .catch((failure: unknown) => setStart({ error: operationError(failure) }));
+  }, [bindingId, running]);
   return (
     <div className="device-host" ref={host}>
       {!start ? (
@@ -68,10 +87,10 @@ export function LivePreview({
           <p role="alert">{start.error}</p>
         </>
       ) : !start.available ? (
-        (scope && fallback) || <DeviceSkeleton label={start.reason} progress={progress} />
+        (request && fallback) || <DeviceSkeleton label={start.reason} progress={progress} />
       ) : (
         <LiveScreen
-          request={scope}
+          request={request}
           name={name}
           progress={progress}
           input={start.input}

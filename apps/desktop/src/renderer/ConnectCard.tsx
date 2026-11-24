@@ -25,56 +25,58 @@ export function ConnectCard({
         ? 'Could not connect'
         : (active?.title ?? 'Connecting…');
   return (
-    <div className="connect-card" data-phase={phase.kind} role="status" aria-live="polite">
-      <div className="connect-card__head">
-        <span className="connect-card__icon" aria-hidden="true">
-          {phase.kind === 'running' ? (
-            <span className="device-spinner" />
-          ) : phase.kind === 'success' ? (
-            '✓'
-          ) : (
-            '!'
-          )}
-        </span>
-        <strong>{title}</strong>
-        {phase.kind === 'running' && <Elapsed since={phase.since} />}
+    <div className="connect-overlay" data-phase={phase.kind}>
+      <div className="connect-card" data-phase={phase.kind} role="status" aria-live="polite">
+        <div className="connect-card__head">
+          <span className="connect-card__icon" aria-hidden="true">
+            {phase.kind === 'running' ? (
+              <span className="device-spinner" />
+            ) : phase.kind === 'success' ? (
+              '✓'
+            ) : (
+              '!'
+            )}
+          </span>
+          <strong>{title}</strong>
+          {phase.kind === 'running' && <Elapsed since={phase.since} />}
+        </div>
+        {phase.kind === 'failed' ? (
+          <>
+            <p className="connect-card__message">{phase.message}</p>
+            <div className="connect-card__actions">
+              <Button size="compact" variant="info-solid" onClick={retry}>
+                Retry
+              </Button>
+              <Button size="compact" onClick={() => navigate('console')}>
+                Open Console
+              </Button>
+              <Button size="compact" variant="ghost" onClick={dismiss}>
+                Dismiss
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="connect-card__bar" aria-hidden="true">
+              <span
+                data-moving={phase.kind === 'running'}
+                style={{
+                  inlineSize: `${Math.round((phase.kind === 'success' ? 1 : connectFraction(steps)) * 100)}%`,
+                }}
+              />
+            </div>
+            {detail && <code className="connect-card__detail">{detail}</code>}
+            <ol className="connect-card__steps" aria-label="Connection stages">
+              {steps.map((step) => (
+                <li key={step.label} data-state={phase.kind === 'success' ? 'done' : step.state}>
+                  <span className="connect-card__dot" aria-hidden="true" />
+                  <span className="connect-card__label">{step.label}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
       </div>
-      {phase.kind === 'failed' ? (
-        <>
-          <p className="connect-card__message">{phase.message}</p>
-          <div className="connect-card__actions">
-            <Button size="compact" variant="info-solid" onClick={retry}>
-              Retry
-            </Button>
-            <Button size="compact" onClick={() => navigate('console')}>
-              Open Console
-            </Button>
-            <Button size="compact" variant="ghost" onClick={dismiss}>
-              Dismiss
-            </Button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="connect-card__bar" aria-hidden="true">
-            <span
-              data-moving={phase.kind === 'running'}
-              style={{
-                inlineSize: `${Math.round((phase.kind === 'success' ? 1 : connectFraction(steps)) * 100)}%`,
-              }}
-            />
-          </div>
-          {detail && <code className="connect-card__detail">{detail}</code>}
-          <ol className="connect-card__steps" aria-label="Connection stages">
-            {steps.map((step) => (
-              <li key={step.label} data-state={phase.kind === 'success' ? 'done' : step.state}>
-                <span className="connect-card__dot" aria-hidden="true" />
-                <span className="connect-card__label">{step.label}</span>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
     </div>
   );
 }
