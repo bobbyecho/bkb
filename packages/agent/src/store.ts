@@ -1,4 +1,6 @@
 import { InspectorRegistry } from './inspector';
+import { mergeMetroServers } from './metro-servers';
+import type { MetroScan } from './metro-scan';
 import { PluginControl } from './plugin-control';
 import { RenderRegistry } from './renders';
 import { pluginPayloadSchema, renderEventSchema } from '@bkb/protocol/diagnostics';
@@ -61,6 +63,9 @@ export class SessionStore {
   devices: Device[] = [];
   readonly pairingFiles = new Map<string, PairingFileState>();
   readonly metroProcesses = new Map<string, MetroProcessState>();
+  // The last Metro port scan, and ports whose Metro ignored SIGTERM (offer Force stop).
+  metroScan: MetroScan | undefined;
+  readonly metroStalled = new Set<number>();
   readonly appBuilds = new Map<string, AppBuildState>();
   tools: { adb?: string; xcrun?: string } = {};
   endpoint = '';
@@ -215,6 +220,17 @@ export class SessionStore {
       metroOutputs: this.metroOutputs.map((output) => ({ ...output })),
       pairingFiles: [...this.pairingFiles.values()],
       metroProcesses: [...this.metroProcesses.values()],
+      metroServers: mergeMetroServers({
+        projects: [...this.projects.values()],
+        processes: [...this.metroProcesses.values()],
+        reservations: new Map(
+          [...this.pairingFiles.entries()].flatMap(([workspaceId, state]) =>
+            state.metroPort ? [[workspaceId, state.metroPort] as const] : [],
+          ),
+        ),
+        scan: this.metroScan,
+        stalledPorts: this.metroStalled,
+      }),
       appBuilds: [...this.appBuilds.values()],
       tools: { ...this.tools },
     };

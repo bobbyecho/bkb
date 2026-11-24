@@ -180,7 +180,7 @@ Implemented primitives: ValueDiff (changed values as path, before and after; Re-
 Zustand) and ValueTree (a folding JSON tree on native `<details>`; React Query data),
 Button/IconButton, Field (stacked or inline), TextField,
 SelectField (default or compact), Stack, ActionGroup, PanelHeader, PanelSection,
-StatusBadge, SelectableRow, DataTable, TableAction, InspectionPane, StatusNote, Logo,
+StatusBadge, SelectableRow, DataTable (with DataTableGroup), TableAction, ConfirmDialog, InspectionPane, StatusNote, Logo,
 Splitter (shared by InspectionPane, drawer and dock), CommandPalette and InfoPopover
 (secondary details such as retention limits). The drawer and dock live in
 `Workbench.tsx` as shell composition. Planned, each with its first real consumer:
@@ -212,7 +212,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   device, then opens the device panel; while a Build & install runs it reads
   "Building…". Build & install is a command palette and Setup action. Below 1200px the
   actions move to the first row and the selects wrap below.
-- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Plugins (Re-renders, Zustand, React Query; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height) and Build, with Setup and
+- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Plugins (Re-renders, Zustand, React Query; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height) and Build, with Setup, Metro and
   Preferences at the bottom. There is no Preview entry: the device panel has its own
   toggle. Current destination marked by fill, weight and the accent marker. Cmd+B
   hides or shows it; below 1200px it becomes the compact menu. An icon rail is not
@@ -303,8 +303,18 @@ menus fit the viewport, handle Escape and return focus.
   extend.
 - **Setup** (sidebar label; view id `connections`): checklist rows for Project, SDK,
   App, Device and Metro, each with a Done/To do/Optional badge and at most one action.
-  Connected apps, tool coverage, integration examples, Metro, devices, LAN pairing and
-  project details sit below in collapsed disclosures.
+  Connected apps, tool coverage, integration examples, devices, LAN pairing and
+  project details sit below in collapsed disclosures. The Metro row links to the Metro page.
+- **Metro** (view id `metro`): a machine-wide list of Metro servers, merged by loopback port from the
+  Metros BKB started, the endpoints projects saved, the ports their bkb.config.json files
+  reserve and what a scan of 8081 to 8120 finds. A DataTable grouped Running and Not
+  running (Port in Geist Mono, Project with a "This project" marker, Status in words, Apps
+  connected, row actions) beside an InspectionPane detail (endpoint with Copy, project
+  folder, PID and command, Node version, reservation, connected apps, build output, Open in
+  Console). Stop asks first for a Metro BKB did not start (ConfirmDialog), only for a PID that
+  listens on the port per lsof and whose port answers /status as a running packager; a
+  Metro that ignores SIGTERM for 5 seconds shows Force stop. It scans on open, after each
+  action and on Scan ports, never in the background.
 
 Every data region has loading, empty, error, disconnected/limited and populated
 states. Empty states use one sentence saying why, one action, and a Setup link when

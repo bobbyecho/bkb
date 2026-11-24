@@ -94,10 +94,12 @@ async function checkConnections(application, page) {
   expect(setup.connection?.endpoint ?? 'ws://127.0.0.1:8347').toMatch(/^ws:\/\/127\.0\.0\.1:/);
   expect(setup.token.length).toBeGreaterThan(20);
   expect(setup.enabled).toBeUndefined();
-  await openSetup(page, 'Devices', 'Metro');
+  await openSetup(page, 'Devices');
   await page.getByRole('button', { name: 'Refresh devices' }).click();
-  await page.getByLabel('Metro endpoint').fill('https://example.invalid');
-  await page.getByRole('button', { name: 'Attach runtime' }).click();
+  await navigateTo(page, 'Metro');
+  await page.getByRole('button', { name: 'Attach Metro', exact: true }).first().click();
+  await page.getByLabel(/Metro endpoint/).fill('https://example.invalid');
+  await page.getByRole('button', { name: 'Attach', exact: true }).click();
   await expect(page.getByRole('alert')).toBeVisible();
   await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);

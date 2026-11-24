@@ -6,7 +6,6 @@ import { ConnectionGuide, RuntimeConnections } from './ConnectionGuide';
 import { Button } from './ui/Button';
 import { Disclosure, PanelSection, PanelHeader } from './ui/Layout';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
-import { MetroSection } from './MetroSection';
 import { DevicesSection } from './ConnectionSections';
 import { SetupChecklist } from './SetupChecklist';
 
@@ -65,9 +64,6 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
           </Disclosure>
           <Disclosure label="Integration examples">
             <IntegrationExamples project={project} />
-          </Disclosure>
-          <Disclosure label="Metro">
-            <MetroSection project={project} snapshot={snapshot} run={run} />
           </Disclosure>
           <Disclosure label="Devices">
             <DevicesSection snapshot={snapshot} run={run} />

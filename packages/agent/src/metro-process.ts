@@ -126,7 +126,8 @@ export class MetroProcessService {
         : undefined);
     // A cleared cache must not be fed by Watchman's old file list.
     if (reason) await refreshWatchman(project.root);
-    const child = spawn(node.path, metroCommand(project, port, !!reason), {
+    const metroArguments = metroCommand(project, port, !!reason);
+    const child = spawn(node.path, metroArguments, {
       cwd: project.root,
       detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -144,6 +145,8 @@ export class MetroProcessService {
       port,
       status: 'starting',
       ...(node.version ? { node: node.version } : {}),
+      ...(child.pid ? { pid: child.pid } : {}),
+      command: [node.path, ...metroArguments].join(' ').slice(0, 1024),
     };
     this.running.set(project.workspaceId, { child, target, state });
     this.store.targets.set(target.id, target);

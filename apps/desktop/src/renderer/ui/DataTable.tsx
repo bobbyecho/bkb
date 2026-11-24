@@ -39,3 +39,21 @@ export function TableAction(
 ): React.JSX.Element {
   return <SelectableRow {...props} className={`ui-table-action ${props.className ?? ''}`} />;
 }
+
+// A full-width label row that names the group of rows under it (for example Running and
+// Not running). `columns` is the table's column count.
+export function DataTableGroup({
+  label,
+  columns,
+}: {
+  label: string;
+  columns: number;
+}): React.JSX.Element {
+  return (
+    <tr className="ui-table-group">
+      <th scope="rowgroup" colSpan={columns}>
+        {label}
+      </th>
+    </tr>
+  );
+}

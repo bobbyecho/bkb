@@ -152,6 +152,33 @@ export const metroProcessStateSchema = z.object({
   status: z.enum(['starting', 'running', 'external', 'stopped', 'error']),
   node: z.string().max(64).optional(),
   message: z.string().max(512).optional(),
+  pid: z.number().int().positive().optional(),
+  command: z.string().max(1024).optional(),
+});
+
+// One Metro server on this machine, merged by loopback port from the Metros BKB started, the
+// endpoints projects saved, the ports bkb.config.json files reserve and what a port scan found.
+export const metroServerSchema = z.object({
+  port: z.number().int().min(1).max(65535),
+  endpoint: z.string().max(256),
+  workspaceId: identifier.optional(),
+  projectRoot: z.string().max(4096).optional(),
+  origin: z.enum(['bkb', 'external', 'unregistered']),
+  status: z.enum(['starting', 'running', 'not-running', 'error', 'occupied']),
+  pid: z.number().int().positive().optional(),
+  command: z.string().max(1024).optional(),
+  node: z.string().max(64).optional(),
+  message: z.string().max(512).optional(),
+  // The project whose bkb.config.json reserves this port as metro.port.
+  reservedBy: identifier.optional(),
+  saved: z.boolean().optional(),
+  // A process that is not a Metro holds the port.
+  occupant: z.object({ name: z.string().max(256), pid: z.number().int().positive() }).optional(),
+  // A Metro that BKB may stop: BKB started it, or its PID listens on the port and the port
+  // answers /status as a running packager.
+  canStop: z.boolean().optional(),
+  // SIGTERM was sent and the port still answered after five seconds.
+  stopStalled: z.boolean().optional(),
 });
 
 export const appBuildStateSchema = z.object({
@@ -182,6 +209,13 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
     projectId: identifier,
     action: z.enum(['start', 'stop', 'restart']),
   }),
+  z.object({ type: z.literal('scan-metro') }),
+  z.object({
+    type: z.literal('stop-metro'),
+    port: z.number().int().min(1).max(65535),
+    force: z.boolean(),
+  }),
+  z.object({ type: z.literal('move-metro-port'), projectId: identifier }),
   z.object({
     type: z.literal('pairing-file'),
     projectId: identifier,
@@ -305,6 +339,7 @@ export const snapshotSchema = z.object({
   images: z.array(imageSessionSchema).max(16).default([]),
   pairingFiles: z.array(pairingFileStateSchema).max(64).optional(),
   metroProcesses: z.array(metroProcessStateSchema).max(64).optional(),
+  metroServers: z.array(metroServerSchema).max(128).optional(),
   appBuilds: z.array(appBuildStateSchema).max(64).optional(),
   tools: z
     .object({ adb: z.string().max(4096).optional(), xcrun: z.string().max(4096).optional() })

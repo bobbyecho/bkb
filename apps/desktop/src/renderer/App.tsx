@@ -35,6 +35,10 @@ import { useWorkbenchLayout, useWorkbenchShortcuts } from './use-workbench';
 import { useDevicePanel } from './use-device-panel';
 import type { DevicePanel } from './use-device-panel';
 import { CommandPalette } from './ui/CommandPalette';
+import { MetroPage } from './MetroPage';
+import { stopActionFor } from './metro-rows';
+import { useMetroActions } from './use-metro-actions';
+import type { MetroController } from './use-metro-actions';
 import type { Command } from './ui/CommandPalette';
 import { ActionGroup, Disclosure } from './ui/Layout';
 
@@ -51,6 +55,7 @@ export function App(): React.JSX.Element {
   const [view, setView] = useState<View>('console');
   const { layout, update, toggle } = useWorkbenchLayout();
   const panel = useDevicePanel();
+  const metro = useMetroActions(agent.run);
   const launch = useConnect(agent.snapshot, selection, agent.run, () => panel.setOpen(true));
   const select = (next: View): void => {
     if (next !== 'preview') setView(next);
@@ -64,11 +69,11 @@ export function App(): React.JSX.Element {
     setLogRequest({ query, nonce: Date.now() });
   };
   const shell = useRef<HTMLDivElement>(null);
-  const commands = useShellCommands({ agent, selection, refresh, panel, select, toggle });
+  const commands = useShellCommands({ agent, selection, refresh, panel, select, toggle, metro });
   if (!agent.snapshot) return <Startup error={agent.error} />;
   const { run, report, error } = agent;
   const snapshot = agent.snapshot;
-  const tools = { snapshot, selection, run, report };
+  const tools = { snapshot, selection, run, report, metro };
   return (
     <NavigationContext.Provider value={select}>
       <ShowLogsContext.Provider value={showLogs}>
@@ -111,6 +116,7 @@ export function App(): React.JSX.Element {
             commands={commands}
             close={() => update({ palette: false })}
           />
+          {metro.dialog}
         </div>
       </ShowLogsContext.Provider>
     </NavigationContext.Provider>
@@ -125,6 +131,7 @@ function useShellCommands({
   panel,
   select,
   toggle,
+  metro,
 }: {
   agent: ReturnType<typeof useAgent>;
   selection: ReturnType<typeof useSelection>;
@@ -132,6 +139,7 @@ function useShellCommands({
   panel: DevicePanel;
   select: (view: View) => void;
   toggle: (key: 'sidebar' | 'drawer' | 'palette') => void;
+  metro: MetroController;
 }): Command[] {
   useAutoBinding(
     agent.snapshot,
@@ -151,6 +159,7 @@ function useShellCommands({
   return [
     ...workbenchCommands(select, toggle, panel),
     ...projectCommands(agent, selection, refresh),
+    ...metroCommands(agent.snapshot, metro),
   ];
 }
 
@@ -210,6 +219,7 @@ function AppBody({
     selection: ReturnType<typeof useSelection>;
     run: ReturnType<typeof useAgent>['run'];
     report: (message: string) => void;
+    metro: MetroController;
   };
 }): React.JSX.Element {
   const { snapshot, selection, report } = tools;
@@ -255,6 +265,7 @@ function workbenchCommands(
   return [
     ...tools,
     { id: 'connections', label: 'Go to Setup', run: () => select('connections') },
+    { id: 'metro', label: 'Open Metro', run: () => select('metro') },
     { id: 'preferences', label: 'Go to Preferences', run: () => select('preferences') },
     { id: 'drawer', label: 'Toggle drawer', run: () => toggle('drawer') },
     ...(panel.enabled
@@ -262,6 +273,21 @@ function workbenchCommands(
       : []),
     { id: 'sidebar', label: 'Toggle sidebar', hint: '⌘B', run: () => toggle('sidebar') },
   ];
+}
+
+// "Stop Metro on port N" for every Metro BKB may stop. One that BKB did not start asks first.
+function metroCommands(snapshot: AgentSnapshot | undefined, metro: MetroController): Command[] {
+  return (snapshot?.metroServers ?? []).flatMap((server) => {
+    const action = stopActionFor(server);
+    if (!action || action.disabledReason) return [];
+    return [
+      {
+        id: `stop-metro-${server.port}`,
+        label: `Stop Metro on port ${server.port}`,
+        run: () => metro.choose(server, action),
+      },
+    ];
+  });
 }
 
 function projectCommands(
@@ -402,12 +428,30 @@ function Startup({ error }: { error: string }): React.JSX.Element {
   );
 }
 
+function AssetsView({
+  snapshot,
+  selection,
+}: {
+  snapshot: AgentSnapshot;
+  selection: ReturnType<typeof useSelection>;
+}): React.JSX.Element {
+  const device = snapshot.devices.find((entry) => entry.id === selection.deviceId);
+  return (
+    <Assets
+      project={selection.project}
+      metroEndpoint={selection.metroTarget}
+      platform={device?.platform ?? 'android'}
+    />
+  );
+}
+
 function WorkspaceContent({
   view,
   snapshot,
   selection,
   run,
   report,
+  metro,
   logRequest,
 }: {
   view: View;
@@ -415,6 +459,7 @@ function WorkspaceContent({
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
   report: (message: string) => void;
+  metro: MetroController;
   logRequest?: LogRequest | undefined;
 }): React.JSX.Element {
   const entry = pluginEntryFor(view);
@@ -443,16 +488,7 @@ function WorkspaceContent({
       {toolView && (
         <RuntimeTools view={toolView} snapshot={snapshot} selection={selection} run={run} />
       )}
-      {view === 'assets' && (
-        <Assets
-          project={selection.project}
-          metroEndpoint={selection.metroTarget}
-          platform={
-            snapshot.devices.find((device) => device.id === selection.deviceId)?.platform ??
-            'android'
-          }
-        />
-      )}
+      {view === 'assets' && <AssetsView snapshot={snapshot} selection={selection} />}
       {view === 'bundle-analysis' && <BundleAnalysis project={selection.project} />}
       {(view === 'console' || view === 'native-logs') && (
         <LogTools
@@ -474,6 +510,9 @@ function WorkspaceContent({
           run={run}
           report={report}
         />
+      )}
+      {view === 'metro' && (
+        <MetroPage project={selection.project} snapshot={snapshot} run={run} metro={metro} />
       )}
       {view === 'preferences' && <Preferences project={selection.project} run={run} />}
     </>

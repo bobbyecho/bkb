@@ -61,6 +61,7 @@
     "test:inspector-acceptance": "node scripts/inspector-acceptance-desktop-smoke.mjs",
     "test:renders-desktop": "node scripts/renders-desktop-smoke.mjs",
     "test:plugins-native": "node scripts/plugins-native-probe.mjs",
+    "test:metro-page-desktop": "node scripts/metro-page-desktop-smoke.mjs",
     "test:zustand-desktop": "node scripts/zustand-desktop-smoke.mjs",
     "test:react-query-desktop": "node scripts/react-query-desktop-smoke.mjs",
     "test:native-phone": "node scripts/native-phone-probe.mjs",

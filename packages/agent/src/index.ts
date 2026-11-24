@@ -16,6 +16,8 @@ import { appInstalled, expoScheme, launchApp } from './app-launch';
 import { AppBuildService } from './app-build';
 import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
 import { startLocalListener } from './local-listener';
+import { moveMetroPort, scanMetro, stopMetro } from './metro-commands';
+import type { MetroCommandContext } from './metro-commands';
 import { LanPairing } from './lan-pairing';
 import { MetroConnections } from './metro';
 import {
@@ -79,6 +81,7 @@ async function command(command: AgentCommand): Promise<void> {
   }
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
   if (command.type === 'metro-process') return metroProcess(command.projectId, command.action);
+  if (isMetroPageCommand(command)) return metroPageCommand(command);
   if (command.type === 'reset-metro') return resetMetro(command.projectId, command.deviceId);
   if (command.type === 'launch-app') return launchProject(command.projectId, command.deviceId);
   if (command.type === 'build-app') return buildProject(command.projectId, command.deviceId);
@@ -205,6 +208,8 @@ async function start(): Promise<void> {
         request.data.command.type === 'native-action' ||
         request.data.command.type === 'refresh' ||
         request.data.command.type === 'launch-app' ||
+        request.data.command.type === 'scan-metro' ||
+        request.data.command.type === 'stop-metro' ||
         request.data.command.type === 'reset-metro' ||
         request.data.command.type === 'inspector')
     ) {
@@ -233,6 +238,39 @@ async function addProject(root: string): Promise<void> {
 }
 
 // Start uses the port from the project's pairing file, writing the file first if needed.
+const metroContext: MetroCommandContext = {
+  store,
+  stopOwnMetro: (workspaceId) => metroProcesses.stop(workspaceId),
+  rememberPairing: (workspaceId, state) => rememberPairing(workspaceId, state),
+  takenPorts: (workspaceId) => takenPorts(workspaceId),
+};
+
+type MetroPageCommand = Extract<
+  AgentCommand,
+  { type: 'scan-metro' | 'stop-metro' | 'move-metro-port' }
+>;
+
+function isMetroPageCommand(command: AgentCommand): command is MetroPageCommand {
+  return (
+    command.type === 'scan-metro' ||
+    command.type === 'stop-metro' ||
+    command.type === 'move-metro-port'
+  );
+}
+
+// The Metro page: scan the ports, stop a Metro, move a project's Metro port.
+function metroPageCommand(command: MetroPageCommand): Promise<void> {
+  if (command.type === 'scan-metro') return scanMetro(metroContext);
+  if (command.type === 'stop-metro') return stopMetro(metroContext, command.port, command.force);
+  return moveProjectMetroPort(command.projectId);
+}
+
+function moveProjectMetroPort(projectId: string): Promise<void> {
+  const project = store.projects.get(projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  return moveMetroPort(metroContext, project);
+}
+
 async function metroProcess(
   projectId: string,
   action: 'start' | 'stop' | 'restart',

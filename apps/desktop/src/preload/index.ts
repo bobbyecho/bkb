@@ -201,6 +201,9 @@ const api: DesktopApi = {
     snapshot('bkb:build-app', { projectId: workspaceId, deviceId }),
   metroProcess: (workspaceId, action) =>
     snapshot('bkb:metro-process', { projectId: workspaceId, action }),
+  scanMetro: () => snapshot('bkb:scan-metro'),
+  stopMetro: (port, force) => snapshot('bkb:stop-metro', { port, force }),
+  moveMetroPort: (workspaceId) => snapshot('bkb:move-metro-port', { projectId: workspaceId }),
   pairingFile: (workspaceId, action) =>
     snapshot('bkb:pairing-file', { projectId: workspaceId, action }),
   removeMetro: (workspaceId, endpoint) =>

@@ -25,6 +25,7 @@ export type View =
   | 'images'
   | 'storage'
   | 'connections'
+  | 'metro'
   | 'preferences';
 
 export const destinationGroups: { label: string; items: { view: View; label: string }[] }[] = [
@@ -56,6 +57,7 @@ export const destinationGroups: { label: string; items: { view: View; label: str
 ];
 const settingsDestinations: { view: View; label: string }[] = [
   { view: 'connections', label: 'Setup' },
+  { view: 'metro', label: 'Metro' },
   { view: 'preferences', label: 'Preferences' },
 ];
 export const toolDestinations = destinationGroups.flatMap((group) => group.items);

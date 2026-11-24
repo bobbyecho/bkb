@@ -792,3 +792,38 @@
 .ui-step__body > .ui-code {
   justify-self: stretch;
 }
+
+.ui-dialog {
+  inline-size: min(640px, calc(100vw - var(--space-8)));
+  padding: var(--space-6);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-popover);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-popover);
+}
+.ui-dialog::backdrop {
+  background: rgb(0 0 0 / 0.2);
+}
+.ui-dialog[open] {
+  display: grid;
+  gap: var(--space-4);
+}
+.ui-dialog h2 {
+  margin: 0;
+}
+.ui-dialog__body {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.ui-dialog__actions {
+  justify-content: flex-end;
+}
+
+.ui-table .ui-table-group th {
+  padding-block: var(--space-1);
+  background: var(--hover);
+  color: var(--secondary);
+  font-weight: 600;
+}

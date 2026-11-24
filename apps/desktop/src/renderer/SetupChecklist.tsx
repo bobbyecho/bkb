@@ -19,6 +19,7 @@ interface SetupActions {
   startMetro: ReactNode;
   stopMetro: ReactNode;
   restartMetro: ReactNode;
+  manageMetro: ReactNode;
   copySetup: ReactNode;
   verifyDevice: ReactNode;
   writeConfig: ReactNode;
@@ -112,6 +113,11 @@ export function SetupChecklist({
       </Button>
     ),
     ...metroButtons(metroAction),
+    manageMetro: (
+      <Button size="compact" onClick={() => navigate('metro')}>
+        Manage Metro
+      </Button>
+    ),
     writeConfig: (
       <Button size="compact" variant="success" onClick={() => pairing('write')}>
         Write bkb.config.json
@@ -260,6 +266,7 @@ function metroItem(
         <>
           {actions.restartMetro}
           {actions.stopMetro}
+          {actions.manageMetro}
         </>
       ),
     };
@@ -268,14 +275,29 @@ function metroItem(
       name,
       state: 'optional',
       detail: `Starting on port ${state.port}…`,
-      action: actions.stopMetro,
+      action: (
+        <>
+          {actions.stopMetro}
+          {actions.manageMetro}
+        </>
+      ),
     };
   if (state?.status === 'external')
-    return { name, state: 'done', detail: `Already running on port ${state.port}, outside BKB.` };
+    return {
+      name,
+      state: 'done',
+      detail: `Already running on port ${state.port}, outside BKB.`,
+      action: actions.manageMetro,
+    };
   return {
     name,
     state: state?.status === 'error' ? 'needed' : 'optional',
     detail: state?.message ?? `BKB runs the project's Metro on ${where}.`,
-    action: actions.startMetro,
+    action: (
+      <>
+        {actions.startMetro}
+        {actions.manageMetro}
+      </>
+    ),
   };
 }

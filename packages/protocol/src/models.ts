@@ -109,6 +109,7 @@ export interface AgentSnapshot {
   images?: ImageSession[];
   pairingFiles?: PairingFileState[] | undefined;
   metroProcesses?: MetroProcessState[] | undefined;
+  metroServers?: MetroServer[] | undefined;
   appBuilds?: AppBuildState[] | undefined;
   // Resolved device tool paths; absent entries were not found.
   tools?: { adb?: string | undefined; xcrun?: string | undefined } | undefined;
@@ -192,6 +193,9 @@ export interface DesktopApi {
   removeMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
   pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<AgentSnapshot>;
   metroProcess(projectId: string, action: 'start' | 'stop' | 'restart'): Promise<AgentSnapshot>;
+  scanMetro(): Promise<AgentSnapshot>;
+  stopMetro(port: number, force: boolean): Promise<AgentSnapshot>;
+  moveMetroPort(projectId: string): Promise<AgentSnapshot>;
   launchApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   resetMetro(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   buildApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
@@ -227,6 +231,27 @@ export interface MetroProcessState {
   status: 'starting' | 'running' | 'external' | 'stopped' | 'error';
   node?: string | undefined;
   message?: string | undefined;
+  pid?: number | undefined;
+  command?: string | undefined;
+}
+
+// A Metro on this machine: see metroServerSchema for what each field means.
+export interface MetroServer {
+  port: number;
+  endpoint: string;
+  workspaceId?: string | undefined;
+  projectRoot?: string | undefined;
+  origin: 'bkb' | 'external' | 'unregistered';
+  status: 'starting' | 'running' | 'not-running' | 'error' | 'occupied';
+  pid?: number | undefined;
+  command?: string | undefined;
+  node?: string | undefined;
+  message?: string | undefined;
+  reservedBy?: string | undefined;
+  saved?: boolean | undefined;
+  occupant?: { name: string; pid: number } | undefined;
+  canStop?: boolean | undefined;
+  stopStalled?: boolean | undefined;
 }
 
 // Build & install for a project; `installed` means the build finished and BKB opened the app.

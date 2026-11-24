@@ -38,6 +38,21 @@ export function registerProjectIpc(
       .parse(input);
     return agent.request({ type: 'metro-process', ...fields });
   });
+  handle('bkb:scan-metro', () => agent.request({ type: 'scan-metro' }));
+  handle('bkb:stop-metro', (input) => {
+    const fields = z
+      .object({ port: z.number().int().min(1).max(65535), force: z.boolean() })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'stop-metro', ...fields });
+  });
+  handle('bkb:move-metro-port', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256) })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'move-metro-port', ...fields });
+  });
   handle('bkb:pairing-file', (input) => {
     const fields = z
       .object({ projectId: z.string().min(1).max(256), action: z.enum(['write', 'ignore']) })
