@@ -66,6 +66,15 @@
   background: var(--success-fill-hover);
   border-color: var(--success-fill-hover);
 }
+.ui-button--destructive {
+  background: var(--danger-fill);
+  border-color: var(--danger-fill);
+  color: var(--on-fill);
+}
+.ui-button--destructive:hover:enabled {
+  background: var(--danger-fill-hover);
+  border-color: var(--danger-fill-hover);
+}
 .ui-button--danger {
   border-color: var(--danger);
   color: var(--danger);

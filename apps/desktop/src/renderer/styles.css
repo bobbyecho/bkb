@@ -177,9 +177,6 @@ html[data-platform='darwin'] .app-toolbar :is(button, select, input, a, [role='c
   order: 2;
   border: 0;
 }
-.retention-lost {
-  color: var(--warning);
-}
 kbd {
   font-family: var(--font-mono);
   font-size: var(--text-small);
@@ -343,27 +340,59 @@ nav {
   min-block-size: 0;
   overflow: auto;
 }
-.logs-view > .ui-panel-header,
-.filter-bar {
-  flex-shrink: 0;
+.logs-view {
+  container-type: inline-size;
 }
-.filter-bar {
-  padding: var(--space-2) var(--gutter);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
+.log-toolbar {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) auto auto;
+  grid-template-areas: 'search selects clear';
+  align-items: center;
   gap: var(--space-3);
+  padding: var(--space-3) var(--gutter);
   border-block-end: var(--border-thin) solid var(--divider);
 }
-.search-label {
-  flex: 1;
-  min-inline-size: min(100%, 240px);
+.log-toolbar__search {
+  grid-area: search;
+  min-inline-size: 0;
 }
-.event-count {
-  color: var(--muted);
-  font-size: var(--text-small);
-  line-height: var(--line-small);
-  padding-block: var(--space-3);
+.log-toolbar__selects {
+  grid-area: selects;
+  display: grid;
+  grid-template-columns: repeat(var(--select-count), minmax(130px, 170px));
+  gap: var(--space-3);
+}
+.log-toolbar__clear {
+  grid-area: clear;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+@container (max-width: 900px) {
+  .log-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'search clear'
+      'selects selects';
+  }
+  .log-toolbar__selects {
+    grid-template-columns: repeat(var(--select-count), minmax(0, 1fr));
+  }
+}
+@container (max-width: 519px) {
+  .log-toolbar__selects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Icon only: the label would crowd the search field. */
+  .log-toolbar__clear {
+    inline-size: var(--control-min);
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .log-toolbar__clear-label {
+    display: none;
+  }
 }
 .event-stream-frame {
   position: relative;
@@ -687,11 +716,8 @@ dd {
   .context-selectors {
     grid-template-columns: minmax(0, 1fr);
   }
-  .filter-bar > .ui-field {
-    flex-basis: 100%;
-  }
   .ui-panel-header,
-  .filter-bar {
+  .log-toolbar {
     padding-inline: var(--space-4);
   }
   .ui-section {

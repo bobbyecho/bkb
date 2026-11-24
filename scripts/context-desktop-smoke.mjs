@@ -65,7 +65,6 @@ try {
   await search(page).fill('native-only');
   await navigateTo(page, 'Console');
   await expect(search(page)).toHaveValue('alpha');
-  await page.getByRole('button', { name: 'Pause view', exact: true }).click();
   assert.equal(
     await page.evaluate(
       () => JSON.parse(window.localStorage.getItem('bkb.presentation.v1')).workspaceId,
@@ -84,7 +83,6 @@ try {
   await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', 'all');
   await expect(search(page)).toHaveValue('');
   await expect(page.getByLabel('Log channel')).toHaveValue('all');
-  await expect(page.getByRole('button', { name: 'Pause view', exact: true })).toBeVisible();
   await navigateTo(page, 'Native Logs');
   await expect(search(page)).toHaveValue('');
   await navigateTo(page, 'Console');

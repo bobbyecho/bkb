@@ -6,14 +6,21 @@ const PATHS = {
   check: 'M3 8.5 6.5 12 13 4.5',
   panel:
     'M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM9.5 3v10',
+  trash: 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1l.5-8M7 7v4M9 7v4',
 } as const;
 
-export function Icon({ name }: { name: keyof typeof PATHS }): React.JSX.Element {
+export function Icon({
+  name,
+  size = 16,
+}: {
+  name: keyof typeof PATHS;
+  size?: number;
+}): React.JSX.Element {
   return (
     <svg
       className="ui-icon"
-      width="16"
-      height="16"
+      width={size}
+      height={size}
       viewBox="0 0 16 16"
       aria-hidden="true"
       focusable="false"

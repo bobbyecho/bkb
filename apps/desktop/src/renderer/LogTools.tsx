@@ -1,4 +1,3 @@
-import { EventRetention } from './EventRetention';
 import { NETWORK_CHANNEL, RENDERS_CHANNEL } from '@bkb/protocol';
 import type { AgentSnapshot } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
@@ -39,14 +38,6 @@ export function LogTools({
       report={report}
       layer={layer}
       logRequest={logRequest}
-      clear={() => {
-        void run(() => window.bkb.clearEvents(scope));
-      }}
-      history={
-        <EventRetention
-          state={snapshot.eventRetention?.find((state) => state.workspaceId === scope.workspaceId)}
-        />
-      }
       toolbar={
         layer === 'native' ? (
           <NativeControls

@@ -14,15 +14,14 @@ interface Props {
   events: LogEvent[];
   selectedId: string;
   select: (event: LogEvent) => void;
-  group: boolean;
 }
 
 const ROW_ESTIMATE = 28;
 const LEVEL_LABEL = { debug: 'DBG', info: 'INF', warn: 'WRN', error: 'ERR' } as const;
 
-export function EventList({ events, selectedId, select, group }: Props): React.JSX.Element {
+export function EventList({ events, selectedId, select }: Props): React.JSX.Element {
   const viewport = useRef<HTMLDivElement>(null);
-  const items = useMemo(() => groupLogItems(events, group), [events, group]);
+  const items = useMemo(() => groupLogItems(events), [events]);
   const itemKey = useCallback(
     (index: number) => (items[index] ? logEventKey(items[index].event) : index),
     [items],

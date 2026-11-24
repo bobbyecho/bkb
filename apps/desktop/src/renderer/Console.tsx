@@ -1,13 +1,12 @@
 import { SetupLink } from './navigation';
-import { Button } from './ui/Button';
-import { ActionGroup, PanelHeader } from './ui/Layout';
 import { InspectionPane } from './ui/InspectionPane';
 import { useConsolePreferences } from './use-presentation';
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import type { ReactNode } from 'react';
 import { EventList, logEventKey } from './EventList';
 import { LogEventDetail } from './LogEventDetail';
 import { LogFilters, matchesLogFilter } from './LogFilters';
+import { clearLogView, hiddenLogKeys } from './log-clear';
 import type { LogFilterState } from './LogFilters';
 import type { LogEvent, Project } from '@bkb/protocol';
 // A search requested from elsewhere, such as the inspector's "Search logs for <file>" link.
@@ -22,8 +21,6 @@ interface ConsoleProps {
   report: (message: string) => void;
   layer?: 'console' | 'native';
   toolbar?: ReactNode;
-  history?: ReactNode;
-  clear?: () => void;
   logRequest?: LogRequest | undefined;
 }
 export function Console({
@@ -33,18 +30,16 @@ export function Console({
   scope,
   layer = 'console',
   toolbar,
-  history,
-  clear,
   logRequest,
 }: ConsoleProps): React.JSX.Element {
   const [state, setState] = useConsolePreferences(scope);
-  const [paused, setPaused] = useState<LogEvent[] | null>(null);
-  const [group, setGroup] = useState(true);
-  const retained = new Set(events.map(logEventKey));
-  const source = (paused ?? events).filter(
-    (event) =>
-      retained.has(logEventKey(event)) && (layer === 'native') === (event.source === 'native'),
+  const viewKey = layer + ':' + scope;
+  const [, redraw] = useReducer((count: number) => count + 1, 0);
+  const layerEvents = events.filter(
+    (event) => (layer === 'native') === (event.source === 'native'),
   );
+  const hidden = hiddenLogKeys(viewKey);
+  const source = layerEvents.filter((event) => !hidden.has(logEventKey(event)));
   const change = (next: Partial<LogFilterState>): void =>
     setState((previous) => ({ ...previous, ...next, selectedId: '' }));
   const closeDetail = (): void => change({});
@@ -53,33 +48,19 @@ export function Console({
   const selected = filtered.find((event) => logEventKey(event) === state.selectedId);
   const title = layer === 'native' ? 'Native Logs' : 'Console';
   return (
-    <section className="logs-view">
-      <LogHeader
-        title={title}
-        paused={paused !== null}
-        toggle={() => setPaused(paused ? null : source)}
-        canClear={!!project && !!source.length}
-        history={history}
-        clear={
-          clear
-            ? () => {
-                clear();
-                setPaused(null);
-                closeDetail();
-              }
-            : undefined
-        }
-      />
+    <section className="logs-view" aria-label={title}>
       {toolbar}
       <LogFilters
         state={state}
         change={change}
         channels={[...new Set(source.map((event) => event.channel))].sort()}
         sources={layer === 'native' ? ['native'] : ['sdk', 'runtime', 'metro']}
-        count={filtered.length}
-        paused={paused !== null}
-        group={group}
-        toggleGroup={() => setGroup(!group)}
+        canClear={!!project && !!source.length}
+        clear={() => {
+          clearLogView(viewKey, layerEvents);
+          closeDetail();
+          redraw();
+        }}
       />
       <InspectionPane
         key={scope}
@@ -92,7 +73,6 @@ export function Console({
             <EventList
               events={filtered}
               selectedId={state.selectedId}
-              group={group}
               select={(event) =>
                 setState((previous) => ({ ...previous, selectedId: logEventKey(event) }))
               }
@@ -152,39 +132,5 @@ function ConsoleEmpty({ query, native }: { query: string; native: boolean }): Re
       </p>
       {!query && !native && <SetupLink />}
     </div>
-  );
-}
-
-interface LogHeaderProps {
-  title: string;
-  paused: boolean;
-  toggle: () => void;
-  canClear: boolean;
-  clear: (() => void) | undefined;
-  history: ReactNode;
-}
-function LogHeader({
-  title,
-  paused,
-  toggle,
-  canClear,
-  clear,
-  history,
-}: LogHeaderProps): React.JSX.Element {
-  return (
-    <PanelHeader>
-      <div>
-        <h1>{title}</h1>
-      </div>
-      <ActionGroup>
-        {history}
-        <Button onClick={toggle}>{paused ? 'Resume live' : 'Pause view'}</Button>
-        {clear && (
-          <Button variant="danger" disabled={!canClear} onClick={clear}>
-            Clear scope
-          </Button>
-        )}
-      </ActionGroup>
-    </PanelHeader>
   );
 }

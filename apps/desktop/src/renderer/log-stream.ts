@@ -40,12 +40,12 @@ const GAP_MS = 5000;
 
 // Collapses consecutive events with identical level, source, channel, name and payload.
 // Grouping is presentation only; the newest event of a run represents it.
-export function groupLogItems(events: LogEvent[], group: boolean): LogItem[] {
+export function groupLogItems(events: LogEvent[]): LogItem[] {
   const items: LogItem[] = [];
   let previous: LogEvent | undefined;
   for (const event of events) {
     const last = items.at(-1);
-    if (group && last && previous && sameContent(previous, event)) {
+    if (last && previous && sameContent(previous, event)) {
       last.event = event;
       last.count += 1;
     } else {

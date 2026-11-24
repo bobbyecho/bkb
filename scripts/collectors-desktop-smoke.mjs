@@ -62,19 +62,10 @@ try {
   await expect(page.getByText('Completed', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Copy event', exact: true }).click();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Pause view', exact: true }).click();
   logger.log('Late event');
-  await expect(page.getByRole('button', { name: /Late event/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Resume live', exact: true }).click();
   await expect(page.getByRole('button', { name: /Late event/ })).toBeVisible();
   await verifyRetentionAndCopy(page, logger);
-  await page.getByRole('button', { name: 'Pause view', exact: true }).click();
-  await page.getByRole('button', { name: 'Clear scope', exact: true }).click();
-  await expect
-    .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).events.length)
-    .toBe(0);
-  await expect(page.getByRole('button', { name: /^History 0\b/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Late event/ })).toHaveCount(0);
+  await verifyViewOnlyClear(page, logger);
   await navigateTo(page, 'Native Logs');
   await expect(page.getByRole('button', { name: 'Verify and start native logs' })).toBeDisabled();
   await page.getByRole('button', { name: 'Refresh devices', exact: true }).click();
@@ -141,5 +132,17 @@ async function verifyRetentionAndCopy(page, logger) {
   assert(!copied.includes('retention-private-value'));
   assert(copied.includes('[redacted]'));
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: /^History 5\b/ })).toBeVisible();
+}
+
+// Clear empties the view only: the agent keeps its history and new events still appear.
+async function verifyViewOnlyClear(page, logger) {
+  const before = (await page.evaluate(() => window.bkb.snapshot())).events.length;
+  assert(before > 0);
+  await page.getByRole('button', { name: 'Clear logs', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Late event/ })).toHaveCount(0);
+  await expect(page.getByText('Waiting for application logs')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear logs', exact: true })).toBeDisabled();
+  assert.equal((await page.evaluate(() => window.bkb.snapshot())).events.length, before);
+  logger.log('After clear');
+  await expect(page.getByRole('button', { name: /After clear/ })).toBeVisible();
 }

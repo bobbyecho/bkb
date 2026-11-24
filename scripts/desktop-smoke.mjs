@@ -78,9 +78,6 @@ async function checkLogInteractions(page) {
   await page.getByRole('searchbox', { name: 'Search logs' }).fill('not-present');
   await expect(page.getByText('No matching events')).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search logs' }).fill('');
-  await page.getByRole('button', { name: 'Pause view' }).click();
-  await expect(page.getByRole('button', { name: 'Resume live' })).toBeVisible();
-  await page.getByRole('button', { name: 'Resume live' }).click();
   await page.getByLabel('Level', { exact: true }).selectOption('error');
   await expect(page.getByText('Waiting for application logs')).toBeVisible();
   await page.getByLabel('Level', { exact: true }).selectOption('all');

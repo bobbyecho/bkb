@@ -258,8 +258,13 @@ menus fit the viewport, handle Escape and return focus.
   duration). Error and warning rows carry a 6% semantic tint and secondary metadata
   colour. ANSI colour codes in messages render as semantic tones. The selected row
   wraps in place; full payloads, tables, spans and stacks open in the shared detail
-  pane. Consecutive identical events group into one row with a count (Group repeats
-  toggle, presentation only); gaps over 5 seconds show a divider. The search accepts
+  pane. Consecutive identical events always group into one row with a count (presentation
+  only); gaps over 5 seconds show a divider. The toolbar is one search field plus Level,
+  Source and Channel selects and a filled red Clear logs button (trash icon, then label)
+  that empties the view for the selected scope without deleting the agent's history. Wide
+  panes (over 900px) keep everything on one row; below that search and Clear stay
+  together on the first row and the selects share the second equally; under 520px the
+  selects stack full width and Clear shows only the icon. The search accepts
   `level:`, `source:`, `channel:` and `file:` tokens with free text. Tail follow keeps
   the newest row visible while the reader is at the bottom; otherwise a "N new" button
   appears and the view never moves on its own. Up/Down or j/k move between rows, c

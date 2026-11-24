@@ -56,7 +56,7 @@ describe('log query', () => {
 
 describe('log grouping', () => {
   it('collapses consecutive identical events and keeps the newest', () => {
-    const items = groupLogItems([event(1), event(2), event(3, { name: 'Other' }), event(4)], true);
+    const items = groupLogItems([event(1), event(2), event(3, { name: 'Other' }), event(4)]);
     expect(items.map((item) => [item.event.eventId, item.count])).toEqual([
       ['event-2', 2],
       ['event-3', 1],
@@ -64,8 +64,8 @@ describe('log grouping', () => {
     ]);
   });
 
-  it('keeps every event when grouping is off and marks long gaps', () => {
-    const items = groupLogItems([event(1), event(2, { timestamp: 20_000 })], false);
+  it('marks long gaps between events', () => {
+    const items = groupLogItems([event(1), event(2, { timestamp: 20_000, name: 'Later' })]);
     expect(items.map((item) => [item.count, item.gapMs])).toEqual([
       [1, 0],
       [1, 18_900],
