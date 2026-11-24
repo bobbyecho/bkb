@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { RenderRow, RenderCommit, Target } from '@bkb/protocol';
 import { renderCauseLabel } from '@bkb/protocol';
-import { PanelSection, Stack } from './ui/Layout';
+import { PanelSection } from './ui/Layout';
 import { Field, SelectField } from './ui/Fields';
-import { DataTable } from './ui/DataTable';
+import { ValueDiff } from './ui/ValueDiff';
+import { renderChangeRows } from './render-change-rows';
 import { RenderSource } from './RenderSource';
 export function RenderDetail({
   row,
@@ -81,52 +82,5 @@ function RenderChanges({ commit }: { commit: RenderCommit }): React.JSX.Element 
         supported by evidence.
       </p>
     );
-  return (
-    <DataTable
-      caption="Component value changes"
-      headers={['Field', 'Before', 'After']}
-      layout="equal"
-    >
-      {commit.changes.map((change, index) => (
-        <tr key={index}>
-          <th scope="row">
-            <Stack>
-              <span className="code path">
-                {change.category}.{change.field}
-              </span>
-              <span>
-                {change.comparison === 'reference-only'
-                  ? 'Reference changed; equal visible previews'
-                  : 'Value changed'}
-              </span>
-            </Stack>
-          </th>
-          <td>
-            <RenderValue preview={change.before} />
-          </td>
-          <td>
-            <RenderValue preview={change.after} />
-          </td>
-        </tr>
-      ))}
-    </DataTable>
-  );
-}
-function RenderValue({
-  preview,
-}: {
-  preview: RenderCommit['changes'][number]['before'];
-}): React.JSX.Element {
-  if (preview.status === 'available' || preview.status === 'truncated')
-    return (
-      <Stack>
-        <pre>{preview.text}</pre>
-        {preview.status === 'truncated' && <span>Truncated preview</span>}
-      </Stack>
-    );
-  return (
-    <span>
-      {preview.status === 'redacted' ? 'Redacted' : preview.status + ': ' + preview.reason}
-    </span>
-  );
+  return <ValueDiff caption="Component value changes" rows={renderChangeRows(commit.changes)} />;
 }
