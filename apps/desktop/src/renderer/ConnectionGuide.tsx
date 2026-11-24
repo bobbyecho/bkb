@@ -34,7 +34,7 @@ export function ConnectionGuide({
           <strong>3. Select the app connection</strong>
           <p>
             {connected.length
-              ? `${connected.length} connected runtime(s). Choose one in App / runtime for Images; Console can aggregate this workspace.`
+              ? `${connected.length} connected runtime(s). A project keeps one app connection: the newest replaces the older one.`
               : 'No connected runtime yet. Copy SDK setup below or attach your Metro endpoint, then open the development app.'}
           </p>
         </li>

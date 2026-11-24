@@ -60,8 +60,9 @@ export function IntegrationExamples({ project }: { project: Project }): React.JS
       <SetupExample label="Storage example" code={storageExample} />
       <p>
         Optional Images capture currently requires explicit wrappers. Create these components once
-        outside render, then use DebugImage or DebugBackground where capture is needed. Choose the
-        separate Images connection in App / runtime; its device/Metro association is not inferred.
+        outside render, then use DebugImage or DebugBackground where capture is needed. The separate
+        Images connection is picked automatically; its device and Metro association are not
+        inferred.
       </p>
       <SetupExample label="RN Images example" code={imagesExample(false)} />
       {project.framework === 'expo' && (

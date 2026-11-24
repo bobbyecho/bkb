@@ -113,6 +113,7 @@ function pairSdk(
   registerReloadPeer(store, target, project, send, !!hello.runtimeReload);
   store.renders.register(target, project, hello.renders, send);
   previous?.close(1008, 'Runtime connection replaced');
+  replaceOlderRuntimes(store, owners, target);
   sendReady(socket, target, hello);
 
   return {
@@ -124,6 +125,43 @@ function pairSdk(
     hasAssets: !!hello.assetRegistry,
     hasStorage: !!hello.storageProviders?.length,
   };
+}
+
+function releaseRuntime(store: SessionStore, targetId: string): void {
+  store.nativePeers.delete(targetId);
+  store.reloadPeers.delete(targetId);
+  store.images.disconnect(targetId);
+  store.assetExplorer.disconnect(targetId);
+  store.storage.disconnect(targetId);
+  store.inspector.disconnect(targetId);
+  store.renders.disconnect(targetId);
+}
+
+// Images, Storage and the asset registry connect beside the app, each as its own runtime.
+function runtimeRole(target: Target): string {
+  const provided = (['storage', 'images', 'assetRegistration'] as const).filter((name) => {
+    const status = target.capabilities?.[name]?.status;
+    return status !== undefined && status !== 'unavailable';
+  });
+  return provided.length ? provided.join('+') : 'app';
+}
+
+// A project runs one app: when a runtime registers, every older SDK runtime of the same
+// project and role is closed and forgotten, so the newest connection is the only one.
+function replaceOlderRuntimes(
+  store: SessionStore,
+  owners: Map<string, WebSocket>,
+  target: Target,
+): void {
+  for (const other of [...store.targets.values()]) {
+    if (other.id === target.id || other.workspaceId !== target.workspaceId) continue;
+    if (other.source !== 'sdk' || runtimeRole(other) !== runtimeRole(target)) continue;
+    const socket = owners.get(other.id);
+    owners.delete(other.id);
+    releaseRuntime(store, other.id);
+    store.targets.delete(other.id);
+    socket?.close(1008, 'Runtime replaced by a newer connection');
+  }
 }
 
 function acceptSdk(
@@ -187,13 +225,7 @@ function acceptSdk(
     session.target.status = 'disconnected';
     delete session.target.binding;
     delete session.target.deviceId;
-    store.nativePeers.delete(session.target.id);
-    store.reloadPeers.delete(session.target.id);
-    store.images.disconnect(session.target.id);
-    store.assetExplorer.disconnect(session.target.id);
-    store.storage.disconnect(session.target.id);
-    store.inspector.disconnect(session.target.id);
-    store.renders.disconnect(session.target.id);
+    releaseRuntime(store, session.target.id);
   });
   socket.on('error', () => socket.close());
 }
