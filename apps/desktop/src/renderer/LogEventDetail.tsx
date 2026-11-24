@@ -4,7 +4,6 @@ import { LOG_LEVEL_LABEL } from './log-stream';
 import type { Device, LogEvent, JsonValue } from '@bkb/protocol';
 import { Button, IconButton } from './ui/Button';
 import { Icon } from './ui/Icon';
-import { Disclosure } from './ui/Layout';
 import { DataTable } from './ui/DataTable';
 
 export function LogEventDetail({
@@ -67,9 +66,7 @@ export function LogEventDetail({
           </pre>
         )}
         {event.kind !== 'log' && (
-          <Disclosure label="Raw event payload">
-            <pre>{JSON.stringify(event.payload, null, 2)}</pre>
-          </Disclosure>
+          <pre>{JSON.stringify(event.payload, null, 2)}</pre>
         )}
       </section>
       <EventMeta event={event} device={device} />
