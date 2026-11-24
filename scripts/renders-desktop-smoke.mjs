@@ -104,9 +104,11 @@ async function connectClient(page, project, name) {
   const initial = await snapshot(page);
   const logger = createLogger({
     enabled: true,
-    projectId: project.id,
-    connection: { endpoint: initial.endpoint, token: project.token },
-    app: { id: name, name },
+    config: {
+      projectId: project.id,
+      connection: { endpoint: initial.endpoint, token: project.token },
+      app: { id: name, name },
+    },
     renders: observer,
   });
   logger.log('Ready ' + name);
