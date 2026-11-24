@@ -3,6 +3,7 @@ import { rendersActionSchema, renderSessionSchema } from './renders';
 export * from './renders';
 export { isSensitiveKey } from './sensitive-key';
 export * from './plugin-channels';
+export * from './plugin-control';
 export * from './state-store-rows';
 export * from './render-rows';
 export type * from './renders-provider';
@@ -42,6 +43,7 @@ import {
 } from './storage-workbench';
 import { MAX_BATCH_EVENTS, PROTOCOL_VERSION } from './wire';
 import { PLUGIN_CAPABILITIES } from './plugin-channels';
+import { pluginActionSchema, pluginResultSchema } from './plugin-control';
 
 export * from './wire';
 export * from './navigation';
@@ -179,6 +181,7 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('images'), ...imageActionSchema.shape }),
   z.object({ type: z.literal('asset-explorer'), action: explorerActionSchema }),
   z.object({ type: z.literal('storage'), action: storageActionSchema }),
+  z.object({ type: z.literal('plugin'), action: pluginActionSchema }),
   z.object({ type: z.literal('native-action'), ...nativeActionSchema.shape }),
   z.object({ type: z.literal('clear-events'), ...eventScopeSchema.shape }),
   z.object({ type: z.literal('capture-pause'), ...capturePausedSchema.shape, paused: z.boolean() }),
@@ -204,6 +207,7 @@ export const agentReplySchema = z.discriminatedUnion('ok', [
     snapshot: z.unknown(),
     assetExplorer: explorerResultSchema.optional(),
     storage: storageResultSchema.optional(),
+    plugin: pluginResultSchema.optional(),
     inspector: inspectorDataSchema.optional(),
   }),
   z.object({ id: identifier, ok: z.literal(false), error: z.string().max(2048) }),

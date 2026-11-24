@@ -4,7 +4,7 @@ import type { UtilityProcess } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { agentReplySchema, snapshotSchema } from '@bkb/protocol';
-import type { AgentCommand, AgentSnapshot } from '@bkb/protocol';
+import type { AgentCommand, AgentSnapshot, PluginAction, PluginResult } from '@bkb/protocol';
 import type { ExplorerAction, ExplorerResult } from '@bkb/protocol/asset-explorer';
 import type { StorageAction, StorageResult } from '@bkb/protocol/storage-workbench';
 
@@ -12,6 +12,7 @@ type AgentResponse = {
   snapshot: AgentSnapshot;
   assetExplorer?: ExplorerResult;
   storage?: StorageResult;
+  plugin?: PluginResult;
   inspector?: InspectorGeometry | InspectorSelection;
 };
 
@@ -74,6 +75,12 @@ export class AgentClient {
     return response.storage;
   }
 
+  async requestPlugin(action: PluginAction): Promise<PluginResult> {
+    const response = await this.exchange({ type: 'plugin', action });
+    if (!response.plugin) throw new Error('Agent returned no plugin result.');
+    return response.plugin;
+  }
+
   async inspect(action: InspectorAction): Promise<InspectorGeometry | InspectorSelection> {
     const response = await this.exchange({ type: 'inspector', action });
     if (!response.inspector) throw new Error('Agent returned no inspector result.');
@@ -132,6 +139,7 @@ export class AgentClient {
         snapshot: snapshot.data,
         ...(reply.data.assetExplorer ? { assetExplorer: reply.data.assetExplorer } : {}),
         ...(reply.data.storage ? { storage: reply.data.storage } : {}),
+        ...(reply.data.plugin ? { plugin: reply.data.plugin } : {}),
         ...(reply.data.inspector ? { inspector: reply.data.inspector } : {}),
       });
     else request.reject(new Error('Agent returned an invalid snapshot.'));

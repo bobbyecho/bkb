@@ -1,5 +1,7 @@
+import { snapshotValue } from '@bkb/core/plugin';
 import { formatQueryKey } from './key';
 import { isFetching, isRefetchable } from './snapshot';
+import type { JsonValue } from '../../../protocol/src/wire';
 import type { QueryClientLike, QueryLike } from './types';
 import type {
   CacheEvent,
@@ -7,7 +9,10 @@ import type {
   QueryActionResult,
 } from '../../../protocol/src/query-cache-provider';
 
-function refused(reason: string): QueryActionResult {
+export type QueryDataReply =
+  { outcome: 'data'; data: JsonValue; truncated: boolean } | { outcome: 'refused'; reason: string };
+
+function refused(reason: string): { outcome: 'refused'; reason: string } {
   return { outcome: 'refused', reason };
 }
 
@@ -62,4 +67,15 @@ export function runQueryAction(
       : client.invalidateQueries(filters);
   pending.catch(() => undefined);
   return { outcome: 'done', fetchStarted: isFetching(query) };
+}
+
+// The data a query holds, for the desktop to browse. Nothing is read from the network and the
+// query is not touched; credential-like fields are redacted and a large value is cut.
+export function readQueryData(client: QueryClientLike, queryId: string): QueryDataReply {
+  const query = find(client, queryId);
+  if (!query) return refused('The query no longer exists.');
+  if (query.state.dataUpdatedAt === 0 && (query.state as { data?: unknown }).data === undefined)
+    return refused('The query has no data yet.');
+  const { data, truncated } = snapshotValue((query.state as { data?: unknown }).data);
+  return { outcome: 'data', data, truncated };
 }

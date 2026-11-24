@@ -18,6 +18,7 @@ import type {
 import type { ImageAction, ImageSession } from './images-workbench';
 import type { AssetExplorerApi } from './asset-explorer';
 import type { StorageAction, StorageResult } from './storage-workbench';
+import type { PluginAction, PluginResult } from './plugin-control';
 import type { AssetsWorkbenchApi } from './assets-workbench';
 import type { SdkEvent, RuntimeMetadata } from './wire';
 import type { NavigationPreferences, NavigationSettingsState } from './navigation';
@@ -155,6 +156,8 @@ export interface DesktopApi {
   attachMetroOutput(workspaceId: string, endpoint: string): Promise<AgentSnapshot | null>;
   detachMetroOutput(workspaceId: string, endpoint: string): Promise<AgentSnapshot>;
   storage(action: StorageAction): Promise<StorageResult>;
+  // Asks a plugin in the selected app to do something (refetch a query, read its data).
+  pluginRequest(action: PluginAction): Promise<PluginResult>;
   assetExplorer: AssetExplorerApi;
   assets: AssetsWorkbenchApi;
   imageAction(input: ImageAction): Promise<AgentSnapshot>;

@@ -9,10 +9,9 @@ import { QUERY_CACHE_CHANNEL } from '../packages/protocol/src/plugin-channels';
 import { captureLayer } from '../packages/protocol/src/capture-layer';
 import type { BkbConfig } from '../packages/sdk/src/types';
 import { imageProject } from './images-harness';
-import { libraries, resetQueryCacheHub, sleep, slowValue } from './react-query-harness';
+import { libraryNamed, resetQueryCacheHub, sleep, slowValue } from './react-query-harness';
 
-const library = libraries.find((candidate) => candidate.name === 'query-core 5');
-if (!library) throw new Error('Missing the query-core 5 test library');
+const library = libraryNamed('query-core 5');
 
 beforeEach(() => resetQueryCacheHub());
 afterEach(() => resetQueryCacheHub());

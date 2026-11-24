@@ -1,4 +1,5 @@
 import type { PluginProvider } from '@bkb/core/register';
+import { handleQueryCommand } from './commands';
 import { onCacheEvent } from './hub';
 
 // Hands the cache events to the logger: it sends each one on the `bkb.query-cache` channel and
@@ -8,5 +9,6 @@ export function queryCacheProvider(): PluginProvider {
     capability: 'queryCache',
     instanceId: 'react-query-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     subscribe: (listener) => onCacheEvent((event) => listener(event)),
+    handleCommand: handleQueryCommand,
   };
 }

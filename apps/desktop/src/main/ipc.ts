@@ -3,7 +3,7 @@ import { registerLiveIpc } from './live-ipc';
 import { registerPreviewIpc } from './preview-ipc';
 import { registerRendersIpc } from './renders-ipc';
 import { registerLogSourceIpc } from './log-source-ipc';
-import { lanPairingActionSchema } from '@bkb/protocol';
+import { lanPairingActionSchema, pluginActionSchema } from '@bkb/protocol';
 import { refreshRequestSchema } from '@bkb/protocol';
 import { registerCollectorIpc } from './collector-ipc';
 import { registerImagesIpc } from './images-ipc';
@@ -52,6 +52,7 @@ export function registerIpc(
   );
   handle('bkb:snapshot', () => agent.request({ type: 'snapshot' }));
   handle('bkb:storage', (input) => agent.requestStorage(storageActionSchema.parse(input)));
+  handle('bkb:plugin', (input) => agent.requestPlugin(pluginActionSchema.parse(input)));
   handle('bkb:asset-explorer', (input) =>
     agent.requestAssetExplorer(explorerActionSchema.parse(input)),
   );

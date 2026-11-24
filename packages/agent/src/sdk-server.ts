@@ -6,7 +6,13 @@ import type { AuthorizeSdk, SdkAuthorization } from './sdk-authorization';
 import type { IncomingMessage } from 'node:http';
 import { WebSocketServer } from 'ws';
 import type { WebSocket } from 'ws';
-import { MAX_FRAME_BYTES, parseJsonFrame, sdkHelloSchema, sdkBatchSchema } from '@bkb/protocol';
+import {
+  MAX_FRAME_BYTES,
+  PLUGIN_CAPABILITIES,
+  parseJsonFrame,
+  sdkHelloSchema,
+  sdkBatchSchema,
+} from '@bkb/protocol';
 import type { Project, Target } from '@bkb/protocol';
 import type { SessionStore } from './store';
 import { decodeFrame } from './frames';
@@ -113,6 +119,12 @@ function pairSdk(
   else store.inspector.disconnect(target.id);
   registerReloadPeer(store, target, project, send, !!hello.runtimeReload);
   store.renders.register(target, project, hello.renders, send);
+  store.pluginControl.register(
+    target,
+    project,
+    PLUGIN_CAPABILITIES.filter((name) => !!hello.plugins?.[name]),
+    send,
+  );
   previous?.close(1008, 'Runtime connection replaced');
   replaceOlderRuntimes(store, owners, target);
   sendReady(socket, target, hello);
@@ -136,6 +148,7 @@ function releaseRuntime(store: SessionStore, targetId: string): void {
   store.storage.disconnect(targetId);
   store.inspector.disconnect(targetId);
   store.renders.disconnect(targetId);
+  store.pluginControl.disconnect(targetId);
 }
 
 // Images, Storage and the asset registry connect beside the app, each as its own runtime.
@@ -247,6 +260,10 @@ function receiveDiagnostic(
   if (!('type' in message)) return false;
   if (message.type === 'renders-result') {
     store.renders.receive(target, message);
+    return true;
+  }
+  if (message.type === 'plugin-result') {
+    store.pluginControl.receive(target, message);
     return true;
   }
   if (message.type === 'inspector-result' && target.inspectorInstanceId) {

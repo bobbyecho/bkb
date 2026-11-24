@@ -1,4 +1,4 @@
-import { inspectionFrameSchema, inspectorResultSchema } from '@bkb/protocol';
+import { inspectionFrameSchema, inspectorResultSchema, pluginResultSchema } from '@bkb/protocol';
 import { previewFrameSchema } from '@bkb/protocol';
 import { logSourceResultSchema } from '@bkb/protocol';
 import { assetsApi } from './assets';
@@ -147,6 +147,8 @@ const api: DesktopApi = {
     snapshot('bkb:detach-metro-output', { workspaceId, endpoint }),
   storage: async (action) =>
     storageResultSchema.parse(await ipcRenderer.invoke('bkb:storage', action)),
+  pluginRequest: async (action) =>
+    pluginResultSchema.parse(await ipcRenderer.invoke('bkb:plugin', action)),
   assetExplorer: {
     entry: async (workspaceId) =>
       z

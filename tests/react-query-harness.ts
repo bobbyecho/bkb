@@ -67,3 +67,9 @@ export function resetQueryCacheHub(): void {
   for (const key of ['__BKB_QUERY_CLIENTS_V1__', '__BKB_QUERY_CACHE_EVENTS_V1__'])
     Reflect.deleteProperty(globalThis, key);
 }
+
+export function libraryNamed(name: string): Library {
+  const found = libraries.find((candidate) => candidate.name === name);
+  if (!found) throw new Error('Missing the ' + name + ' test library');
+  return found;
+}

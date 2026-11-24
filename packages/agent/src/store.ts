@@ -1,4 +1,5 @@
 import { InspectorRegistry } from './inspector';
+import { PluginControl } from './plugin-control';
 import { RenderRegistry } from './renders';
 import { pluginPayloadSchema, renderEventSchema } from '@bkb/protocol/diagnostics';
 import { updateNetworkCapability } from './network-capability';
@@ -46,6 +47,7 @@ export class SessionStore {
   readonly projects = new Map<string, Project>();
   readonly targets = new Map<string, Target>();
   readonly renders = new RenderRegistry(this.targets, this.projects);
+  readonly pluginControl = new PluginControl(this.targets, this.projects);
   readonly inspector = new InspectorRegistry(this.projects, this.targets, () => this.devices);
   readonly assetExplorer = new AssetExplorer(this.projects, this.targets);
   readonly storage = new StorageRegistry(this.projects, this.targets);
@@ -137,6 +139,7 @@ export class SessionStore {
     for (const [id, target] of this.targets) {
       if (target.workspaceId === workspaceId) {
         this.renders.disconnect(id);
+        this.pluginControl.disconnect(id);
         this.inspector.disconnect(id);
         this.nativePeers.delete(id);
         this.reloadPeers.delete(id);

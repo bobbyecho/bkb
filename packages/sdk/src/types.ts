@@ -22,6 +22,9 @@ export interface PluginProvider {
   capability: PluginCapability;
   instanceId: string;
   subscribe: (listener: (event: unknown) => void) => () => void;
+  // Answers a request from BKB with a result that fits one frame; a provider without it takes
+  // no requests. Whatever it throws is reported as a refusal.
+  handleCommand?: (command: unknown) => unknown;
 }
 
 // Settings that sit beside the configuration.

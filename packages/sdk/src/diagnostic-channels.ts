@@ -1,4 +1,5 @@
 import { InspectorChannel } from './inspector-channel';
+import { PluginControlChannel } from './plugin-control-channel';
 import { RendersChannel } from './renders-channel';
 import type { LoggerConfig } from './types';
 import type { TransportExtension } from './transport';
@@ -24,20 +25,27 @@ export function diagnosticChannels(
   const renders = config.renders?.enabled
     ? new RendersChannel(config.renders, runtimeInstanceId)
     : undefined;
+  const takesRequests = (config.pluginProviders ?? []).some((provider) => !!provider.handleCommand);
+  const control = takesRequests
+    ? new PluginControlChannel(config.pluginProviders ?? [], runtimeInstanceId)
+    : undefined;
   return {
     extension: {
       hello: { ...inspector?.hello, ...renders?.hello, ...pluginHello(config) },
       receive: (message) => {
         inspector?.receive(message);
         renders?.receive(message);
+        control?.receive(message);
       },
       disconnected: () => {
         inspector?.disconnected();
         renders?.disconnected();
+        control?.disconnected();
       },
     },
     connect: (send, record) => {
       if (inspector) inspector.send = send;
+      if (control) control.send = send;
       if (renders) {
         renders.send = send;
         renders.record = record;

@@ -14,3 +14,24 @@ export const QUERY_CACHE_CHANNEL = PLUGIN_CHANNELS.queryCache;
 export function isPluginChannel(channel: string): boolean {
   return PLUGIN_CAPABILITIES.some((capability) => PLUGIN_CHANNELS[capability] === channel);
 }
+
+// The two messages of a request to a plugin in the app. The agent sends the command to one
+// runtime and the SDK answers with the result; both carry the id the agent made for the request.
+export interface PluginCommandMessage {
+  type: 'plugin-command';
+  requestId: string;
+  capability: PluginCapability;
+  runtimeInstanceId: string;
+  command: unknown;
+}
+
+export interface PluginResultMessage {
+  type: 'plugin-result';
+  requestId: string;
+  capability: PluginCapability;
+  runtimeInstanceId: string;
+  result: unknown;
+}
+
+// A reply must fit one SDK frame, which the transport limits to 16000 characters.
+export const MAX_PLUGIN_RESULT_CHARACTERS = 14000;

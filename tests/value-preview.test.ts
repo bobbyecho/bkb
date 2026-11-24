@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import {
   previewValue,
   serializedPreview,
+  snapshotValue,
   withheldPreview,
 } from '../packages/sdk/src/value-preview';
 
@@ -51,4 +52,18 @@ it('redacts credential-like fields nested inside a value', () => {
   const preview = serializedPreview({ user: 'ada', apiKey: 'abc' });
   expect(preview.status === 'available' && preview.text).toContain('[redacted]');
   expect(preview.status === 'available' && preview.text).not.toContain('abc');
+});
+
+it('snapshots a value for browsing: whole when small, redacted, flagged when cut', () => {
+  expect(snapshotValue({ a: 1, list: [1, 2] })).toEqual({
+    data: { a: 1, list: [1, 2] },
+    truncated: false,
+  });
+  const redacted = snapshotValue({ user: 'ada', password: 'hunter2' });
+  expect(JSON.stringify(redacted.data)).not.toContain('hunter2');
+  const wide = snapshotValue(
+    Array.from({ length: 500 }, (_, index) => ({ id: index, text: 'x'.repeat(40) })),
+  );
+  expect(wide.truncated).toBe(true);
+  expect(JSON.stringify(wide.data).length).toBeLessThanOrEqual(14000);
 });

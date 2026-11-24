@@ -139,6 +139,8 @@ async function command(command: AgentCommand): Promise<void> {
       return;
     case 'storage':
       return;
+    case 'plugin':
+      return;
     case 'shutdown':
       await closeAgent();
       return;
@@ -158,6 +160,10 @@ async function receive(message: unknown): Promise<void> {
       request.data.command.type === 'storage'
         ? await store.storage.request(request.data.command.action)
         : undefined;
+    const plugin =
+      request.data.command.type === 'plugin'
+        ? await store.pluginControl.request(request.data.command.action)
+        : undefined;
     const inspector =
       request.data.command.type === 'inspector'
         ? await store.inspector.request(request.data.command.action)
@@ -168,6 +174,7 @@ async function receive(message: unknown): Promise<void> {
       snapshot: store.snapshot(),
       assetExplorer,
       storage,
+      plugin,
       inspector,
     });
     if (request.data.command.type === 'shutdown') process.exit(0);
@@ -194,6 +201,7 @@ async function start(): Promise<void> {
     if (
       request.success &&
       (request.data.command.type === 'storage' ||
+        request.data.command.type === 'plugin' ||
         request.data.command.type === 'native-action' ||
         request.data.command.type === 'refresh' ||
         request.data.command.type === 'launch-app' ||
@@ -387,6 +395,7 @@ async function closeAgent(): Promise<void> {
   output.close();
   store.inspector.close();
   store.storage.close();
+  store.pluginControl.close();
   store.assetExplorer.close();
   store.images.close();
   metro.close();
