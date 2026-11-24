@@ -14,18 +14,18 @@ and scope limits.
 
 ### Decisions
 
-| #   | Proposal                                                                                                                                                                                           |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1  | Three packages: `@bkb/plugin-zustand`, `@bkb/plugin-react-query`, `@bkb/plugin-sqlite`, under `packages/plugins/<name>`, enabled only by listing them in `bkbPlugins` (D13 of the workbench plan). |
-| P2  | Each plugin has its own tool in the Plugins sidebar group, next to Re-renders, with the same three-state marker and setup page.                                                                    |
-| P3  | Their events do **not** go to Console. Console stays the home of the generic SDK log/table/span API, which is unchanged. Each plugin has a typed provider protocol, like Re-renders.               |
-| P4  | No developer code beyond the two-touch setup and the `bkbPlugins` entry. The Babel plugin redirects the library import to a thin instrumented wrapper in development bundles only.                 |
-| P5  | Read-only, with one exception: React Query offers **Refetch** and **Invalidate** for a query (owner, 2026-11-24). No state editing, time travel, reset, `setQueryData` or SQL execution from BKB.  |
-| P6  | Names come from the code: a store is named after its variable (`useCartStore` → `cart`), an action after the state key that holds it (`addItem`), a query client after its variable.               |
-| P7  | Every row leads with what changed, not with a full snapshot. Full values are read on demand when the developer opens the detail, like Storage reads values on demand.                              |
-| P8  | History is bounded and in memory with Clear, as for every other tool. No persistence across restarts, no export (AGENTS.md).                                                                       |
-| P9  | Durations are shown as measured facts (statement time, fetch time), exactly like Network. No profiler, no flame chart, no "slow query" analysis (profiling is out of scope).                       |
-| P10 | Order of delivery: Zustand, then React Query, then SQLite. Zustand is the smallest surface and builds the shared value-diff primitive the other two reuse.                                         |
+| #   | Proposal                                                                                                                                                                                                                                                          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | Three packages: `@bkb/plugin-zustand`, `@bkb/plugin-react-query`, `@bkb/plugin-sqlite`, under `packages/plugins/<name>`, enabled only by listing them in `bkbPlugins` (D13 of the workbench plan).                                                                |
+| P2  | Each plugin has its own tool in the Plugins sidebar group, next to Re-renders, with the same three-state marker and setup page.                                                                                                                                   |
+| P3  | Their events do **not** go to Console. Console stays the home of the generic SDK log/table/span API, which is unchanged. Each plugin has a typed provider protocol, like Re-renders.                                                                              |
+| P4  | No developer code beyond the two-touch setup and the `bkbPlugins` entry. The Babel plugin wraps the library's factory calls in project files with a tracker (no import is rewritten), or the plugin patches the library at run time, in development bundles only. |
+| P5  | Read-only, with one exception: React Query offers **Refetch** and **Invalidate** for a query (owner, 2026-11-24). No state editing, time travel, reset, `setQueryData` or SQL execution from BKB.                                                                 |
+| P6  | Names come from the code: a store is named after its variable (`useCartStore` → `cart`), an action after the state key that holds it (`addItem`), a query client after its variable.                                                                              |
+| P7  | Every row leads with what changed, not with a full snapshot. Full values are read on demand when the developer opens the detail, like Storage reads values on demand.                                                                                             |
+| P8  | History is bounded and in memory with Clear, as for every other tool. No persistence across restarts, no export (AGENTS.md).                                                                                                                                      |
+| P9  | Durations are shown as measured facts (statement time, fetch time), exactly like Network. No profiler, no flame chart, no "slow query" analysis (profiling is out of scope).                                                                                      |
+| P10 | Order of delivery: Zustand, then React Query, then SQLite. Zustand is the smallest surface and builds the shared value-diff primitive the other two reuse.                                                                                                        |
 
 ### Owner answers (2026-11-24)
 
@@ -92,16 +92,24 @@ introduces it, so there is one diff recipe in the app (DRY rule in AGENTS.md).
 
 ### How it attaches
 
-- The Babel plugin, when `@bkb/plugin-zustand` is listed, rewrites `import { create } from
-'zustand'` (and the v3 default import and `zustand/vanilla`) to the plugin's wrapper in
-  development bundles. It passes the variable name and source location as an extra argument:
-  `const useCartStore = create(...)` becomes a call that knows `cart` and `cart-store.ts:4`.
-- The wrapper creates the store with the real zustand, then:
-  - subscribes to the store (`subscribe(state, previous)`), which gives every change
-    regardless of middleware;
-  - wraps the function-valued keys of the initial state (the actions) so a `set` that
-    happens inside `addItem` is labelled `addItem`. A `setState` from outside an action is
-    labelled `setState` with its call site.
+- The Babel plugin, when `@bkb/plugin-zustand` is listed, wraps the call that creates the
+  store in project files (never in `node_modules`): `const useCartStore = create()(...)`
+  becomes `trackStore(create()(...), { name: 'cart', file, line })`. It recognises `create`
+  and `createStore` through the import binding, so aliases, the zustand 3 default import,
+  `zustand/vanilla`, curried calls and `export default` all work (spike 1). The library
+  import itself is untouched.
+- `trackStore` is handed the finished store, so middleware keeps working. It then:
+  - subscribes (`subscribe(state, previous)`), which gives every change regardless of
+    middleware;
+  - wraps the function-valued keys of the state, one level of nesting included
+    (`actions.reset`), **before** subscribing, so a `set` that happens inside `addItem` is
+    labelled `addItem`. A `setState` from outside an action is labelled `setState`.
+    Verified on zustand 3, 4 and 5 with `immer` and `persist`.
+  - labels an async action `addItem (async)` for as long as it is pending. A `setState`
+    from elsewhere in that window gets the same label, so the detail pane says "set while
+    addItem was running; it may come from elsewhere" for these rows.
+- A store created inside a factory function has no variable to name it; its label is
+  `file:line`.
 - Diffing is shallow-to-depth-3 on plain objects and arrays, bounded (section 6). Deeper or
   larger changes report the top changed path and "more changes omitted".
 - Explicit fallback for stores the Babel rewrite cannot see (created in a library, or
@@ -205,10 +213,17 @@ Two views in one tool, switched by a SegmentedControl in the ToolHeader.
 The only write actions in the three tools (P5). They sit in the detail header of a query,
 as secondary buttons next to Jump to code; the view has no primary button.
 
-| Action     | What the app does                                                   | When it is disabled (tooltip says why)                                      |
-| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Refetch    | `refetchQueries({ queryKey, exact: true })`                         | App disconnected; query has no observers and no `queryFn`; already fetching |
-| Invalidate | `invalidateQueries({ queryKey, exact: true })`, active ones refetch | App disconnected                                                            |
+| Action     | What the app does                                                                 | When it is disabled (tooltip says why)                                           |
+| ---------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Refetch    | `refetchQueries({ queryKey, exact: true }, { cancelRefetch: false })`             | App disconnected; no usable `queryFn`; every observer disabled; already fetching |
+| Invalidate | `invalidateQueries({ queryKey, exact: true })`; active queries refetch themselves | App disconnected                                                                 |
+
+Why the Refetch rules are strict (spike 4, measured on v3, v4 and v5): refetching a query
+that only has data from `setQueryData` ends in the `error` state, so it must be refused, not
+attempted. A disabled query is ignored by v4 and v5 but refetched by v3, so BKB refuses it
+in every version. Two overlapping refetches cancel and restart the first by default, so BKB
+sends `cancelRefetch: false` and disables the button while the query is fetching. The plugin
+reports a `refetchable` flag per query, and the app checks it again before acting.
 
 - Both act on exactly one key (`exact: true`); there is no "refetch all" and no partial-key
   matching, so one click never touches queries the developer did not select.
@@ -219,8 +234,9 @@ as secondary buttons next to Jump to code; the view has no primary button.
   deadline), then returns. The result appears where it belongs: the timeline gets a
   `Refetch requested from BKB` or `Invalidated from BKB` row, followed by the normal fetch
   rows. A refused or timed-out request shows one sentence under the header.
-- Disabled queries (`enabled: false`) are refetched only if React Query itself allows it for
-  that version; BKB does not force them. The spike records the behaviour per version.
+- Invalidate on an inactive or disabled query only marks it stale; nothing is fetched. The
+  result sentence says so ("Marked stale. It refetches when something uses it."), based on
+  whether the app reports that a fetch actually started.
 - Mutations have no actions: no retry, no reset.
 
 **Timeline**: every cache and mutation event in order.
@@ -252,11 +268,20 @@ as secondary buttons next to Jump to code; the view has no primary button.
 
 ### How it attaches
 
-- The Babel plugin, when `@bkb/plugin-sqlite` is listed, redirects imports of the supported
-  driver to the plugin's wrapper in development bundles. The wrapper wraps the database
-  object returned by `openDatabaseAsync`/`openDatabaseSync` (expo-sqlite) or `open`
-  (op-sqlite) and times each `execAsync`, `runAsync`, `getAllAsync`, `getFirstAsync`,
-  `prepareAsync`/`executeAsync`, `withTransactionAsync` (and the op-sqlite equivalents).
+- No import is rewritten (spike 5): `SQLiteProvider` opens its database through an import
+  inside expo-sqlite, so a redirect would miss it. When `@bkb/plugin-sqlite` is listed, the
+  Babel plugin resolves the installed driver from the project root, as it does for
+  AsyncStorage, and the plugin's `start` patches the library at run time:
+  - expo-sqlite: the `SQLiteDatabase` prototype, which covers databases opened by the app,
+    by `SQLiteProvider` and by ORMs. It times `execAsync`, `runAsync`, `getFirstAsync`,
+    `getEachAsync`, `getAllAsync`, the statements made by `prepareAsync`, the `*Sync` twins
+    and the three transaction methods.
+  - op-sqlite: the object returned by `open()`, timing `execute`, `executeSync`,
+    `executeBatch`, `executeRaw` and `transaction`.
+- Transaction grouping is exact for `withExclusiveTransactionAsync` (its callback gets its
+  own transaction object). For `withTransactionAsync` and `withTransactionSync` the
+  statements run on the shared connection, so the group is labelled "may include other
+  statements".
 - Result rows are not sent with every statement. The event carries the row count; the first
   rows are read on demand when the developer opens the detail, from a bounded copy the
   wrapper keeps for the most recent statements (section 6).
@@ -323,13 +348,20 @@ data, SQL result rows) and React Query's two actions, modelled on the Storage re
 its deadlines. Each plugin validates the requests it accepts; Zustand and SQLite accept reads
 only.
 
-### Babel import redirect
+### Babel changes
 
-`@bkb/core/babel` learns one thing: a listed plugin package may declare, in its
-`package.json` under `bkb.redirects`, which library imports it wraps. The Babel plugin then
-rewrites those imports in project files (never in `node_modules` and never inside the plugin
-itself) and adds the variable name and source location. Release builds, Jest and other tools
-are untouched, as today.
+`@bkb/core/babel` learns two small things, replacing the import redirect of the first draft:
+
+1. A listed plugin package may declare call-site rules in its `package.json` under
+   `bkb.wrap` (library sources, imported names, `call` or `new`, tracker function). The Babel
+   plugin wraps matching expressions in project files, never in `node_modules` and never
+   inside the plugin itself, with the variable name, file and line. Each rule keeps its own
+   helper identifier, so a file that uses two libraries calls the right tracker.
+2. It resolves the installed libraries a listed plugin names (`bkb.libraries`, for example
+   `expo-sqlite`) from the project root and hands their entries to `start`, the same
+   mechanism as AsyncStorage today.
+
+Release builds, Jest and other tools are untouched, as today.
 
 ### Bounds and privacy
 
@@ -373,19 +405,19 @@ babelOption }` and one component, instead of a Re-renders-only page. The Re-rend
 
 ## 9. Spikes (first, not committed)
 
-1. Babel import redirect: rewriting `zustand`, `@tanstack/react-query` (`new QueryClient`)
-   and `expo-sqlite` imports with pnpm's isolated layout, Expo Router entries and Metro's
-   cache invalidation when `bkbPlugins` changes.
-2. Zustand action labelling with `immer` and `persist` middleware, and with actions defined
-   outside the initial state.
+1. Call-site wrapping. **Transform verified** (2026-11-25); still to check inside Metro:
+   pnpm's isolated layout, Expo Router entries and cache invalidation when `bkbPlugins`
+   changes.
+2. Zustand action labelling with `immer` and `persist`. **Verified** on zustand 3, 4 and 5;
+   the async-window limitation is recorded in section 3.
 3. React Query call sites: whether the first observer subscription stack reliably reaches
    the component on Hermes, for v4 and v5.
 4. React Query v3 on RN 0.62 (JavaScriptCore): whether the cache subscription event shapes
-   are close enough to share one adapter, or v3 needs its own. Also: how `refetchQueries`
-   and `invalidateQueries` with `exact: true` treat disabled and inactive queries in v3, v4
-   and v5.
-5. expo-sqlite: wrapping both the async and sync APIs, and `withTransactionAsync` versus
-   `withExclusiveTransactionAsync`.
+   are close enough to share one adapter, or v3 needs its own. Refetch and Invalidate
+   behaviour with `exact: true` is **verified** on v3, v4 and v5 (section 4); the event
+   shapes and JavaScriptCore run are still open.
+5. expo-sqlite: API surface and the transaction methods are **read from the package**
+   (58.0.18), which moved SQLite to a run-time patch; still to run on the Expo fixture.
 6. op-sqlite on RN 0.70 (its minimum RN version and architecture requirement). If it cannot
    run on the RN 0.70 fixture, it is verified on the Expo fixture only and the gap recorded.
 7. Overhead: diffing cost on a store that updates on every animation frame, measured once as
@@ -395,23 +427,23 @@ babelOption }` and one component, instead of a Re-renders-only page. The Re-rend
 
 Proposed task ids continue after BKB-135.
 
-| Task    | Scope                                                                                                                 | Acceptance                                                                                                                                                                                                                   |
-| ------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BKB-136 | Spikes 1–7, written up in `docs/SDK-SPIKE-RESULTS.md`.                                                                | Go/no-go per library and fixture, with evidence.                                                                                                                                                                             |
-| BKB-137 | `BkbPlugin.start`, `PluginContext`, Babel `bkb.redirects`, shared `value-preview.ts`, data-driven PluginSetup.        | Re-renders still works through the new setup page; unit tests for redirect rules and bounds.                                                                                                                                 |
-| BKB-138 | ValueDiff and ValueTree primitives; RenderDetail migrated to ValueDiff.                                               | Re-renders smoke passes; 14 px, both themes, 200% zoom.                                                                                                                                                                      |
-| BKB-139 | `@bkb/plugin-zustand` and the Zustand tool.                                                                           | Expo and RN 0.70 fixtures: named stores, labelled actions, diffs, redaction, Jump to code, repeat grouping, Clear.                                                                                                           |
-| BKB-140 | `@bkb/plugin-react-query` and the React Query tool (Queries, Timeline, Refetch and Invalidate).                       | Expo fixture with v5, RN 0.70 with v4: cache list, statuses, focus/online rows, mutations, call sites, on-demand data; Refetch and Invalidate touch only the selected key on the reporting runtime and show in the timeline. |
-| BKB-141 | `@bkb/plugin-sqlite` for expo-sqlite and the SQLite tool.                                                             | Expo fixture: statements, parameters, transactions with rollback, errors, result preview on demand, Copy SQL.                                                                                                                |
-| BKB-142 | op-sqlite adapter and the explicit `trackDatabase` adapter.                                                           | Per spike 6.                                                                                                                                                                                                                 |
-| BKB-143 | Documentation: plugin READMEs, `docs/PLUGINS.md`, DESIGN.md Plugins group and the three tools, decision 0008 updated. | Docs match the shipped behaviour.                                                                                                                                                                                            |
+| Task    | Scope                                                                                                                               | Acceptance                                                                                                                                                                                                                   |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BKB-136 | Spikes 1–7, written up in `docs/SDK-SPIKE-RESULTS.md`.                                                                              | Go/no-go per library and fixture, with evidence.                                                                                                                                                                             |
+| BKB-137 | `BkbPlugin.start`, `PluginContext`, Babel `bkb.wrap` rules and `bkb.libraries`, shared `value-preview.ts`, data-driven PluginSetup. | Re-renders still works through the new setup page; unit tests for wrap rules (two libraries in one file) and bounds.                                                                                                         |
+| BKB-138 | ValueDiff and ValueTree primitives; RenderDetail migrated to ValueDiff.                                                             | Re-renders smoke passes; 14 px, both themes, 200% zoom.                                                                                                                                                                      |
+| BKB-139 | `@bkb/plugin-zustand` and the Zustand tool.                                                                                         | Expo and RN 0.70 fixtures: named stores, labelled actions, diffs, redaction, Jump to code, repeat grouping, Clear.                                                                                                           |
+| BKB-140 | `@bkb/plugin-react-query` and the React Query tool (Queries, Timeline, Refetch and Invalidate).                                     | Expo fixture with v5, RN 0.70 with v4: cache list, statuses, focus/online rows, mutations, call sites, on-demand data; Refetch and Invalidate touch only the selected key on the reporting runtime and show in the timeline. |
+| BKB-141 | `@bkb/plugin-sqlite` for expo-sqlite and the SQLite tool.                                                                           | Expo fixture: statements, parameters, transactions with rollback, errors, result preview on demand, Copy SQL.                                                                                                                |
+| BKB-142 | op-sqlite adapter and the explicit `trackDatabase` adapter.                                                                         | Per spike 6.                                                                                                                                                                                                                 |
+| BKB-143 | Documentation: plugin READMEs, `docs/PLUGINS.md`, DESIGN.md Plugins group and the three tools, decision 0008 updated.               | Docs match the shipped behaviour.                                                                                                                                                                                            |
 
 Each tool task ends with the antislop Delivery Gate and real Electron screenshots in both
 themes, as required by DESIGN.md section 9.
 
 ## 11. Verification
 
-- Unit: diff and bounds, redaction of store keys and SQL parameters, redirect rules, each
+- Unit: diff and bounds, redaction of store keys and SQL parameters, call-site wrap rules, each
   provider validator (including rejection of action requests by Zustand and SQLite), repeat
   grouping, Refetch/Invalidate routing to the reporting runtime only.
 - Desktop smoke per tool: list, filters, detail, Copy guards, Clear, narrow accordion,

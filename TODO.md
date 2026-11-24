@@ -314,7 +314,7 @@ Owner-approved on 2026-11-21 ([decision 0005](docs/decisions/0005-managed-metro.
 
 Owner-approved on 2026-11-24 ([decision 0008](docs/decisions/0008-state-plugins.md), [plan](docs/STATE-PLUGINS-PLAN.md)).
 
-- [ ] BKB-136: Spikes for the state plugins (Babel import redirect, Zustand action labels with middleware, React Query call sites and Refetch/Invalidate behaviour per version, React Query v3 on RN 0.62, expo-sqlite APIs, op-sqlite on RN 0.70, diff overhead), written up in docs/SDK-SPIKE-RESULTS.md.
+- [ ] BKB-136: Spikes for the state plugins, written up in docs/SDK-SPIKE-RESULTS.md. Part 1 done (Node only, no device): call-site wrapping transform, Zustand action labels on v3/v4/v5 with immer and persist, Refetch/Invalidate behaviour with `exact: true` on React Query v3/v4/v5, and the expo-sqlite and op-sqlite API shapes. They changed the design: no import redirect (call-site wrapping for Zustand and React Query, run-time patching for SQLite), Refetch refused without a `queryFn` and for disabled queries and sent with `cancelRefetch: false`. Not yet: the transform inside Metro (pnpm layout, Expo Router, cache reset), React Query call sites on Hermes, React Query v3 on RN 0.62, expo-sqlite and op-sqlite on a device, diff overhead.
 - [ ] BKB-137: `BkbPlugin.start` and its context, Babel `bkb.redirects`, shared value-preview protocol module, data-driven PluginSetup (Re-renders moved onto it).
 - [ ] BKB-138: ValueDiff and ValueTree primitives; RenderDetail's before/after migrated to ValueDiff.
 - [ ] BKB-139: `@bkb/plugin-zustand` and the Zustand tool.

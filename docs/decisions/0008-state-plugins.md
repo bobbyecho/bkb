@@ -11,14 +11,18 @@ both, plus SQLite, with logs that a developer understands at a glance.
 ## Decision
 
 1. Three packages, `@bkb/plugin-zustand`, `@bkb/plugin-react-query` and `@bkb/plugin-sqlite`,
-   enabled only by listing them in `bkbPlugins`. No developer code beyond that: the Babel
-   plugin redirects the library import to a development-only wrapper, declared by the plugin
-   package under `bkb.redirects`.
+   enabled only by listing them in `bkbPlugins`. No developer code beyond that. Zustand and
+   React Query: the Babel plugin wraps the store and `QueryClient` creation calls in project
+   files with a tracker, using call-site rules the plugin package declares under `bkb.wrap`.
+   SQLite: the plugin patches the installed driver at run time (the Babel plugin only
+   resolves it from the project root). No library import is rewritten (spikes, BKB-136).
 2. Each has its own tool in the Plugins sidebar group with the existing three-state marker
    and a data-driven setup page. Their events do not go to Console; the generic SDK
    log/table/span API is unchanged.
 3. The tools are read-only, with one exception: React Query offers Refetch and Invalidate for
-   exactly one selected key, routed to the runtime that reported it. No state editing, time
+   exactly one selected key, routed to the runtime that reported it. Refetch is refused for a
+   query without a usable `queryFn` (it would end in `error`) and for a disabled query, in
+   every library version, and is sent with `cancelRefetch: false`. No state editing, time
    travel, query reset, `setQueryData`, mutation retry or SQL execution.
 4. Rows lead with the change and use names from the code (store variable, action key, query
    key as written, SQL as the driver received it). Full values are read on demand. Every row
