@@ -9,9 +9,9 @@ import { Icon } from './ui/Icon';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { ActionGroup, PanelSection } from './ui/Layout';
 import { InspectorMissing } from './InspectorMissing';
-import { ConnectProgress } from './ConnectProgress';
-import { useConnectProgress } from './connect-progress';
-import { launchDevice } from './launch-target';
+import { ConnectCard } from './ConnectCard';
+import { useConnectView } from './connect-progress';
+import type { Connect } from './use-connect';
 import { RefreshControl } from './RefreshControl';
 import type { useRefresh } from './RefreshControl';
 interface PreviewModel {
@@ -58,23 +58,29 @@ export function Preview({
   snapshot,
   selection,
   refresh,
-  connecting,
+  connect,
   close,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   refresh: Refresh;
-  connecting: boolean;
+  connect: Connect;
   close: () => void;
 }): React.JSX.Element {
   const model = previewModel(snapshot, selection);
   const [mode, setMode] = useState<Mode>('interact');
   const hasInspector = !!model.target?.inspectorInstanceId;
   const inspecting = mode === 'inspect' && hasInspector;
-  const mirror = launchDevice(snapshot, selection.deviceId);
-  const verifying = model.target?.status === 'connected' && !!model.device && !model.request;
-  const steps = useConnectProgress(snapshot, model.workspaceId, mirror, connecting, verifying);
-  const progress = steps && <ConnectProgress steps={steps} />;
+  const mirror = connect.device;
+  const view = useConnectView({
+    snapshot,
+    workspaceId: model.workspaceId,
+    device: mirror,
+    connecting: connect.connecting,
+    bound: !!model.request,
+    failure: connect.failure,
+  });
+  const progress = <ConnectCard view={view} retry={connect.start} />;
   return (
     <section className="device-panel" aria-label="Device preview">
       <header className="device-bar">

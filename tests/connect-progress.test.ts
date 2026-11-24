@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { connectSteps } from '../apps/desktop/src/renderer/connect-progress';
+import { connectSteps } from '../apps/desktop/src/renderer/connect-steps';
 
 const base = {
   metro: 'ready',
   building: false,
   showBuild: false,
-  verifying: false,
+  awaitingApp: false,
   deviceName: 'Pixel',
 } as const;
 const states = (input: Parameters<typeof connectSteps>[0]): string[] =>
@@ -27,6 +27,6 @@ describe('connect progress', () => {
     ]);
   });
   it('finishes by connecting the app to BKB', () => {
-    expect(states({ ...base, verifying: true })).toEqual(['done', 'done', 'active']);
+    expect(states({ ...base, awaitingApp: true })).toEqual(['done', 'done', 'active']);
   });
 });

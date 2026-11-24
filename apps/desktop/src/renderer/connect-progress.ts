@@ -1,65 +1,92 @@
-import { useRef } from 'react';
+import { useEffect, useState } from 'react';
 import type { AgentSnapshot } from '@bkb/protocol';
 import { appBuild } from './launch-target';
+import { connectSteps } from './connect-steps';
+import type { ConnectStep } from './connect-steps';
 
-export type StepState = 'done' | 'active' | 'pending';
-export interface ConnectStep {
-  label: string;
-  state: StepState;
-}
+export type ConnectPhase =
+  | { kind: 'idle' }
+  | { kind: 'running'; since: number }
+  | { kind: 'success' }
+  | { kind: 'failed'; message: string };
 
-interface ProgressInput {
-  metro: 'starting' | 'ready';
-  building: boolean;
-  showBuild: boolean;
-  verifying: boolean;
-  deviceName: string;
-}
+const SUCCESS_MS = 1200;
+const CONNECT_TIMEOUT_MS = 60_000;
 
-// The stages between pressing Connect and a verified app, in order. Metro, the optional build
-// and the app launch each finish before the next one starts; verifying is the last stage.
-export function connectSteps(input: ProgressInput): ConnectStep[] {
-  const metroDone = input.metro === 'ready';
-  const opening = metroDone && !input.building && !input.verifying;
-  const steps: ConnectStep[] = [{ label: 'Start Metro', state: metroDone ? 'done' : 'active' }];
-  if (input.showBuild)
-    steps.push({
-      label: 'Build and install the app',
-      state: input.building ? 'active' : 'done',
-    });
-  steps.push(
-    {
-      label: `Open the app on ${input.deviceName}`,
-      state: input.verifying ? 'done' : opening ? 'active' : 'pending',
-    },
-    { label: 'Connect the app to BKB', state: input.verifying ? 'active' : 'pending' },
-  );
-  return steps;
-}
-
-// The steps to show over the device while Connect is working, or undefined when idle.
-export function useConnectProgress(
-  snapshot: AgentSnapshot,
-  workspaceId: string,
-  device: { id: string; name: string } | undefined,
-  connecting: boolean,
-  verifying: boolean,
-): ConnectStep[] | undefined {
-  const sawBuild = useRef(false);
-  const build = appBuild(snapshot, workspaceId);
-  const building = build?.status === 'building' && build.deviceId === device?.id;
-  if (building) sawBuild.current = true;
-  const active = connecting || building || verifying;
-  if (!active) {
-    sawBuild.current = false;
+// Idle → running while Connect or a build works → success once the app is bound (the card
+// lingers briefly) or failed with a reason. After the launch finishes, the app has a minute
+// to connect before that counts as a failure.
+export function useConnectPhase(input: {
+  working: boolean;
+  bound: boolean;
+  failure: string;
+}): [ConnectPhase, () => void] {
+  const { working, bound, failure } = input;
+  const [phase, setPhase] = useState<ConnectPhase>({ kind: 'idle' });
+  useEffect(() => {
+    if (working)
+      setPhase((now) => (now.kind === 'running' ? now : { kind: 'running', since: Date.now() }));
+    else if (failure) setPhase({ kind: 'failed', message: failure });
+    else if (bound) setPhase((now) => (now.kind === 'running' ? { kind: 'success' } : now));
+  }, [working, bound, failure]);
+  const kind = phase.kind;
+  useEffect(() => {
+    if (kind === 'success') {
+      const timer = setTimeout(() => setPhase({ kind: 'idle' }), SUCCESS_MS);
+      return () => clearTimeout(timer);
+    }
+    if (kind === 'running' && !working && !bound) {
+      const timer = setTimeout(
+        () => setPhase({ kind: 'failed', message: 'The app did not connect to BKB. See Console.' }),
+        CONNECT_TIMEOUT_MS,
+      );
+      return () => clearTimeout(timer);
+    }
     return undefined;
-  }
+  }, [kind, working, bound]);
+  return [phase, () => setPhase({ kind: 'idle' })];
+}
+
+export interface ConnectView {
+  phase: ConnectPhase;
+  dismiss: () => void;
+  steps: ConnectStep[];
+  // The latest build output line, while building.
+  detail: string;
+}
+
+export function useConnectView(input: {
+  snapshot: AgentSnapshot;
+  workspaceId: string;
+  device: { id: string; name: string } | undefined;
+  connecting: boolean;
+  bound: boolean;
+  failure: string;
+}): ConnectView {
+  const { snapshot, workspaceId, device, connecting, bound } = input;
+  const build = appBuild(snapshot, workspaceId);
+  const forDevice = build?.deviceId === device?.id;
+  const building = build?.status === 'building' && forDevice;
+  const buildFailure =
+    build?.status === 'failed' && forDevice ? (build.message ?? 'The build failed.') : '';
+  const working = connecting || building;
+  const [phase, dismiss] = useConnectPhase({
+    working,
+    bound,
+    failure: input.failure || (working ? '' : buildFailure),
+  });
+  const [sawBuild, setSawBuild] = useState(false);
+  useEffect(() => {
+    if (building) setSawBuild(true);
+    else if (phase.kind === 'idle') setSawBuild(false);
+  }, [building, phase.kind]);
   const metro = snapshot.metroProcesses?.find((entry) => entry.workspaceId === workspaceId);
-  return connectSteps({
+  const steps = connectSteps({
     metro: metro?.status === 'running' || metro?.status === 'external' ? 'ready' : 'starting',
     building,
-    showBuild: sawBuild.current,
-    verifying,
+    showBuild: sawBuild || building,
+    awaitingApp: phase.kind === 'running' && !working,
     deviceName: device?.name ?? 'the device',
   });
+  return { phase, dismiss, steps, detail: building ? (build?.message ?? '') : '' };
 }

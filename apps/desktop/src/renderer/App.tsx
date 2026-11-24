@@ -14,6 +14,8 @@ import { Button, IconButton } from './ui/Button';
 import { Logo } from './ui/Logo';
 import { Icon } from './ui/Icon';
 import { ConnectButton } from './ConnectButton';
+import { useConnect } from './use-connect';
+import type { Connect } from './use-connect';
 import { buildApp, launchDevice } from './launch-target';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
@@ -47,7 +49,7 @@ export function App(): React.JSX.Element {
   const [view, setView] = useState<View>('console');
   const { layout, update, toggle } = useWorkbenchLayout();
   const panel = useDevicePanel();
-  const [connecting, setConnecting] = useState(false);
+  const launch = useConnect(agent.snapshot, selection, agent.run, () => panel.setOpen(true));
   const select = (next: View): void => {
     if (next !== 'preview') setView(next);
     else if (panel.enabled) panel.setOpen(true);
@@ -75,9 +77,7 @@ export function App(): React.JSX.Element {
               selection={selection}
               palette={() => toggle('palette')}
               panel={panel}
-              run={run}
-              connecting={connecting}
-              setConnecting={setConnecting}
+              launch={launch}
               connect={() => {
                 void run(() => window.bkb.addProject());
               }}
@@ -101,7 +101,7 @@ export function App(): React.JSX.Element {
               snapshot={snapshot}
               selection={selection}
               refresh={refresh}
-              connecting={connecting}
+              connect={launch}
             />
           )}
           <CommandPalette
@@ -160,14 +160,14 @@ function DevicePanelView({
   snapshot,
   selection,
   refresh,
-  connecting,
+  connect,
 }: {
   panel: DevicePanel;
   shell: RefObject<HTMLDivElement | null>;
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   refresh: ReturnType<typeof useRefresh>;
-  connecting: boolean;
+  connect: Connect;
 }): React.JSX.Element {
   return (
     <DeviceColumn
@@ -178,7 +178,7 @@ function DevicePanelView({
           snapshot={snapshot}
           selection={selection}
           refresh={refresh}
-          connecting={connecting}
+          connect={connect}
           close={() => panel.setOpen(false)}
         />
       }
@@ -310,32 +310,21 @@ function AppHeader({
   palette,
   panel,
   connect,
-  connecting,
-  setConnecting,
-  run,
+  launch,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   palette: () => void;
   panel: DevicePanel;
-  connecting: boolean;
-  setConnecting: (connecting: boolean) => void;
+  launch: Connect;
   connect: () => void;
-  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
   return (
     <header className="app-toolbar">
       <Logo className="wordmark" />
       <Selectors snapshot={snapshot} {...selection} addProject={connect} />
       <ActionGroup className="toolbar-actions">
-        <ConnectButton
-          snapshot={snapshot}
-          selection={selection}
-          run={run}
-          connecting={connecting}
-          setConnecting={setConnecting}
-          onConnected={() => panel.setOpen(true)}
-        />
+        <ConnectButton connect={launch} />
         <Button
           size="compact"
           className="command-trigger"
