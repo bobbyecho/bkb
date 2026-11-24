@@ -1,6 +1,6 @@
 import type { Project } from '@bkb/protocol';
 import { Disclosure, PanelSection } from './ui/Layout';
-import { CopySnippet } from './ui/CopySnippet';
+import { CodeSnippet } from './ui/CodeSnippet';
 
 const setupExample = `// babel.config.js
 plugins: ['@bkb/core/babel'],
@@ -74,7 +74,7 @@ export function IntegrationExamples({ project }: { project: Project }): React.JS
 function SetupExample({ label, code }: { label: string; code: string }): React.JSX.Element {
   return (
     <Disclosure label={label}>
-      <CopySnippet label={label} code={code} />
+      <CodeSnippet label={label} header={label} code={code} />
     </Disclosure>
   );
 }

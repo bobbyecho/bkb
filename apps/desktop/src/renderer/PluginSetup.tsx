@@ -1,12 +1,26 @@
+import { useState } from 'react';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
 import { Button } from './ui/Button';
-import { CopySnippet } from './ui/CopySnippet';
-import { PanelSection } from './ui/Layout';
+import { CodeSnippet } from './ui/CodeSnippet';
+import { SegmentedControl } from './ui/SegmentedControl';
+import { StatusBadge } from './ui/StatusBadge';
+import { Step, Steps } from './ui/Steps';
+import { installCommand, PACKAGE_MANAGERS, rememberedManager, remember } from './package-manager';
 import type { PluginEntry } from './plugins';
 import type { PluginState } from './plugin-state';
 
-// How to turn a plugin on. Status comes from the running app, so this page also says what BKB
-// sees: no app yet, or an app that does not report the plugin.
+const BABEL_CONFIG = (packageName: string): string =>
+  [
+    'module.exports = {',
+    '  // …your existing config',
+    '  plugins: [',
+    "    ['@bkb/core/babel', { bkbPlugins: ['" + packageName + "'] }],",
+    '  ],',
+    '};',
+  ].join('\n');
+
+// How to turn a plugin on. What BKB sees in the running app drives the status and the last
+// step: the page is replaced by the tool as soon as the app reports the plugin.
 export function PluginSetup({
   entry,
   project,
@@ -18,35 +32,63 @@ export function PluginSetup({
   state: PluginState;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
-  const install = 'pnpm add -D ' + entry.packageName;
-  const babel = "plugins: [['@bkb/core/babel', { bkbPlugins: ['" + entry.packageName + "'] }]],";
+  const [manager, setManager] = useState(rememberedManager);
   return (
     <section className="plugin-setup" aria-label={entry.label + ' setup'}>
-      <h1>{entry.label}</h1>
-      <PanelSection>
-        <p>{entry.summary}</p>
-        <p role="status">
-          {state === 'unknown'
-            ? 'No app is connected, so BKB cannot tell whether the plugin is on.'
-            : 'The connected app does not report ' + entry.label + '.'}
-        </p>
-      </PanelSection>
-      <PanelSection>
-        <h2>1. Install</h2>
-        <CopySnippet label="install command" code={install} done="Copied." />
-        <h2>2. Add it to the Babel plugin list</h2>
-        <CopySnippet label="Babel option" code={babel} done="Copied." />
-        <h2>3. Restart Metro and reload the app</h2>
-        <p>BKB clears Metro&rsquo;s cache for you. Reload the app when Metro is back.</p>
-        <Button
-          disabled={!project}
-          onClick={() => {
-            if (project) void run(() => window.bkb.metroProcess(project.workspaceId, 'restart'));
-          }}
+      <p className="plugin-setup__summary">{entry.summary}</p>
+      <p className="plugin-setup__status" role="status">
+        <StatusBadge>{state === 'unknown' ? 'No app connected' : 'Not detected'}</StatusBadge>
+        {state === 'unknown'
+          ? 'BKB cannot tell whether the plugin is on without a connected app.'
+          : 'The connected app does not report ' + entry.label + '.'}
+      </p>
+      <Steps>
+        <Step title="Install">
+          <CodeSnippet
+            label="Install command"
+            prompt="$"
+            code={installCommand(manager, entry.packageName)}
+            header={
+              <SegmentedControl
+                label="Package manager"
+                value={manager}
+                onChange={(next) => {
+                  setManager(next);
+                  remember(next);
+                }}
+                options={PACKAGE_MANAGERS.map((value) => ({ value, label: value }))}
+              />
+            }
+          />
+        </Step>
+        <Step title="Add it to babel.config.js">
+          <CodeSnippet
+            label="Babel configuration"
+            header="babel.config.js"
+            code={BABEL_CONFIG(entry.packageName)}
+            added={[4]}
+          />
+          <p>Already listing @bkb/core/babel? Add the package to its bkbPlugins list instead.</p>
+        </Step>
+        <Step title="Restart Metro, then reload the app">
+          <p>BKB clears Metro&rsquo;s cache for you.</p>
+          <Button
+            disabled={!project}
+            onClick={() => {
+              if (project) void run(() => window.bkb.metroProcess(project.workspaceId, 'restart'));
+            }}
+          >
+            Restart Metro
+          </Button>
+        </Step>
+        <Step
+          title={'Done when the app reports ' + entry.label}
+          state="waiting"
+          aside={state === 'unknown' ? 'No app connected' : 'Waiting for the app…'}
         >
-          Restart Metro
-        </Button>
-      </PanelSection>
+          <p>This page switches to the tool by itself.</p>
+        </Step>
+      </Steps>
     </section>
   );
 }

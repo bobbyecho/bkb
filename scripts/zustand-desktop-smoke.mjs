@@ -49,6 +49,8 @@ try {
   await verifySidebarUniform(page);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
   await verifyClear(page);
+  for (const theme of ['light', 'dark']) await verifySetupPage(page, theme);
+  await navigateTo(page, 'Zustand');
   await verifyDropped(page, cart);
   console.log('Zustand desktop smoke passed.');
 } catch (error) {
@@ -177,6 +179,47 @@ async function verifyTheme(page, theme) {
   });
   expect(small, 'text below 14px in ' + theme).toEqual([]);
   await captureWindow(application, page, join(evidence, 'zustand-' + theme + '.png'));
+}
+
+// A plugin the app does not report shows its set-up page: no title (the sidebar names it), the
+// steps, an editor-like snippet whose Copy puts the added line on the clipboard.
+async function verifySetupPage(page, theme) {
+  await navigateTo(page, 'Preferences');
+  await page.getByLabel('Theme', { exact: true }).selectOption(theme);
+  await navigateTo(page, 'Re-renders');
+  const setup = page.getByRole('region', { name: 'Re-renders setup' });
+  await expect(setup).toBeVisible();
+  await expect(setup.getByRole('heading', { level: 1 })).toHaveCount(0);
+  await expect(setup.getByRole('heading', { level: 2 })).toHaveCount(4);
+  await expect(setup).toContainText('Not detected');
+  await expect(setup).toContainText('Waiting for the app');
+  await setup.getByRole('button', { name: 'npm', exact: true }).click();
+  await expect(setup.locator('.ui-code').first()).toContainText(
+    'npm install -D @bkb/plugin-renders',
+  );
+  await setup.locator('.ui-code').first().getByRole('button', { name: 'Copy' }).click();
+  await expect
+    .poll(() => application.evaluate(({ clipboard }) => clipboard.readText()))
+    .toBe('npm install -D @bkb/plugin-renders');
+  await expect(setup.getByRole('button', { name: 'Copy file' })).toHaveCount(0);
+  await setup.locator('.ui-code').nth(1).getByRole('button', { name: 'Copy' }).click();
+  await expect
+    .poll(() => application.evaluate(({ clipboard }) => clipboard.readText()))
+    .toBe("    ['@bkb/core/babel', { bkbPlugins: ['@bkb/plugin-renders'] }],");
+  await setup.getByRole('button', { name: 'pnpm', exact: true }).click();
+  const samples = await verifyRenderedContrast(page);
+  expect(samples.length).toBeGreaterThan(0);
+  const small = await page.evaluate(() =>
+    [...document.querySelector('.plugin-setup').querySelectorAll('*')]
+      .filter(
+        (element) =>
+          [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()) &&
+          parseFloat(getComputedStyle(element).fontSize) < 14,
+      )
+      .map((element) => element.tagName),
+  );
+  expect(small, 'text below 14px on the set-up page in ' + theme).toEqual([]);
+  await captureWindow(application, page, join(evidence, 'setup-' + theme + '.png'));
 }
 
 // A synchronous burst is more than the app keeps unsent, so BKB has to say the list has gaps.

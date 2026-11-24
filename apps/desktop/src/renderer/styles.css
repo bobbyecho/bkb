@@ -1440,10 +1440,27 @@ dd {
 }
 .plugin-setup {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-content: start;
+  justify-items: start;
   padding: var(--gutter);
   overflow: auto;
+}
+.plugin-setup > * {
+  inline-size: 100%;
+  max-inline-size: 720px;
+  margin: 0;
+}
+.plugin-setup__summary {
+  color: var(--secondary);
+}
+.plugin-setup__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-control);
 }
 
 /* The panel's bar lines up with the header; on macOS it is part of the title bar too. */
