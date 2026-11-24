@@ -1,6 +1,6 @@
 import { InspectorRegistry } from './inspector';
 import { RenderRegistry } from './renders';
-import { renderEventSchema } from '@bkb/protocol/diagnostics';
+import { renderEventSchema, storeUpdateSchema } from '@bkb/protocol/diagnostics';
 import { updateNetworkCapability } from './network-capability';
 import { EventBuffer } from './event-buffer';
 import type { WebSocket } from 'ws';
@@ -26,7 +26,7 @@ import type {
   MetroOutput,
   EventScope,
 } from '@bkb/protocol';
-import { PROTOCOL_VERSION, captureLayer } from '@bkb/protocol';
+import { PROTOCOL_VERSION, STATE_STORES_CHANNEL, captureLayer } from '@bkb/protocol';
 import type { CaptureLayer } from '@bkb/protocol';
 import { redactPayload, redactText, redactTags } from './redact';
 
@@ -82,6 +82,11 @@ export class SessionStore {
     const layer = captureLayer(event);
     if (layer && this.paused.has(`${event.workspaceId}:${layer}`)) return;
     if (event.channel === 'bkb.renders' && !renderEventSchema.safeParse(event.payload).success)
+      return;
+    if (
+      event.channel === STATE_STORES_CHANNEL &&
+      !storeUpdateSchema.safeParse(event.payload).success
+    )
       return;
     const project = this.projects.get(event.workspaceId);
     const target = this.targets.get(event.targetId);

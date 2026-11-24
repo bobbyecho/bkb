@@ -4,6 +4,7 @@ export function sdkCapabilities(
   images: boolean,
   storage: boolean,
   renders = false,
+  stateStores = false,
 ): NonNullable<Target['capabilities']> {
   return {
     console: { status: 'available', reason: 'Authenticated custom SDK events.' },
@@ -33,6 +34,12 @@ export function sdkCapabilities(
       reason: renders
         ? 'Committed-work observer registered. On-device highlights require an optional overlay host and verified desktop device binding.'
         : 'No render observer registered.',
+    },
+    stateStores: {
+      status: stateStores ? 'available' : 'unavailable',
+      reason: stateStores
+        ? 'Zustand plugin registered; store updates arrive on a reserved channel.'
+        : 'Install @bkb/plugin-zustand and list it in the Babel plugin options.',
     },
   };
 }

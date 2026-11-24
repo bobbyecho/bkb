@@ -2,6 +2,7 @@ import { inspectorActionSchema, inspectorDataSchema } from './inspector';
 import { rendersActionSchema, renderSessionSchema } from './renders';
 export * from './renders';
 export { isSensitiveKey } from './sensitive-key';
+export * from './plugin-channels';
 export * from './render-rows';
 export type * from './renders-provider';
 export * from './inspector';
@@ -39,6 +40,7 @@ import {
   storageResultSchema,
 } from './storage-workbench';
 import { MAX_BATCH_EVENTS, PROTOCOL_VERSION } from './wire';
+import { PLUGIN_CAPABILITIES } from './plugin-channels';
 
 export * from './wire';
 export * from './navigation';
@@ -70,6 +72,8 @@ export const sdkEventSchema = z.object({
 
 export const sdkHelloSchema = z.object({
   renders: identifier.optional(),
+  // The plugins that report events, each with the id of its provider in the app.
+  plugins: z.partialRecord(z.enum(PLUGIN_CAPABILITIES), identifier).optional(),
   sessionProtocol: z.literal(1).optional(),
   capabilityVersion: z.literal(1).optional(),
   runtimeMetadata: runtimeMetadataSchema.optional(),

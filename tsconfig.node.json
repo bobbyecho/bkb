@@ -6,7 +6,10 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2022"],
     "types": ["node"],
-    "paths": { "@bkb/core/preview": ["./packages/sdk/src/preview.ts"] },
+    "paths": {
+      "@bkb/core/preview": ["./packages/sdk/src/preview.ts"],
+      "@bkb/core/register": ["./packages/sdk/src/register.ts"]
+    },
     "skipLibCheck": true
   },
   "include": [

@@ -36,6 +36,7 @@ function createSdkTarget(project: Project, hello: ReturnType<typeof sdkHelloSche
     !!hello.imageProviders?.length,
     !!hello.storageProviders?.length,
     !!hello.renders,
+    !!hello.plugins?.stateStores,
   );
   capabilities.assetRegistration = {
     status: hello.assetRegistry ? 'limited' : 'unavailable',

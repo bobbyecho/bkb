@@ -1,5 +1,6 @@
 import type { InspectorProvider } from '../../protocol/src/inspector-provider';
 import type { RenderProvider } from '../../protocol/src/renders-provider';
+import type { PluginCapability } from '../../protocol/src/plugin-channels';
 import type { LogLevel, RuntimeMetadata } from '../../protocol/src/wire';
 
 export type { JsonValue, LogLevel, RuntimeMetadata } from '../../protocol/src/wire';
@@ -15,8 +16,17 @@ export interface BkbConfig {
   metro?: { port?: number };
 }
 
+// A plugin's source of events. The logger sends every event the provider produces on the
+// plugin's reserved channel and tells BKB, in its hello message, that the plugin is active.
+export interface PluginProvider {
+  capability: PluginCapability;
+  instanceId: string;
+  subscribe: (listener: (event: unknown) => void) => () => void;
+}
+
 // Settings that sit beside the configuration.
 export interface LoggerExtras {
+  pluginProviders?: PluginProvider[];
   inspector?: InspectorProvider;
   renders?: RenderProvider;
   reload?: () => void;
@@ -36,6 +46,7 @@ export type LoggerOptions = ConnectionOptions & LoggerExtras;
 // The resolved settings the transports use.
 export interface LoggerConfig {
   enabled: boolean;
+  pluginProviders?: PluginProvider[];
   inspector?: InspectorProvider;
   renders?: RenderProvider;
   reload?: () => void;

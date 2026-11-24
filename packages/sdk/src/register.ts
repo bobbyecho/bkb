@@ -43,6 +43,8 @@ export interface BkbRegistration {
   };
 }
 
+export type { PluginProvider } from './types';
+
 // A BKB plugin package's entry: logger settings it contributes before the logger exists.
 export interface BkbPlugin {
   name: string;
@@ -54,6 +56,12 @@ declare const __DEV__: boolean | undefined;
 
 function say(level: 'info' | 'warn', message: string): void {
   console[level]('[BKB] ' + message);
+}
+
+// Later plugins override earlier ones, except provider lists, which add up.
+function mergeExtras(merged: LoggerExtras, next: LoggerExtras): LoggerExtras {
+  const providers = [...(merged.pluginProviders ?? []), ...(next.pluginProviders ?? [])];
+  return { ...merged, ...next, ...(providers.length ? { pluginProviders: providers } : {}) };
 }
 
 function pluginsOf(registration: BkbRegistration): BkbPlugin[] {
@@ -150,10 +158,7 @@ function register(): void {
   }
   const plugins = pluginsOf(registration);
   const extend = plugins.reduce<LoggerExtras>(
-    (merged, plugin) => ({
-      ...merged,
-      ...(plugin.extend ? plugin.extend({ config, native }) : {}),
-    }),
+    (merged, plugin) => mergeExtras(merged, plugin.extend ? plugin.extend({ config, native }) : {}),
     {},
   );
   const logger = startBkb(native, { config, ...registration.options, extend });

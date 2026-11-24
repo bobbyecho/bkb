@@ -14,6 +14,7 @@ export const capabilityLabels: Record<RuntimeCapabilityName, string> = {
   inspector: 'Element inspector',
   network: 'Network',
   reRenders: 'Re-renders',
+  stateStores: 'Zustand',
 };
 export function RuntimeCapabilities({
   runtime,

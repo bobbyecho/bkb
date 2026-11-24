@@ -61,6 +61,7 @@ export function resolveLogger(options: LoggerOptions = {}): LoggerConfig {
     ...base,
     ...(options.inspector ? { inspector: options.inspector } : {}),
     ...(options.renders ? { renders: options.renders } : {}),
+    ...(options.pluginProviders ? { pluginProviders: options.pluginProviders } : {}),
     ...(options.reload ? { reload: options.reload } : {}),
     ...(options.runtimeMetadata ? { runtimeMetadata: options.runtimeMetadata } : {}),
     ...(options.tags ? { tags: options.tags } : {}),

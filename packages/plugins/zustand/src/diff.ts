@@ -1,4 +1,5 @@
 import { isSensitiveKey, previewValue } from '@bkb/core/preview';
+import { clip } from './text';
 import type { StateChange } from '../../../protocol/src/state-store-provider';
 
 export const MAX_DIFF_DEPTH = 3;
@@ -6,6 +7,7 @@ export const MAX_DIFF_DEPTH = 3;
 // takes about eleven of them.
 export const MAX_CHANGES_PER_UPDATE = 12;
 const MAX_ARRAY_ITEMS = 100;
+const MAX_PATH_CHARACTERS = 256;
 
 export interface StateDiff {
   changes: StateChange[];
@@ -39,8 +41,12 @@ function ownValue(container: object, key: string): Own {
 }
 
 function objectPath(parent: string, key: string): string {
-  if (/^[A-Za-z_$][\w$]*$/.test(key)) return parent ? parent + '.' + key : key;
-  return parent + '[' + JSON.stringify(key) + ']';
+  const path = /^[A-Za-z_$][\w$]*$/.test(key)
+    ? parent
+      ? parent + '.' + key
+      : key
+    : parent + '[' + JSON.stringify(key) + ']';
+  return clip(path, MAX_PATH_CHARACTERS);
 }
 
 function record(out: Collector, change: StateChange): void {

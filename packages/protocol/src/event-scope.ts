@@ -2,12 +2,15 @@ import type { LogEvent } from './models';
 import type { EventScope } from './native';
 import { NETWORK_CHANNEL } from './network';
 import { RENDERS_CHANNEL } from './render-rows';
+import { isPluginChannel } from './plugin-channels';
 export function matchesEventScope(event: LogEvent, scope: EventScope): boolean {
   if (
     (scope.channel !== undefined && event.channel !== scope.channel) ||
     (scope.channel === undefined &&
       scope.layer === 'console' &&
-      (event.channel === NETWORK_CHANNEL || event.channel === RENDERS_CHANNEL)) ||
+      (event.channel === NETWORK_CHANNEL ||
+        event.channel === RENDERS_CHANNEL ||
+        isPluginChannel(event.channel))) ||
     event.workspaceId !== scope.workspaceId ||
     (scope.layer === 'native') !== (event.source === 'native')
   )

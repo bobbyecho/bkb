@@ -1,4 +1,5 @@
 import { createActionTracker } from './actions';
+import { clip } from './text';
 import { diffState } from './diff';
 import { publishUpdate, registerStore } from './hub';
 import type { StateSource } from '../../../protocol/src/state-store-provider';
@@ -57,7 +58,7 @@ export function trackStore<T extends TrackableStore>(store: T, meta?: TrackMeta)
     publishUpdate({
       storeId: info.storeId,
       store: info.store,
-      action: action ? action.name : 'setState',
+      action: clip(action ? action.name : 'setState', 128),
       duringAsyncAction: action ? action.isAsync : false,
       changes: diff.changes,
       omittedChanges: diff.omittedChanges,

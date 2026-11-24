@@ -5,6 +5,7 @@ import { releaseConsole } from './console-capture';
 export { installConsoleCapture } from './console-capture';
 export type { ConsoleCapture } from './console-capture';
 import { createChannel } from './channel';
+import { PLUGIN_CHANNELS } from '../../protocol/src/plugin-channels';
 import { LoggerTransport } from './transport';
 import { createId } from './types';
 import type { Logger, LoggerConfig, LoggerOptions, LogChannel } from './types';
@@ -94,9 +95,11 @@ export function createLogger(options: LoggerOptions = {}): Logger {
   if (instances.size >= 16) return disabledLogger('disconnected');
   const runtimeInstanceId = createId();
   const channels = diagnosticChannels(config, runtimeInstanceId);
+  const pluginStops: Array<() => void> = [];
   const transport = new LoggerTransport(config, runtimeInstanceId, channels.extension, () => {
     releaseConsole(logger);
     channels.dispose();
+    for (const stop of pluginStops.splice(0)) stop();
   });
   let sequence = 0;
   const emit: Parameters<typeof createChannel>[1] = (event) =>
@@ -112,6 +115,12 @@ export function createLogger(options: LoggerOptions = {}): Logger {
     (message) => transport.sendDiagnostic(message),
     (event) => renders.log('render', event, { correlationId: event.instanceId }),
   );
+  for (const provider of config.pluginProviders ?? []) {
+    const channel = createChannel(PLUGIN_CHANNELS[provider.capability], emit, () =>
+      transport.acceptsEvents(),
+    );
+    pluginStops.push(provider.subscribe((event) => channel.log('update', event)));
+  }
   const logger: Logger = {
     ...createChannel('custom', emit, () => transport.acceptsEvents()),
     channel: (name) => createChannel(name, emit, () => transport.acceptsEvents()),

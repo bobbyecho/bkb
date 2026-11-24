@@ -3,6 +3,15 @@ import { RendersChannel } from './renders-channel';
 import type { LoggerConfig } from './types';
 import type { TransportExtension } from './transport';
 import type { RenderEvent } from '../../protocol/src/renders-provider';
+// The `plugins` field of the hello message: which plugins report events, by provider id.
+function pluginHello(config: LoggerConfig): { plugins?: Record<string, string> } {
+  const providers = config.pluginProviders ?? [];
+  if (!providers.length) return {};
+  const plugins: Record<string, string> = {};
+  for (const provider of providers) plugins[provider.capability] = provider.instanceId;
+  return { plugins };
+}
+
 export function diagnosticChannels(
   config: LoggerConfig,
   runtimeInstanceId: string,
@@ -17,7 +26,7 @@ export function diagnosticChannels(
     : undefined;
   return {
     extension: {
-      hello: { ...inspector?.hello, ...renders?.hello },
+      hello: { ...inspector?.hello, ...renders?.hello, ...pluginHello(config) },
       receive: (message) => {
         inspector?.receive(message);
         renders?.receive(message);

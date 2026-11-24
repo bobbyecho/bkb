@@ -1,3 +1,4 @@
+import { clip } from './text';
 import type {
   StateSource,
   StoreInfo,
@@ -41,9 +42,9 @@ function hub(): Hub {
 export function storeLabel(variable: string | null, source: StateSource | null): string {
   if (variable) {
     const label = variable.replace(/^use(?=[A-Z])/, '').replace(/Store$/, '');
-    return label.charAt(0).toLowerCase() + label.slice(1) || variable;
+    return clip(label.charAt(0).toLowerCase() + label.slice(1) || variable, 128);
   }
-  return source ? source.file + ':' + source.line : 'store';
+  return source ? clip(source.file, 200) + ':' + source.line : 'store';
 }
 
 export function registerStore(variable: string | null, source: StateSource | null): StoreInfo {
