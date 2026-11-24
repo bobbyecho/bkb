@@ -158,8 +158,8 @@ label and variant follow the current state.
 - **Drawer.** Bottom pane with Console, Network and Re-renders tabs, toggled with a
   shortcut. Lets the inspector and logs stay visible together.
 - **Status bar.** 24 px: connection state, event drop count, capture state.
-- **Keyboard.** Cmd+K command palette for tools and actions, Cmd+1..9 for tools,
-  `I` toggles inspect, Esc leaves inspect, Cmd+J toggles the drawer.
+- **Keyboard.** Cmd+1..9 for tools; Cmd+J selects Interact and Cmd+K selects Inspect in the
+  device panel, and Esc leaves Inspect. The command palette opens from its header button.
 - **Narrow windows.** Below 1200 px the dock becomes an overlay sheet; below 960 px
   the drawer becomes a tab of the main area. Existing Back/focus restoration stays.
 

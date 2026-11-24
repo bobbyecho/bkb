@@ -31,14 +31,12 @@ export function useWorkbenchLayout() {
 }
 
 export interface ShortcutActions {
-  palette: () => void;
   sidebar: () => void;
-  drawer: () => void;
   dock: () => void;
   tool: (index: number) => void;
 }
 
-// Cmd/Ctrl+K palette, +B sidebar, +J drawer, +Alt+B dock, +1..9 tools.
+// Cmd/Ctrl+B sidebar, +Alt+B dock, +1..9 tools. Cmd+J and Cmd+K belong to the device panel.
 export function useWorkbenchShortcuts(actions: ShortcutActions): void {
   const latest = useRef(actions);
   latest.current = actions;
@@ -58,9 +56,7 @@ export function useWorkbenchShortcuts(actions: ShortcutActions): void {
 
 function shortcutAction(event: KeyboardEvent, actions: ShortcutActions): (() => void) | null {
   if (event.altKey) return event.code === 'KeyB' ? actions.dock : null;
-  if (event.code === 'KeyK') return actions.palette;
   if (event.code === 'KeyB') return actions.sidebar;
-  if (event.code === 'KeyJ') return actions.drawer;
   const digit = /^Digit([1-9])$/.exec(event.code);
   return digit ? () => actions.tool(Number(digit[1]) - 1) : null;
 }

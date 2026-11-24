@@ -90,12 +90,12 @@ export function Preview({
           value={inspecting ? 'inspect' : 'interact'}
           onChange={setMode}
           options={[
-            { value: 'interact', label: 'Interact', title: 'Use the device (Esc)' },
+            { value: 'interact', label: 'Interact', title: 'Use the device (⌘J or Esc)' },
             {
               value: 'inspect',
               label: 'Inspect',
               tone: 'accent',
-              title: 'Inspect components (⌘I)',
+              title: 'Inspect components (⌘K)',
               disabled: !model.request || !hasInspector,
             },
           ]}

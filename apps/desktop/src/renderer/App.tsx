@@ -139,9 +139,7 @@ function useShellCommands({
     agent.run,
   );
   useWorkbenchShortcuts({
-    palette: () => toggle('palette'),
     sidebar: () => toggle('sidebar'),
-    drawer: () => toggle('drawer'),
     dock: panel.toggle,
     tool: (index) => {
       const destination = toolDestinations[index];
@@ -252,7 +250,7 @@ function workbenchCommands(
     ...tools,
     { id: 'connections', label: 'Go to Setup', run: () => select('connections') },
     { id: 'preferences', label: 'Go to Preferences', run: () => select('preferences') },
-    { id: 'drawer', label: 'Toggle drawer', hint: '⌘J', run: () => toggle('drawer') },
+    { id: 'drawer', label: 'Toggle drawer', run: () => toggle('drawer') },
     ...(panel.enabled
       ? [{ id: 'dock', label: 'Show or hide device panel', hint: '⌥⌘B', run: panel.toggle }]
       : []),
@@ -333,7 +331,6 @@ function AppHeader({
           onClick={palette}
         >
           <Icon name="search" />
-          <kbd>⌘K</kbd>
         </Button>
         {panel.enabled && (
           <IconButton

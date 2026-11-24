@@ -171,15 +171,16 @@ function LiveScreen({
   );
 }
 
-// ⌘I toggles the mode and Escape returns to Interact.
+// ⌘J selects Interact, ⌘K selects Inspect, and Escape returns to Interact.
 function useModeShortcuts(mode: Mode, setMode: (mode: Mode) => void): void {
   const latest = useRef({ mode, setMode });
   latest.current = { mode, setMode };
   useEffect(() => {
     const toggle = (event: KeyboardEvent): void => {
-      if ((event.metaKey || event.ctrlKey) && event.code === 'KeyI') {
+      const command = (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey;
+      if (command && (event.code === 'KeyJ' || event.code === 'KeyK')) {
         event.preventDefault();
-        latest.current.setMode(latest.current.mode === 'inspect' ? 'interact' : 'inspect');
+        latest.current.setMode(event.code === 'KeyJ' ? 'interact' : 'inspect');
       } else if (event.key === 'Escape') latest.current.setMode('interact');
     };
     window.addEventListener('keydown', toggle);

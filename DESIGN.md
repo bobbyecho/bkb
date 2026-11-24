@@ -200,7 +200,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
 - **Header**: one row of 56px, also the macOS title bar (empty header space drags the
   window; every control is excluded from dragging). Logo, a Project select with a
   folder icon button ("Add project") beside it, a Device select, Connect, a small
-  search-and-keycap button for the command palette (`⌘K`, keycap in a heavier weight,
+  search-icon button for the command palette (no keycap,
   tooltip "Search or run a command") and a toggle for the device panel. Labels are the
   selects' own text and `aria-label`s, not text above the control: "Select project" and
   "Select device" are the placeholders. There is no Metro select (Metro is the
@@ -238,12 +238,13 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   width and the switch are saved with the view preferences. BKB verifies the selected
   app process by itself after Connect, independently of the panel.
 - **Drawer**: bottom pane (160-640px, default 280px) with Console, Network and
-  Re-renders tabs; the tab matching the main tool is hidden. Cmd+J toggles it.
+  Re-renders tabs; the tab matching the main tool is hidden. It opens from its header toggle or the command palette.
 - **Status bar**, 24px single line: agent state, runtime and drop counts, latest
   notice truncated with its full text in a tooltip.
-- **Keyboard**: Cmd+K command palette (Escape closes, focus returns), Cmd+1..9 tools,
-  Cmd+B sidebar, Cmd+J drawer, Cmd+Alt+B dock. Shortcuts are ignored while a shortcut
-  recorder is active. `I` inspect and Esc leave-inspect arrive with BKB-105.
+- **Keyboard**: the command palette opens from its header button (Escape closes, focus
+  returns), Cmd+1..9 tools, Cmd+B sidebar, Cmd+Alt+B dock. Cmd+J selects Interact and
+  Cmd+K selects Inspect in the device panel; Esc also returns to Interact. Shortcuts are
+  ignored while a shortcut recorder is active.
 - **Narrow**: below 1200px the device panel overlays the workbench as a sheet. Drawer
   and sidebar sizes are session presentation state; the device panel preferences are
   the only saved layout state. No horizontal shell overflow at any width.
