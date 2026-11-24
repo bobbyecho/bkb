@@ -1,32 +1,21 @@
 import { useState } from 'react';
-import type { StorageIdentity, StorageKey } from '@bkb/protocol/storage-provider';
-import { useStorageValue } from './use-storage';
-import { Button } from './ui/Button';
-import { Field, SelectField } from './ui/Fields';
-import { ActionGroup, PanelSection } from './ui/Layout';
+import type { StorageKey, StorageRead } from '@bkb/protocol/storage-provider';
+import { CopyButton, DetailPanel } from './ui/DetailPanel';
 import { operationError } from './use-agent';
 
 export function StorageDetail({
-  scope,
-  listingId,
   selected,
+  read,
+  close,
 }: {
-  scope: StorageIdentity;
-  listingId: string;
   selected: StorageKey;
+  read: StorageRead | undefined;
+  close: () => void;
 }): React.JSX.Element {
-  const { value, error, refresh } = useStorageValue(scope, listingId, selected.id);
-  const [format, setFormat] = useState('json');
   const [message, setMessage] = useState('');
-  const preview = value?.status === 'found' ? value.preview : undefined;
-  const text = preview
-    ? formatStorageValue(
-        preview.text,
-        format === 'json' && !preview.truncated && preview.format === 'json',
-      )
-    : '';
+  const preview = read?.status === 'found' ? read.preview : undefined;
+  const text = preview ? formatStorageValue(preview) : '';
   const copy = async (): Promise<void> => {
-    if (!preview || preview.redacted || preview.truncated) return;
     try {
       await window.bkb.copyText(text);
       setMessage('Value copied.');
@@ -34,55 +23,44 @@ export function StorageDetail({
       setMessage(operationError(error));
     }
   };
+  const note = !read
+    ? 'Reading value…'
+    : read.status === 'missing'
+      ? 'This key no longer exists.'
+      : read.status === 'unavailable'
+        ? read.reason
+        : preview?.redacted
+          ? 'Sensitive value redacted.'
+          : preview?.truncated
+            ? 'Value truncated to the preview size.'
+            : message;
   return (
-    <PanelSection aria-label="Storage value details">
-      <h2>Storage value</h2>
-      <h3 className="code path">{selected.label}</h3>
-      <ActionGroup>
-        <Button onClick={refresh}>Refresh value</Button>
-        <Button
+    <DetailPanel
+      label="Value details"
+      close={close}
+      title={selected.label}
+      actions={
+        <CopyButton
+          title="Copy the value"
+          label="Copy value"
           disabled={!preview || preview.redacted || preview.truncated}
-          onClick={() => {
+          onCopy={() => {
             void copy();
           }}
-        >
-          Copy value
-        </Button>
-      </ActionGroup>
-      {error && <p role="alert">{error}</p>}
-      {!value && !error && <p role="status">Reading selected value…</p>}
-      {value?.status === 'missing' && (
-        <p role="status">Key no longer exists. Refresh the key list.</p>
-      )}
-      {value?.status === 'unavailable' && <p role="status">{value.reason}</p>}
-      {preview && (
-        <>
-          <Field>
-            Value format
-            <SelectField
-              aria-label="Value format"
-              value={format}
-              onChange={(event) => setFormat(event.target.value)}
-            >
-              <option value="raw">Raw</option>
-              <option value="json">JSON (when valid)</option>
-            </SelectField>
-          </Field>
-          {preview.redacted && <p role="status">Sensitive value redacted. Copy is unavailable.</p>}
-          {preview.truncated && <p role="status">Value preview truncated. Copy is unavailable.</p>}
-          <pre aria-label="Storage value preview">{text}</pre>
-        </>
-      )}
-      {message && <p role="status">{message}</p>}
-    </PanelSection>
+        />
+      }
+    >
+      {preview && <pre aria-label="Value">{text}</pre>}
+      {note && <p role="status">{note}</p>}
+    </DetailPanel>
   );
 }
-function formatStorageValue(text: string, json: boolean): string {
-  if (!json) return text;
+
+function formatStorageValue(preview: { text: string; format: string; truncated: boolean }): string {
+  if (preview.format !== 'json' || preview.truncated) return preview.text;
   try {
-    const value: unknown = JSON.parse(text);
-    return JSON.stringify(value, null, 2);
+    return JSON.stringify(JSON.parse(preview.text), null, 2);
   } catch {
-    return text;
+    return preview.text;
   }
 }

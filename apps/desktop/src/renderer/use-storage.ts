@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StorageSession } from '@bkb/protocol/storage-workbench';
+import { STORAGE_READ_BATCH } from '@bkb/protocol/storage-provider';
 import type { StorageIdentity, StorageKey, StorageRead } from '@bkb/protocol/storage-provider';
 import { operationError } from './use-agent';
 
@@ -55,8 +56,6 @@ export function useStorageKeys(scope: StorageIdentity) {
     const refresh = async (): Promise<void> => {
       setLoading(true);
       setError('');
-      setKeys([]);
-      setListingId('');
       const retained: StorageKey[] = [];
       let cursor: string | undefined;
       let listing: string | undefined;
@@ -93,6 +92,15 @@ export function useStorageKeys(scope: StorageIdentity) {
         void window.bkb.storage({ operation: 'cancel', scope, requestId }).catch(() => undefined);
     };
   }, [scope, revision]);
+  // The listing follows the app: it is read again every few seconds instead of on a button.
+  const busy = useRef(false);
+  busy.current = loading;
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!busy.current) setRevision((previous) => previous + 1);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
   return {
     keys,
     listingId,
@@ -103,27 +111,48 @@ export function useStorageKeys(scope: StorageIdentity) {
     refresh: () => setRevision((previous) => previous + 1),
   };
 }
-export function useStorageValue(scope: StorageIdentity, listingId: string, keyId: string) {
-  const [value, setValue] = useState<StorageRead>();
-  const [error, setError] = useState('');
-  const [revision, setRevision] = useState(0);
+// Values of the rows on screen, read in provider-sized batches. Earlier values stay shown
+// while a newer listing is read.
+export function useStorageValues(
+  scope: StorageIdentity,
+  listingId: string,
+  keyIds: string[],
+): Map<string, StorageRead> {
+  const [values, setValues] = useState(new Map<string, StorageRead>());
+  const wanted = keyIds.join('\n');
   useEffect(() => {
+    if (!listingId || !keyIds.length) return;
     let current = true;
-    const requestId = crypto.randomUUID();
-    setValue(undefined);
-    setError('');
-    void window.bkb
-      .storage({ operation: 'values', scope, listingId, keyIds: [keyId], requestId })
-      .then((result) => {
-        if (current && result.data?.kind === 'values') setValue(result.data.values[0]);
-      })
-      .catch((error: unknown) => {
-        if (current) setError(operationError(error));
-      });
+    const requests: string[] = [];
+    const read = async (): Promise<void> => {
+      for (let index = 0; index < keyIds.length && current; index += STORAGE_READ_BATCH) {
+        const requestId = crypto.randomUUID();
+        requests.push(requestId);
+        try {
+          const result = await window.bkb.storage({
+            operation: 'values',
+            scope,
+            listingId,
+            keyIds: keyIds.slice(index, index + STORAGE_READ_BATCH),
+            requestId,
+          });
+          const data = result.data;
+          if (current && data?.kind === 'values')
+            setValues(
+              (previous) =>
+                new Map([...previous, ...data.values.map((v) => [v.keyId, v] as const)]),
+            );
+        } catch {
+          return;
+        }
+      }
+    };
+    void read();
     return () => {
       current = false;
-      void window.bkb.storage({ operation: 'cancel', scope, requestId }).catch(() => undefined);
+      for (const requestId of requests)
+        void window.bkb.storage({ operation: 'cancel', scope, requestId }).catch(() => undefined);
     };
-  }, [scope, listingId, keyId, revision]);
-  return { value, error, refresh: () => setRevision((previous) => previous + 1) };
+  }, [scope, listingId, wanted]);
+  return values;
 }

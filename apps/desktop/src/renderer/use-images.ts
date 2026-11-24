@@ -3,9 +3,9 @@ import type { ImageSession } from '@bkb/protocol/images-workbench';
 
 export function useImages(sessions: ImageSession[], targetId: string) {
   const [providerId, selectProvider] = useState('');
+  // The chosen provider, else the first one: the developer is never asked to pick before seeing images.
   const session =
-    sessions.find((entry) => entry.provider.providerInstanceId === providerId) ??
-    (!providerId && sessions.length === 1 ? sessions[0] : undefined);
+    sessions.find((entry) => entry.provider.providerInstanceId === providerId) ?? sessions[0];
   const [error, setError] = useState('');
   const initiated = useRef(new Map<string, ImageSession>());
   const mounted = useRef(true);
@@ -44,5 +44,14 @@ export function useImages(sessions: ImageSession[], targetId: string) {
         setError(failure instanceof Error ? failure.message : 'Image capture failed.');
     }
   };
+  // Capture runs while Images is open: it starts by itself, once per provider, and stops when
+  // the view closes.
+  const attempted = useRef(new Set<string>());
+  const sessionId = session?.provider.providerInstanceId ?? '';
+  useEffect(() => {
+    if (!sessionId || session?.status !== 'idle' || attempted.current.has(sessionId)) return;
+    attempted.current.add(sessionId);
+    void operate('start');
+  }, [sessionId, session?.status]);
   return { session, providerId, selectProvider, error, operate, report: setError };
 }

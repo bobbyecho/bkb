@@ -1,8 +1,6 @@
-import type { CSSProperties } from 'react';
 import type { LogEvent } from '@bkb/protocol';
-import { TextField, SelectField } from './ui/Fields';
-import { Button } from './ui/Button';
-import { Icon } from './ui/Icon';
+import { SelectField } from './ui/Fields';
+import { ClearButton, Toolbar } from './ui/Toolbar';
 import { matchesLogQuery, parseLogQuery } from './log-stream';
 export interface LogFilterState {
   query: string;
@@ -29,40 +27,24 @@ export function LogFilters({
   canClear,
   clear,
 }: LogFiltersProps): React.JSX.Element {
-  const selects = sources.length > 1 ? 3 : 2;
   return (
-    <div
-      className="log-toolbar"
-      role="search"
-      style={{ '--select-count': selects } as CSSProperties}
-    >
-      <TextField
-        className="log-toolbar__search"
-        type="search"
-        maxLength={512}
-        aria-label="Search logs"
-        title="Search text, or level:error source:metro channel:name file:Screen"
-        placeholder="Search logs"
-        value={state.query}
-        onChange={(event) => change({ query: event.target.value })}
-      />
-      <div className="log-toolbar__selects">
-        <LevelSelect state={state} change={change} />
-        {sources.length > 1 && <SourceSelect state={state} change={change} sources={sources} />}
-        <ChannelSelect state={state} change={change} channels={channels} />
-      </div>
-      <Button
-        className="log-toolbar__clear"
-        variant="destructive"
-        aria-label="Clear logs"
-        title="Clear logs"
-        disabled={!canClear}
-        onClick={clear}
-      >
-        <Icon name="trash" size={20} />
-        <span className="log-toolbar__clear-label">Clear logs</span>
-      </Button>
-    </div>
+    <Toolbar
+      search={{
+        value: state.query,
+        onChange: (query) => change({ query }),
+        label: 'Search logs',
+        title: 'Search text, or level:error source:metro channel:name file:Screen',
+      }}
+      selectCount={sources.length > 1 ? 3 : 2}
+      selects={
+        <>
+          <LevelSelect state={state} change={change} />
+          {sources.length > 1 && <SourceSelect state={state} change={change} sources={sources} />}
+          <ChannelSelect state={state} change={change} channels={channels} />
+        </>
+      }
+      actions={<ClearButton label="Clear logs" disabled={!canClear} onClick={clear} />}
+    />
   );
 }
 

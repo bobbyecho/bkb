@@ -2,8 +2,7 @@ import { Fragment } from 'react';
 import { OpenSnippet } from './LogSource';
 import { LOG_LEVEL_LABEL } from './log-stream';
 import type { Device, LogEvent } from '@bkb/protocol';
-import { Button, IconButton } from './ui/Button';
-import { Icon } from './ui/Icon';
+import { CopyButton, DetailPanel } from './ui/DetailPanel';
 
 export function LogEventDetail({
   event,
@@ -27,38 +26,33 @@ export function LogEventDetail({
     }
   };
   return (
-    <aside className="event-detail" aria-label="Selected event">
-      <header className="detail-bar">
+    <DetailPanel
+      label="Selected event"
+      lead={
         <span className={`detail-level log-level ${event.level}`}>
           {LOG_LEVEL_LABEL[event.level]}
         </span>
-        <div className="detail-bar__actions">
-          <Button
-            size="compact"
+      }
+      actions={
+        <>
+          <CopyButton
             title="Copy the log content"
-            onClick={() => {
+            label="Copy logs"
+            onCopy={() => {
               void copy();
             }}
-          >
-            <Icon name="copy" size={16} />
-            Copy logs
-          </Button>
+          />
           <OpenSnippet event={event} />
-          <IconButton label="Close details" variant="ghost" size="compact" onClick={close}>
-            <Icon name="close" size={20} />
-          </IconButton>
-        </div>
-      </header>
-      <section className="detail-content" aria-label="Log content">
-        <h3>{event.name}</h3>
-        <pre>
-          {typeof event.payload === 'string'
-            ? event.payload
-            : JSON.stringify(event.payload, null, 2)}
-        </pre>
-      </section>
-      <EventMeta event={event} device={device} />
-    </aside>
+        </>
+      }
+      close={close}
+      title={event.name}
+      footer={<EventMeta event={event} device={device} />}
+    >
+      <pre>
+        {typeof event.payload === 'string' ? event.payload : JSON.stringify(event.payload, null, 2)}
+      </pre>
+    </DetailPanel>
   );
 }
 

@@ -333,66 +333,81 @@ nav {
 .ui-palette-empty {
   padding: var(--space-2) var(--space-3);
 }
-.logs-view {
+.logs-view,
+.network-view,
+.images-view,
+.storage-view {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-block-size: 0;
   overflow: auto;
 }
-.logs-view {
+.logs-view,
+.network-view,
+.images-view,
+.storage-view {
   container-type: inline-size;
   /* Space between the pane edge and the toolbar, rows and dividers. */
   --log-inset: var(--space-5);
 }
-.log-toolbar {
+.ui-toolbar {
   flex-shrink: 0;
   display: grid;
   grid-template-columns: minmax(200px, 1fr) auto auto;
-  grid-template-areas: 'search selects clear';
+  grid-template-areas: 'search selects actions';
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--log-inset);
   border-block-end: var(--border-thin) solid var(--divider);
 }
-.log-toolbar__search {
+.ui-toolbar:not(:has(.ui-toolbar__selects)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'search actions';
+}
+.ui-toolbar__search {
   grid-area: search;
   min-inline-size: 0;
 }
-.log-toolbar__selects {
+.ui-toolbar__selects {
   grid-area: selects;
   display: grid;
   grid-template-columns: repeat(var(--select-count), minmax(130px, 170px));
   gap: var(--space-3);
 }
-.log-toolbar__clear {
-  grid-area: clear;
+.ui-toolbar__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ui-toolbar__clear {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 @container (max-width: 900px) {
-  .log-toolbar {
+  .ui-toolbar:has(.ui-toolbar__selects) {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'search clear'
+      'search actions'
       'selects selects';
   }
-  .log-toolbar__selects {
+  .ui-toolbar__selects {
     grid-template-columns: repeat(var(--select-count), minmax(0, 1fr));
   }
 }
 @container (max-width: 519px) {
-  .log-toolbar__selects {
+  .ui-toolbar__selects {
     grid-template-columns: minmax(0, 1fr);
   }
   /* Icon only: the label would crowd the search field. */
-  .log-toolbar__clear {
+  .ui-toolbar__clear {
     inline-size: var(--control-min);
     padding-inline: 0;
     justify-content: center;
   }
-  .log-toolbar__clear-label {
+  .ui-toolbar__clear-label {
     display: none;
   }
 }
@@ -569,10 +584,7 @@ dd {
 .connection-view,
 .preferences-view,
 .assets-view,
-.images-view,
-.storage-view,
-.renders-view,
-.network-view {
+.renders-view {
   flex: 1;
   min-block-size: 0;
   overflow: auto;
@@ -1542,4 +1554,21 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
 /* An open menu must see clicks on the bar, which on macOS is otherwise a window drag area. */
 html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
   -webkit-app-region: no-drag;
+}
+
+.ui-list-more {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.storage-value {
+  display: block;
+  max-inline-size: 48ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-inline-detail > td {
+  padding: 0;
 }

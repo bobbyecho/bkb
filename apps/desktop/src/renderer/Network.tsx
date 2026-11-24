@@ -1,13 +1,36 @@
-import { SetupLink } from './navigation';
 import { useState } from 'react';
 import { networkRows } from '@bkb/protocol';
 import type { LogEvent, Target, NetworkRow, NetworkCoverage } from '@bkb/protocol';
 import { NetworkDetail } from './NetworkDetail';
 import { Button } from './ui/Button';
-import { Field, TextField, SelectField } from './ui/Fields';
-import { PanelHeader, PanelSection, FieldGrid, ActionGroup, Disclosure } from './ui/Layout';
+import { SelectField } from './ui/Fields';
+import { EmptyState } from './ui/EmptyState';
+import { Icon } from './ui/Icon';
+import { InfoPopover } from './ui/InfoPopover';
 import { DataTable, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
+import { ClearButton, Toolbar } from './ui/Toolbar';
+
+interface NetworkFilter {
+  query: string;
+  status: 'all' | 'errors';
+  sort: 'newest' | 'slowest';
+}
+
+function filterRows(rows: NetworkRow[], filter: NetworkFilter): NetworkRow[] {
+  const query = filter.query.toLowerCase();
+  const matching = rows.filter((row) => {
+    const event = row.start ?? row.latest;
+    return (
+      (event.method + ' ' + event.url).toLowerCase().includes(query) &&
+      (filter.status === 'all' ||
+        (row.end && (row.end.outcome !== 'response' || (row.end.status ?? 0) >= 400)))
+    );
+  });
+  if (filter.sort === 'slowest')
+    matching.sort((a, b) => (b.end?.durationMs ?? -1) - (a.end?.durationMs ?? -1));
+  return matching;
+}
 
 export function Network({
   target,
@@ -18,193 +41,127 @@ export function Network({
   events: LogEvent[];
   clear: () => void;
 }): React.JSX.Element {
-  const [frozen, setFrozen] = useState<LogEvent[] | null>(null);
-  const [query, setQuery] = useState('');
-  const [errorsOnly, setErrorsOnly] = useState('all');
-  const [sort, setSort] = useState('newest');
-  const [selectedId, select] = useState('');
-  const result = target ? networkRows(frozen ?? events, target) : { rows: [] };
-  const rows = result.rows.filter((row) => {
-    const event = row.start ?? row.latest;
-    return (
-      (event.method + ' ' + event.url).toLowerCase().includes(query.toLowerCase()) &&
-      (errorsOnly === 'all' ||
-        (row.end && (row.end.outcome !== 'response' || (row.end.status ?? 0) >= 400)))
-    );
+  const [filter, setFilter] = useState<NetworkFilter>({
+    query: '',
+    status: 'all',
+    sort: 'newest',
   });
-  if (sort === 'slowest')
-    rows.sort((a, b) => (b.end?.durationMs ?? -1) - (a.end?.durationMs ?? -1));
+  const [selectedId, select] = useState('');
+  const result = target ? networkRows(events, target) : { rows: [] };
+  const rows = filterRows(result.rows, filter);
   const selected = rows.find((row) => row.id === selectedId);
+  const change = (next: Partial<NetworkFilter>): void => {
+    setFilter((previous) => ({ ...previous, ...next }));
+    select('');
+  };
   return (
-    <section className="network-view">
-      <PanelHeader>
-        <div>
-          <h1>Network</h1>
-        </div>
-        <ActionGroup>
-          <Button disabled={!target} onClick={() => setFrozen(frozen ? null : events)}>
-            {frozen ? 'Resume view' : 'Pause view'}
-          </Button>
-          <Button
-            variant="danger"
-            disabled={!target || !result.rows.length}
-            onClick={() => {
-              select('');
-              setFrozen(null);
-              clear();
-            }}
-          >
-            Clear network history
-          </Button>
-        </ActionGroup>
-      </PanelHeader>
-      <NetworkContent
-        target={target}
-        frozen={frozen !== null}
-        result={result}
-        rows={rows}
-        selected={selected}
-        selectedId={selectedId}
-        select={select}
-        filters={
-          <NetworkFilters
-            query={query}
-            setQuery={setQuery}
-            errorsOnly={errorsOnly}
-            setErrorsOnly={setErrorsOnly}
-            sort={sort}
-            setSort={setSort}
-            select={select}
-          />
-        }
+    <section className="network-view" aria-label="Network">
+      <NetworkToolbar
+        filter={filter}
+        change={change}
+        coverage={result.coverage}
+        canClear={!!target && !!result.rows.length}
+        clear={() => {
+          select('');
+          clear();
+        }}
       />
+      {!target || !rows.length ? (
+        <NetworkEmpty
+          filtered={!!result.rows.length}
+          reset={() => change({ query: '', status: 'all' })}
+        />
+      ) : (
+        <InspectionPane
+          scope={'network:' + target.id + ':' + target.runtimeInstanceId}
+          label="Network"
+          selectedId={selected?.id ?? ''}
+          close={() => select('')}
+          list={<NetworkTable rows={rows} selectedId={selectedId} select={select} />}
+          detail={selected ? <NetworkDetail row={selected} /> : null}
+        />
+      )}
     </section>
   );
 }
-function NetworkContent({
-  target,
-  frozen,
-  result,
-  rows,
-  selected,
-  selectedId,
-  select,
-  filters,
+
+function NetworkToolbar({
+  filter,
+  change,
+  coverage,
+  canClear,
+  clear,
 }: {
-  target: Target | undefined;
-  frozen: boolean;
-  result: ReturnType<typeof networkRows>;
-  rows: NetworkRow[];
-  selected: NetworkRow | undefined;
-  selectedId: string;
-  select: (id: string) => void;
-  filters: React.ReactNode;
+  filter: NetworkFilter;
+  change: (next: Partial<NetworkFilter>) => void;
+  coverage: NetworkCoverage | undefined;
+  canClear: boolean;
+  clear: () => void;
 }): React.JSX.Element {
   return (
-    <>
-      {!target ? (
-        <PanelSection>
-          <h2>Select one app / runtime</h2>
-          <p>Requests are captured per app. Select one in the header.</p>
-        </PanelSection>
-      ) : (
+    <Toolbar
+      search={{
+        value: filter.query,
+        onChange: (query) => change({ query }),
+        label: 'Search requests',
+        title: 'Filter by method or URL',
+      }}
+      selectCount={2}
+      selects={
         <>
-          <PanelSection>
-            <p role="status">
-              {target.status === 'disconnected'
-                ? 'Runtime disconnected. Retained history is read-only.'
-                : frozen
-                  ? 'View paused. Application capture continues.'
-                  : 'Live. Showing the newest 200 requests.'}
-            </p>
-            <NetworkCoverageDetails coverage={result.coverage} />
-            {filters}
-          </PanelSection>
-          {!result.rows.length && (
-            <PanelSection>
-              <h2>No request events retained</h2>
-              <p>No requests yet. Network capture needs the BKB network integration.</p>
-              <SetupLink />
-            </PanelSection>
-          )}
-          {!!result.rows.length && (
-            <InspectionPane
-              scope={'network:' + target.id + ':' + target.runtimeInstanceId}
-              label="Network"
-              selectedId={selected?.id ?? ''}
-              close={() => select('')}
-              list={
-                <NetworkTable rows={rows.slice(0, 50)} selectedId={selectedId} select={select} />
-              }
-              detail={selected ? <NetworkDetail row={selected} /> : null}
-            />
-          )}
-          {rows.length > 50 && (
-            <PanelSection>
-              <p>Showing the first 50 matches. Refine the filter to inspect more requests.</p>
-            </PanelSection>
-          )}
+          <SelectField
+            aria-label="Request status"
+            value={filter.status}
+            onChange={(event) =>
+              change({ status: event.target.value === 'errors' ? 'errors' : 'all' })
+            }
+          >
+            <option value="all">All requests</option>
+            <option value="errors">Errors and failures</option>
+          </SelectField>
+          <SelectField
+            aria-label="Sort requests"
+            value={filter.sort}
+            onChange={(event) =>
+              change({ sort: event.target.value === 'slowest' ? 'slowest' : 'newest' })
+            }
+          >
+            <option value="newest">Newest first</option>
+            <option value="slowest">Slowest first</option>
+          </SelectField>
         </>
-      )}
-    </>
+      }
+      actions={
+        <>
+          <NetworkCoverageDetails coverage={coverage} />
+          <ClearButton label="Clear requests" disabled={!canClear} onClick={clear} />
+        </>
+      }
+    />
   );
 }
-function NetworkFilters({
-  query,
-  setQuery,
-  errorsOnly,
-  setErrorsOnly,
-  sort,
-  setSort,
-  select,
+
+function NetworkEmpty({
+  filtered,
+  reset,
 }: {
-  query: string;
-  setQuery: (value: string) => void;
-  errorsOnly: string;
-  setErrorsOnly: (value: string) => void;
-  sort: string;
-  setSort: (value: string) => void;
-  select: (id: string) => void;
+  filtered: boolean;
+  reset: () => void;
 }): React.JSX.Element {
+  if (filtered)
+    return (
+      <EmptyState
+        icon="search"
+        title="No matching requests"
+        actions={<Button onClick={reset}>Clear search and filters</Button>}
+      >
+        Nothing in this view matches the search or the status filter.
+      </EmptyState>
+    );
   return (
-    <FieldGrid>
-      <Field>
-        Filter method / URL
-        <TextField
-          aria-label="Filter network requests"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            select('');
-          }}
-        />
-      </Field>
-      <Field>
-        Request status
-        <SelectField
-          aria-label="Network status"
-          value={errorsOnly}
-          onChange={(event) => {
-            setErrorsOnly(event.target.value);
-            select('');
-          }}
-        >
-          <option value="all">All requests</option>
-          <option value="errors">HTTP errors and failures</option>
-        </SelectField>
-      </Field>
-      <Field>
-        Sort requests
-        <SelectField
-          aria-label="Sort network requests"
-          value={sort}
-          onChange={(event) => setSort(event.target.value)}
-        >
-          <option value="newest">Newest first</option>
-          <option value="slowest">Slowest first</option>
-        </SelectField>
-      </Field>
-    </FieldGrid>
+    <EmptyState icon="network" title="No requests yet">
+      Requests the app makes show up here as they happen.
+    </EmptyState>
   );
 }
 function NetworkTable({
@@ -257,7 +214,7 @@ function NetworkCoverageDetails({
   coverage: NetworkCoverage | undefined;
 }): React.JSX.Element {
   return (
-    <Disclosure label="Network coverage">
+    <InfoPopover title="Network coverage" label={<Icon name="info" />}>
       {coverage ? (
         <DataTable
           caption="Network API coverage"
@@ -279,6 +236,6 @@ function NetworkCoverageDetails({
         Headers are bounded and credential fields are redacted. Body previews are limited to 2 KiB.
         Fetch finishes at headers. Stream and binary bodies are omitted.
       </p>
-    </Disclosure>
+    </InfoPopover>
   );
 }

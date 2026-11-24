@@ -33,7 +33,7 @@ export const destinationGroups: { label: string; items: { view: View; label: str
       { view: 'native-logs', label: 'Native Logs' },
       { view: 'network', label: 'Network' },
       { view: 'images', label: 'Images' },
-      { view: 'storage', label: 'Storage' },
+      { view: 'storage', label: 'AsyncStorage' },
     ],
   },
   { label: 'Plugins', items: [{ view: 'renders', label: 'Re-renders' }] },

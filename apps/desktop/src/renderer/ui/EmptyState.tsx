@@ -8,7 +8,7 @@ export function EmptyState({
   children,
   actions,
 }: {
-  icon: 'terminal' | 'search';
+  icon: 'terminal' | 'search' | 'network' | 'image' | 'storage';
   title: string;
   children?: ReactNode;
   actions?: ReactNode;
