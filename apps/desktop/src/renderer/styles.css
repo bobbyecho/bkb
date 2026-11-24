@@ -1539,3 +1539,7 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
 .device-menu__item span {
   opacity: 0.8;
 }
+/* An open menu must see clicks on the bar, which on macOS is otherwise a window drag area. */
+html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
+  -webkit-app-region: no-drag;
+}
