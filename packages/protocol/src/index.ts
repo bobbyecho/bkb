@@ -115,9 +115,23 @@ export const sdkHelloSchema = z.object({
     .optional(),
 });
 
+const dropCount = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+// Events the app threw away before they could be sent, counted since it started: all of them, and
+// the ones that belonged to each plugin's channel.
+export const clientDropsSchema = z.object({
+  total: dropCount,
+  plugins: z.partialRecord(z.enum(PLUGIN_CAPABILITIES), dropCount).optional(),
+});
+export const runtimeDropsSchema = clientDropsSchema.extend({
+  workspaceId: identifier,
+  targetId: identifier,
+  runtimeInstanceId: identifier,
+});
+
 export const sdkBatchSchema = z.object({
   type: z.literal('events'),
   events: z.array(sdkEventSchema).min(1).max(MAX_BATCH_EVENTS),
+  dropped: clientDropsSchema.optional(),
 });
 
 export const pairingFileStateSchema = z.object({
@@ -269,6 +283,7 @@ export const logEventSchema = sdkEventSchema.extend({
 });
 export const snapshotSchema = z.object({
   capturePaused: z.array(capturePausedSchema).max(128).optional(),
+  clientDrops: z.array(runtimeDropsSchema).max(128).optional(),
   renders: z.array(renderSessionSchema).optional(),
   lanPairings: z.array(lanPairingSessionSchema).optional(),
   lanInterfaces: z.array(lanInterfaceSchema).optional(),

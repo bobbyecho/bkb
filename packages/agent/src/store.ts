@@ -11,6 +11,7 @@ import type {
   AppBuildState,
   MetroProcessState,
   PairingFileState,
+  RuntimeDrops,
 } from '@bkb/protocol';
 import { buildIdentityRegistry } from './identity-registry';
 import { ImageRegistry } from './images/registry';
@@ -80,6 +81,27 @@ export class SessionStore {
     else this.paused.delete(key);
   }
 
+  // What each app reports having thrown away before sending. The latest report wins: the count
+  // only grows while the app runs.
+  private readonly clientDrops = new Map<string, RuntimeDrops>();
+
+  recordClientDrops(
+    target: Target,
+    dropped: { total: number; plugins?: RuntimeDrops['plugins'] },
+  ): void {
+    this.clientDrops.set(target.id, {
+      workspaceId: target.workspaceId,
+      targetId: target.id,
+      runtimeInstanceId: target.runtimeInstanceId,
+      total: dropped.total,
+      ...(dropped.plugins ? { plugins: dropped.plugins } : {}),
+    });
+  }
+
+  forgetClientDrops(targetId: string): void {
+    this.clientDrops.delete(targetId);
+  }
+
   addEvent(event: LogEvent): void {
     const layer = captureLayer(event);
     if (layer && this.paused.has(`${event.workspaceId}:${layer}`)) return;
@@ -140,6 +162,7 @@ export class SessionStore {
       if (target.workspaceId === workspaceId) {
         this.renders.disconnect(id);
         this.pluginControl.disconnect(id);
+        this.forgetClientDrops(id);
         this.inspector.disconnect(id);
         this.nativePeers.delete(id);
         this.reloadPeers.delete(id);
@@ -163,6 +186,7 @@ export class SessionStore {
     });
     return {
       capturePaused: [...this.paused.values()],
+      clientDrops: [...this.clientDrops.values()],
       renders: this.renders.snapshot(),
       registry,
       lanPairings: this.lanPairings,

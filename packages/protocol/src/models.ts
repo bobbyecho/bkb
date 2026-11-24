@@ -18,6 +18,7 @@ import type {
 import type { ImageAction, ImageSession } from './images-workbench';
 import type { AssetExplorerApi } from './asset-explorer';
 import type { StorageAction, StorageResult } from './storage-workbench';
+import type { PluginCapability } from './plugin-channels';
 import type { PluginAction, PluginResult } from './plugin-control';
 import type { PluginSourceSelection } from './plugin-source-selection';
 import type { AssetsWorkbenchApi } from './assets-workbench';
@@ -65,6 +66,14 @@ export interface Target {
   metroEndpoint?: string | undefined;
 }
 
+export interface RuntimeDrops {
+  workspaceId: string;
+  targetId: string;
+  runtimeInstanceId: string;
+  total: number;
+  plugins?: Partial<Record<PluginCapability, number>> | undefined;
+}
+
 export interface LogEvent extends SdkEvent {
   metroEndpoint?: string | undefined;
   deviceId?: string | undefined;
@@ -79,6 +88,8 @@ export interface LogEvent extends SdkEvent {
 export interface AgentSnapshot {
   // Layers whose capture the developer paused: their incoming events are dropped.
   capturePaused?: { workspaceId: string; layer: 'console' | 'network' }[] | undefined;
+  // What each app threw away before sending, so a list with gaps can say so.
+  clientDrops?: RuntimeDrops[] | undefined;
   renders?: RenderSession[] | undefined;
   lanPairings?: LanPairingSession[] | undefined;
   lanInterfaces?: LanInterface[] | undefined;

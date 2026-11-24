@@ -6,6 +6,7 @@ import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
 import { DataTable, TableAction } from './ui/DataTable';
+import { DroppedNote } from './DroppedNote';
 import { InspectionPane } from './ui/InspectionPane';
 import { ClearButton, Toolbar } from './ui/Toolbar';
 import { FollowTail } from './ui/FollowTail';
@@ -20,10 +21,12 @@ export function Zustand({
   target,
   events,
   clear,
+  dropped,
 }: {
   target: Target | undefined;
   events: LogEvent[];
   clear: () => void;
+  dropped: number;
 }): React.JSX.Element {
   const [filter, setFilter] = useState<Filter>({ query: '', store: 'all' });
   const [selectedId, select] = useState('');
@@ -41,6 +44,7 @@ export function Zustand({
   };
   return (
     <section className="zustand-view" aria-label="Zustand">
+      <DroppedNote count={dropped} what="store updates" />
       <ZustandToolbar
         filter={filter}
         change={change}

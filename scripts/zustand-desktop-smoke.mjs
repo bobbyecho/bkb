@@ -49,6 +49,7 @@ try {
   await verifySidebarUniform(page);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
   await verifyClear(page);
+  await verifyDropped(page, cart);
   console.log('Zustand desktop smoke passed.');
 } catch (error) {
   await captureWindow(application, await application.firstWindow(), join(evidence, 'failure.png'));
@@ -176,6 +177,16 @@ async function verifyTheme(page, theme) {
   });
   expect(small, 'text below 14px in ' + theme).toEqual([]);
   await captureWindow(application, page, join(evidence, 'zustand-' + theme + '.png'));
+}
+
+// A synchronous burst is more than the app keeps unsent, so BKB has to say the list has gaps.
+async function verifyDropped(page, cart) {
+  const note = page.getByRole('status').filter({ hasText: 'dropped in the app' });
+  await expect(note).toHaveCount(0);
+  for (let value = 0; value < 1500; value += 1) cart.setState({ count: 1000 + value });
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('store updates were dropped');
+  await page.screenshot({ path: join(evidence, 'dropped.png') });
 }
 
 async function verifyClear(page) {

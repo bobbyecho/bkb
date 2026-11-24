@@ -3,6 +3,8 @@ import { RuntimeReload } from './runtime-reload';
 import { nativeBindingAvailable, handleNativeBinding } from './native-binding';
 import type { SdkEvent } from '../../protocol/src/wire';
 import { PROTOCOL_VERSION } from '../../protocol/src/wire';
+import { pluginOfChannel } from '../../protocol/src/plugin-channels';
+import type { PluginCapability } from '../../protocol/src/plugin-channels';
 import type { ConnectionState, LoggerConfig } from './types';
 
 export interface TransportExtension {
@@ -23,6 +25,8 @@ export class LoggerTransport {
   private failures = 0;
   private state: ConnectionState = 'connecting';
   private dropped = 0;
+  // The part of `dropped` that belonged to each plugin's channel.
+  private readonly droppedByPlugin: Partial<Record<PluginCapability, number>> = {};
   private bytes = 0;
 
   constructor(
@@ -46,21 +50,41 @@ export class LoggerTransport {
     return this.dropped;
   }
 
+  // Counts an event that will never be sent, and whose plugin it belonged to.
+  private drop(event: SdkEvent): void {
+    this.dropped++;
+    const plugin = pluginOfChannel(event.channel);
+    if (plugin) this.droppedByPlugin[plugin] = (this.droppedByPlugin[plugin] ?? 0) + 1;
+  }
+
+  // Sent with every batch once something was dropped, so BKB can say its lists have gaps.
+  private dropReport(): { dropped?: { total: number; plugins: Record<string, number> } } {
+    const plugins: Record<string, number> = { ...this.droppedByPlugin };
+    let total = this.dropped;
+    for (const provider of this.config.pluginProviders ?? []) {
+      const lost = provider.droppedCount ? provider.droppedCount() : 0;
+      if (!lost) continue;
+      plugins[provider.capability] = (plugins[provider.capability] ?? 0) + lost;
+      total += lost;
+    }
+    return total ? { dropped: { total, plugins } } : {};
+  }
+
   enqueue(event: SdkEvent): void {
     if (this.stopped) return;
     const bytes = utf8Bytes(JSON.stringify(event));
     if (bytes > 59000) {
-      this.dropped++;
+      this.drop(event);
       return;
     }
     while (this.queue.length + this.inFlight.length >= 200 || this.bytes + bytes > 1024 * 1024) {
       const removed = this.queue.shift();
       if (!removed) {
-        this.dropped++;
+        this.drop(event);
         return;
       }
       this.bytes -= utf8Bytes(JSON.stringify(removed));
-      this.dropped++;
+      this.drop(removed);
     }
     this.bytes += bytes;
     this.queue.push(event);
@@ -237,7 +261,7 @@ export class LoggerTransport {
     try {
       const batch: SdkEvent[] = [];
       while (this.queue.length && !batch.length) {
-        let characters = 128;
+        let characters = 512;
         for (const event of this.queue.slice(0, 100)) {
           const size = utf8Bytes(JSON.stringify(event));
           if (characters + size > 60000) break;
@@ -246,8 +270,10 @@ export class LoggerTransport {
         }
         if (!batch.length) {
           const removed = this.queue.shift();
-          if (removed) this.bytes -= utf8Bytes(JSON.stringify(removed));
-          this.dropped++;
+          if (removed) {
+            this.bytes -= utf8Bytes(JSON.stringify(removed));
+            this.drop(removed);
+          }
         }
       }
       if (!batch.length) return;
@@ -255,7 +281,7 @@ export class LoggerTransport {
       this.queue.splice(0, batch.length);
       const socket = this.socket;
       this.acknowledgmentTimer = setTimeout(() => socket.close(), 5000);
-      socket.send(JSON.stringify({ type: 'events', events: batch }));
+      socket.send(JSON.stringify({ type: 'events', events: batch, ...this.dropReport() }));
     } catch {
       this.socket.close();
     }

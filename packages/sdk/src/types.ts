@@ -25,6 +25,8 @@ export interface PluginProvider {
   // Answers a request from BKB with a result that fits one frame; a provider without it takes
   // no requests. Whatever it throws is reported as a refusal.
   handleCommand?: (command: unknown) => unknown;
+  // How many events the plugin kept for BKB and then lost before the logger took them.
+  droppedCount?: () => number;
 }
 
 // Settings that sit beside the configuration.

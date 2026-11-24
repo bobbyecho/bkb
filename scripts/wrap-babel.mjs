@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, realpath, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 // The call-site wrapping the Babel plugin does for listed BKB plugin packages, run through the
 // real `@bkb/core/babel` plugin and the Babel of a fixture.
@@ -35,6 +35,7 @@ try {
   optIn();
   twoLibraries();
   await registrationEntry();
+  await pnpmLayout();
   await invalidRule();
   console.log('wrap rules: development wrapping, release, dependency and opt-in checks passed.');
 } finally {
@@ -172,6 +173,66 @@ async function registrationEntry() {
   });
   assert.match(output, /plugin-entries\/dist\/index\.js/);
   assert.doesNotMatch(output, /plugin-entries\/dist\/index\.cjs/);
+}
+
+// pnpm keeps each package in its own folder under node_modules/.pnpm and links it into the
+// project: the plugin packages and react-native are reachable from the project root only through
+// symlinks, and a package cannot see its neighbours. Wrapping and registration must still work,
+// and the file Metro is given for a library (a real path under .pnpm) must be left alone.
+async function pnpmLayout() {
+  const project = await realpath(await mkdtemp(join(tmpdir(), 'bkb-pnpm-')));
+  try {
+    const store = async (folder, name, files) => {
+      const real = join(project, 'node_modules/.pnpm', folder, 'node_modules', name);
+      await mkdir(join(real, 'dist'), { recursive: true });
+      for (const [file, text] of Object.entries(files)) await writeFile(join(real, file), text);
+      const link = join(project, 'node_modules', name);
+      await mkdir(dirname(link), { recursive: true });
+      await symlink(relative(dirname(link), real), link, 'dir');
+      return real;
+    };
+    await store('react-native@0.0.0', 'react-native', {
+      'package.json': JSON.stringify({ name: 'react-native', main: 'index.js' }),
+      'index.js': 'module.exports = {};',
+    });
+    const plugin = await store('@bkb+plugin-zustand@0.1.0', '@bkb/plugin-zustand', {
+      'package.json': await readFile('packages/plugins/zustand/package.json', 'utf8'),
+      'dist/index.cjs': 'module.exports = {};',
+      'dist/index.js': 'export default {};',
+    });
+    const run = (code, file) =>
+      babel.transformSync(code, {
+        filename: file,
+        babelrc: false,
+        configFile: false,
+        caller: { name: 'metro', isDev: true, projectRoot: project },
+        plugins: [
+          [
+            resolve('packages/sdk/babel.cjs'),
+            { bkbPlugins: ['@bkb/plugin-zustand'], source: false, images: false },
+          ],
+        ],
+      }).code;
+    const create =
+      "import { create } from 'zustand';\nexport const useCartStore = create(() => ({}));";
+    assert.match(run(create, join(project, 'src/store.js')), /_bkb_trackStore\(create\(/);
+    const inLibrary = join(
+      project,
+      'node_modules/.pnpm/some-lib@1.0.0/node_modules/some-lib/index.js',
+    );
+    assert.doesNotMatch(run(create, inLibrary), /trackStore/);
+    const registration = run(
+      'export const registration = __BKB_REGISTRATION__;',
+      join(project, 'node_modules/.pnpm/@bkb+core@0.1.0/node_modules/@bkb/core/dist/register.js'),
+    );
+    assert(
+      registration.includes(join(plugin, 'dist/index.js')),
+      'the plugin is named by its real file',
+    );
+    assert.doesNotMatch(registration, /index\.cjs/);
+  } finally {
+    await rm(project, { recursive: true, force: true });
+  }
 }
 
 async function invalidRule() {

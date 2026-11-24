@@ -202,3 +202,38 @@ it('serves the current state of a store to the desktop through the socket', asyn
     await close();
   }
 });
+
+it('tells the agent how many updates the app threw away before sending, plugin by plugin', async () => {
+  const store = new SessionStore();
+  const project = imageProject();
+  store.projects.set(project.workspaceId, project);
+  const close = await startSdkServer(store);
+  const cart = cartStore();
+  // Made before the logger exists: the plugin keeps the newest 200 and counts the rest.
+  for (let index = 0; index < 300; index++) cart.setState({ count: index } as never);
+  const config: BkbConfig = {
+    projectId: project.id,
+    connection: { endpoint: store.endpoint, token: project.token },
+    app: { id: 'zustand', name: 'Zustand test' },
+  };
+  const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};
+  const logger = createLogger({ enabled: true, config, ...extras });
+  try {
+    // Made faster than the connection can take them: the app's send queue holds 200.
+    for (let index = 0; index < 1000; index++) cart.setState({ count: 1000 + index } as never);
+    const reported = () => store.snapshot().clientDrops?.[0];
+    await expect
+      .poll(() => reported()?.plugins?.stateStores ?? 0, { timeout: 5000 })
+      .toBeGreaterThan(900);
+    expect(reported()?.total).toBeGreaterThanOrEqual(reported()?.plugins?.stateStores ?? 0);
+    expect(reported()?.runtimeInstanceId).toBe(
+      store.snapshot().targets.find((target) => target.source === 'sdk')?.runtimeInstanceId,
+    );
+    expect(
+      store.snapshot().events.filter((event) => event.channel === STATE_STORES_CHANNEL).length,
+    ).toBeLessThanOrEqual(300);
+  } finally {
+    logger.disconnect();
+    await close();
+  }
+});

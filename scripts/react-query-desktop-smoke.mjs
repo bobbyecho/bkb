@@ -51,6 +51,7 @@ try {
   await verifyTimeline(page);
   await verifyFilterAndClear(page);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
+  await verifySecondClient(page);
   console.log('React Query desktop smoke passed.');
 } catch (error) {
   await captureWindow(application, await application.firstWindow(), join(evidence, 'failure.png'));
@@ -284,4 +285,33 @@ async function verifyOpenInEditor(page) {
   const [file, line, column] = (await readFile(output, 'utf8')).trim().split('\n');
   expect(file.endsWith('/project/src/client.ts')).toBe(true);
   expect([line, column]).toEqual(['4', '22']);
+}
+
+// A second client asking for the same key: told apart by a Client column and a client filter,
+// each with its own data.
+async function verifySecondClient(page) {
+  await navigateTo(page, 'React Query');
+  await expect(page.getByLabel('Query client', { exact: true })).toHaveCount(0);
+  const admin = trackQueryClient(new QueryClient(), {
+    variable: 'adminClient',
+    file: 'src/client.ts',
+    line: 8,
+    column: 20,
+  });
+  stops.push(
+    new QueryObserver(admin, {
+      queryKey: ['user', 'me'],
+      staleTime: 60000,
+      queryFn: async () => ({ name: 'Grace', roles: ['root'] }),
+    }).subscribe(() => {}),
+  );
+  const table = queriesTable(page);
+  await expect(table.locator('tbody tr')).toHaveCount(6);
+  await expect(table.getByRole('columnheader', { name: 'Client' })).toBeVisible();
+  await page.getByLabel('Query client', { exact: true }).selectOption('adminClient');
+  await expect(table.locator('tbody tr')).toHaveCount(1);
+  await queryButton(page, "['user', 'me']").click();
+  await expect(detail(page).getByRole('list', { name: 'Query data' })).toContainText('Grace');
+  await expect(detail(page).getByRole('list', { name: 'Query data' })).not.toContainText('Ada');
+  await page.screenshot({ path: join(evidence, 'two-clients.png') });
 }

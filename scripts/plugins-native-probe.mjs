@@ -7,6 +7,7 @@ import { selectFixture } from './probes/fixtures.mjs';
 import { startAgent } from './probes/agent.mjs';
 import {
   android,
+  configureDebugHost,
   ensureInstalled,
   launchFixture,
   pressButton,
@@ -23,6 +24,8 @@ import { checksumFile } from './probes/evidence.mjs';
 const fixture = selectFixture(process.argv[2] ?? 'expo-058');
 // `react-query` runs only the React Query scenario, for fixtures that run no Zustand (React Native 0.62).
 const queryOnly = process.argv[3] === 'react-query';
+// `zustand` runs only the Zustand scenario, for a fixture that pairs zustand 4 with React Native 0.70.
+const storeOnly = process.argv[3] === 'zustand';
 const CAPABILITY = queryOnly ? 'queryCache' : 'stateStores';
 const serial = process.env.BKB_ANDROID_SERIAL;
 if (!serial) throw new Error('Select the Android test device with BKB_ANDROID_SERIAL.');
@@ -188,26 +191,33 @@ async function checkBurst() {
 async function checkReload(first) {
   await reloadFixture('http://127.0.0.1:' + fixture.port, !!fixture.expo);
   const second = await appRuntime(first.runtimeInstanceId);
-  await assert.rejects(
-    () => plugin(first, { operation: 'resync', clientId: 'queryClient' }),
-    /current exact runtime/,
-  );
-  const reply = await plugin(second, { operation: 'resync', clientId: 'queryClient' });
-  assert.equal(reply.result.outcome, 'done');
+  const command = storeOnly
+    ? { operation: 'read-state', storeId: 'cart' }
+    : { operation: 'resync', clientId: 'queryClient' };
+  await assert.rejects(() => plugin(first, command, CAPABILITY), /current exact runtime/);
+  const reply = await plugin(second, command, CAPABILITY);
+  assert.equal(reply.result.outcome, storeOnly ? 'data' : 'done');
   return { replacedRuntime: true };
 }
 
 const ALL_PLUGINS = ['@bkb/plugin-renders', '@bkb/plugin-zustand', '@bkb/plugin-react-query'];
 const QUERY_PLUGINS = ['@bkb/plugin-react-query'];
+const STORE_PLUGINS = ['@bkb/plugin-zustand'];
 
 // The fixture's Babel configuration with the listed BKB plugins, whichever shape it has.
 function withPlugins(source, plugins) {
   const list = plugins.map((name) => "'" + name + "'").join(', ');
   const listed = "bkbPlugins: ['@bkb/plugin-renders']";
   const bare = "plugins: ['@bkb/core/babel']";
+  const withoutSource = "['@bkb/core/babel', {source: false}]";
   if (source.includes(listed)) return source.replace(listed, 'bkbPlugins: [' + list + ']');
   if (source.includes(bare))
     return source.replace(bare, "plugins: [['@bkb/core/babel', {bkbPlugins: [" + list + ']}]]');
+  if (source.includes(withoutSource))
+    return source.replace(
+      withoutSource,
+      "['@bkb/core/babel', {source: false, bkbPlugins: [" + list + ']}]',
+    );
   throw new Error('The fixture Babel configuration has an unexpected shape.');
 }
 
@@ -218,15 +228,15 @@ async function run(pairing) {
     'plugins-mounted',
   );
   const store = queryOnly ? null : await checkStore(runtime);
-  const row = await checkQueries();
-  const control = await checkControl(runtime, row);
+  const row = storeOnly ? null : await checkQueries();
+  const control = storeOnly ? null : await checkControl(runtime, row);
   const burst = queryOnly ? null : await checkBurst();
   const reload = await checkReload(runtime);
   return {
     engine: mounted.runtime,
     fabric: mounted.fabric,
     store,
-    query: row.key,
+    query: row?.key,
     control,
     burst,
     reload,
@@ -237,6 +247,8 @@ async function run(pairing) {
 async function startMetro(pairing) {
   const adb = android(serial);
   for (const port of [pairing.sdkPort, String(fixture.port)]) reversePort(adb, port, port, cleanup);
+  // A React Native app without Expo looks for Metro on the port in its debug settings.
+  if (!fixture.expo) configureDebugHost(adb, fixture.appId, fixture.port, cleanup);
   const metro = startProcess(node, [...fixture.metroArgs, ...(fixture.expo ? ['--clear'] : [])], {
     cwd: fixture.root,
     env: { ...process.env, CI: 'false', EXPO_NO_TELEMETRY: '1' },
@@ -265,7 +277,9 @@ async function main() {
       await readFile(
         queryOnly
           ? 'scripts/probes/plugins-query-scenario.js'
-          : 'scripts/probes/plugins-scenario.js',
+          : storeOnly
+            ? 'scripts/probes/plugins-store-scenario.js'
+            : 'scripts/probes/plugins-scenario.js',
       ),
     );
     await writeFile(
@@ -274,7 +288,10 @@ async function main() {
     );
     await writeFile(
       join(fixture.root, 'babel.config.js'),
-      withPlugins(originalBabel.toString(), queryOnly ? QUERY_PLUGINS : ALL_PLUGINS),
+      withPlugins(
+        originalBabel.toString(),
+        queryOnly ? QUERY_PLUGINS : storeOnly ? STORE_PLUGINS : ALL_PLUGINS,
+      ),
     );
     metro = await startMetro(pairing);
     await ensureInstalled(serial, fixture);
@@ -299,7 +316,7 @@ async function main() {
   console.log(
     'Plugins native probe passed on ' +
       fixture.name +
-      (queryOnly ? ' (React Query only): ' : ': ') +
+      (queryOnly ? ' (React Query only): ' : storeOnly ? ' (Zustand only): ' : ': ') +
       JSON.stringify(queryOnly ? result.control : result.burst),
   );
 }

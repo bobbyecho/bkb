@@ -8,6 +8,7 @@ import { useCapturePause } from './use-capture-pause';
 import { ReRenders } from './ReRenders';
 import { ReactQuery } from './ReactQuery';
 import { Zustand } from './Zustand';
+import { pluginDrops } from './plugin-drops';
 import { QUERY_CACHE_CHANNEL, RENDERS_CHANNEL, STATE_STORES_CHANNEL } from '@bkb/protocol';
 import { NETWORK_CHANNEL } from '@bkb/protocol';
 
@@ -46,22 +47,14 @@ export function RuntimeTools({
         clear={() => void clearHistory(RENDERS_CHANNEL)}
       />
     );
-  if (view === 'react-query')
+  if (view === 'react-query' || view === 'zustand')
     return (
-      <ReactQuery
-        key={key + ':' + targets[0]?.runtimeInstanceId}
+      <StateTool
+        view={view}
+        scopeKey={key + ':' + targets[0]?.runtimeInstanceId}
+        snapshot={snapshot}
         target={targets[0]}
-        events={snapshot.events}
-        clear={() => clearHistory(QUERY_CACHE_CHANNEL)}
-      />
-    );
-  if (view === 'zustand')
-    return (
-      <Zustand
-        key={key + ':' + targets[0]?.runtimeInstanceId}
-        target={targets[0]}
-        events={snapshot.events}
-        clear={() => void clearHistory(STATE_STORES_CHANNEL)}
+        clearHistory={clearHistory}
       />
     );
   if (view === 'network')
@@ -88,6 +81,40 @@ export function RuntimeTools({
       key={key}
       targetId={images?.id ?? 'all'}
       sessions={(snapshot.images ?? []).filter((session) => session.scope.targetId === images?.id)}
+    />
+  );
+}
+
+function StateTool({
+  view,
+  scopeKey,
+  snapshot,
+  target,
+  clearHistory,
+}: {
+  view: 'zustand' | 'react-query';
+  scopeKey: string;
+  snapshot: AgentSnapshot;
+  target: Target | undefined;
+  clearHistory: (channel: string) => Promise<void>;
+}): React.JSX.Element {
+  if (view === 'react-query')
+    return (
+      <ReactQuery
+        key={scopeKey}
+        target={target}
+        events={snapshot.events}
+        clear={() => clearHistory(QUERY_CACHE_CHANNEL)}
+        dropped={pluginDrops(snapshot, target, 'queryCache')}
+      />
+    );
+  return (
+    <Zustand
+      key={scopeKey}
+      target={target}
+      events={snapshot.events}
+      clear={() => void clearHistory(STATE_STORES_CHANNEL)}
+      dropped={pluginDrops(snapshot, target, 'stateStores')}
     />
   );
 }

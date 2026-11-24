@@ -149,6 +149,7 @@ function releaseRuntime(store: SessionStore, targetId: string): void {
   store.inspector.disconnect(targetId);
   store.renders.disconnect(targetId);
   store.pluginControl.disconnect(targetId);
+  store.forgetClientDrops(targetId);
 }
 
 // Images, Storage and the asset registry connect beside the app, each as its own runtime.
@@ -215,7 +216,9 @@ function acceptSdk(
         return;
       }
       if (receiveDiagnostic(socket, store, session, heartbeat, message)) return;
-      const batch = sdkBatchSchema.parse(message).events;
+      const parsed = sdkBatchSchema.parse(message);
+      const batch = parsed.events;
+      if (parsed.dropped) store.recordClientDrops(target, parsed.dropped);
       for (const event of batch) {
         store.addEvent({
           ...event,
