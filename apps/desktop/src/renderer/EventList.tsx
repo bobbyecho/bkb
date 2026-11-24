@@ -16,7 +16,7 @@ interface Props {
   select: (event: LogEvent) => void;
 }
 
-const ROW_ESTIMATE = 28;
+const ROW_ESTIMATE = 36;
 const LEVEL_LABEL = { debug: 'DBG', info: 'INF', warn: 'WRN', error: 'ERR' } as const;
 
 export function EventList({ events, selectedId, select }: Props): React.JSX.Element {

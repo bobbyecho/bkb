@@ -342,6 +342,8 @@ nav {
 }
 .logs-view {
   container-type: inline-size;
+  /* Space between the pane edge and the toolbar, rows and dividers. */
+  --log-inset: var(--space-5);
 }
 .log-toolbar {
   flex-shrink: 0;
@@ -350,7 +352,7 @@ nav {
   grid-template-areas: 'search selects clear';
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--gutter);
+  padding: var(--space-3) var(--log-inset);
   border-block-end: var(--border-thin) solid var(--divider);
 }
 .log-toolbar__search {
@@ -403,6 +405,7 @@ nav {
 }
 .event-stream {
   flex: 1;
+  padding-block: var(--space-2);
   overflow: auto;
   min-inline-size: 0;
   overflow-anchor: none;
@@ -451,7 +454,7 @@ nav {
   color: var(--secondary);
 }
 .log-gap {
-  padding: var(--space-1) var(--gutter) 0;
+  padding: var(--space-2) var(--log-inset) var(--space-1);
   border-block-start: var(--border-thin) dashed var(--divider);
   color: var(--muted);
   font-size: var(--text-small);
@@ -716,8 +719,10 @@ dd {
   .context-selectors {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ui-panel-header,
-  .log-toolbar {
+  .logs-view {
+    --log-inset: var(--space-4);
+  }
+  .ui-panel-header {
     padding-inline: var(--space-4);
   }
   .ui-section {

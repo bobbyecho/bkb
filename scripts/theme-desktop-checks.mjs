@@ -160,7 +160,7 @@ async function verifyVirtualRows(page, logger) {
     }),
   );
   // Log rows are single-line terminal rows; the selected row expands in place.
-  expect(rows.every((row) => row.height <= 32)).toBe(true);
+  expect(rows.every((row) => row.height <= 36)).toBe(true);
   rows.forEach((row, index) => {
     expect(row.scroll).toBeLessThanOrEqual(row.client + 1);
     if (index) expect(row.top).toBeGreaterThanOrEqual(rows[index - 1].bottom - 1);

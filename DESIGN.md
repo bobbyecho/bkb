@@ -143,8 +143,8 @@ can grow at 200% zoom.
 | IconButton       | Square at the selected control size; accessible name and tooltip                 |
 | Field            | Stacked label/control/hint; 4px gaps                                             |
 | ToolHeader       | One row, 48px minimum: title, filter field, filters, actions; wraps below 1200px |
-| Log row          | 28px single line; Geist Mono; expands in place for structure                     |
-| Data row         | 32px single line; shared column grid; 12px cell inset                            |
+| Log row          | 36px single line; Geist Mono; expands in place for structure                     |
+| Data row         | 36px single line; shared column grid; 12px cell inset                            |
 | Menu/list option | 32px minimum; grows when content wraps                                           |
 | Dialog           | At most 640px wide; 24px inset                                                   |
 | Badge            | 14px/20px text; 6px inline and 0px block inset; text plus colour                 |
@@ -252,7 +252,7 @@ menus fit the viewport, handle Escape and return focus.
 
 ## 8. Tool presentation and states
 
-- **Console / Native Logs**: terminal-like stream, oldest at the top, one 28px Geist
+- **Console / Native Logs**: terminal-like stream, oldest at the top, one 36px Geist
   Mono row per event with aligned columns (level badge ERR/WRN/INF/DBG, time with
   milliseconds, source, channel, message with a one-line payload preview or span
   duration). Error and warning rows carry a 6% semantic tint and secondary metadata
