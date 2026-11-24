@@ -210,7 +210,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   device, then opens the device panel; while a Build & install runs it reads
   "Building…". Build & install is a command palette and Setup action. Below 1200px the
   actions move to the first row and the selects wrap below.
-- **Sidebar**: 208px, grouped as Logs, Runtime data and Build, with Setup and
+- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Plugins and Build, with Setup and
   Preferences at the bottom. There is no Preview entry: the device panel has its own
   toggle. Current destination marked by fill, weight and the accent marker. Cmd+B
   hides or shows it; below 1200px it becomes the compact menu. An icon rail is not

@@ -27,15 +27,10 @@ export type View =
 
 export const destinationGroups: { label: string; items: { view: View; label: string }[] }[] = [
   {
-    label: 'Logs',
+    label: 'Runtime',
     items: [
       { view: 'console', label: 'Console' },
       { view: 'native-logs', label: 'Native Logs' },
-    ],
-  },
-  {
-    label: 'Runtime data',
-    items: [
       { view: 'network', label: 'Network' },
       { view: 'images', label: 'Images' },
       { view: 'storage', label: 'Storage' },
