@@ -7,7 +7,7 @@ export const queryRowSchema = z.strictObject({
   clientId: diagnosticIdSchema,
   queryId: z.string().min(1).max(512),
   key: z.string().max(256),
-  status: z.enum(['fetching', 'paused', 'error', 'inactive', 'stale', 'fresh']),
+  status: z.enum(['fetching', 'paused', 'error', 'inactive', 'idle', 'stale', 'fresh']),
   observers: diagnosticCountSchema,
   fetchCount: diagnosticCountSchema,
   updatedAt: diagnosticCountSchema.nullable(),

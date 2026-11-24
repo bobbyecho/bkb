@@ -6,8 +6,9 @@ import { Storage } from './Storage';
 import { Network } from './Network';
 import { useCapturePause } from './use-capture-pause';
 import { ReRenders } from './ReRenders';
+import { ReactQuery } from './ReactQuery';
 import { Zustand } from './Zustand';
-import { RENDERS_CHANNEL, STATE_STORES_CHANNEL } from '@bkb/protocol';
+import { QUERY_CACHE_CHANNEL, RENDERS_CHANNEL, STATE_STORES_CHANNEL } from '@bkb/protocol';
 import { NETWORK_CHANNEL } from '@bkb/protocol';
 
 export function RuntimeTools({
@@ -16,7 +17,7 @@ export function RuntimeTools({
   selection,
   run,
 }: {
-  view: 'images' | 'storage' | 'network' | 'renders' | 'zustand';
+  view: 'images' | 'storage' | 'network' | 'renders' | 'zustand' | 'react-query';
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
@@ -42,7 +43,16 @@ export function RuntimeTools({
         )}
         events={snapshot.events}
         run={run}
-        clear={() => clearHistory(RENDERS_CHANNEL)}
+        clear={() => void clearHistory(RENDERS_CHANNEL)}
+      />
+    );
+  if (view === 'react-query')
+    return (
+      <ReactQuery
+        key={key + ':' + targets[0]?.runtimeInstanceId}
+        target={targets[0]}
+        events={snapshot.events}
+        clear={() => clearHistory(QUERY_CACHE_CHANNEL)}
       />
     );
   if (view === 'zustand')
@@ -51,7 +61,7 @@ export function RuntimeTools({
         key={key + ':' + targets[0]?.runtimeInstanceId}
         target={targets[0]}
         events={snapshot.events}
-        clear={() => clearHistory(STATE_STORES_CHANNEL)}
+        clear={() => void clearHistory(STATE_STORES_CHANNEL)}
       />
     );
   if (view === 'network')
@@ -60,7 +70,7 @@ export function RuntimeTools({
         key={key + ':' + targets[0]?.runtimeInstanceId}
         target={targets[0]}
         events={snapshot.events}
-        clear={() => clearHistory(NETWORK_CHANNEL)}
+        clear={() => void clearHistory(NETWORK_CHANNEL)}
         pause={networkPause}
       />
     );
@@ -87,9 +97,9 @@ function clearHistoryFor(
   selection: ReturnType<typeof useSelection>,
   targetId: string,
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>,
-): (channel: string) => void {
-  return (channel) => {
-    void run(() =>
+): (channel: string) => Promise<void> {
+  return (channel) =>
+    run(() =>
       window.bkb.clearEvents({
         workspaceId: selection.project?.workspaceId ?? '',
         targetId,
@@ -99,7 +109,6 @@ function clearHistoryFor(
         channel,
       }),
     );
-  };
 }
 
 function selectedTargets(

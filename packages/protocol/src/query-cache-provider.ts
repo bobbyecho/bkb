@@ -3,8 +3,9 @@ import type { ValuePreview } from './value-preview';
 // What the React Query plugin reports about the query clients of an app.
 
 // The state of one query in words a developer uses. `fetching` and `paused` come from the
-// fetch status, `error` from the last result, `inactive` means nothing observes the query.
-export type QueryStatus = 'fetching' | 'paused' | 'error' | 'inactive' | 'stale' | 'fresh';
+// fetch status, `error` from the last result, `inactive` means nothing observes the query and
+// `idle` that it is observed but has no data and is not fetching (for example a disabled query).
+export type QueryStatus = 'fetching' | 'paused' | 'error' | 'inactive' | 'idle' | 'stale' | 'fresh';
 
 export interface QueryRow {
   clientId: string;

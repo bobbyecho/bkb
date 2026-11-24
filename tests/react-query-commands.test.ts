@@ -127,6 +127,20 @@ describe.each(libraries)('$name refetch, invalidate and refusals', (library: Lib
     expect(app.fetches()).toBe(1);
   });
 
+  it('sends every query row again on resync, even though nothing changed', async () => {
+    await sleep(40);
+    const rows = () => app.events().filter((event) => event.kind === 'row').length;
+    const before = rows();
+    expect(handleQueryCommand({ operation: 'resync', clientId: 'queryClient' })).toEqual({
+      outcome: 'done',
+      fetchStarted: false,
+    });
+    expect(rows()).toBe(before + 1);
+    expect(handleQueryCommand({ operation: 'resync', clientId: 'other' })).toMatchObject({
+      outcome: 'refused',
+    });
+  });
+
   it('refuses a client that is not tracked', async () => {
     await sleep(40);
     expect(handleQueryCommand(app.command('refetch', 'user', 'other'))).toMatchObject({

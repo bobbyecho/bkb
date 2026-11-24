@@ -5,6 +5,7 @@ export { isSensitiveKey } from './sensitive-key';
 export * from './plugin-channels';
 export * from './plugin-control';
 export * from './state-store-rows';
+export * from './query-cache-view';
 export * from './render-rows';
 export type * from './renders-provider';
 export * from './inspector';

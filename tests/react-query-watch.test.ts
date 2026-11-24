@@ -145,11 +145,15 @@ describe.each(libraries)('$name query rows', (library: Library) => {
     context.keep(
       library.observe(client, { queryKey: ['bad'], retry: false, queryFn: failing('x') }),
     );
+    context.keep(
+      library.observe(client, { queryKey: ['idle'], enabled: false, queryFn: slowValue(1, 1) }),
+    );
     client.setQueryData(['loose'], 1);
     await sleep(60);
     const byKey = Object.fromEntries(watcher.rows().map((row) => [row.key, row]));
     expect(byKey["['live']"]).toMatchObject({ status: 'fresh', observers: 1, refetchable: true });
     expect(byKey["['bad']"]).toMatchObject({ status: 'error' });
+    expect(byKey["['idle']"]).toMatchObject({ status: 'idle', observers: 1, updatedAt: null });
     expect(byKey["['loose']"]).toMatchObject({
       status: 'inactive',
       observers: 0,

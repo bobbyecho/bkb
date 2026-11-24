@@ -14,6 +14,8 @@ export const queryCommandSchema = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('refetch'), ...queryTarget }),
   z.strictObject({ operation: z.literal('invalidate'), ...queryTarget }),
   z.strictObject({ operation: z.literal('read-data'), ...queryTarget }),
+  // Sends the state of every query of the client again, after the desktop cleared its history.
+  z.strictObject({ operation: z.literal('resync'), clientId: diagnosticIdSchema }),
 ]);
 
 export const queryResultSchema = z.discriminatedUnion('outcome', [

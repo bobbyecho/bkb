@@ -593,3 +593,64 @@
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
+
+.ui-tree,
+.ui-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--line-code);
+}
+.ui-tree ul {
+  padding-inline-start: var(--space-4);
+}
+.ui-tree summary {
+  cursor: pointer;
+  min-block-size: calc(var(--line-code) + var(--space-2));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* Flex layout drops the browser's marker, so the fold state is drawn here. */
+.ui-tree summary::before {
+  content: '▸';
+  inline-size: 1ch;
+  color: var(--muted);
+}
+.ui-tree details[open] > summary::before {
+  content: '▾';
+}
+.ui-tree summary:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.ui-tree__leaf {
+  display: flex;
+  gap: var(--space-2);
+  min-block-size: calc(var(--line-code) + var(--space-2));
+  align-items: center;
+  /* Lines up with the keys of the branches: the marker's width and its gap. */
+  padding-inline-start: calc(1ch + var(--space-2));
+}
+.ui-tree__key {
+  color: var(--secondary);
+}
+.ui-tree__hint {
+  color: var(--muted);
+}
+.ui-tree__value {
+  overflow-wrap: anywhere;
+}
+
+.ui-event-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+  line-height: var(--line-small);
+}
+.ui-event-list li {
+  padding-block: var(--space-1);
+}

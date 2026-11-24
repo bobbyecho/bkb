@@ -60,6 +60,15 @@ export class QueryWatcher {
     this.stopSubscription = undefined;
   }
 
+  // Sends the state of every query again, even if it did not change since the last time.
+  resend(): void {
+    for (const query of this.client.getQueryCache().getAll()) {
+      const entry = this.seen.get(query.queryHash) ?? this.remember(query);
+      entry.rowSignature = '';
+      this.sendRow(query, entry);
+    }
+  }
+
   fetchCount(queryId: string): number {
     return this.seen.get(queryId)?.fetchCount ?? 0;
   }

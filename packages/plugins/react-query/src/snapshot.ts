@@ -41,6 +41,7 @@ export function queryStatus(query: QueryLike): QueryStatus {
   if (isPaused(query)) return 'paused';
   if (query.state.status === 'error') return 'error';
   if (!(query.observers ?? []).length) return 'inactive';
+  if (query.state.dataUpdatedAt === 0) return 'idle';
   return typeof query.isStale === 'function' && !query.isStale() ? 'fresh' : 'stale';
 }
 

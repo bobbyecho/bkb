@@ -19,6 +19,7 @@ export type View =
   | 'network'
   | 'renders'
   | 'zustand'
+  | 'react-query'
   | 'assets'
   | 'bundle-analysis'
   | 'images'
@@ -42,6 +43,7 @@ export const destinationGroups: { label: string; items: { view: View; label: str
     items: [
       { view: 'renders', label: 'Re-renders' },
       { view: 'zustand', label: 'Zustand' },
+      { view: 'react-query', label: 'React Query' },
     ],
   },
   {
