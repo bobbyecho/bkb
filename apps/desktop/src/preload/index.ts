@@ -186,6 +186,8 @@ const api: DesktopApi = {
   refreshDevices: () => snapshot('bkb:refresh-devices'),
   addMetro: (workspaceId, endpoint) =>
     snapshot('bkb:add-metro', { projectId: workspaceId, endpoint }),
+  resetMetro: (workspaceId, deviceId) =>
+    snapshot('bkb:reset-metro', { projectId: workspaceId, deviceId }),
   launchApp: (workspaceId, deviceId) =>
     snapshot('bkb:launch-app', { projectId: workspaceId, deviceId }),
   buildApp: (workspaceId, deviceId) =>

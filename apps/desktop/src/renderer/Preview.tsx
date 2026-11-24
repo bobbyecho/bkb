@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import { ElementInspector } from './ElementInspector';
 import { LivePreview, OfflineDevice } from './LivePreview';
 import type { AgentSnapshot, Device, PreviewRequest, Target } from '@bkb/protocol';
@@ -13,6 +14,7 @@ import { ConnectCard } from './ConnectCard';
 import { useConnectView } from './connect-progress';
 import type { Connect } from './use-connect';
 import { RefreshControl } from './RefreshControl';
+import { DeviceMenu } from './DeviceMenu';
 import type { useRefresh } from './RefreshControl';
 interface PreviewModel {
   workspaceId: string;
@@ -69,6 +71,7 @@ export function Preview({
 }): React.JSX.Element {
   const model = previewModel(snapshot, selection);
   const [mode, setMode] = useState<Mode>('interact');
+  const [generation, setGeneration] = useState(0);
   const hasInspector = !!model.target?.inspectorInstanceId;
   const inspecting = mode === 'inspect' && hasInspector;
   const mirror = connect.device;
@@ -80,40 +83,38 @@ export function Preview({
     bound: !!model.request,
     failure: connect.failure,
   });
+  // Recovery for a stuck inspector or screen: re-read the devices and the adb forwarding, then
+  // open the stream and the inspector session again.
+  const refreshDevice = (): void => {
+    void window.bkb
+      .refreshDevices()
+      .catch(() => undefined)
+      .finally(() => setGeneration((value) => value + 1));
+  };
   const deviceKey = mirror?.id.startsWith('android:') ? mirror.id : undefined;
   const progress = <ConnectCard view={view} retry={connect.start} />;
   return (
     <section className="device-panel" aria-label="Device preview">
-      <header className="device-bar">
-        <SegmentedControl
-          label="Preview mode"
-          value={inspecting ? 'inspect' : 'interact'}
-          onChange={setMode}
-          options={[
-            { value: 'interact', label: 'Interact', title: 'Use the device (⌘J or Esc)' },
-            {
-              value: 'inspect',
-              label: 'Inspect',
-              tone: 'accent',
-              title: 'Inspect components (⌘K)',
-              disabled: !model.request || !hasInspector,
-            },
-          ]}
-        />
-        <div className="device-bar__actions">
-          <RefreshControl state={refresh} />
-          <IconButton label="Close device panel" variant="ghost" size="compact" onClick={close}>
-            <Icon name="close" size={20} />
-          </IconButton>
-        </div>
-      </header>
+      <DeviceBar
+        inspecting={inspecting}
+        inspectDisabled={!model.request || !hasInspector}
+        setMode={setMode}
+        menu={{
+          canReset: !connect.disabled,
+          canRefresh: !!mirror,
+          resetMetro: connect.reset,
+          refreshDevice,
+        }}
+        refresh={refresh}
+        close={close}
+      />
       <div className="device-body">
         {model.request && !hasInspector && <InspectorMissing />}
         {!model.request && view.phase.kind === 'idle' && isOffline(model.target, mirror) ? (
           <NotConnected deviceName={mirror?.name} />
         ) : model.request || mirror?.id.startsWith('android:') ? (
           <PreviewSession
-            key={deviceKey ?? JSON.stringify(model.request)}
+            key={`${generation}:${deviceKey ?? JSON.stringify(model.request)}`}
             request={model.request}
             deviceId={model.request?.deviceId ?? mirror?.id ?? ''}
             name={model.device?.name ?? mirror?.name ?? ''}
@@ -143,6 +144,49 @@ function NotConnected({ deviceName }: { deviceName: string | undefined }): React
       the app on {deviceName ?? 'this device'}. If you already run Metro yourself, attach it from
       the Setup guide.
     </OfflineDevice>
+  );
+}
+
+function DeviceBar({
+  inspecting,
+  inspectDisabled,
+  setMode,
+  menu,
+  refresh,
+  close,
+}: {
+  inspecting: boolean;
+  inspectDisabled: boolean;
+  setMode: (mode: Mode) => void;
+  menu: ComponentProps<typeof DeviceMenu>;
+  refresh: Refresh;
+  close: () => void;
+}): React.JSX.Element {
+  return (
+    <header className="device-bar">
+      <SegmentedControl
+        label="Preview mode"
+        value={inspecting ? 'inspect' : 'interact'}
+        onChange={setMode}
+        options={[
+          { value: 'interact', label: 'Interact', title: 'Use the device (⌘J or Esc)' },
+          {
+            value: 'inspect',
+            label: 'Inspect',
+            tone: 'accent',
+            title: 'Inspect components (⌘K)',
+            disabled: inspectDisabled,
+          },
+        ]}
+      />
+      <div className="device-bar__actions">
+        <DeviceMenu {...menu} />
+        <RefreshControl state={refresh} />
+        <IconButton label="Close device panel" variant="ghost" size="compact" onClick={close}>
+          <Icon name="close" size={20} />
+        </IconButton>
+      </div>
+    </header>
   );
 }
 

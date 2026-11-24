@@ -25,7 +25,7 @@ export function useConnect(
       : building
         ? 'Building the app. Its output is in Console.'
         : `Start Metro and open the app on ${device.name}.`;
-  const start = (): void => {
+  const begin = (action: (projectId: string, deviceId: string) => Promise<AgentSnapshot>): void => {
     const project = selection.project;
     if (!project || !device) return;
     setConnecting(true);
@@ -34,7 +34,7 @@ export function useConnect(
     let failed = '';
     void run(async () => {
       try {
-        return await window.bkb.launchApp(project.workspaceId, device.id);
+        return await action(project.workspaceId, device.id);
       } catch (error) {
         failed = operationError(error);
         throw error;
@@ -44,6 +44,9 @@ export function useConnect(
       setConnecting(false);
     });
   };
+  const start = (): void => begin((project, target) => window.bkb.launchApp(project, target));
+  // Metro restarts with a cleared cache, then the app opens again.
+  const reset = (): void => begin((project, target) => window.bkb.resetMetro(project, target));
   return {
     connecting,
     failure,
@@ -51,6 +54,7 @@ export function useConnect(
     device,
     reason,
     start,
+    reset,
     disabled: connecting || building || !selection.project || !device,
   };
 }

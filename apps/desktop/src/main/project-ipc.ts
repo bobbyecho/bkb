@@ -14,6 +14,13 @@ export function registerProjectIpc(
       .parse(input);
     return agent.request({ type: 'launch-app', ...fields });
   });
+  handle('bkb:reset-metro', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256), deviceId: z.string().min(1).max(256) })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'reset-metro', ...fields });
+  });
   handle('bkb:build-app', (input) => {
     const fields = z
       .object({ projectId: z.string().min(1).max(256), deviceId: z.string().min(1).max(256) })

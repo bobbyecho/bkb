@@ -78,6 +78,7 @@ async function command(command: AgentCommand): Promise<void> {
   }
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
   if (command.type === 'metro-process') return metroProcess(command.projectId, command.action);
+  if (command.type === 'reset-metro') return resetMetro(command.projectId, command.deviceId);
   if (command.type === 'launch-app') return launchProject(command.projectId, command.deviceId);
   if (command.type === 'build-app') return buildProject(command.projectId, command.deviceId);
   if (command.type === 'attach-metro-output')
@@ -195,6 +196,7 @@ async function start(): Promise<void> {
         request.data.command.type === 'native-action' ||
         request.data.command.type === 'refresh' ||
         request.data.command.type === 'launch-app' ||
+        request.data.command.type === 'reset-metro' ||
         request.data.command.type === 'inspector')
     ) {
       void receive(message);
@@ -279,6 +281,13 @@ async function launchProject(
   }
   await launchApp(device, { appId, port: state.port, expoScheme: await expoScheme(project) });
   await syncForwarding();
+}
+
+// Reset & restart: Metro restarts with a cleared cache (the project's own bundler: Expo CLI
+// or the React Native CLI), then the app is relaunched on the device against it.
+async function resetMetro(projectId: string, deviceId: string): Promise<void> {
+  await metroProcess(projectId, 'restart');
+  await launchProject(projectId, deviceId);
 }
 
 // Build & install: Metro first so the port is known, then the project's own run command.

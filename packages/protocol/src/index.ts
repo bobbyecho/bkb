@@ -141,6 +141,11 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
     deviceId: z.string().min(1).max(256),
   }),
   z.object({
+    type: z.literal('reset-metro'),
+    projectId: identifier,
+    deviceId: z.string().min(1).max(256),
+  }),
+  z.object({
     type: z.literal('metro-process'),
     projectId: identifier,
     action: z.enum(['start', 'stop', 'restart']),

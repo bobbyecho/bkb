@@ -1522,3 +1522,20 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
 .event-inline .event-detail {
   padding: 0;
 }
+
+.device-menu {
+  inline-size: min(300px, calc(100vw - var(--space-8)));
+  padding: var(--space-2);
+  gap: var(--space-1);
+}
+.device-menu__item {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  text-align: start;
+  white-space: normal;
+}
+.device-menu__item span {
+  opacity: 0.8;
+}

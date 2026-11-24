@@ -87,7 +87,7 @@ export class MetroProcessService {
     const entry = this.running.get(project.workspaceId);
     if (!entry && this.store.metroProcesses.get(project.workspaceId)?.status === 'external')
       throw new Error(
-        'This Metro was not started by BKB. Restart it yourself with --reset-cache (Expo: --clear).',
+        'This Metro was not started by BKB, so it cannot be restarted here. Stop it and press Connect, or restart it yourself with --reset-cache (Expo: --clear).',
       );
     if (entry) await this.stopAndWait(project.workspaceId, entry);
     await this.start(project, port, 'Metro cache cleared on request.');
