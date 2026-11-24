@@ -47,11 +47,20 @@ export function useImages(sessions: ImageSession[], targetId: string) {
   // Capture runs while Images is open: it starts by itself, once per provider, and stops when
   // the view closes.
   const attempted = useRef(new Set<string>());
+  const [paused, setPaused] = useState(false);
   const sessionId = session?.provider.providerInstanceId ?? '';
   useEffect(() => {
-    if (!sessionId || session?.status !== 'idle' || attempted.current.has(sessionId)) return;
+    if (paused || !sessionId || session?.status !== 'idle' || attempted.current.has(sessionId))
+      return;
     attempted.current.add(sessionId);
     void operate('start');
-  }, [sessionId, session?.status]);
-  return { session, providerId, selectProvider, error, operate, report: setError };
+  }, [paused, sessionId, session?.status]);
+  const pause = {
+    paused,
+    toggle: () => {
+      setPaused(!paused);
+      void operate(paused ? 'start' : 'stop');
+    },
+  };
+  return { session, providerId, selectProvider, error, operate, pause, report: setError };
 }

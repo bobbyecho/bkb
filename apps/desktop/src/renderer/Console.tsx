@@ -3,6 +3,7 @@ import { EmptyState } from './ui/EmptyState';
 import { InspectionPane } from './ui/InspectionPane';
 import { useConsolePreferences } from './use-presentation';
 import type { ConsoleState } from './use-presentation';
+import type { CapturePause } from './use-capture-pause';
 import { useEffect, useReducer } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { EventList, logEventKey } from './EventList';
@@ -23,6 +24,7 @@ interface ConsoleProps {
   report: (message: string) => void;
   layer?: 'console' | 'native';
   emptyNote?: string | undefined;
+  pause?: CapturePause & { disabled?: boolean };
   devices?: Device[];
   logRequest?: LogRequest | undefined;
 }
@@ -33,6 +35,7 @@ export function Console({
   scope,
   layer = 'console',
   emptyNote,
+  pause,
   devices = [],
   logRequest,
 }: ConsoleProps): React.JSX.Element {
@@ -52,12 +55,7 @@ export function Console({
   const selected = filtered.find((event) => logEventKey(event) === state.selectedId);
   const title = layer === 'native' ? 'Native Logs' : 'Console';
   const renderDetail = (close: () => void): React.JSX.Element => (
-    <ConsoleDetail
-      selected={selected}
-      devices={devices}
-      report={report}
-      close={close}
-    />
+    <ConsoleDetail selected={selected} devices={devices} report={report} close={close} />
   );
   return (
     <section className="logs-view" aria-label={title}>
@@ -66,6 +64,7 @@ export function Console({
         change={change}
         channels={[...new Set(source.map((event) => event.channel))].sort()}
         sources={layer === 'native' ? ['native'] : ['sdk', 'runtime', 'metro']}
+        pause={pause}
         canClear={!!project && !!source.length}
         clear={() => {
           clearLogView(viewKey, layerEvents);
@@ -195,6 +194,12 @@ function ConsoleEmpty({
     return (
       <EmptyState icon="terminal" title="No native logs yet">
         {note ?? "Output from the app's process appears here."}
+      </EmptyState>
+    );
+  if (note)
+    return (
+      <EmptyState icon="terminal" title="No logs yet">
+        {note}
       </EmptyState>
     );
   return (

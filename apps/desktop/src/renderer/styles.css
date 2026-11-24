@@ -381,7 +381,7 @@ nav {
   align-items: center;
   gap: var(--space-2);
 }
-.ui-toolbar__clear {
+.ui-toolbar__button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -402,12 +402,12 @@ nav {
     grid-template-columns: minmax(0, 1fr);
   }
   /* Icon only: the label would crowd the search field. */
-  .ui-toolbar__clear {
+  .ui-toolbar__button {
     inline-size: var(--control-min);
     padding-inline: 0;
     justify-content: center;
   }
-  .ui-toolbar__clear-label {
+  .ui-toolbar__button-label {
     display: none;
   }
 }

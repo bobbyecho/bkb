@@ -9,12 +9,14 @@ import { Icon } from './ui/Icon';
 import { InfoPopover } from './ui/InfoPopover';
 import { DataTable, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
-import { ClearButton, Toolbar } from './ui/Toolbar';
+import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
+import { FollowTail } from './ui/FollowTail';
+import type { CapturePause } from './use-capture-pause';
 
 interface NetworkFilter {
   query: string;
   status: 'all' | 'errors';
-  sort: 'newest' | 'slowest';
+  sort: 'chronological' | 'slowest';
 }
 
 function filterRows(rows: NetworkRow[], filter: NetworkFilter): NetworkRow[] {
@@ -28,23 +30,26 @@ function filterRows(rows: NetworkRow[], filter: NetworkFilter): NetworkRow[] {
     );
   });
   if (filter.sort === 'slowest')
-    matching.sort((a, b) => (b.end?.durationMs ?? -1) - (a.end?.durationMs ?? -1));
-  return matching;
+    return matching.sort((a, b) => (b.end?.durationMs ?? -1) - (a.end?.durationMs ?? -1));
+  // networkRows lists the newest first; the list reads oldest to newest and follows the end.
+  return matching.reverse();
 }
 
 export function Network({
   target,
   events,
   clear,
+  pause,
 }: {
   target: Target | undefined;
   events: LogEvent[];
   clear: () => void;
+  pause: CapturePause;
 }): React.JSX.Element {
   const [filter, setFilter] = useState<NetworkFilter>({
     query: '',
     status: 'all',
-    sort: 'newest',
+    sort: 'chronological',
   });
   const [selectedId, select] = useState('');
   const result = target ? networkRows(events, target) : { rows: [] };
@@ -60,6 +65,7 @@ export function Network({
         filter={filter}
         change={change}
         coverage={result.coverage}
+        pause={pause}
         canClear={!!target && !!result.rows.length}
         clear={() => {
           select('');
@@ -69,6 +75,7 @@ export function Network({
       {!target || !rows.length ? (
         <NetworkEmpty
           filtered={!!result.rows.length}
+          paused={pause.paused}
           reset={() => change({ query: '', status: 'all' })}
         />
       ) : (
@@ -77,7 +84,12 @@ export function Network({
           label="Network"
           selectedId={selected?.id ?? ''}
           close={() => select('')}
-          list={<NetworkTable rows={rows} selectedId={selectedId} select={select} />}
+          list={
+            <>
+              <NetworkTable rows={rows} selectedId={selectedId} select={select} />
+              <FollowTail count={rows.length} active={filter.sort === 'chronological'} />
+            </>
+          }
           detail={selected ? <NetworkDetail row={selected} /> : null}
         />
       )}
@@ -89,9 +101,11 @@ function NetworkToolbar({
   filter,
   change,
   coverage,
+  pause,
   canClear,
   clear,
 }: {
+  pause: CapturePause;
   filter: NetworkFilter;
   change: (next: Partial<NetworkFilter>) => void;
   coverage: NetworkCoverage | undefined;
@@ -123,10 +137,10 @@ function NetworkToolbar({
             aria-label="Sort requests"
             value={filter.sort}
             onChange={(event) =>
-              change({ sort: event.target.value === 'slowest' ? 'slowest' : 'newest' })
+              change({ sort: event.target.value === 'slowest' ? 'slowest' : 'chronological' })
             }
           >
-            <option value="newest">Newest first</option>
+            <option value="chronological">Oldest first</option>
             <option value="slowest">Slowest first</option>
           </SelectField>
         </>
@@ -134,6 +148,7 @@ function NetworkToolbar({
       actions={
         <>
           <NetworkCoverageDetails coverage={coverage} />
+          <PauseButton paused={pause.paused} onToggle={pause.toggle} />
           <ClearButton label="Clear requests" disabled={!canClear} onClick={clear} />
         </>
       }
@@ -143,9 +158,11 @@ function NetworkToolbar({
 
 function NetworkEmpty({
   filtered,
+  paused,
   reset,
 }: {
   filtered: boolean;
+  paused: boolean;
   reset: () => void;
 }): React.JSX.Element {
   if (filtered)
@@ -160,7 +177,9 @@ function NetworkEmpty({
     );
   return (
     <EmptyState icon="network" title="No requests yet">
-      Requests the app makes show up here as they happen.
+      {paused
+        ? 'Capture is paused. Press Resume to see new requests.'
+        : 'Requests the app makes show up here as they happen.'}
     </EmptyState>
   );
 }

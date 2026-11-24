@@ -57,7 +57,7 @@ export function ClearButton({
 }): React.JSX.Element {
   return (
     <Button
-      className="ui-toolbar__clear"
+      className="ui-toolbar__button"
       variant="destructive"
       aria-label={label}
       title={label}
@@ -65,7 +65,32 @@ export function ClearButton({
       onClick={onClick}
     >
       <Icon name="trash" size={20} />
-      <span className="ui-toolbar__clear-label">{label}</span>
+      <span className="ui-toolbar__button-label">{label}</span>
+    </Button>
+  );
+}
+
+// Pause stops capture so nothing more is kept; Play starts it again.
+export function PauseButton({
+  paused,
+  disabled = false,
+  onToggle,
+}: {
+  paused: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
+}): React.JSX.Element {
+  const label = paused ? 'Resume capture' : 'Pause capture';
+  return (
+    <Button
+      className="ui-toolbar__button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onToggle}
+    >
+      <Icon name={paused ? 'play' : 'pause'} size={20} />
+      <span className="ui-toolbar__button-label">{paused ? 'Resume' : 'Pause'}</span>
     </Button>
   );
 }

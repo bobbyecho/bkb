@@ -75,6 +75,8 @@ export interface LogEvent extends SdkEvent {
 }
 
 export interface AgentSnapshot {
+  // Layers whose capture the developer paused: their incoming events are dropped.
+  capturePaused?: { workspaceId: string; layer: 'console' | 'network' }[] | undefined;
   renders?: RenderSession[] | undefined;
   lanPairings?: LanPairingSession[] | undefined;
   lanInterfaces?: LanInterface[] | undefined;
@@ -145,6 +147,11 @@ export interface DesktopApi {
   onEvents(callback: () => void): () => void;
   nativeAction(input: NativeAction): Promise<AgentSnapshot>;
   clearEvents(input: EventScope): Promise<AgentSnapshot>;
+  setCapturePaused(
+    workspaceId: string,
+    layer: 'console' | 'network',
+    paused: boolean,
+  ): Promise<AgentSnapshot>;
   attachMetroOutput(workspaceId: string, endpoint: string): Promise<AgentSnapshot | null>;
   detachMetroOutput(workspaceId: string, endpoint: string): Promise<AgentSnapshot>;
   storage(action: StorageAction): Promise<StorageResult>;

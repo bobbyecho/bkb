@@ -71,9 +71,10 @@ async function command(command: AgentCommand): Promise<void> {
   if (command.type === 'lan-pairing') return lan.action(command.action);
   if (command.type === 'refresh') return refresh.refresh(command.request);
   if (command.type === 'native-action') return native.action(command);
-  if (command.type === 'clear-events') {
+  if (command.type === 'clear-events' || command.type === 'capture-pause') {
     if (!store.projects.has(command.workspaceId)) throw new Error('Workspace is unavailable.');
-    store.clearEvents(command);
+    if (command.type === 'clear-events') store.clearEvents(command);
+    else store.setCapturePaused(command.workspaceId, command.layer, command.paused);
     return;
   }
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);

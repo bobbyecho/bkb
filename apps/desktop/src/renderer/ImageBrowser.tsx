@@ -10,7 +10,9 @@ import { PanelSection } from './ui/Layout';
 import { EmptyState } from './ui/EmptyState';
 import { Icon } from './ui/Icon';
 import { InfoPopover } from './ui/InfoPopover';
-import { ClearButton, Toolbar } from './ui/Toolbar';
+import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
+import { FollowTail } from './ui/FollowTail';
+import type { CapturePause } from './use-capture-pause';
 
 const PAGE = 200;
 const useImageBrowser = createViewState(() => ({
@@ -24,6 +26,7 @@ interface ImageBrowserProps {
   session: ImageSession;
   report: (error: string) => void;
   providers: ReactNode;
+  pause: CapturePause;
   clear: () => void;
 }
 
@@ -31,6 +34,7 @@ export function ImageBrowser({
   session,
   report,
   providers,
+  pause,
   clear,
 }: ImageBrowserProps): React.JSX.Element {
   const scope = JSON.stringify([
@@ -55,11 +59,14 @@ export function ImageBrowser({
     )
     .sort((left, right) => compareImageLoads(left, right, sort, counts));
   const selected = session.loads.find((load) => load.id === selectedId);
+  // Oldest first reads like the Console: the newest load is at the end, which stays in view.
+  const chronological = sort === 'recent';
   return (
     <>
       <ImageToolbar
         session={session}
         providers={providers}
+        pause={pause}
         search={search}
         sort={sort}
         change={change}
@@ -75,14 +82,18 @@ export function ImageBrowser({
           selectedId={selectedId}
           close={() => select('')}
           list={
-            <ImageRows
-              rows={filtered.slice(0, limit)}
-              more={filtered.length - limit}
-              showMore={() => change({ limit: limit + PAGE })}
-              selectedId={selectedId}
-              select={select}
-              counts={counts}
-            />
+            <>
+              <ImageRows
+                rows={chronological ? filtered.slice(-limit) : filtered.slice(0, limit)}
+                more={filtered.length - limit}
+                moreFirst={chronological}
+                showMore={() => change({ limit: limit + PAGE })}
+                selectedId={selectedId}
+                select={select}
+                counts={counts}
+              />
+              <FollowTail count={filtered.length} active={chronological} />
+            </>
           }
           detail={
             selected ? (
@@ -102,6 +113,7 @@ export function ImageBrowser({
 function ImageToolbar({
   session,
   providers,
+  pause,
   search,
   sort,
   change,
@@ -109,6 +121,7 @@ function ImageToolbar({
 }: {
   session: ImageSession;
   providers: ReactNode;
+  pause: CapturePause;
   search: string;
   sort: string;
   change: (next: { search?: string; sort?: string }) => void;
@@ -132,6 +145,7 @@ function ImageToolbar({
       actions={
         <>
           <ImageInfo session={session} />
+          <PauseButton paused={pause.paused} onToggle={pause.toggle} />
           <ClearButton label="Clear images" disabled={!session.loads.length} onClick={clear} />
         </>
       }
@@ -189,7 +203,7 @@ function SortSelect({
 }): React.JSX.Element {
   return (
     <SelectField aria-label="Order" value={sort} onChange={(event) => setSort(event.target.value)}>
-      <option value="recent">Most recent</option>
+      <option value="recent">Oldest first</option>
       <option value="repeated">Most repeated</option>
       <option value="duration">Longest duration</option>
     </SelectField>
@@ -309,6 +323,7 @@ function ImageMeasurementFacts({ load }: { load: ImageLoad }): React.JSX.Element
 function ImageRows({
   rows,
   more,
+  moreFirst,
   showMore,
   selectedId,
   select,
@@ -316,13 +331,20 @@ function ImageRows({
 }: {
   rows: ImageLoad[];
   more: number;
+  moreFirst: boolean;
   showMore: () => void;
   selectedId: string;
   select: (id: string) => void;
   counts: Map<string, number>;
 }): React.JSX.Element {
+  const showMoreButton = (
+    <div className="ui-list-more">
+      <Button onClick={showMore}>Show more ({more})</Button>
+    </div>
+  );
   return (
     <>
+      {more > 0 && moreFirst && showMoreButton}
       <DataTable
         caption="Image loads"
         headers={['Source', 'Outcome', 'Duration', 'Retained loads']}
@@ -361,11 +383,7 @@ function ImageRows({
           </tr>
         ))}
       </DataTable>
-      {more > 0 && (
-        <div className="ui-list-more">
-          <Button onClick={showMore}>Show more ({more})</Button>
-        </div>
-      )}
+      {more > 0 && !moreFirst && showMoreButton}
     </>
   );
 }
@@ -382,5 +400,5 @@ function compareImageLoads(
       (counts.get(right.source) ?? 0) - (counts.get(left.source) ?? 0) ||
       right.startedAtUnixMs - left.startedAtUnixMs
     );
-  return right.startedAtUnixMs - left.startedAtUnixMs;
+  return left.startedAtUnixMs - right.startedAtUnixMs;
 }

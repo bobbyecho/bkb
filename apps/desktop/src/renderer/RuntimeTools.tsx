@@ -4,6 +4,7 @@ import { matchesSelectedMetro } from './selection-filters';
 import { Images } from './Images';
 import { Storage } from './Storage';
 import { Network } from './Network';
+import { useCapturePause } from './use-capture-pause';
 import { ReRenders } from './ReRenders';
 import { RENDERS_CHANNEL } from '@bkb/protocol';
 import { NETWORK_CHANNEL } from '@bkb/protocol';
@@ -19,17 +20,14 @@ export function RuntimeTools({
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
-  const targets = snapshot.targets.filter(
-    (target) =>
-      target.workspaceId === selection.project?.workspaceId &&
-      target.id === selection.targetId &&
-      matchesSelectedMetro(target, selection.metroEndpoint) &&
-      (selection.deviceId === 'all' ||
-        (selection.deviceId === 'unbound'
-          ? !target.deviceId
-          : target.deviceId === selection.deviceId)),
-  );
+  const targets = selectedTargets(snapshot, selection);
   const key = runtimeScopeKey(selection);
+  const networkPause = useCapturePause(
+    snapshot,
+    selection.project?.workspaceId ?? '',
+    'network',
+    run,
+  );
   const clearHistory = (channel: string): void => {
     void run(() =>
       window.bkb.clearEvents({
@@ -64,6 +62,7 @@ export function RuntimeTools({
         target={targets[0]}
         events={snapshot.events}
         clear={() => clearHistory(NETWORK_CHANNEL)}
+        pause={networkPause}
       />
     );
   if (view === 'storage')
@@ -81,6 +80,22 @@ export function RuntimeTools({
       targetId={images?.id ?? 'all'}
       sessions={(snapshot.images ?? []).filter((session) => session.scope.targetId === images?.id)}
     />
+  );
+}
+
+function selectedTargets(
+  snapshot: AgentSnapshot,
+  selection: ReturnType<typeof useSelection>,
+): Target[] {
+  return snapshot.targets.filter(
+    (target) =>
+      target.workspaceId === selection.project?.workspaceId &&
+      target.id === selection.targetId &&
+      matchesSelectedMetro(target, selection.metroEndpoint) &&
+      (selection.deviceId === 'all' ||
+        (selection.deviceId === 'unbound'
+          ? !target.deviceId
+          : target.deviceId === selection.deviceId)),
   );
 }
 

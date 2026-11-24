@@ -158,3 +158,20 @@ it('enforces the shared byte limit across workspaces and keeps loss counts scope
   );
   expect(snapshot.events.length).toBeLessThan(1000);
 });
+
+it('drops events of a paused layer only, and lists the paused layers in the snapshot', () => {
+  const session = store();
+  session.setCapturePaused('workspace', 'console', true);
+  session.addEvent(event(1));
+  session.addEvent({ ...event(2), channel: 'bkb.network', payload: null });
+  session.addEvent({ ...event(3), source: 'native' });
+  expect(session.snapshot().events.map((entry) => entry.eventId)).toEqual(['2', '3']);
+  expect(session.snapshot().capturePaused).toEqual([
+    { workspaceId: 'workspace', layer: 'console' },
+  ]);
+  session.setCapturePaused('workspace', 'console', false);
+  session.addEvent(event(4));
+  expect(session.snapshot().events.map((entry) => entry.eventId)).toEqual(['2', '3', '4']);
+  expect(session.snapshot().capturePaused).toEqual([]);
+  expect(session.snapshot().droppedEvents).toBe(0);
+});

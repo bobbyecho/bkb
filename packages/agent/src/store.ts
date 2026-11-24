@@ -26,7 +26,8 @@ import type {
   MetroOutput,
   EventScope,
 } from '@bkb/protocol';
-import { PROTOCOL_VERSION } from '@bkb/protocol';
+import { PROTOCOL_VERSION, captureLayer } from '@bkb/protocol';
+import type { CaptureLayer } from '@bkb/protocol';
 import { redactPayload, redactText, redactTags } from './redact';
 
 export class SessionStore {
@@ -62,6 +63,8 @@ export class SessionStore {
   endpoint = '';
   private readonly buffer: EventBuffer;
   private notices: string[] = [];
+  // Layers whose incoming events are dropped on purpose (the Pause button). Key: workspace:layer.
+  private readonly paused = new Map<string, { workspaceId: string; layer: CaptureLayer }>();
   /** Called after an event is stored so the desktop can refresh without waiting for its poll. */
   onEvents: () => void = () => undefined;
 
@@ -69,7 +72,15 @@ export class SessionStore {
     this.buffer = new EventBuffer(clock);
   }
 
+  setCapturePaused(workspaceId: string, layer: CaptureLayer, paused: boolean): void {
+    const key = `${workspaceId}:${layer}`;
+    if (paused) this.paused.set(key, { workspaceId, layer });
+    else this.paused.delete(key);
+  }
+
   addEvent(event: LogEvent): void {
+    const layer = captureLayer(event);
+    if (layer && this.paused.has(`${event.workspaceId}:${layer}`)) return;
     if (event.channel === 'bkb.renders' && !renderEventSchema.safeParse(event.payload).success)
       return;
     const project = this.projects.get(event.workspaceId);
@@ -118,6 +129,8 @@ export class SessionStore {
     this.assetExplorer.removeWorkspace(workspaceId);
     this.images.removeWorkspace(workspaceId);
     this.projects.delete(workspaceId);
+    for (const layer of ['console', 'network'] as const)
+      this.paused.delete(`${workspaceId}:${layer}`);
     this.buffer.removeWorkspace(workspaceId);
     for (const [id, target] of this.targets) {
       if (target.workspaceId === workspaceId) {
@@ -144,6 +157,7 @@ export class SessionStore {
       assetRegistrations: this.assetExplorer.runtimeTargets(),
     });
     return {
+      capturePaused: [...this.paused.values()],
       renders: this.renders.snapshot(),
       registry,
       lanPairings: this.lanPairings,

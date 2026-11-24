@@ -113,6 +113,7 @@ function removeWindowHandlers(window: BrowserWindow): void {
       'metro-process',
       'launch-app',
       'reset-metro',
+      'capture-pause',
       'build-app',
       'add-metro',
       'remove-metro',

@@ -134,6 +134,8 @@ const api: DesktopApi = {
   },
   nativeAction: (input) => snapshot('bkb:native-action', input),
   clearEvents: (input) => snapshot('bkb:clear-events', input),
+  setCapturePaused: (workspaceId, layer, paused) =>
+    snapshot('bkb:capture-pause', { workspaceId, layer, paused }),
   attachMetroOutput: async (workspaceId, endpoint) => {
     const value: unknown = await ipcRenderer.invoke('bkb:attach-metro-output', {
       workspaceId,

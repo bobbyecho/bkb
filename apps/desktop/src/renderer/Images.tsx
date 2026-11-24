@@ -12,7 +12,7 @@ export function Images({
   sessions: ImageSession[];
   targetId: string;
 }): React.JSX.Element {
-  const { session, selectProvider, error, operate, report } = useImages(sessions, targetId);
+  const { session, selectProvider, error, operate, pause, report } = useImages(sessions, targetId);
   return (
     <section className="images-view" aria-label="Images">
       {error && <StatusNote role="alert">{error}</StatusNote>}
@@ -21,6 +21,7 @@ export function Images({
           key={session.provider.providerInstanceId}
           session={session}
           report={report}
+          pause={pause}
           clear={() => {
             void operate('clear');
           }}

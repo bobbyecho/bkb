@@ -13,6 +13,8 @@ const PATHS = {
   code: 'M6 5 3 8l3 3M10 5l3 3-3 3',
   close: 'M4 4l8 8M12 4 4 12',
   more: 'M8 5h.01M8 8h.01M8 11h.01',
+  pause: 'M5.5 3.5v9M10.5 3.5v9',
+  play: 'M5 3.5v9l7-4.5z',
   info: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM8 7.5V11M8 5h.01',
   network: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12',
   image:

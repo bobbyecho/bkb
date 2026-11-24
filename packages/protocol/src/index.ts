@@ -45,6 +45,11 @@ export type * from './models';
 export { parseJsonFrame } from './json';
 
 const identifier = z.string().min(1).max(256);
+export const capturePausedSchema = z.object({
+  workspaceId: identifier,
+  layer: z.enum(['console', 'network']),
+});
+export type CaptureLayer = z.infer<typeof capturePausedSchema>['layer'];
 const payload = z.json();
 
 export const sdkEventSchema = z.object({
@@ -170,6 +175,7 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('storage'), action: storageActionSchema }),
   z.object({ type: z.literal('native-action'), ...nativeActionSchema.shape }),
   z.object({ type: z.literal('clear-events'), ...eventScopeSchema.shape }),
+  z.object({ type: z.literal('capture-pause'), ...capturePausedSchema.shape, paused: z.boolean() }),
   z.object({
     type: z.literal('attach-metro-output'),
     workspaceId: identifier,
@@ -249,6 +255,7 @@ export const logEventSchema = sdkEventSchema.extend({
   source: z.enum(['sdk', 'runtime', 'native', 'metro']),
 });
 export const snapshotSchema = z.object({
+  capturePaused: z.array(capturePausedSchema).max(128).optional(),
   renders: z.array(renderSessionSchema).optional(),
   lanPairings: z.array(lanPairingSessionSchema).optional(),
   lanInterfaces: z.array(lanInterfaceSchema).optional(),
@@ -275,6 +282,7 @@ export const snapshotSchema = z.object({
 });
 
 export { matchesEventScope } from './event-scope';
+export { captureLayer } from './capture-layer';
 export { CONSOLE_CAPTURE_CHANNEL, isForwardedClientLog } from './metro-client-log';
 export type * from './network-provider';
 export * from './network';

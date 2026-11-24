@@ -1,6 +1,7 @@
 import type { LogEvent } from '@bkb/protocol';
 import { SelectField } from './ui/Fields';
-import { ClearButton, Toolbar } from './ui/Toolbar';
+import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
+import type { CapturePause } from './use-capture-pause';
 import { matchesLogQuery, parseLogQuery } from './log-stream';
 export interface LogFilterState {
   query: string;
@@ -15,6 +16,7 @@ interface LogFiltersProps {
   sources: string[];
   canClear: boolean;
   clear: () => void;
+  pause?: (CapturePause & { disabled?: boolean }) | undefined;
 }
 
 // One compact toolbar: search and Clear always sit together; the selects share the row on a
@@ -26,6 +28,7 @@ export function LogFilters({
   sources,
   canClear,
   clear,
+  pause,
 }: LogFiltersProps): React.JSX.Element {
   return (
     <Toolbar
@@ -43,7 +46,18 @@ export function LogFilters({
           <ChannelSelect state={state} change={change} channels={channels} />
         </>
       }
-      actions={<ClearButton label="Clear logs" disabled={!canClear} onClick={clear} />}
+      actions={
+        <>
+          {pause && (
+            <PauseButton
+              paused={pause.paused}
+              disabled={pause.disabled ?? false}
+              onToggle={pause.toggle}
+            />
+          )}
+          <ClearButton label="Clear logs" disabled={!canClear} onClick={clear} />
+        </>
+      }
     />
   );
 }

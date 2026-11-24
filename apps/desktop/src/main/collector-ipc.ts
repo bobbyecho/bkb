@@ -1,7 +1,7 @@
 import { dialog, ipcMain } from 'electron';
 import type { BrowserWindow } from 'electron';
 import { z } from 'zod';
-import { nativeActionSchema, eventScopeSchema } from '@bkb/protocol';
+import { nativeActionSchema, eventScopeSchema, capturePausedSchema } from '@bkb/protocol';
 import type { AgentClient } from './agent-client';
 export function registerCollectorIpc(
   handle: (channel: string, operation: (input: unknown) => unknown) => void,
@@ -13,6 +13,12 @@ export function registerCollectorIpc(
   );
   handle('bkb:clear-events', (input) =>
     agent.request({ type: 'clear-events', ...eventScopeSchema.parse(input) }),
+  );
+  handle('bkb:capture-pause', (input) =>
+    agent.request({
+      type: 'capture-pause',
+      ...z.strictObject({ ...capturePausedSchema.shape, paused: z.boolean() }).parse(input),
+    }),
   );
   const sourceSchema = z.strictObject({
     workspaceId: z.string().min(1).max(256),

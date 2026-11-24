@@ -4,6 +4,7 @@ import type { useSelection } from './use-selection';
 import { Console } from './Console';
 import type { LogRequest } from './Console';
 import { useNativeLogs } from './use-native-logs';
+import { useCapturePause } from './use-capture-pause';
 export function LogTools({
   view,
   snapshot,
@@ -27,7 +28,8 @@ export function LogTools({
     metroEndpoint: selection.metroEndpoint,
     layer,
   } as const;
-  const nativeNote = useNativeLogs({
+  const consolePause = useCapturePause(snapshot, scope.workspaceId, 'console', run);
+  const native = useNativeLogs({
     enabled: layer === 'native',
     snapshot,
     workspaceId: scope.workspaceId,
@@ -47,7 +49,14 @@ export function LogTools({
       layer={layer}
       devices={snapshot.devices}
       logRequest={logRequest}
-      emptyNote={layer === 'native' ? nativeNote : undefined}
+      emptyNote={
+        layer === 'native'
+          ? native.note
+          : consolePause.paused
+            ? 'Capture is paused. Press Resume to see new logs.'
+            : undefined
+      }
+      pause={layer === 'native' ? native.pause : consolePause}
     />
   );
 }
