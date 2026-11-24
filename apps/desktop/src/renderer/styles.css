@@ -1572,3 +1572,9 @@ html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
 .ui-inline-detail > td {
   padding: 0;
 }
+/* Beside a toolbar the empty state takes the remaining height instead of the whole pane's,
+   so the view never scrolls just to show it. */
+:is(.network-view, .images-view, .storage-view) > .ui-empty {
+  min-block-size: 0;
+  box-sizing: border-box;
+}
