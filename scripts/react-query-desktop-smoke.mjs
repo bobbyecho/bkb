@@ -2,7 +2,7 @@ import { _electron as electron, expect } from '@playwright/test';
 import { build } from 'esbuild';
 import electronPath from 'electron';
 import { createRequire } from 'node:module';
-import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
@@ -69,6 +69,8 @@ async function connectProject(page) {
     join(root, 'package.json'),
     JSON.stringify({ name: 'query-ui', dependencies: { 'react-native': '0.70.15' } }),
   );
+  await mkdir(join(root, 'src'));
+  await writeFile(join(root, 'src/client.ts'), 'export const line = 1; // padding\n'.repeat(12));
   await application.evaluate(({ dialog }, folder) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
   }, root);
@@ -147,6 +149,7 @@ async function verifyDetail(page) {
   await expect(tree).not.toContainText('hunter2');
   await expect(tree).toContainText('[redacted]');
   await verifyTreeControls(page, tree);
+  await verifyOpenInEditor(page);
   await page.screenshot({ path: join(evidence, 'detail.png') });
 }
 
@@ -252,4 +255,33 @@ async function verifyTheme(page, theme) {
   });
   expect(small, 'text below 14px in ' + theme).toEqual([]);
   await captureWindow(application, page, join(evidence, 'react-query-' + theme + '.png'));
+}
+
+// An editor that only records how it was called, and a project file for it to point at.
+async function standInEditor(page) {
+  const output = join(directory, 'editor.txt');
+  const executable = join(directory, 'editor.sh');
+  await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$@" > ' + "'" + output + "'" + '\n', {
+    mode: 0o700,
+  });
+  await page.evaluate(
+    (path) =>
+      window.bkb.getNavigationSettings().then((state) =>
+        window.bkb.saveNavigationSettings({
+          ...state.preferences,
+          editor: { kind: 'custom', executable: path, arguments: ['{file}', '{line}', '{column}'] },
+        }),
+      ),
+    executable,
+  );
+  return output;
+}
+
+async function verifyOpenInEditor(page) {
+  const output = await standInEditor(page);
+  await detail(page).getByRole('button', { name: 'Open in editor', exact: true }).click();
+  await expect.poll(() => readFile(output, 'utf8').catch(() => '')).toContain('client.ts');
+  const [file, line, column] = (await readFile(output, 'utf8')).trim().split('\n');
+  expect(file.endsWith('/project/src/client.ts')).toBe(true);
+  expect([line, column]).toEqual(['4', '22']);
 }

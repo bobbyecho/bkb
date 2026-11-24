@@ -1,9 +1,9 @@
+import { trackSource } from '@bkb/core/plugin';
 import type { TrackMeta } from '@bkb/core/plugin';
 import { createActionTracker } from './actions';
 import { clip } from './text';
 import { diffState } from './diff';
 import { publishUpdate, registerStore } from './hub';
-import type { StateSource } from '../../../protocol/src/state-store-provider';
 
 // The part of a Zustand store the plugin relies on. It is the same in zustand 3, 4 and 5, with
 // or without middleware, because the plugin only watches the finished store.
@@ -17,11 +17,6 @@ export interface TrackableStore {
 declare const __DEV__: boolean | undefined;
 const tracked = new WeakSet<object>();
 
-function sourceOf(meta: TrackMeta | undefined): StateSource | null {
-  if (!meta || meta.file === null || meta.line === null) return null;
-  return { file: meta.file, line: meta.line, column: meta.column ?? 1 };
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -33,7 +28,7 @@ export function trackStore<T extends TrackableStore>(store: T, meta?: TrackMeta)
   if (typeof __DEV__ !== 'undefined' && !__DEV__) return store;
   if (tracked.has(store)) return store;
   tracked.add(store);
-  const source = sourceOf(meta);
+  const source = trackSource(meta);
   const info = registerStore(meta ? meta.variable : null, source);
   const actions = createActionTracker();
   // Wrapping happens before the subscription below, so it is not reported as an update.

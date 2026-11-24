@@ -6,6 +6,8 @@ export * from './plugin-channels';
 export * from './plugin-control';
 export * from './state-store-rows';
 export * from './query-cache-view';
+export * from './plugin-source';
+export * from './plugin-source-selection';
 export * from './render-rows';
 export type * from './renders-provider';
 export * from './inspector';

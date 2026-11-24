@@ -67,6 +67,9 @@ const api: DesktopApi = {
   openRenderSource: async (selection) => {
     await ipcRenderer.invoke('bkb:render-source', selection);
   },
+  openPluginSource: async (selection) => {
+    await ipcRenderer.invoke('bkb:plugin-source', selection);
+  },
   prepareInspection: async (request) =>
     inspectionFrameSchema.parse(await ipcRenderer.invoke('bkb:inspection-prepare', request)),
   inspectPoint: async (point) =>

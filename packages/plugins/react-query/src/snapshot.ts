@@ -50,6 +50,7 @@ export function queryRow(
   clientId: string,
   query: QueryLike,
   fetchCount: number,
+  source: QueryRow['source'],
 ): QueryRow {
   return {
     clientId,
@@ -60,5 +61,6 @@ export function queryRow(
     fetchCount,
     updatedAt: query.state.dataUpdatedAt > 0 ? query.state.dataUpdatedAt : null,
     refetchable: isRefetchable(client, query),
+    source,
   };
 }

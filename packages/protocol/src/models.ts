@@ -19,6 +19,7 @@ import type { ImageAction, ImageSession } from './images-workbench';
 import type { AssetExplorerApi } from './asset-explorer';
 import type { StorageAction, StorageResult } from './storage-workbench';
 import type { PluginAction, PluginResult } from './plugin-control';
+import type { PluginSourceSelection } from './plugin-source-selection';
 import type { AssetsWorkbenchApi } from './assets-workbench';
 import type { SdkEvent, RuntimeMetadata } from './wire';
 import type { NavigationPreferences, NavigationSettingsState } from './navigation';
@@ -115,6 +116,8 @@ export interface PairingFileState {
 export interface DesktopApi {
   renders(action: RendersAction): Promise<AgentSnapshot>;
   openRenderSource(selection: RenderSourceSelection): Promise<void>;
+  // Opens the code behind a retained plugin event (a store update or a query row) in the editor.
+  openPluginSource(selection: PluginSourceSelection): Promise<void>;
   prepareInspection(request: PreviewRequest): Promise<InspectionFrame>;
   inspectPoint(point: InspectionPoint): Promise<InspectorResult>;
   openInspectorSource(id: string): Promise<void>;

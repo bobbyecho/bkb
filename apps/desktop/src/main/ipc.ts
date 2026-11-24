@@ -1,6 +1,7 @@
 import { registerProjectIpc } from './project-ipc';
 import { registerLiveIpc } from './live-ipc';
 import { registerPreviewIpc } from './preview-ipc';
+import { registerPluginSourceIpc } from './plugin-source-ipc';
 import { registerRendersIpc } from './renders-ipc';
 import { registerLogSourceIpc } from './log-source-ipc';
 import { lanPairingActionSchema, pluginActionSchema } from '@bkb/protocol';
@@ -43,6 +44,7 @@ export function registerIpc(
   registerPreviewIpc(handle, window, agent, settings);
   registerLiveIpc(handle, window, agent);
   registerRendersIpc(handle, window, agent, settings);
+  registerPluginSourceIpc(handle, window, agent, settings);
   registerLogSourceIpc(handle, agent, settings);
   handle('bkb:refresh', (input) =>
     agent.request({ type: 'refresh', request: refreshRequestSchema.parse(input) }),

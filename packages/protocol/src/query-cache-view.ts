@@ -11,6 +11,8 @@ export type QueryRowPayload = Extract<CacheEventPayload, { kind: 'row' }>['row']
 export interface QueryEntry {
   // Identifies the query across clients: the same key in two clients is two queries.
   id: string;
+  // The event that carried the latest row; it is how the desktop names the row's source.
+  eventId: string;
   row: QueryRowPayload;
 }
 
@@ -51,7 +53,7 @@ export function queryCacheView(events: LogEvent[], target: Target): QueryCacheVi
     clientIds.add(payload.clientId);
     if (payload.kind === 'row') {
       const id = queryEntryId(payload.clientId, payload.row.queryId);
-      queries.set(id, { id, row: payload.row });
+      queries.set(id, { id, eventId: event.eventId, row: payload.row });
       continue;
     }
     if (payload.kind === 'query' && payload.phase === 'removed')

@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { diagnosticCountSchema, diagnosticIdSchema, valuePreviewSchema } from './common';
+import {
+  diagnosticCountSchema,
+  diagnosticIdSchema,
+  sourceLocationSchema,
+  valuePreviewSchema,
+} from './common';
 
 // One update of a Zustand store as the plugin sends it on the `bkb.state-stores` channel. The
 // limit of twelve changes matches the SDK serializer, which keeps 200 nodes per payload.
@@ -20,12 +25,6 @@ export const storeUpdateSchema = z.strictObject({
   changes: z.array(changeSchema).max(MAX_STORE_UPDATE_CHANGES),
   omittedChanges: diagnosticCountSchema,
   timestamp: diagnosticCountSchema,
-  source: z
-    .strictObject({
-      file: z.string().min(1).max(4096),
-      line: z.number().int().positive(),
-      column: z.number().int().positive(),
-    })
-    .nullable(),
+  source: sourceLocationSchema.nullable(),
 });
 export type StoreUpdatePayload = z.infer<typeof storeUpdateSchema>;

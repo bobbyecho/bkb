@@ -4,6 +4,7 @@ import { describeCacheEvent } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { ActionGroup, PanelSection } from './ui/Layout';
 import { StatusBadge } from './ui/StatusBadge';
+import { PluginSource } from './PluginSource';
 import { ValueTree } from './ui/ValueTree';
 import { formatUpdateTime } from './store-update-rows';
 import { actionNote, refetchBlocker, sendQueryCommand, STATUS_LABEL } from './query-requests';
@@ -53,6 +54,12 @@ export function ReactQueryDetail({
           {row.observers} {row.observers === 1 ? 'observer' : 'observers'} · fetched{' '}
           {row.fetchCount} {row.fetchCount === 1 ? 'time' : 'times'} · client {row.clientId}
         </p>
+        <PluginSource
+          target={target}
+          eventId={entry.eventId}
+          source={row.source}
+          meaning="where the query client is created"
+        />
         <ActionGroup>
           <Button disabled={busy || !!blocker} title={blocker} onClick={() => void run('refetch')}>
             Refetch

@@ -50,6 +50,12 @@ export const valuePreviewSchema = z.discriminatedUnion('status', [
   z.strictObject({ status: z.literal('unavailable'), reason: diagnosticReasonSchema }),
   z.strictObject({ status: z.literal('omitted'), reason: diagnosticReasonSchema }),
 ]);
+// Where code is, as the Babel plugin recorded it: a path relative to the project root.
+export const sourceLocationSchema = z.strictObject({
+  file: z.string().min(1).max(4096),
+  line: z.number().int().positive(),
+  column: z.number().int().positive(),
+});
 export const providerIdentitySchema = z.strictObject({
   providerId: diagnosticIdSchema,
   providerInstanceId: diagnosticIdSchema,

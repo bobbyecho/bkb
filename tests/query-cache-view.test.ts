@@ -19,6 +19,7 @@ const row = (queryId: string, key: string, status: string, patch: Record<string,
       fetchCount: 0,
       updatedAt: null,
       refetchable: true,
+      source: null,
       ...patch,
     },
   }) as CacheEventPayload;

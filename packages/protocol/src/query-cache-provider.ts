@@ -1,4 +1,5 @@
 import type { ValuePreview } from './value-preview';
+import type { StateSource } from './state-store-provider';
 
 // What the React Query plugin reports about the query clients of an app.
 
@@ -21,6 +22,8 @@ export interface QueryRow {
   // Whether BKB may ask for a refetch now. False without a usable queryFn or when every
   // observer is disabled: refetching such a query would break it or do nothing.
   refetchable: boolean;
+  // Where the query client is created; null when the Babel plugin did not wrap the call.
+  source: StateSource | null;
 }
 
 export type QueryPhase = 'fetch-started' | 'succeeded' | 'failed' | 'invalidated' | 'removed';

@@ -8,7 +8,8 @@ import type { Library } from './react-query-harness';
 
 const meta: TrackMeta = { variable: 'queryClient', file: 'src/client.ts', line: 3, column: 22 };
 
-describe.each(libraries)('$name trackQueryClient', (library: Library) => {
+// A listener on the plugin's events, started fresh for every test.
+function useEvents(): () => CacheEvent[] {
   let events: CacheEvent[];
   let stop: () => void;
   beforeEach(() => {
@@ -20,6 +21,11 @@ describe.each(libraries)('$name trackQueryClient', (library: Library) => {
     stop();
     resetQueryCacheHub();
   });
+  return () => events;
+}
+
+describe.each(libraries)('$name trackQueryClient', (library: Library) => {
+  const events = useEvents();
 
   it('reports queries and mutations of the client under its variable name', async () => {
     const client = trackQueryClient(library.create(), meta);
@@ -30,12 +36,23 @@ describe.each(libraries)('$name trackQueryClient', (library: Library) => {
     await library.mutate(client, { mutationFn: slowValue(5, 1) }, { a: 1 });
     await sleep(60);
     stopObserving();
-    expect(new Set(events.map((event) => event.clientId))).toEqual(new Set(['queryClient']));
-    const kinds = new Set(events.map((event) => event.kind));
+    expect(new Set(events().map((event) => event.clientId))).toEqual(new Set(['queryClient']));
+    const kinds = new Set(events().map((event) => event.kind));
     expect(kinds).toContain('row');
     expect(kinds).toContain('query');
     expect(kinds).toContain('mutation');
     expect(trackedClients().map((tracked) => tracked.clientId)).toEqual(['queryClient']);
+  });
+
+  it('puts where the client is created on every row', async () => {
+    const client = trackQueryClient(library.create(), meta);
+    const stopObserving = library.observe(client, { queryKey: ['a'], queryFn: slowValue(5, 1) });
+    await sleep(40);
+    stopObserving();
+    const rows = events().flatMap((event) => (event.kind === 'row' ? [event.row] : []));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows)
+      expect(row.source).toEqual({ file: 'src/client.ts', line: 3, column: 22 });
   });
 
   it('reports the window regaining focus and the network returning, and still does both', () => {
@@ -48,8 +65,12 @@ describe.each(libraries)('$name trackQueryClient', (library: Library) => {
     cache.onFocus();
     cache.onOnline();
     expect(calls).toEqual(['focus', 'online']);
-    expect(events.map((event) => event.kind)).toEqual(['focus', 'online']);
+    expect(events().map((event) => event.kind)).toEqual(['focus', 'online']);
   });
+});
+
+describe.each(libraries)('$name trackQueryClient bookkeeping', (library: Library) => {
+  useEvents();
 
   it('tracks a client once however often it is passed in, and numbers equal names', () => {
     const client = library.create();

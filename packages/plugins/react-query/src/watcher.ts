@@ -42,6 +42,7 @@ export class QueryWatcher {
     private readonly clientId: string,
     private readonly emit: (event: CacheEvent) => void,
     private readonly now: () => number = Date.now,
+    private readonly source: QueryRow['source'] = null,
   ) {}
 
   // Records the queries that already exist without reporting them, then follows the cache.
@@ -78,7 +79,7 @@ export class QueryWatcher {
       .getQueryCache()
       .getAll()
       .map((query) =>
-        queryRow(this.client, this.clientId, query, this.fetchCount(query.queryHash)),
+        queryRow(this.client, this.clientId, query, this.fetchCount(query.queryHash), this.source),
       );
   }
 
@@ -146,7 +147,7 @@ export class QueryWatcher {
 
   // Reports the query's state, but only when it differs from the one reported last.
   private sendRow(query: QueryLike, entry: Seen): void {
-    const row = queryRow(this.client, this.clientId, query, entry.fetchCount);
+    const row = queryRow(this.client, this.clientId, query, entry.fetchCount, this.source);
     const signature = JSON.stringify(row);
     if (signature === entry.rowSignature) return;
     entry.rowSignature = signature;

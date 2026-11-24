@@ -88,7 +88,7 @@ export function Zustand({
               <FollowTail count={rows.length} />
             </>
           }
-          detail={selected ? <ZustandDetail row={selected} /> : null}
+          detail={selected ? <ZustandDetail row={selected} target={target} /> : null}
         />
       )}
     </section>

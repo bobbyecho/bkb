@@ -1,10 +1,17 @@
-import type { StoreUpdateRow } from '@bkb/protocol';
+import type { StoreUpdateRow, Target } from '@bkb/protocol';
 import { PanelSection } from './ui/Layout';
+import { PluginSource } from './PluginSource';
 import { ValueDiff } from './ui/ValueDiff';
 import { formatUpdateTime, storeUpdateRows } from './store-update-rows';
 
 // One store update: which store and action, when, from where, and what changed.
-export function ZustandDetail({ row }: { row: StoreUpdateRow }): React.JSX.Element {
+export function ZustandDetail({
+  row,
+  target,
+}: {
+  row: StoreUpdateRow;
+  target: Target;
+}): React.JSX.Element {
   const update = row.update;
   return (
     <>
@@ -16,12 +23,12 @@ export function ZustandDetail({ row }: { row: StoreUpdateRow }): React.JSX.Eleme
           {formatUpdateTime(row.timestamp)}
           {row.count > 1 ? ' · latest of ' + row.count + ' identical updates' : ''}
         </p>
-        {update.source && (
-          <p className="code path">
-            {update.source.file}:{update.source.line}:{update.source.column} · where the store is
-            created
-          </p>
-        )}
+        <PluginSource
+          target={target}
+          eventId={row.id}
+          source={update.source}
+          meaning="where the store is created"
+        />
         {update.duringAsyncAction && (
           <p role="note">
             Made while the async action {update.action} was running. It most likely comes from that

@@ -1,3 +1,4 @@
+import { trackSource } from '@bkb/core/plugin';
 import type { TrackMeta } from '@bkb/core/plugin';
 import { clientLabel, publishCacheEvent, rememberClient, reserveClientId } from './hub';
 import { MutationWatcher } from './mutations';
@@ -33,7 +34,13 @@ export function trackQueryClient<T extends QueryClientLike>(client: T, meta?: Tr
   const clientId = reserveClientId(
     clientLabel(meta?.variable ?? null, meta?.file ?? null, meta?.line ?? null),
   );
-  const watcher = new QueryWatcher(client, clientId, publishCacheEvent);
+  const watcher = new QueryWatcher(
+    client,
+    clientId,
+    publishCacheEvent,
+    Date.now,
+    trackSource(meta),
+  );
   watcher.start();
   new MutationWatcher(client.getMutationCache(), clientId, publishCacheEvent).start();
   reportWakeups(client.getQueryCache(), clientId);

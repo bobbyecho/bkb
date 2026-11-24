@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { diagnosticCountSchema, diagnosticIdSchema, valuePreviewSchema } from './common';
+import {
+  diagnosticCountSchema,
+  diagnosticIdSchema,
+  sourceLocationSchema,
+  valuePreviewSchema,
+} from './common';
 
 // What the React Query plugin sends on the `bkb.query-cache` channel: the state of a query when
 // it changes (a `row`), and the things that happened, in order.
@@ -12,6 +17,8 @@ export const queryRowSchema = z.strictObject({
   fetchCount: diagnosticCountSchema,
   updatedAt: diagnosticCountSchema.nullable(),
   refetchable: z.boolean(),
+  // Where the query client is created. It is not where the query is used.
+  source: sourceLocationSchema.nullable(),
 });
 
 const base = { clientId: diagnosticIdSchema, timestamp: diagnosticCountSchema };
