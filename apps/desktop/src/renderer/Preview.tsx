@@ -5,9 +5,9 @@ import type { AgentSnapshot, Device, PreviewRequest, Target } from '@bkb/protoco
 import type { useSelection } from './use-selection';
 import { usePreview } from './use-preview';
 import { Button, IconButton } from './ui/Button';
+import { Icon } from './ui/Icon';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { ActionGroup, PanelSection } from './ui/Layout';
-import { DeviceMenu } from './DeviceMenu';
 import { InspectorMissing } from './InspectorMissing';
 import { RefreshControl } from './RefreshControl';
 import type { useRefresh } from './RefreshControl';
@@ -49,18 +49,16 @@ function previewModel(
 type Mode = 'interact' | 'inspect';
 type Refresh = ReturnType<typeof useRefresh>;
 
-// The right-hand device panel: one bar (device, Reload, Inspect, menu, close) over the live
+// The right-hand device panel: one bar (Interact | Inspect, Reload, close) over the live
 // screen. Problems show one short notice instead of a stack of controls.
 export function Preview({
   snapshot,
   selection,
-  run,
   refresh,
   close,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
-  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
   refresh: Refresh;
   close: () => void;
 }): React.JSX.Element {
@@ -87,16 +85,9 @@ export function Preview({
           ]}
         />
         <div className="device-bar__actions">
-          <DeviceMenu
-            snapshot={snapshot}
-            workspaceId={model.workspaceId}
-            targetId={selection.targetId}
-            deviceId={selection.deviceId}
-            run={run}
-          />
           <RefreshControl state={refresh} />
           <IconButton label="Close device panel" variant="ghost" size="compact" onClick={close}>
-            <span aria-hidden="true">×</span>
+            <Icon name="close" size={20} />
           </IconButton>
         </div>
       </header>

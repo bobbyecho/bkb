@@ -97,7 +97,6 @@ export function App(): React.JSX.Element {
               shell={shell}
               snapshot={snapshot}
               selection={selection}
-              run={run}
               refresh={refresh}
             />
           )}
@@ -156,14 +155,12 @@ function DevicePanelView({
   shell,
   snapshot,
   selection,
-  run,
   refresh,
 }: {
   panel: DevicePanel;
   shell: RefObject<HTMLDivElement | null>;
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
-  run: ReturnType<typeof useAgent>['run'];
   refresh: ReturnType<typeof useRefresh>;
 }): React.JSX.Element {
   return (
@@ -174,7 +171,6 @@ function DevicePanelView({
         <Preview
           snapshot={snapshot}
           selection={selection}
-          run={run}
           refresh={refresh}
           close={() => panel.setOpen(false)}
         />

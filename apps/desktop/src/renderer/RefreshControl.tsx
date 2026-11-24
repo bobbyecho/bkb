@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AgentSnapshot } from '@bkb/protocol';
-import { IconButton } from './ui/Button';
+import { Button } from './ui/Button';
 import { Icon } from './ui/Icon';
 import { refreshSelection } from './refresh-selection';
 import { operationError } from './use-agent';
@@ -67,19 +67,20 @@ export function useRefresh({
 type RefreshState = ReturnType<typeof useRefresh>;
 export function RefreshControl({ state }: { state: RefreshState }): React.JSX.Element {
   return (
-    <IconButton
+    <Button
       size="compact"
       variant="info-solid"
-      label="Reload"
+      className="reload-button"
       disabled={state.disabled}
       onClick={() => {
         void state.refresh();
       }}
-      title={state.pending ? 'Reloading…' : state.label}
+      title={state.label}
       aria-describedby="refresh-status"
     >
-      <Icon name="refresh" size={18} />
-    </IconButton>
+      <Icon name="refresh" size={16} />
+      {state.pending ? 'Reloading…' : 'Reload'}
+    </Button>
   );
 }
 export function RefreshStatus({ state }: { state: RefreshState }): React.JSX.Element {

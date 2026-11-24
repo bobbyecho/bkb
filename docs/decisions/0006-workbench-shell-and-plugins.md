@@ -14,8 +14,8 @@ more compact header and a larger window.
 
 1. The sidebar no longer lists Preview. The device panel is a full-height column at the right
    edge of the window (the header and status bar span the rest) and holds everything about
-   the device: an Interact | Inspect segmented control, a menu with the manual process
-   verification, an icon-only Reload (Cmd+R) and close. The live screen is large, with the
+   the device: an Interact | Inspect segmented control, a Reload button (Cmd+R) and close.
+   The app process is verified by itself after Connect; there is no manual verification menu. The live screen is large, with the
    navigation buttons under it; Command-click (Ctrl-click elsewhere) on a component opens its
    source at once.
 2. The panel opens from a header toggle, Cmd+Option+B, the command palette and a

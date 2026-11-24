@@ -223,8 +223,8 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   width; the header's toggle sits at its right end, next to the panel) (320-720px, default 420px),
   resizable with pointer or arrow keys, closed until the first Connect. One 56px bar holds
   an Interact | Inspect segmented control (the chosen segment is filled; Inspect uses the
-  accent), a "⋯" menu (manual device and process verification), an icon-only blue Reload
-  (disabled without a connected app, tooltip with the reason) and a close button; the device
+  accent), a blue Reload button with its label (disabled without a connected app, tooltip
+  with the reason) and a close button; the device and process verification runs by itself; the device
   and app names are not repeated there. The live screen follows, as large as the pane
   allows with 20px around it, in a rounded bezel; Inspect mode adds an accent frame, a
   crosshair and the outline of the component under the pointer. Under the screen a pill of
