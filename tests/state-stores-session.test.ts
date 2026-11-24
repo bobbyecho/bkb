@@ -11,6 +11,7 @@ import { captureLayer } from '../packages/protocol/src/capture-layer';
 import { matchesEventScope } from '../packages/protocol/src/event-scope';
 import type { BkbConfig } from '../packages/sdk/src/types';
 import { imageProject } from './images-harness';
+import { resetStateStoreHub } from './zustand-harness';
 
 interface Cart {
   count: number;
@@ -22,10 +23,10 @@ interface Cart {
 const sleepFor = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 beforeEach(() => {
-  Reflect.deleteProperty(globalThis, '__BKB_STATE_STORES_V1__');
+  resetStateStoreHub();
 });
 afterEach(() => {
-  Reflect.deleteProperty(globalThis, '__BKB_STATE_STORES_V1__');
+  resetStateStoreHub();
 });
 
 function cartStore() {

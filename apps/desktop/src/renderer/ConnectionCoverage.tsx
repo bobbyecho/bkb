@@ -47,6 +47,7 @@ export function ConnectionCoverage({
     'network',
     'reRenders',
     'stateStores',
+    'queryCache',
   ];
   return (
     <PanelSection aria-label="Available tool coverage">

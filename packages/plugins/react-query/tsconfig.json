@@ -9,8 +9,8 @@
     "baseUrl": ".",
     "paths": {
       "@bkb/core/register": ["../../sdk/src/register.ts"],
-      "@bkb/core/preview": ["../../sdk/src/preview.ts"]
+      "@bkb/core/plugin": ["../../sdk/src/plugin.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "index.d.ts"]
 }

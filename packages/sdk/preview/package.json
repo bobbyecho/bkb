@@ -1,6 +1,0 @@
-{
-  "main": "../dist/preview.cjs",
-  "module": "../dist/preview.js",
-  "react-native": "../dist/preview.js",
-  "types": "../dist/sdk/src/preview.d.ts"
-}

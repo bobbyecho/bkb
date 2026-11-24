@@ -1,3 +1,4 @@
+import type { TrackMeta } from '@bkb/core/plugin';
 import { createActionTracker } from './actions';
 import { clip } from './text';
 import { diffState } from './diff';
@@ -11,14 +12,6 @@ export interface TrackableStore {
   // `replace?: never` accepts zustand's overloads (`replace?: false` and `replace: true`).
   setState: (partial: never, replace?: never) => void;
   subscribe: (listener: (state: unknown, previous: unknown) => void) => () => void;
-}
-
-// What the Babel plugin knows about the call that created the store.
-export interface TrackMeta {
-  variable: string | null;
-  file: string | null;
-  line: number | null;
-  column: number | null;
 }
 
 declare const __DEV__: boolean | undefined;

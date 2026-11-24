@@ -16,6 +16,8 @@ export * from './storage';
 export type * from './storage-provider';
 export * from './renders';
 export * from './state-stores';
+export * from './query-cache';
+export * from './plugin-payloads';
 export * from './capabilities';
 export * from './messages';
 export * from './ownership';

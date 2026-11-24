@@ -15,6 +15,10 @@ try {
     await readFile('packages/plugins/zustand/package.json', 'utf8'),
   );
   await installPackage(
+    '@bkb/plugin-react-query',
+    await readFile('packages/plugins/react-query/package.json', 'utf8'),
+  );
+  await installPackage(
     '@bkb/plugin-fake',
     JSON.stringify({
       name: '@bkb/plugin-fake',
@@ -25,6 +29,7 @@ try {
     }),
   );
   development();
+  queryClients();
   release();
   boundaries();
   optIn();
@@ -80,6 +85,26 @@ function development() {
     assert.match(output, /_bkb_trackStore\(/, code);
     assert.match(output, expected, code);
   }
+}
+
+function queryClients() {
+  for (const source of ['@tanstack/react-query', 'react-query', '@tanstack/query-core']) {
+    const output = transform(
+      "import { QueryClient } from '" +
+        source +
+        "';\nexport const queryClient = new QueryClient();",
+      { bkbPlugins: ['@bkb/plugin-react-query'] },
+    );
+    assert.match(output, /from ["']@bkb\/plugin-react-query["']/, source);
+    assert.match(output, /_bkb_trackQueryClient\(new QueryClient\(\)/, source);
+    assert.match(output, /variable: "queryClient"/, source);
+  }
+  const inState = transform(
+    "import { QueryClient } from '@tanstack/react-query';\nexport function Root() { const [c] = useState(() => new QueryClient()); return c; }",
+    { bkbPlugins: ['@bkb/plugin-react-query'] },
+  );
+  assert.match(inState, /_bkb_trackQueryClient\(new QueryClient\(\)/);
+  assert.match(inState, /variable: null/);
 }
 
 function release() {

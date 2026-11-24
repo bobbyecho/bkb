@@ -1,4 +1,4 @@
-import { isSensitiveKey, previewValue } from '@bkb/core/preview';
+import { isSensitiveKey, previewValue } from '@bkb/core/plugin';
 import { clip } from './text';
 import type { StateChange } from '../../../protocol/src/state-store-provider';
 

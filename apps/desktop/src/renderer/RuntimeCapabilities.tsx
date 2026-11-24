@@ -15,6 +15,7 @@ export const capabilityLabels: Record<RuntimeCapabilityName, string> = {
   network: 'Network',
   reRenders: 'Re-renders',
   stateStores: 'Zustand',
+  queryCache: 'React Query',
 };
 export function RuntimeCapabilities({
   runtime,

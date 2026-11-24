@@ -59,6 +59,5 @@ export function queryRow(
     fetchCount,
     updatedAt: query.state.dataUpdatedAt > 0 ? query.state.dataUpdatedAt : null,
     refetchable: isRefetchable(client, query),
-    sources: [],
   };
 }

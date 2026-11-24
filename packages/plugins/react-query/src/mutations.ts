@@ -1,4 +1,4 @@
-import { previewValue } from '@bkb/core/preview';
+import { previewValue } from '@bkb/core/plugin';
 import { describeError } from './errors';
 import { formatQueryKey } from './key';
 import type { MutationCacheLike, MutationLike } from './types';

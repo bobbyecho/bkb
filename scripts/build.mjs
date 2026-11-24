@@ -30,7 +30,7 @@ for (const format of ['esm', 'cjs']) {
       register: 'packages/sdk/src/register.ts',
       network: 'packages/sdk/src/network/index.ts',
       renders: 'packages/sdk/src/renders/index.ts',
-      preview: 'packages/sdk/src/preview.ts',
+      plugin: 'packages/sdk/src/plugin.ts',
       'renders-react': 'packages/sdk/src/renders/react.ts',
       assets: 'packages/sdk/src/assets.ts',
       storage: 'packages/sdk/src/storage/index.ts',
@@ -67,6 +67,20 @@ for (const format of ['esm', 'cjs']) {
   await build({
     entryPoints: { index: 'packages/plugins/zustand/src/index.ts' },
     outdir: 'packages/plugins/zustand/dist',
+    outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
+    // The plugin loads the installed @bkb/core at run time.
+    external: ['react', 'react-native', '@bkb/core', '@bkb/core/*'],
+    bundle: true,
+    platform: 'neutral',
+    format,
+    target: 'es2015',
+    sourcemap: true,
+  });
+}
+for (const format of ['esm', 'cjs']) {
+  await build({
+    entryPoints: { index: 'packages/plugins/react-query/src/index.ts' },
+    outdir: 'packages/plugins/react-query/dist',
     outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
     // The plugin loads the installed @bkb/core at run time.
     external: ['react', 'react-native', '@bkb/core', '@bkb/core/*'],

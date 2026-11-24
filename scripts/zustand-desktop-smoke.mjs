@@ -26,7 +26,7 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'cjs',
-  alias: { '@bkb/core/preview': resolve('packages/sdk/dist/preview.cjs') },
+  alias: { '@bkb/core/plugin': resolve('packages/sdk/dist/plugin.cjs') },
 });
 const { default: plugin, trackStore } = require(pluginBundle);
 const evidence = resolve('.bkb-local/evidence/zustand-desktop');

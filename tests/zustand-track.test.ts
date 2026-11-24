@@ -6,8 +6,10 @@ import { createJSONStorage as json5, persist as persist5 } from 'zustand5/middle
 import create3 from 'zustand3/vanilla';
 import { createStore as create4 } from 'zustand4/vanilla';
 import { createStore as create5 } from 'zustand5/vanilla';
+import { resetStateStoreHub } from './zustand-harness';
 import { trackStore } from '../packages/plugins/zustand/src/track';
-import type { TrackableStore, TrackMeta } from '../packages/plugins/zustand/src/track';
+import type { TrackMeta } from '@bkb/core/plugin';
+import type { TrackableStore } from '../packages/plugins/zustand/src/track';
 import { droppedUpdateCount, listStores, onStoreUpdate } from '../packages/plugins/zustand/src/hub';
 import type { StoreUpdate } from '../packages/protocol/src/state-store-provider';
 
@@ -54,15 +56,11 @@ function cart(store: TrackableStore): CartState {
   return store.getState() as CartState;
 }
 
-function resetHub(): void {
-  Reflect.deleteProperty(globalThis, '__BKB_STATE_STORES_V1__');
-}
-
 describe.each(versions)('%s', (_name, make) => {
   let updates: StoreUpdate[];
   let stop: () => void;
   beforeEach(() => {
-    resetHub();
+    resetStateStoreHub();
     updates = [];
     stop = onStoreUpdate((update) => updates.push(update));
   });
@@ -153,7 +151,7 @@ function memoryStorage(): Storage {
 }
 
 describe('middleware', () => {
-  beforeEach(() => resetHub());
+  beforeEach(() => resetStateStoreHub());
 
   it('labels immer drafts and persisted stores on zustand 4', () => {
     const updates: StoreUpdate[] = [];
@@ -205,7 +203,7 @@ describe('middleware', () => {
 });
 
 describe('the hub', () => {
-  beforeEach(() => resetHub());
+  beforeEach(() => resetStateStoreHub());
 
   it('delivers updates made before anyone listened, once', () => {
     const store = trackStore(create5<CartState>()(cartInitializer as never), meta);

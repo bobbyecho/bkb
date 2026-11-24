@@ -1,0 +1,6 @@
+{
+  "main": "../dist/plugin.cjs",
+  "module": "../dist/plugin.js",
+  "react-native": "../dist/plugin.js",
+  "types": "../dist/sdk/src/plugin.d.ts"
+}

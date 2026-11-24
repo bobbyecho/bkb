@@ -7,7 +7,7 @@
     "lib": ["ES2022"],
     "types": ["node"],
     "paths": {
-      "@bkb/core/preview": ["./packages/sdk/src/preview.ts"],
+      "@bkb/core/plugin": ["./packages/sdk/src/plugin.ts"],
       "@bkb/core/register": ["./packages/sdk/src/register.ts"]
     },
     "skipLibCheck": true

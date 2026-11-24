@@ -14,6 +14,8 @@ interface Seen {
   errorUpdatedAt: number;
   startedAt: number | null;
   fetchCount: number;
+  // The last row sent for the query, to send another only when something in it changed.
+  rowSignature: string;
 }
 
 function isQuery(value: unknown): value is QueryLike {
@@ -45,7 +47,7 @@ export class QueryWatcher {
   // Records the queries that already exist without reporting them, then follows the cache.
   start(): void {
     const cache: QueryCacheLike = this.client.getQueryCache();
-    for (const query of cache.getAll()) this.remember(query);
+    for (const query of cache.getAll()) this.sendRow(query, this.remember(query));
     this.stopSubscription = cache.subscribe((event) => {
       const query = queryOf(event);
       if (query) this.observe(query);
@@ -80,6 +82,7 @@ export class QueryWatcher {
       errorUpdatedAt: query.state.errorUpdatedAt,
       startedAt: null,
       fetchCount: 0,
+      rowSignature: '',
     };
     this.seen.set(query.queryHash, seen);
     return seen;
@@ -105,10 +108,16 @@ export class QueryWatcher {
 
   private observe(query: QueryLike): void {
     const id = query.queryHash;
-    const before = this.seen.get(id);
     const state = query.state;
     const fetching = isFetching(query);
-    const entry = before ?? { ...this.remember(query), fetching: false, invalidated: false };
+    let entry = this.seen.get(id);
+    if (!entry) {
+      // First time this query is seen: it counts as not fetching and not invalid before, so a
+      // fetch that is already running is reported. The stored entry is the one that is updated.
+      entry = this.remember(query);
+      entry.fetching = false;
+      entry.invalidated = false;
+    }
     const key = entry.key;
     let failed = false;
     if (fetching && !entry.fetching) {
@@ -123,6 +132,16 @@ export class QueryWatcher {
     entry.invalidated = state.isInvalidated;
     entry.dataUpdatedAt = state.dataUpdatedAt;
     entry.errorUpdatedAt = state.errorUpdatedAt;
+    this.sendRow(query, entry);
+  }
+
+  // Reports the query's state, but only when it differs from the one reported last.
+  private sendRow(query: QueryLike, entry: Seen): void {
+    const row = queryRow(this.client, this.clientId, query, entry.fetchCount);
+    const signature = JSON.stringify(row);
+    if (signature === entry.rowSignature) return;
+    entry.rowSignature = signature;
+    this.emit({ kind: 'row', clientId: this.clientId, row, timestamp: this.now() });
   }
 
   // A fetch ended: failed, succeeded, or was cancelled (reported as neither). True when failed.

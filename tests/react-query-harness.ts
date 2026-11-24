@@ -61,3 +61,9 @@ export const slowValue = (ms: number, value: unknown) => (): Promise<unknown> =>
   sleep(ms).then(() => value);
 export const failing = (message: string) => (): Promise<never> =>
   Promise.reject(new Error(message));
+
+// The plugin keeps its clients and its events on the global object; tests start from nothing.
+export function resetQueryCacheHub(): void {
+  for (const key of ['__BKB_QUERY_CLIENTS_V1__', '__BKB_QUERY_CACHE_EVENTS_V1__'])
+    Reflect.deleteProperty(globalThis, key);
+}

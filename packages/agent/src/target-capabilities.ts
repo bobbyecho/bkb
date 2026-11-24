@@ -1,10 +1,10 @@
-import type { Target } from '@bkb/protocol';
+import type { PluginCapability, Target } from '@bkb/protocol';
 export function sdkCapabilities(
   native: boolean,
   images: boolean,
   storage: boolean,
   renders = false,
-  stateStores = false,
+  plugins: Partial<Record<PluginCapability, boolean>> = {},
 ): NonNullable<Target['capabilities']> {
   return {
     console: { status: 'available', reason: 'Authenticated custom SDK events.' },
@@ -36,10 +36,16 @@ export function sdkCapabilities(
         : 'No render observer registered.',
     },
     stateStores: {
-      status: stateStores ? 'available' : 'unavailable',
-      reason: stateStores
+      status: plugins.stateStores ? 'available' : 'unavailable',
+      reason: plugins.stateStores
         ? 'Zustand plugin registered; store updates arrive on a reserved channel.'
         : 'Install @bkb/plugin-zustand and list it in the Babel plugin options.',
+    },
+    queryCache: {
+      status: plugins.queryCache ? 'available' : 'unavailable',
+      reason: plugins.queryCache
+        ? 'React Query plugin registered; cache events arrive on a reserved channel.'
+        : 'Install @bkb/plugin-react-query and list it in the Babel plugin options.',
     },
   };
 }

@@ -18,6 +18,7 @@ export const capabilitySchema = z.strictObject({
 export const targetCapabilitiesSchema = z.object({
   reRenders: capabilitySchema.optional(),
   stateStores: capabilitySchema.optional(),
+  queryCache: capabilitySchema.optional(),
   refresh: capabilitySchema.optional(),
   console: capabilitySchema.optional(),
   images: capabilitySchema.optional(),

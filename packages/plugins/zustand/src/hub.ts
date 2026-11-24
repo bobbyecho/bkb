@@ -1,3 +1,4 @@
+import { createEventHub } from '@bkb/core/plugin';
 import { clip } from './text';
 import type {
   StateSource,
@@ -5,35 +6,25 @@ import type {
   StoreUpdate,
 } from '../../../protocol/src/state-store-provider';
 
-// The hub lives on the global object, not in this module: Metro can load the package once for
-// the project's own import and once for the registration, and both must share one set of stores.
-const HUB_KEY = '__BKB_STATE_STORES_V1__';
-const BACKLOG_LIMIT = 200;
+// The registry of tracked stores lives on the global object, not in this module: Metro can load
+// the package once for the project's own import and once for the registration, and both must
+// share one set of stores.
+const REGISTRY_KEY = '__BKB_STATE_STORES_V1__';
 
-type Listener = (update: StoreUpdate) => void;
-
-interface Hub {
+interface Registry {
   stores: Map<string, StoreInfo>;
   labelCounts: Map<string, number>;
-  listeners: Set<Listener>;
-  // Updates made before anything listens (the app starts before BKB connects), oldest dropped.
-  backlog: StoreUpdate[];
-  droppedUpdates: number;
 }
 
-declare const global: { __BKB_STATE_STORES_V1__?: Hub };
+declare const global: { __BKB_STATE_STORES_V1__?: Registry };
 
-function hub(): Hub {
-  const existing = global[HUB_KEY];
+const updates = createEventHub<StoreUpdate>('__BKB_STATE_STORE_UPDATES_V1__');
+
+function registry(): Registry {
+  const existing = global[REGISTRY_KEY];
   if (existing) return existing;
-  const created: Hub = {
-    stores: new Map(),
-    labelCounts: new Map(),
-    listeners: new Set(),
-    backlog: [],
-    droppedUpdates: 0,
-  };
-  global[HUB_KEY] = created;
+  const created: Registry = { stores: new Map(), labelCounts: new Map() };
+  global[REGISTRY_KEY] = created;
   return created;
 }
 
@@ -48,7 +39,7 @@ export function storeLabel(variable: string | null, source: StateSource | null):
 }
 
 export function registerStore(variable: string | null, source: StateSource | null): StoreInfo {
-  const state = hub();
+  const state = registry();
   const label = storeLabel(variable, source);
   const count = (state.labelCounts.get(label) ?? 0) + 1;
   state.labelCounts.set(label, count);
@@ -62,39 +53,10 @@ export function registerStore(variable: string | null, source: StateSource | nul
 }
 
 export function listStores(): StoreInfo[] {
-  return [...hub().stores.values()];
+  return [...registry().stores.values()];
 }
 
-export function publishUpdate(update: StoreUpdate): void {
-  const state = hub();
-  if (!state.listeners.size) {
-    state.backlog.push(update);
-    if (state.backlog.length > BACKLOG_LIMIT) {
-      state.backlog.shift();
-      state.droppedUpdates += 1;
-    }
-    return;
-  }
-  for (const listener of [...state.listeners]) {
-    try {
-      listener(update);
-    } catch {
-      /* A failing listener must not interrupt the application's state update. */
-    }
-  }
-}
-
+export const publishUpdate = updates.publish;
 // Listens to every store update. Updates made before the first listener are delivered first.
-export function onStoreUpdate(listener: Listener): () => void {
-  const state = hub();
-  state.listeners.add(listener);
-  const pending = state.backlog.splice(0);
-  for (const update of pending) listener(update);
-  return () => {
-    state.listeners.delete(listener);
-  };
-}
-
-export function droppedUpdateCount(): number {
-  return hub().droppedUpdates;
-}
+export const onStoreUpdate = updates.subscribe;
+export const droppedUpdateCount = updates.droppedCount;
