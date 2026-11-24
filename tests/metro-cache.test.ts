@@ -32,6 +32,13 @@ describe('Metro cache fingerprint', () => {
     expect(await babelFingerprint(directory)).toBe(paired);
   });
 
+  it('changes when dependencies are reinstalled', async () => {
+    const directory = await root({ 'node_modules/.package-lock.json': '{"v":1}' });
+    const base = await babelFingerprint(directory);
+    await writeFile(join(directory, 'node_modules/.package-lock.json'), '{"v":2}');
+    expect(await babelFingerprint(directory)).not.toBe(base);
+  });
+
   it('reads the babel key of package.json', async () => {
     const one = await root({ 'package.json': '{"babel":{"presets":["a"]}}' });
     const two = await root({ 'package.json': '{"babel":{"presets":["b"]}}' });

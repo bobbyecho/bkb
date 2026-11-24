@@ -9,6 +9,7 @@ import { babelFingerprint } from './metro-cache';
 import type { CacheMemory } from './metro-cache';
 import type { SessionStore } from './store';
 import { resolveNode } from './node-runtime';
+import { refreshWatchman } from './watchman';
 
 interface Running {
   child: ChildProcess;
@@ -123,6 +124,8 @@ export class MetroProcessService {
       ((await this.memory.changed(project.workspaceId, fingerprint))
         ? 'Metro cache cleared: the Babel configuration or bkb.config.json changed since the last start.'
         : undefined);
+    // A cleared cache must not be fed by Watchman's old file list.
+    if (reason) await refreshWatchman(project.root);
     const child = spawn(node.path, metroCommand(project, port, !!reason), {
       cwd: project.root,
       detached: true,

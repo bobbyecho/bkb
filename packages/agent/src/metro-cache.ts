@@ -12,6 +12,13 @@ const BABEL_FILES = [
   '.babelrc.json',
 ];
 const CONFIG_FILE = 'bkb.config.json';
+// Files the package manager rewrites on every install (npm, Yarn, pnpm). A change means the
+// dependencies Metro cached are out of date.
+const INSTALL_MARKERS = [
+  'node_modules/.package-lock.json',
+  'node_modules/.yarn-integrity',
+  'node_modules/.modules.yaml',
+];
 
 async function read(path: string): Promise<string | undefined> {
   try {
@@ -22,10 +29,12 @@ async function read(path: string): Promise<string | undefined> {
 }
 
 // What a changed Babel setup or a newly paired machine leaves stale in Metro's transform
-// cache: every Babel config file's content, the `babel` key of package.json, and whether
+// cache: the last dependency install, every Babel config file's content, the `babel` key of package.json, and whether
 // the BKB configuration file exists (its content is tracked by Metro itself).
 export async function babelFingerprint(root: string): Promise<string> {
   const hash = createHash('sha256');
+  for (const name of INSTALL_MARKERS)
+    hash.update(name + '\0' + ((await read(join(root, name))) ?? '-'));
   for (const name of BABEL_FILES)
     hash.update(name + '\0' + ((await read(join(root, name))) ?? '-'));
   const babelKey = await packageBabelKey(root);

@@ -47,7 +47,14 @@ export function ConnectCard({
               <Button size="compact" variant="info-solid" onClick={retry}>
                 Retry
               </Button>
-              <Button size="compact" onClick={() => navigate('console')}>
+              <Button
+                size="compact"
+                onClick={() => {
+                  // Console may already be open, so the card also closes: the click has to show.
+                  navigate('console');
+                  dismiss();
+                }}
+              >
                 Open Console
               </Button>
               <Button size="compact" variant="ghost" onClick={dismiss}>
