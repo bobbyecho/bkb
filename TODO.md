@@ -315,9 +315,9 @@ Owner-approved on 2026-11-21 ([decision 0005](docs/decisions/0005-managed-metro.
 Owner-approved on 2026-11-24; SQLite taken out on 2026-11-25 ([decision 0008](docs/decisions/0008-state-plugins.md), [plan](docs/STATE-PLUGINS-PLAN.md)).
 
 - [ ] BKB-136: Spikes for the state plugins, written up in docs/SDK-SPIKE-RESULTS.md. Part 1 done (Node only, no device): call-site wrapping transform, Zustand action labels on v3/v4/v5 with immer and persist, Refetch/Invalidate behaviour with `exact: true` on React Query v3/v4/v5, and the expo-sqlite and op-sqlite API shapes (SQLite has since been removed from the plan; the findings stay in the spike document). They changed the design: no import redirect (call-site wrapping for Zustand and React Query), Refetch refused without a `queryFn` and for disabled queries and sent with `cancelRefetch: false`. Not yet: the transform inside Metro (pnpm layout, Expo Router, cache reset), React Query call sites on Hermes, React Query v3 on RN 0.62, diff overhead.
-- [ ] BKB-137: `BkbPlugin.start` and its context, Babel `bkb.wrap` call-site rules, shared value-preview protocol module, data-driven PluginSetup (Re-renders moved onto it).
-- [ ] BKB-138: ValueDiff and ValueTree primitives; RenderDetail's before/after migrated to ValueDiff.
-- [ ] BKB-139: `@bkb/plugin-zustand` and the Zustand tool.
+- [ ] BKB-137: ValueDiff primitive; RenderDetail's before/after list migrated to it (its first real consumer).
+- [ ] BKB-138: Zustand, SDK side: `@bkb/plugin-zustand`, `BkbPlugin.start` and its context, Babel `bkb.wrap` call-site rules, shared value-preview module, diff, redaction and bounds. No UI.
+- [ ] BKB-139: Zustand, protocol, agent and desktop: provider protocol, agent ingest and on-demand reads, the Zustand tool, ValueTree, data-driven PluginSetup (Zustand is its second consumer).
 - [ ] BKB-140: `@bkb/plugin-react-query` and the React Query tool (Queries, Timeline, Refetch and Invalidate for one key).
 - [ ] BKB-141: Plugin READMEs, docs/PLUGINS.md, DESIGN.md Plugins group and the two tools, decision 0008 updated with what shipped.
 
