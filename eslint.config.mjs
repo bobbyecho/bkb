@@ -20,6 +20,7 @@ export default tseslint.config(
       'fixtures/*/*.js',
       'scripts/probes/storage-scenario.js',
       'scripts/probes/plugins-scenario.js',
+      'scripts/probes/plugins-query-scenario.js',
       'scripts/probes/renders-*.js',
       'scripts/probes/native-phone-scenario.js',
       'scripts/probes/renders-overlay-scenario.js',

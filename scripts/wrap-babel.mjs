@@ -34,6 +34,7 @@ try {
   boundaries();
   optIn();
   twoLibraries();
+  await registrationEntry();
   await invalidRule();
   console.log('wrap rules: development wrapping, release, dependency and opt-in checks passed.');
 } finally {
@@ -146,6 +147,31 @@ function twoLibraries() {
   );
   assert.match(output, /store = _bkb_trackStore\d*\(create\(/);
   assert.match(output, /thing = _bkb_trackFake\d*\(new Thing\(\)/);
+}
+
+// The registration the Babel plugin injects names the file Metro loads for a BKB plugin (its
+// `react-native` entry), not Node's CJS entry, which Metro 0.58 (React Native 0.62) cannot load.
+async function registrationEntry() {
+  await installPackage('react-native', JSON.stringify({ name: 'react-native', main: 'index.js' }));
+  await writeFile(join(root, 'node_modules/react-native/index.js'), 'module.exports = {};');
+  await installPackage(
+    '@bkb/plugin-entries',
+    JSON.stringify({
+      name: '@bkb/plugin-entries',
+      main: './dist/index.cjs',
+      'react-native': './dist/index.js',
+    }),
+  );
+  const dist = join(root, 'node_modules/@bkb/plugin-entries/dist');
+  await mkdir(dist, { recursive: true });
+  await writeFile(join(dist, 'index.cjs'), 'module.exports = {};');
+  await writeFile(join(dist, 'index.js'), 'export default {};');
+  const output = transform('export const registration = __BKB_REGISTRATION__;', {
+    file: 'node_modules/@bkb/core/dist/register.js',
+    bkbPlugins: ['@bkb/plugin-entries'],
+  });
+  assert.match(output, /plugin-entries\/dist\/index\.js/);
+  assert.doesNotMatch(output, /plugin-entries\/dist\/index\.cjs/);
 }
 
 async function invalidRule() {

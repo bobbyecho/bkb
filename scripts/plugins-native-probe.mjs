@@ -21,6 +21,9 @@ import { checksumFile } from './probes/evidence.mjs';
 // the scenario's store and client, the SDK reports them to a real agent, and the agent's requests
 // reach the app. Only the Expo fixture is used; its files are restored afterwards.
 const fixture = selectFixture(process.argv[2] ?? 'expo-058');
+// `react-query` runs only the React Query scenario, for fixtures that run no Zustand (React Native 0.62).
+const queryOnly = process.argv[3] === 'react-query';
+const CAPABILITY = queryOnly ? 'queryCache' : 'stateStores';
 const serial = process.env.BKB_ANDROID_SERIAL;
 if (!serial) throw new Error('Select the Android test device with BKB_ANDROID_SERIAL.');
 const directory = resolve('.bkb-local/evidence/plugins-native', fixture.name, String(Date.now()));
@@ -65,7 +68,7 @@ async function appRuntime(previousRuntime) {
       current.targets.some(
         (target) =>
           target.status === 'connected' &&
-          target.capabilities?.stateStores?.status === 'available' &&
+          target.capabilities?.[CAPABILITY]?.status === 'available' &&
           target.runtimeInstanceId !== previousRuntime,
       ),
     90000,
@@ -73,7 +76,7 @@ async function appRuntime(previousRuntime) {
   return state.targets.find(
     (target) =>
       target.status === 'connected' &&
-      target.capabilities?.stateStores?.status === 'available' &&
+      target.capabilities?.[CAPABILITY]?.status === 'available' &&
       target.runtimeInstanceId !== previousRuntime,
   );
 }
@@ -194,16 +197,30 @@ async function checkReload(first) {
   return { replacedRuntime: true };
 }
 
+const ALL_PLUGINS = ['@bkb/plugin-renders', '@bkb/plugin-zustand', '@bkb/plugin-react-query'];
+const QUERY_PLUGINS = ['@bkb/plugin-react-query'];
+
+// The fixture's Babel configuration with the listed BKB plugins, whichever shape it has.
+function withPlugins(source, plugins) {
+  const list = plugins.map((name) => "'" + name + "'").join(', ');
+  const listed = "bkbPlugins: ['@bkb/plugin-renders']";
+  const bare = "plugins: ['@bkb/core/babel']";
+  if (source.includes(listed)) return source.replace(listed, 'bkbPlugins: [' + list + ']');
+  if (source.includes(bare))
+    return source.replace(bare, "plugins: [['@bkb/core/babel', {bkbPlugins: [" + list + ']}]]');
+  throw new Error('The fixture Babel configuration has an unexpected shape.');
+}
+
 async function run(pairing) {
   const runtime = await appRuntime();
   const mounted = named(
     await waitFor(snapshot, (s) => named(s, 'plugins-mounted')),
     'plugins-mounted',
   );
-  const store = await checkStore(runtime);
+  const store = queryOnly ? null : await checkStore(runtime);
   const row = await checkQueries();
   const control = await checkControl(runtime, row);
-  const burst = await checkBurst();
+  const burst = queryOnly ? null : await checkBurst();
   const reload = await checkReload(runtime);
   return {
     engine: mounted.runtime,
@@ -220,7 +237,7 @@ async function run(pairing) {
 async function startMetro(pairing) {
   const adb = android(serial);
   for (const port of [pairing.sdkPort, String(fixture.port)]) reversePort(adb, port, port, cleanup);
-  const metro = startProcess(node, [...fixture.metroArgs, '--clear'], {
+  const metro = startProcess(node, [...fixture.metroArgs, ...(fixture.expo ? ['--clear'] : [])], {
     cwd: fixture.root,
     env: { ...process.env, CI: 'false', EXPO_NO_TELEMETRY: '1' },
   });
@@ -245,7 +262,11 @@ async function main() {
     await mkdir(join(fixture.root, folder));
     await writeFile(
       join(fixture.root, folder, 'scenario.js'),
-      await readFile('scripts/probes/plugins-scenario.js'),
+      await readFile(
+        queryOnly
+          ? 'scripts/probes/plugins-query-scenario.js'
+          : 'scripts/probes/plugins-scenario.js',
+      ),
     );
     await writeFile(
       join(fixture.root, 'App.js'),
@@ -253,12 +274,7 @@ async function main() {
     );
     await writeFile(
       join(fixture.root, 'babel.config.js'),
-      originalBabel
-        .toString()
-        .replace(
-          "bkbPlugins: ['@bkb/plugin-renders']",
-          "bkbPlugins: ['@bkb/plugin-renders', '@bkb/plugin-zustand', '@bkb/plugin-react-query']",
-        ),
+      withPlugins(originalBabel.toString(), queryOnly ? QUERY_PLUGINS : ALL_PLUGINS),
     );
     metro = await startMetro(pairing);
     await ensureInstalled(serial, fixture);
@@ -281,7 +297,10 @@ async function main() {
     JSON.stringify({ passed: true, fixture: fixture.name, ...result }, null, 2),
   );
   console.log(
-    'Plugins native probe passed on ' + fixture.name + ': ' + JSON.stringify(result.burst),
+    'Plugins native probe passed on ' +
+      fixture.name +
+      (queryOnly ? ' (React Query only): ' : ': ') +
+      JSON.stringify(queryOnly ? result.control : result.burst),
   );
 }
 

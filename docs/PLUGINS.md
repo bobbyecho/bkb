@@ -108,13 +108,13 @@ Invalidating a query nothing uses only marks it stale; the sentence under the bu
 | SDK to agent over a real socket                                                                                                                                                                                                           | `tests/state-stores-session.test.ts`, `tests/query-cache-session.test.ts`, `tests/plugin-control-session.test.ts`                                                        |
 | Wrapping through the real Babel plugin, dev and release                                                                                                                                                                                   | `pnpm test:wrap-babel`, and a packed install in a consumer project                                                                                                       |
 | On a device: Expo 58, Hermes, Fabric, zustand 5 and react-query 5, through a real agent (reload, a store's current state and a client's source location included). A burst of 2000 updates cost about 0.18 ms each in a development build | `BKB_ANDROID_SERIAL=... pnpm test:plugins-native`                                                                                                                        |
+| On a device: React Native 0.62.3, JavaScriptCore, React 16.11, react-query 3.39.3, through a real agent (queries, a mutation, read-data, Refetch, Invalidate, a reload)                                                                   | `BKB_ANDROID_SERIAL=... pnpm test:plugins-native rn-062 react-query`                                                                                                     |
 | The desktop tools in the real Electron app, light and dark                                                                                                                                                                                | `pnpm test:zustand-desktop`, `pnpm test:react-query-desktop`: rendered contrast, no text under 14 px, every control clicked, the editor opened through a stand-in editor |
 
-**Not verified.** The pnpm layout and Expo Router (the Expo fixture uses npm and no router),
-react-query 3 on RN 0.62 and zustand 4 with react-query 4 on RN 0.70 on a device, iOS, the tools
-at 200% zoom, at narrow widths and with the device panel open, and several query clients in
-one app in the UI. Updates the app
-drops before BKB receives them (the transport keeps the newest 200) are not shown in the UI.
+**Not verified.** The pnpm layout, zustand 4 with react-query 4 on RN 0.70 on a device, iOS,
+the tools at narrow widths and with the device panel open, and several query clients in one app
+in the UI. Updates the app drops before BKB receives them (the transport keeps the newest 200)
+are not shown in the UI.
 `pnpm test:sdk` fails on a clean tree because `resolveConnection` reads `options.config` even
 when the SDK is disabled; that predates the plugins.
 

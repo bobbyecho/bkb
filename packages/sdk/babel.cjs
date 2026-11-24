@@ -69,9 +69,8 @@ function quoted(value) {
 function registrationSource(root, options) {
   const configPath = resolve(root, process.env.BKB_CONFIG || options.config || DEFAULT_CONFIG);
   const native = require.resolve('react-native', { paths: [root] });
-  const plugins = (options.bkbPlugins || []).map((name) =>
-    require.resolve(name, { paths: [root] }),
-  );
+  // The file Metro would load, not Node's CJS entry: Metro before 0.7x cannot load `.cjs`.
+  const plugins = (options.bkbPlugins || []).map((name) => metroEntry(root, name).entry);
   const storage = options.storage === false ? null : installed(root, ASYNC_STORAGE);
   const images = options.images === false ? null : imageProviders(root);
   const registry = options.assets === false ? null : assetRegistryEntry(root);
