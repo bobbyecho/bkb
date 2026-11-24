@@ -59,7 +59,7 @@ it('carries cache events from the app to the agent and reports the capability', 
     expect(target?.capabilities?.queryCache?.status).toBe('available');
     expect(target?.capabilities?.stateStores?.status).toBe('unavailable');
     const first = cacheEvents()[0];
-    if (first) expect(captureLayer(first)).toBe('queryCache');
+    if (first) expect(captureLayer(first)).toBeUndefined();
   } finally {
     stopObserving();
     logger.disconnect();

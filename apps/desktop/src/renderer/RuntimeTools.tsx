@@ -5,7 +5,6 @@ import { Images } from './Images';
 import { Storage } from './Storage';
 import { Network } from './Network';
 import { useCapturePause } from './use-capture-pause';
-import type { CapturePause } from './use-capture-pause';
 import { ReRenders } from './ReRenders';
 import { ReactQuery } from './ReactQuery';
 import { Zustand } from './Zustand';
@@ -25,7 +24,12 @@ export function RuntimeTools({
 }): React.JSX.Element {
   const targets = selectedTargets(snapshot, selection);
   const key = runtimeScopeKey(selection);
-  const pauses = useToolPauses(snapshot, selection.project?.workspaceId ?? '', run);
+  const networkPause = useCapturePause(
+    snapshot,
+    selection.project?.workspaceId ?? '',
+    'network',
+    run,
+  );
   const clearHistory = clearHistoryFor(selection, targets[0]?.id ?? 'all', run);
   if (view === 'renders')
     return (
@@ -48,7 +52,6 @@ export function RuntimeTools({
         key={key + ':' + targets[0]?.runtimeInstanceId}
         target={targets[0]}
         events={snapshot.events}
-        pause={pauses.queryCache}
         clear={() => clearHistory(QUERY_CACHE_CHANNEL)}
       />
     );
@@ -58,7 +61,6 @@ export function RuntimeTools({
         key={key + ':' + targets[0]?.runtimeInstanceId}
         target={targets[0]}
         events={snapshot.events}
-        pause={pauses.stateStores}
         clear={() => void clearHistory(STATE_STORES_CHANNEL)}
       />
     );
@@ -69,7 +71,7 @@ export function RuntimeTools({
         target={targets[0]}
         events={snapshot.events}
         clear={() => void clearHistory(NETWORK_CHANNEL)}
-        pause={pauses.network}
+        pause={networkPause}
       />
     );
   if (view === 'storage')
@@ -88,20 +90,6 @@ export function RuntimeTools({
       sessions={(snapshot.images ?? []).filter((session) => session.scope.targetId === images?.id)}
     />
   );
-}
-
-// The Pause control of each tool that has one, kept together because hooks cannot be called
-// conditionally.
-function useToolPauses(
-  snapshot: AgentSnapshot,
-  workspaceId: string,
-  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>,
-): Record<'network' | 'stateStores' | 'queryCache', CapturePause> {
-  return {
-    network: useCapturePause(snapshot, workspaceId, 'network', run),
-    stateStores: useCapturePause(snapshot, workspaceId, 'stateStores', run),
-    queryCache: useCapturePause(snapshot, workspaceId, 'queryCache', run),
-  };
 }
 
 // Clears the retained events of one channel for the selected runtime, in the agent.

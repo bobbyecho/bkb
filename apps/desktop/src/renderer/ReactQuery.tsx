@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { describeCacheEvent, queryCacheView } from '@bkb/protocol';
 import type { LogEvent, QueryEntry, Target, TimelineEntry } from '@bkb/protocol';
 import { ReactQueryDetail } from './ReactQueryDetail';
@@ -9,8 +9,7 @@ import { DataTable, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { StatusBadge } from './ui/StatusBadge';
-import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
-import type { CapturePause } from './use-capture-pause';
+import { ClearButton, Toolbar } from './ui/Toolbar';
 import { FollowTail } from './ui/FollowTail';
 import { STATUS_LABEL } from './query-actions';
 import { sendQueryCommand } from './plugin-requests';
@@ -63,29 +62,13 @@ async function clearAndResync(
   );
 }
 
-// Rows that arrive while capture is paused are dropped, so when it resumes the app is asked to
-// send the cache again.
-function useResyncOnResume(paused: boolean, target: Target | undefined, clientIds: string[]): void {
-  const wasPaused = useRef(paused);
-  const clients = useRef(clientIds);
-  clients.current = clientIds;
-  useEffect(() => {
-    if (wasPaused.current && !paused && target)
-      for (const clientId of clients.current)
-        void sendQueryCommand(target, { operation: 'resync', clientId }).catch(() => undefined);
-    wasPaused.current = paused;
-  }, [paused, target]);
-}
-
 export function ReactQuery({
   target,
   events,
-  pause,
   clear,
 }: {
   target: Target | undefined;
   events: LogEvent[];
-  pause: CapturePause;
   clear: () => Promise<void>;
 }): React.JSX.Element {
   const [view, setView] = useState<View>('queries');
@@ -94,7 +77,6 @@ export function ReactQuery({
   const model = target ? queryCacheView(events, target) : undefined;
   const { queries, timeline } = applyFilters(model, filter);
   const selected = model?.queries.find((entry) => entry.id === selectedId);
-  useResyncOnResume(pause.paused, target, model?.clientIds ?? []);
   const change = (next: Partial<Filter>): void => {
     setFilter((previous) => ({ ...previous, ...next }));
     select('');
@@ -114,14 +96,12 @@ export function ReactQuery({
         }}
         filter={filter}
         change={change}
-        pause={pause}
         canClear={!!target && !!model?.timeline.length}
         clear={() => void clearAll()}
       />
       {empty ? (
         <QueryEmpty
           view={view}
-          paused={pause.paused}
           filtered={view === 'queries' ? !!model?.queries.length : !!model?.timeline.length}
           reset={() => change({ query: '', status: 'all' })}
         />
@@ -184,7 +164,6 @@ function QueryToolbar({
   setView,
   filter,
   change,
-  pause,
   canClear,
   clear,
 }: {
@@ -192,7 +171,6 @@ function QueryToolbar({
   setView: (view: View) => void;
   filter: Filter;
   change: (next: Partial<Filter>) => void;
-  pause: CapturePause;
   canClear: boolean;
   clear: () => void;
 }): React.JSX.Element {
@@ -217,7 +195,6 @@ function QueryToolbar({
               { value: 'timeline', label: 'Timeline' },
             ]}
           />
-          <PauseButton paused={pause.paused} onToggle={pause.toggle} />
           <ClearButton label="Clear history" disabled={!canClear} onClick={clear} />
         </>
       }
@@ -250,12 +227,10 @@ function StatusFilter({
 
 function QueryEmpty({
   view,
-  paused,
   filtered,
   reset,
 }: {
   view: View;
-  paused: boolean;
   filtered: boolean;
   reset: () => void;
 }): React.JSX.Element {
@@ -271,11 +246,9 @@ function QueryEmpty({
     );
   return (
     <EmptyState icon="storage" title={view === 'queries' ? 'No queries yet' : 'No history yet'}>
-      {paused
-        ? 'Capture is paused. Press the play button to see new activity.'
-        : view === 'queries'
-          ? 'Queries the app makes show up here with their status.'
-          : 'Fetches, invalidations, mutations and refetch requests show up here as they happen.'}
+      {view === 'queries'
+        ? 'Queries the app makes show up here with their status.'
+        : 'Fetches, invalidations, mutations and refetch requests show up here as they happen.'}
     </EmptyState>
   );
 }

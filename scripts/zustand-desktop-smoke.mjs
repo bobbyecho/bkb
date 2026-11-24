@@ -46,7 +46,6 @@ try {
   await verifyList(page, cart);
   await verifyDetail(page);
   await verifyFilters(page);
-  await verifyPause(page, cart);
   await verifySidebarUniform(page);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
   await verifyClear(page);
@@ -224,24 +223,6 @@ async function verifyCurrentState(page, detail) {
   await expect(tree).not.toContainText('bump');
   await detail.getByRole('button', { name: 'Refresh data', exact: true }).click();
   await expect(tree).toContainText('count');
-}
-
-// While paused nothing new is kept; after resuming, the next update shows what changed since the
-// last one that was kept, so the gap is visible instead of hidden.
-async function verifyPause(page, cart) {
-  const table = page.getByRole('table', { name: 'Store updates' });
-  await page.getByRole('button', { name: 'Pause capture', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Resume capture', exact: true })).toBeVisible();
-  cart.getState().rename('while paused');
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  await expect(table.locator('tbody tr')).toHaveCount(4);
-  await page.getByRole('button', { name: 'Resume capture', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Pause capture', exact: true })).toBeVisible();
-  cart.getState().rename('after');
-  // The same action changing the same path folds into the previous row, with the latest values.
-  await expect(table.locator('tbody tr')).toHaveCount(4);
-  await expect(table.locator('tbody tr').last()).toContainText('rename ×2');
-  await expect(table.locator('tbody tr').last()).toContainText('"while paused" → "after"');
 }
 
 // Plugin items in the sidebar look like the Runtime items: the same row height, text offset, type

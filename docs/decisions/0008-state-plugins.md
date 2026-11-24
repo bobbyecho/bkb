@@ -63,7 +63,9 @@ file-based table browser as a driver-independent alternative) are in
 - A store update carries at most twelve changed paths, not twenty: the serializer keeps 200
   nodes per payload and would cut a larger update silently.
 - Follow-ups (BKB-142): Zustand reads a store's current state on request, both tools open the
-  code where the store or client is created (not where a query is used), and both have Pause.
+  code where the store or client is created (not where a query is used). Neither plugin has a
+  Pause control: the owner judged them not verbose enough to need one, and a Pause for them was
+  built and removed.
   The lists use the shared DataTable rather than the Console log-row recipe.
 - React Query gained an `Idle` status (a query with no data is not Fresh) and a `resync` command
   so that Clear history does not empty the cache view.

@@ -11,12 +11,8 @@ export const PLUGIN_CHANNELS: Record<PluginCapability, string> = {
 export const STATE_STORES_CHANNEL = PLUGIN_CHANNELS.stateStores;
 export const QUERY_CACHE_CHANNEL = PLUGIN_CHANNELS.queryCache;
 
-export function pluginOfChannel(channel: string): PluginCapability | undefined {
-  return PLUGIN_CAPABILITIES.find((capability) => PLUGIN_CHANNELS[capability] === channel);
-}
-
 export function isPluginChannel(channel: string): boolean {
-  return pluginOfChannel(channel) !== undefined;
+  return PLUGIN_CAPABILITIES.some((capability) => PLUGIN_CHANNELS[capability] === channel);
 }
 
 // The two messages of a request to a plugin in the app. The agent sends the command to one

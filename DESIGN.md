@@ -293,12 +293,11 @@ menus fit the viewport, handle Escape and return focus.
   first and following the newest, identical updates folded into one `×N` row. The detail is the
   changed paths as ValueDiff (Added, Removed or Changed in words, None for a side that does not
   exist) and where the store is created (Open in editor). "State now" is a ValueTree of what the
-  store holds, read from the app. The toolbar has Pause beside Clear. See
-  [PLUGINS.md](docs/PLUGINS.md).
+  store holds, read from the app. See [PLUGINS.md](docs/PLUGINS.md).
 - **React Query**: a Queries | Timeline control in the toolbar. Queries are rows of key as written
   in code, status in words, observers and last update; the detail has Refetch and Invalidate
   (disabled with the reason in a tooltip), the data as a ValueTree, recent events and Open in editor
-  (where the client is created). Pause sits beside Clear. Timeline is
+  (where the client is created). Timeline is
   the `timeline` DataTable layout. The empty states of both plugin tools reuse the storage icon:
   state and cache are data stores, and the icon set has five names that this redesign does not
   extend.

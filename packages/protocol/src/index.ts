@@ -3,7 +3,6 @@ import { rendersActionSchema, renderSessionSchema } from './renders';
 export * from './renders';
 export { isSensitiveKey } from './sensitive-key';
 export * from './plugin-channels';
-export { CAPTURE_LAYERS } from './capture-layers';
 export * from './plugin-control';
 export * from './state-store-rows';
 export * from './query-cache-view';
@@ -47,8 +46,6 @@ import {
 } from './storage-workbench';
 import { MAX_BATCH_EVENTS, PROTOCOL_VERSION } from './wire';
 import { PLUGIN_CAPABILITIES } from './plugin-channels';
-import { CAPTURE_LAYERS } from './capture-layers';
-import type { CaptureLayer } from './capture-layers';
 import { pluginActionSchema, pluginResultSchema } from './plugin-control';
 
 export * from './wire';
@@ -59,9 +56,9 @@ export { parseJsonFrame } from './json';
 const identifier = z.string().min(1).max(256);
 export const capturePausedSchema = z.object({
   workspaceId: identifier,
-  layer: z.enum(CAPTURE_LAYERS),
+  layer: z.enum(['console', 'network']),
 });
-export type { CaptureLayer };
+export type CaptureLayer = z.infer<typeof capturePausedSchema>['layer'];
 const payload = z.json();
 
 export const sdkEventSchema = z.object({

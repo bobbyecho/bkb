@@ -7,8 +7,7 @@ import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
 import { DataTable, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
-import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
-import type { CapturePause } from './use-capture-pause';
+import { ClearButton, Toolbar } from './ui/Toolbar';
 import { FollowTail } from './ui/FollowTail';
 import { formatUpdateTime, matchesUpdate } from './store-update-rows';
 
@@ -20,12 +19,10 @@ interface Filter {
 export function Zustand({
   target,
   events,
-  pause,
   clear,
 }: {
   target: Target | undefined;
   events: LogEvent[];
-  pause: CapturePause;
   clear: () => void;
 }): React.JSX.Element {
   const [filter, setFilter] = useState<Filter>({ query: '', store: 'all' });
@@ -48,7 +45,6 @@ export function Zustand({
         filter={filter}
         change={change}
         stores={stores}
-        pause={pause}
         canClear={!!target && !!all.length}
         clear={() => {
           select('');
@@ -56,11 +52,7 @@ export function Zustand({
         }}
       />
       {!target || !rows.length ? (
-        <ZustandEmpty
-          paused={pause.paused}
-          filtered={!!all.length}
-          reset={() => change({ query: '', store: 'all' })}
-        />
+        <ZustandEmpty filtered={!!all.length} reset={() => change({ query: '', store: 'all' })} />
       ) : (
         <InspectionPane
           scope={'zustand:' + target.id + ':' + target.runtimeInstanceId}
@@ -84,14 +76,12 @@ function ZustandToolbar({
   filter,
   change,
   stores,
-  pause,
   canClear,
   clear,
 }: {
   filter: Filter;
   change: (next: Partial<Filter>) => void;
   stores: string[];
-  pause: CapturePause;
   canClear: boolean;
   clear: () => void;
 }): React.JSX.Element {
@@ -118,22 +108,15 @@ function ZustandToolbar({
           ))}
         </SelectField>
       }
-      actions={
-        <>
-          <PauseButton paused={pause.paused} onToggle={pause.toggle} />
-          <ClearButton label="Clear updates" disabled={!canClear} onClick={clear} />
-        </>
-      }
+      actions={<ClearButton label="Clear updates" disabled={!canClear} onClick={clear} />}
     />
   );
 }
 
 function ZustandEmpty({
-  paused,
   filtered,
   reset,
 }: {
-  paused: boolean;
   filtered: boolean;
   reset: () => void;
 }): React.JSX.Element {
@@ -149,9 +132,7 @@ function ZustandEmpty({
     );
   return (
     <EmptyState icon="storage" title="No store updates yet">
-      {paused
-        ? 'Capture is paused. Press the play button to see new updates.'
-        : 'Use the app and every Zustand store update shows up here, with the action that made it.'}
+      Use the app and every Zustand store update shows up here, with the action that made it.
     </EmptyState>
   );
 }

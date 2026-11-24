@@ -27,7 +27,7 @@ import type {
   MetroOutput,
   EventScope,
 } from '@bkb/protocol';
-import { CAPTURE_LAYERS, PROTOCOL_VERSION, captureLayer } from '@bkb/protocol';
+import { PROTOCOL_VERSION, captureLayer } from '@bkb/protocol';
 import type { CaptureLayer } from '@bkb/protocol';
 import { redactPayload, redactText, redactTags } from './redact';
 
@@ -133,7 +133,8 @@ export class SessionStore {
     this.assetExplorer.removeWorkspace(workspaceId);
     this.images.removeWorkspace(workspaceId);
     this.projects.delete(workspaceId);
-    for (const layer of CAPTURE_LAYERS) this.paused.delete(`${workspaceId}:${layer}`);
+    for (const layer of ['console', 'network'] as const)
+      this.paused.delete(`${workspaceId}:${layer}`);
     this.buffer.removeWorkspace(workspaceId);
     for (const [id, target] of this.targets) {
       if (target.workspaceId === workspaceId) {

@@ -57,9 +57,8 @@ fold into one row with `×3`. The detail shows the changed paths as before and a
 Added, Removed or Changed in words. "State now" reads what the store holds at this moment from
 the app (data only, without its actions, credentials hidden); it is not the state at that update.
 Open in editor opens the line where the store is created. Search by store, action or path;
-filter by store; Pause holds back new updates (the next one after Resume shows its real
-before value, so the gap is visible); Clear history removes the plugin's history for the
-selected app.
+filter by store; Clear history removes the plugin's history for the selected app. There is
+no Pause: the plugins are not verbose enough to need it.
 
 An update made while an `async` action is still running is labelled with that action, and the
 detail says it may come from elsewhere: after an `await` nothing says who made the call.
@@ -71,8 +70,8 @@ error, invalidations, removals, mutations with their variables, the window regai
 the network returning (the moments React Query refetches on), and every request you make from
 BKB. The detail of a query has Refetch, Invalidate, its data as a folding tree, its recent
 events and Open in editor, which opens the line where the query client is created (where a
-query is used is not captured). Pause stops the cache view following the app; on Resume the
-app sends the cache again.
+query is used is not captured). Clear history asks the app to send the cache again, so the
+Queries view stays complete.
 
 **Refetch and Invalidate** act on exactly one query of one client. They are the only actions in
 the plugins, and the app checks them again before it acts:
