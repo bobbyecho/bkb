@@ -1426,12 +1426,13 @@ dd {
 .nav-marker[data-state='active'] {
   color: var(--success);
 }
+/* Plain secondary text like the rest of the sidebar: a box here would be taller than the row's
+   line and make plugin rows taller than the Runtime rows. */
 .nav-marker[data-state='setup'] {
-  padding-inline: var(--space-2);
-  border: var(--border-thin) solid var(--divider);
-  border-radius: var(--radius-tag);
   color: var(--secondary);
   font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--line-small);
 }
 .ui-button--navigation:has(.nav-marker) {
   display: flex;

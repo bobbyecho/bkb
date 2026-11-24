@@ -47,6 +47,7 @@ try {
   await verifyDetail(page);
   await verifyFilters(page);
   await verifyPause(page, cart);
+  await verifySidebarUniform(page);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
   await verifyClear(page);
   console.log('Zustand desktop smoke passed.');
@@ -241,4 +242,72 @@ async function verifyPause(page, cart) {
   await expect(table.locator('tbody tr')).toHaveCount(4);
   await expect(table.locator('tbody tr').last()).toContainText('rename ×2');
   await expect(table.locator('tbody tr').last()).toContainText('"while paused" → "after"');
+}
+
+// Plugin items in the sidebar look like the Runtime items: the same row height, text offset, type
+// and weight, with the marker centred on the row and ending at the same inset as any other row.
+async function verifySidebarUniform(page) {
+  const rows = await page.evaluate(() => {
+    const result = [];
+    for (const group of document.querySelectorAll(
+      'nav.nav-desktop .nav-group, .nav-desktop .nav-group',
+    )) {
+      for (const button of group.querySelectorAll('button.ui-button--navigation')) {
+        const box = button.getBoundingClientRect();
+        const style = getComputedStyle(button);
+        const range = document.createRange();
+        range.selectNodeContents(button.firstChild);
+        const text = range.getBoundingClientRect();
+        const marker = button.querySelector('.nav-marker')?.getBoundingClientRect();
+        result.push({
+          group: group.getAttribute('aria-label'),
+          label: button.firstChild.textContent,
+          current: button.getAttribute('aria-current') === 'page',
+          height: Math.round(box.height * 100) / 100,
+          width: Math.round(box.width * 100) / 100,
+          textLeft: Math.round((text.left - box.left) * 100) / 100,
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          lineHeight: style.lineHeight,
+          paddingRight: style.paddingRight,
+          marker: marker
+            ? {
+                rightInset: Math.round((box.right - marker.right) * 100) / 100,
+                centreOffset:
+                  Math.round(
+                    ((marker.top + marker.bottom) / 2 - (box.top + box.bottom) / 2) * 100,
+                  ) / 100,
+                height: Math.round(marker.height * 100) / 100,
+              }
+            : null,
+        });
+      }
+    }
+    return result;
+  });
+  const runtime = rows.filter((row) => row.group === 'Runtime');
+  const plugins = rows.filter((row) => row.group === 'Plugins');
+  expect(runtime.length).toBeGreaterThan(0);
+  expect(plugins.length).toBe(3);
+  const reference = runtime[0];
+  const report = JSON.stringify({ reference, plugins }, null, 1);
+  for (const row of [...runtime, ...plugins]) {
+    expect(row.height, 'row height of ' + row.label + '\n' + report).toBe(reference.height);
+    expect(row.width, 'row width of ' + row.label).toBe(reference.width);
+    expect(row.textLeft, 'text offset of ' + row.label).toBe(reference.textLeft);
+    expect(row.fontSize, 'font size of ' + row.label).toBe(reference.fontSize);
+    expect(row.lineHeight, 'line height of ' + row.label).toBe(reference.lineHeight);
+    if (!row.current) expect(row.fontWeight, 'weight of ' + row.label).toBe(reference.fontWeight);
+  }
+  const markers = plugins.filter((row) => row.marker);
+  expect(markers.length).toBe(3);
+  for (const row of markers) {
+    expect(
+      Math.abs(row.marker.centreOffset),
+      'marker centring of ' + row.label + '\n' + report,
+    ).toBeLessThanOrEqual(0.5);
+    // The marker ends where the label of any row begins on the other side: equal insets.
+    expect(row.marker.rightInset, 'marker inset of ' + row.label).toBe(reference.textLeft);
+    expect(row.marker.height, 'marker height of ' + row.label).toBeLessThanOrEqual(20);
+  }
 }
