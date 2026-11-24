@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2015",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2015", "DOM"],
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "@bkb/core/register": ["../../sdk/src/register.ts"],
+      "@bkb/core/preview": ["../../sdk/src/preview.ts"]
+    }
+  },
+  "include": ["src"]
+}
