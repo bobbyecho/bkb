@@ -3,7 +3,7 @@ import type { AgentSnapshot } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { Console } from './Console';
 import type { LogRequest } from './Console';
-import { NativeControls } from './NativeControls';
+import { useNativeLogs } from './use-native-logs';
 export function LogTools({
   view,
   snapshot,
@@ -27,6 +27,14 @@ export function LogTools({
     metroEndpoint: selection.metroEndpoint,
     layer,
   } as const;
+  const nativeNote = useNativeLogs({
+    enabled: layer === 'native',
+    snapshot,
+    workspaceId: scope.workspaceId,
+    targetId: scope.targetId,
+    deviceId: scope.deviceId,
+    run,
+  });
   return (
     <Console
       key={JSON.stringify(scope)}
@@ -39,17 +47,7 @@ export function LogTools({
       layer={layer}
       devices={snapshot.devices}
       logRequest={logRequest}
-      toolbar={
-        layer === 'native' ? (
-          <NativeControls
-            snapshot={snapshot}
-            workspaceId={scope.workspaceId}
-            targetId={scope.targetId}
-            deviceId={scope.deviceId}
-            run={run}
-          />
-        ) : null
-      }
+      emptyNote={layer === 'native' ? nativeNote : undefined}
     />
   );
 }

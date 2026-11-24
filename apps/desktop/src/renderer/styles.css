@@ -1218,32 +1218,37 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
   flex: 1;
   align-self: center;
   justify-self: center;
-  max-inline-size: 26rem;
+  max-inline-size: 40rem;
   min-block-size: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-5);
   padding: var(--space-8) var(--space-6);
   text-align: center;
 }
 .ui-empty__badge {
   display: grid;
   place-items: center;
-  inline-size: 56px;
-  block-size: 56px;
+  inline-size: 80px;
+  block-size: 80px;
   border-radius: 50%;
   background: var(--code-surface);
   color: var(--secondary);
 }
 .ui-empty h2 {
   margin: 0;
-  font-size: var(--text-title);
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+/* Pulls the description close to its title; the container gap spaces everything else. */
+.ui-empty h2 + .ui-empty__text {
+  margin-block-start: calc(var(--space-1) - var(--space-5));
 }
 .ui-empty__text {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   color: var(--secondary);
 }
 .ui-empty__text p,
@@ -1255,7 +1260,18 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
   text-align: start;
 }
 .ui-empty__text li + li {
-  margin-block-start: var(--space-1);
+  margin-block-start: var(--space-2);
+}
+/* Short lines stay on one line while the pane has room for them. */
+.ui-empty__text p,
+.ui-empty__text li {
+  white-space: nowrap;
+}
+@container (max-width: 560px) {
+  .ui-empty__text p,
+  .ui-empty__text li {
+    white-space: normal;
+  }
 }
 .ui-empty__actions {
   display: flex;

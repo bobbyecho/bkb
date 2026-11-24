@@ -16,7 +16,7 @@ export function EmptyState({
   return (
     <div className="ui-empty" role="status">
       <span className="ui-empty__badge" aria-hidden="true">
-        <Icon name={icon} size={28} />
+        <Icon name={icon} size={40} />
       </span>
       <h2>{title}</h2>
       {children && <div className="ui-empty__text">{children}</div>}

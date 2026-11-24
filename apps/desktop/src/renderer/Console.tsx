@@ -1,11 +1,10 @@
-import { SetupLink } from './navigation';
 import { Button } from './ui/Button';
 import { EmptyState } from './ui/EmptyState';
 import { InspectionPane } from './ui/InspectionPane';
 import { useConsolePreferences } from './use-presentation';
 import type { ConsoleState } from './use-presentation';
 import { useEffect, useReducer } from 'react';
-import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { EventList, logEventKey } from './EventList';
 import { LogEventDetail } from './LogEventDetail';
 import { LogFilters, isFiltered, matchesLogFilter } from './LogFilters';
@@ -23,7 +22,7 @@ interface ConsoleProps {
   project: Project | undefined;
   report: (message: string) => void;
   layer?: 'console' | 'native';
-  toolbar?: ReactNode;
+  emptyNote?: string | undefined;
   devices?: Device[];
   logRequest?: LogRequest | undefined;
 }
@@ -33,7 +32,7 @@ export function Console({
   report,
   scope,
   layer = 'console',
-  toolbar,
+  emptyNote,
   devices = [],
   logRequest,
 }: ConsoleProps): React.JSX.Element {
@@ -63,7 +62,6 @@ export function Console({
   );
   return (
     <section className="logs-view" aria-label={title}>
-      {toolbar}
       <LogFilters
         state={state}
         change={change}
@@ -91,6 +89,7 @@ export function Console({
             setState={setState}
             change={change}
             native={layer === 'native'}
+            emptyNote={emptyNote}
             detail={() => renderDetail(closeDetail)}
           />
         )}
@@ -106,6 +105,7 @@ function ConsoleList({
   setState,
   change,
   native,
+  emptyNote,
   detail,
 }: {
   wide: boolean;
@@ -114,6 +114,7 @@ function ConsoleList({
   setState: Dispatch<SetStateAction<ConsoleState>>;
   change: (next: Partial<LogFilterState>) => void;
   native: boolean;
+  emptyNote: string | undefined;
   detail: () => React.JSX.Element;
 }): React.JSX.Element {
   if (!filtered.length)
@@ -121,6 +122,7 @@ function ConsoleList({
       <ConsoleEmpty
         filtered={isFiltered(state)}
         native={native}
+        note={emptyNote}
         reset={() => change({ query: '', level: 'all', sourceKind: 'all', channel: 'all' })}
       />
     );
@@ -175,10 +177,12 @@ function ConsoleDetail({
 function ConsoleEmpty({
   filtered,
   native,
+  note,
   reset,
 }: {
   filtered: boolean;
   native: boolean;
+  note: string | undefined;
   reset: () => void;
 }): React.JSX.Element {
   if (filtered)
@@ -194,12 +198,11 @@ function ConsoleEmpty({
   if (native)
     return (
       <EmptyState icon="terminal" title="No native logs yet">
-        Verify the device and app process in the bar above, then start native logs. Output from the
-        app&apos;s process appears here.
+        {note ?? "Output from the app's process appears here."}
       </EmptyState>
     );
   return (
-    <EmptyState icon="terminal" title="No logs yet" actions={<SetupLink />}>
+    <EmptyState icon="terminal" title="No logs yet">
       <p>Run the app on a device and its logs show up here as they happen.</p>
       <ol>
         <li>

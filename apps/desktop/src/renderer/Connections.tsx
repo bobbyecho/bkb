@@ -77,7 +77,6 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
               targetId={props.targetId}
               deviceId={props.deviceId}
               run={run}
-              bindingOnly
             />
           </Disclosure>
           <Disclosure label="LAN pairing">
