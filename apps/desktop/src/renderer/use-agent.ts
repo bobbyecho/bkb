@@ -26,7 +26,11 @@ export function useAgent(): {
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
+    let polling = false;
+    let again = false;
+    let nudge: ReturnType<typeof setTimeout> | undefined;
     const poll = async (): Promise<void> => {
+      polling = true;
       try {
         const next = await window.bkb.snapshot();
         if (active) {
@@ -38,16 +42,36 @@ export function useAgent(): {
           setError(operationError(failure));
         }
       } finally {
+        polling = false;
         if (active)
-          timer = setTimeout(() => {
-            void poll();
-          }, 1000);
+          timer = setTimeout(
+            () => {
+              void poll();
+            },
+            again ? 0 : 1000,
+          );
+        again = false;
       }
     };
     void poll();
+    // New events ask for an early refresh; at most one per 100 ms keeps a log flood cheap.
+    const stopEvents = window.bkb.onEvents(() => {
+      if (nudge) return;
+      nudge = setTimeout(() => {
+        nudge = undefined;
+        if (!active) return;
+        if (polling) again = true;
+        else {
+          clearTimeout(timer);
+          void poll();
+        }
+      }, 100);
+    });
     return () => {
       active = false;
+      stopEvents();
       clearTimeout(timer);
+      clearTimeout(nudge);
     };
   }, []);
   return { snapshot, error, run, report: setError };

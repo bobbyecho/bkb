@@ -62,6 +62,8 @@ export class SessionStore {
   endpoint = '';
   private readonly buffer: EventBuffer;
   private notices: string[] = [];
+  /** Called after an event is stored so the desktop can refresh without waiting for its poll. */
+  onEvents: () => void = () => undefined;
 
   constructor(clock?: () => number) {
     this.buffer = new EventBuffer(clock);
@@ -98,7 +100,10 @@ export class SessionStore {
       payload: redactPayload(event.payload),
       tags: redactTags(event.tags),
     };
-    if (this.buffer.add(safeEvent)) updateNetworkCapability(safeEvent, target);
+    if (this.buffer.add(safeEvent)) {
+      updateNetworkCapability(safeEvent, target);
+      this.onEvents();
+    }
   }
 
   notice(message: string): void {

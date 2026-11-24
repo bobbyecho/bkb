@@ -123,6 +123,9 @@ async function createWindow(): Promise<void> {
     new NavigationSettingsStore(directory, process.platform === 'darwin'),
     assets,
   );
+  agent.onEvents = () => {
+    if (!window.isDestroyed()) window.webContents.send('bkb:events');
+  };
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.on('zoom-changed', () => {

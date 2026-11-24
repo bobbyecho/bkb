@@ -142,6 +142,7 @@ export interface DesktopApi {
   lanPairing(action: LanPairingAction): Promise<AgentSnapshot>;
   refresh(request: RefreshRequest): Promise<AgentSnapshot>;
   onRefreshShortcut(callback: () => void): () => void;
+  onEvents(callback: () => void): () => void;
   nativeAction(input: NativeAction): Promise<AgentSnapshot>;
   clearEvents(input: EventScope): Promise<AgentSnapshot>;
   attachMetroOutput(workspaceId: string, endpoint: string): Promise<AgentSnapshot | null>;

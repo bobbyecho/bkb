@@ -28,6 +28,15 @@ import { parentPort } from './parent-port';
 const port = parentPort();
 
 const store = new SessionStore();
+let eventsNotified = false;
+store.onEvents = () => {
+  if (eventsNotified) return;
+  eventsNotified = true;
+  setTimeout(() => {
+    eventsNotified = false;
+    send({ type: 'events' });
+  }, 80);
+};
 const metro = new MetroConnections(store);
 const lan = new LanPairing(store);
 const refresh = new RefreshService(store);

@@ -125,6 +125,13 @@ const api: DesktopApi = {
       ipcRenderer.removeListener('bkb:refresh-shortcut', listener);
     };
   },
+  onEvents: (callback) => {
+    const listener = (): void => callback();
+    ipcRenderer.on('bkb:events', listener);
+    return () => {
+      ipcRenderer.removeListener('bkb:events', listener);
+    };
+  },
   nativeAction: (input) => snapshot('bkb:native-action', input),
   clearEvents: (input) => snapshot('bkb:clear-events', input),
   attachMetroOutput: async (workspaceId, endpoint) => {

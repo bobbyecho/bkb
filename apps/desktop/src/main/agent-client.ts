@@ -26,6 +26,7 @@ export class AgentClient {
   private stopped = false;
   private readonly pending = new Map<string, PendingRequest>();
   readonly ready: Promise<void>;
+  onEvents: () => void = () => undefined;
 
   constructor(directory: string) {
     this.process = utilityProcess.fork(join(__dirname, 'agent.cjs'), [directory], {
@@ -111,6 +112,10 @@ export class AgentClient {
   }
 
   private receive(message: unknown): void {
+    if (typeof message === 'object' && message !== null && 'type' in message) {
+      if (message.type === 'events') this.onEvents();
+      return;
+    }
     const reply = agentReplySchema.safeParse(message);
     if (!reply.success) return;
     const request = this.pending.get(reply.data.id);
