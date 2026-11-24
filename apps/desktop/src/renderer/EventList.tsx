@@ -7,7 +7,14 @@ import type { Virtualizer } from '@tanstack/react-virtual';
 import type { LogEvent } from '@bkb/protocol';
 import { SelectableRow } from './ui/SelectableRow';
 import { Button } from './ui/Button';
-import { formatGap, formatLogTime, groupLogItems, parseAnsi, payloadPreview } from './log-stream';
+import {
+  LOG_LEVEL_LABEL,
+  formatGap,
+  formatLogTime,
+  groupLogItems,
+  parseAnsi,
+  payloadPreview,
+} from './log-stream';
 import type { LogItem } from './log-stream';
 
 interface Props {
@@ -17,7 +24,6 @@ interface Props {
 }
 
 const ROW_ESTIMATE = 36;
-const LEVEL_LABEL = { debug: 'DBG', info: 'INF', warn: 'WRN', error: 'ERR' } as const;
 
 export function EventList({ events, selectedId, select }: Props): React.JSX.Element {
   const viewport = useRef<HTMLDivElement>(null);
@@ -106,7 +112,7 @@ function LogRow({
       selected={selected}
       onClick={() => select(event)}
     >
-      <span className={`log-level ${event.level}`}>{LEVEL_LABEL[event.level]}</span>
+      <span className={`log-level ${event.level}`}>{LOG_LEVEL_LABEL[event.level]}</span>
       <time dateTime={new Date(event.timestamp).toISOString()}>
         {formatLogTime(event.timestamp)}
       </time>

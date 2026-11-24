@@ -30,6 +30,14 @@ export function matchesLogQuery(event: LogEvent, query: LogQuery): boolean {
   return !query.text || searchable.toLowerCase().includes(query.text);
 }
 
+// Spelled out wherever a level is shown, in the list and in the detail.
+export const LOG_LEVEL_LABEL = {
+  debug: 'DEBUG',
+  info: 'INFO',
+  warn: 'WARNING',
+  error: 'ERROR',
+} as const;
+
 export interface LogItem {
   event: LogEvent;
   count: number;

@@ -259,7 +259,7 @@ menus fit the viewport, handle Escape and return focus.
 ## 8. Tool presentation and states
 
 - **Console / Native Logs**: terminal-like stream, oldest at the top, one 36px Geist
-  Mono row per event with aligned columns (level badge ERR/WRN/INF/DBG, time with
+  Mono row per event with aligned columns (level spelled out in uppercase (ERROR, WARNING, INFO, DEBUG, the same in the detail header), time with
   milliseconds, source, channel, message with a one-line payload preview or span
   duration). Error and warning rows carry a 6% semantic tint and secondary metadata
   colour. ANSI colour codes in messages render as semantic tones. The selected row

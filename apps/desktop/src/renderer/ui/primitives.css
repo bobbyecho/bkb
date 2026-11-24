@@ -510,7 +510,7 @@
 }
 
 .ui-row--log {
-  grid-template-columns: 3ch 12ch 7ch 12ch minmax(0, 1fr);
+  grid-template-columns: 7ch 12ch 7ch 12ch minmax(0, 1fr);
   column-gap: var(--space-3);
   align-items: baseline;
   min-block-size: 36px;

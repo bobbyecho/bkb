@@ -1,11 +1,11 @@
 import { Fragment } from 'react';
 import { OpenSnippet } from './LogSource';
+import { LOG_LEVEL_LABEL } from './log-stream';
 import type { Device, LogEvent, JsonValue } from '@bkb/protocol';
 import { Button, IconButton } from './ui/Button';
 import { Icon } from './ui/Icon';
 import { Disclosure } from './ui/Layout';
 import { DataTable } from './ui/DataTable';
-const LEVEL_LABEL = { debug: 'Debug', info: 'Info', warn: 'Warning', error: 'Error' } as const;
 
 export function LogEventDetail({
   event,
@@ -42,7 +42,9 @@ export function LogEventDetail({
             {backLabel}
           </Button>
         )}
-        <span className={`detail-level log-level ${event.level}`}>{LEVEL_LABEL[event.level]}</span>
+        <span className={`detail-level log-level ${event.level}`}>
+          {LOG_LEVEL_LABEL[event.level]}
+        </span>
         <div className="detail-bar__actions">
           <Button
             size="compact"

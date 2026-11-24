@@ -500,7 +500,10 @@ nav {
 }
 .detail-level {
   flex: 1 1 auto;
-  font-size: var(--text-body);
+  /* The same type as the level column of the list. */
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--line-code);
   font-weight: 600;
 }
 .detail-content {
@@ -508,7 +511,8 @@ nav {
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-popover);
-  background: var(--canvas);
+  /* A little darker than the pane in both themes. */
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
 }
 .detail-content h3 {
   margin: 0;
