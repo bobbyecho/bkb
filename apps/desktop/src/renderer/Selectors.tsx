@@ -100,6 +100,9 @@ function DeviceSelector(props: SelectorProps): React.JSX.Element {
       {props.snapshot.devices.map((device) => (
         <option key={device.id} value={device.id}>
           {device.name}
+          {device.platform === 'android' && device.osVersion
+            ? ' · Android ' + device.osVersion
+            : ''}
           {device.status === 'connected' ? '' : ' · ' + device.status}
           {props.snapshot.devices.filter((entry) => entry.name === device.name).length > 1
             ? ' · ' + device.id
