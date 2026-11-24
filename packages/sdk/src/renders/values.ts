@@ -1,5 +1,6 @@
 import type { RenderPreview } from '../../../protocol/src/renders-provider';
 import { serialize } from '../serialize';
+import { isSensitiveKey } from '../../../protocol/src/sensitive-key';
 import { read, object } from './access';
 interface SavedValue {
   identity: unknown;
@@ -24,7 +25,7 @@ export class RenderValues {
         preview: { status: 'unavailable', reason: 'Accessor or missing field' },
       };
     const value: unknown = descriptor.value;
-    if (/authorization|cookie|password|passwd|secret|token|api[-_]?key|credential/i.test(key))
+    if (isSensitiveKey(key))
       return { identity: unavailable, reference: false, preview: { status: 'redacted' } };
     if (typeof value === 'symbol' || typeof value === 'bigint')
       return {

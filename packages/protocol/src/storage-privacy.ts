@@ -1,11 +1,9 @@
 import type { StoragePreview } from './storage-provider';
 import { STORAGE_PREVIEW_CHARACTERS } from './storage-provider';
+import { isSensitiveKey } from './sensitive-key';
 
-export function sensitiveStorageKey(key: string): boolean {
-  return /authorization|cookie|password|passwd|secret|token|api[-_]?key|credential/i.test(key);
-}
 export function storagePreview(key: string, value: string): StoragePreview {
-  if (sensitiveStorageKey(key))
+  if (isSensitiveKey(key))
     return { text: '[redacted]', format: 'text', redacted: true, truncated: false };
   if (value.length > 65536)
     return {
@@ -20,7 +18,7 @@ export function storagePreview(key: string, value: string): StoragePreview {
   try {
     const parsed: unknown = JSON.parse(value);
     text = JSON.stringify(parsed, (name, item: unknown): unknown => {
-      if (sensitiveStorageKey(name)) {
+      if (isSensitiveKey(name)) {
         redacted = true;
         return '[redacted]';
       }

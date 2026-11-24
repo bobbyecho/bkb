@@ -1,5 +1,5 @@
 import { z } from 'zod';
-export { sensitiveStorageKey, storagePreview } from './storage-privacy';
+export { storagePreview } from './storage-privacy';
 import {
   STORAGE_MAX_KEYS,
   STORAGE_PAGE_SIZE,

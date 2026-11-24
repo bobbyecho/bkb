@@ -1,8 +1,8 @@
+import { isSensitiveKey } from '@bkb/protocol';
 import type { Project, Target } from '@bkb/protocol';
 import {
   storageActionSchema,
   storageReplySchema,
-  sensitiveStorageKey,
   storagePreview,
 } from '@bkb/protocol/storage-workbench';
 import type { StorageAction, StorageSession, StorageResult } from '@bkb/protocol/storage-workbench';
@@ -176,7 +176,7 @@ export class StorageRegistry {
       owner.listingId = data.listingId;
       owner.nextCursor = data.nextCursor;
       for (const key of data.keys) {
-        if (sensitiveStorageKey(key.label)) {
+        if (isSensitiveKey(key.label)) {
           key.label = '[redacted key]';
           key.redacted = true;
         }

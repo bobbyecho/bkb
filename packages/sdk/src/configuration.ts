@@ -1,4 +1,5 @@
 import type { BkbConfig, ConnectionOptions, LoggerConfig, LoggerOptions } from './types';
+import { isSensitiveKey } from '../../protocol/src/sensitive-key';
 
 declare const global: { __BKB_CONFIG_V1__?: { value: BkbConfig | null } };
 declare const __DEV__: boolean | undefined;
@@ -73,10 +74,7 @@ export function safeTags(tags: Record<string, string> | undefined): Record<strin
     try {
       const value = tags?.[key];
       if (typeof value !== 'string') continue;
-      result[key.slice(0, 128)] =
-        /authorization|cookie|password|passwd|secret|token|api[-_]?key|credential/i.test(key)
-          ? '[redacted]'
-          : value.slice(0, 512);
+      result[key.slice(0, 128)] = isSensitiveKey(key) ? '[redacted]' : value.slice(0, 512);
     } catch {
       /* A throwing tag must not interrupt the application. */
     }

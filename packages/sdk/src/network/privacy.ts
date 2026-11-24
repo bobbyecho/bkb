@@ -1,9 +1,9 @@
 import { serialize } from '../serialize';
 import { utf8Bytes } from '../environment';
+import { isSensitiveKey } from '../../../protocol/src/sensitive-key';
 import { ownValue, property } from './property';
 import type { NetworkBody } from '../../../protocol/src/network-provider';
 export const bodyLimit = 2048;
-const sensitive = /authorization|cookie|password|passwd|secret|token|api[-_]?key|credential/i;
 export function omitted(reason: string): NetworkBody {
   return { state: 'omitted', reason };
 }
@@ -39,7 +39,7 @@ export function headerPreview(input: unknown): Record<string, string> {
     if (typeof key !== 'string' || typeof value !== 'string' || ++count > 16) return;
     const name = key.slice(0, 128).toLowerCase();
     if (['__proto__', 'constructor', 'prototype'].indexOf(name) >= 0) return;
-    result[name] = sensitive.test(name) ? '[redacted]' : value.slice(0, 256);
+    result[name] = isSensitiveKey(name) ? '[redacted]' : value.slice(0, 256);
   };
   try {
     if (Array.isArray(input)) {

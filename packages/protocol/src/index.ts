@@ -1,6 +1,7 @@
 import { inspectorActionSchema, inspectorDataSchema } from './inspector';
 import { rendersActionSchema, renderSessionSchema } from './renders';
 export * from './renders';
+export { isSensitiveKey } from './sensitive-key';
 export * from './render-rows';
 export type * from './renders-provider';
 export * from './inspector';

@@ -1,6 +1,5 @@
 import type { JsonValue } from './types';
-
-const sensitiveKey = /authorization|cookie|password|passwd|secret|token|api[-_]?key|credential/i;
+import { isSensitiveKey } from '../../protocol/src/sensitive-key';
 
 function visit(
   value: unknown,
@@ -44,7 +43,7 @@ function visit(
       if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
       try {
         const descriptor = Object.getOwnPropertyDescriptor(value, key);
-        result[key.slice(0, 128)] = sensitiveKey.test(key)
+        result[key.slice(0, 128)] = isSensitiveKey(key)
           ? '[redacted]'
           : descriptor && 'value' in descriptor
             ? visit(descriptor.value, seen, depth + 1, budget)

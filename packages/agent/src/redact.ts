@@ -1,5 +1,5 @@
+import { isSensitiveKey } from '@bkb/protocol';
 import type { JsonValue } from '@bkb/protocol';
-const sensitive = /authorization|cookie|password|passwd|secret|token|api[-_]?key|credential/i;
 export function redactText(text: string): string {
   if (
     /\b(?:Bearer|Basic)\s+\S+|\beyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.|(?:authorization|cookie|password|passwd|secret|token|api[-_]?key|credential)["']?\s*[=:]/i.test(
@@ -17,7 +17,7 @@ export function redactText(text: string): string {
         changed = true;
       }
       for (const key of [...url.searchParams.keys()]) {
-        if (!sensitive.test(key)) continue;
+        if (!isSensitiveKey(key)) continue;
         url.searchParams.set(key, '[redacted]');
         changed = true;
       }
@@ -35,7 +35,7 @@ export function redactPayload(payload: JsonValue, depth = 0): JsonValue {
   const result: Record<string, JsonValue> = {};
   for (const [key, value] of Object.entries(payload)) {
     if (['__proto__', 'constructor', 'prototype'].includes(key)) continue;
-    result[key] = sensitive.test(key) ? '[redacted]' : redactPayload(value, depth + 1);
+    result[key] = isSensitiveKey(key) ? '[redacted]' : redactPayload(value, depth + 1);
   }
   return result;
 }
@@ -44,7 +44,7 @@ export function redactTags(tags: Record<string, string>): Record<string, string>
   return Object.fromEntries(
     Object.entries(tags).map(([key, value]) => [
       key,
-      sensitive.test(key) ? '[redacted]' : redactText(value),
+      isSensitiveKey(key) ? '[redacted]' : redactText(value),
     ]),
   );
 }
