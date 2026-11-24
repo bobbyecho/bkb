@@ -29,6 +29,9 @@ needs no configuration import: `getLogger().log('Loaded orders', { count: 3 })`.
   get an empty module, no configuration and no token.
 - Another configuration location: `['@bkb/core/babel', { config: './config/bkb.json' }]` or the
   `BKB_CONFIG` environment variable (the file must be inside the project, so Metro can read it).
+- `bkb.config.json` holds `projectId`, `token`, `app` and `metro.port`. The desktop app listens on
+  `ws://127.0.0.1:8347` unless that port is taken, so the file needs no endpoint. LAN setup adds
+  `connection.endpoint`.
 - Without `bkb.config.json` (a teammate who does not use BKB) the app builds and runs unchanged.
 - List BKB plugin packages with `bkbPlugins`; switch built-in features off with `inspector: false`
   or `reload: false`.
@@ -195,11 +198,10 @@ import { createLogger } from '@bkb/core';
 export const debug = createLogger({
   config: {
     projectId: 'copy-from-bkb',
-    connection: {
-      endpoint: 'ws://127.0.0.1:REPLACE_WITH_BKB_PORT',
-      token: 'copy-from-bkb',
-    },
+    token: 'copy-from-bkb',
     app: { id: 'com.example.app.dev', name: 'Example application' },
+    // Only when BKB listens somewhere other than ws://127.0.0.1:8347, for example over the LAN:
+    // connection: { endpoint: 'ws://192.168.1.20:52000' },
   },
 });
 

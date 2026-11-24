@@ -51,7 +51,8 @@ async function connect(page) {
     {
       enabled: true,
       projectId: project.id,
-      connection: { endpoint: initial.endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint: initial.endpoint },
       app: { id: 'images.smoke', name: 'Images smoke runtime' },
     },
     [{ providerId: 'react-native-image', version: '0.70.15', platform: 'android' }],

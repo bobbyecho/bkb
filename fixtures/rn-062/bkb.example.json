@@ -1,6 +1,5 @@
 {
-  "enabled": false,
   "projectId": "copy-from-bkb",
-  "connection": { "endpoint": "ws://127.0.0.1:0", "token": "copy-from-bkb" },
+  "token": "copy-from-bkb",
   "app": { "id": "com.bkblegacy", "name": "BKB legacy probe" }
 }

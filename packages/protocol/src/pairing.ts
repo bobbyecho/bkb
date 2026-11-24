@@ -12,13 +12,10 @@ export const lanPairingSessionSchema = z.strictObject({
   endpoint: z.string().max(2048),
   expiresAt: z.number().finite(),
   setup: z.strictObject({
-    enabled: z.literal(true),
     projectId: id,
-    connection: z.strictObject({
-      endpoint: z.string().max(2048),
-      token: z.string().min(32).max(256),
-    }),
+    token: z.string().min(32).max(256),
     app: z.strictObject({ id, name: id }),
+    connection: z.strictObject({ endpoint: z.string().max(2048) }).optional(),
   }),
 });
 export const lanInterfaceSchema = z.strictObject({ name: id, address: z.ipv4() });

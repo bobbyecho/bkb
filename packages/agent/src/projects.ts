@@ -20,27 +20,40 @@ export async function inspectProject(root: string): Promise<Project> {
   const dependencies = { ...metadata.devDependencies, ...metadata.dependencies };
   const rn = dependencies['react-native'];
   if (!rn) throw new Error('Choose an application folder with a react-native dependency.');
-  const projectId = await configuredProjectId(canonicalRoot);
+  const identity = await configuredIdentity(canonicalRoot);
   const project: Project = {
-    id: projectId,
+    id: identity.projectId,
     workspaceId: randomUUID(),
     name: metadata.name ?? basename(canonicalRoot),
     root: canonicalRoot,
     framework: dependencies.expo ? 'expo' : 'react-native',
     reactNativeVersion: rn,
-    token: randomBytes(32).toString('hex'),
+    token: identity.token ?? randomBytes(32).toString('hex'),
     metroEndpoints: [],
   };
   if (dependencies.expo) project.expoVersion = dependencies.expo;
   return project;
 }
 
-async function configuredProjectId(root: string): Promise<string> {
+const fileIdentitySchema = z.object({
+  projectId: z.string().min(1).max(256),
+  token: z.string().min(32).max(256).optional(),
+  // The shape before `token` moved to the top level.
+  connection: z.object({ token: z.string().min(32).max(256).optional() }).optional(),
+});
+
+// A project added after `bkb init` (or after an earlier BKB) keeps the ID and token the file
+// already holds, so the app that reads the file stays paired. Without a file both are new.
+async function configuredIdentity(
+  root: string,
+): Promise<{ projectId: string; token: string | undefined }> {
   try {
     const content = parseJsonFrame(await readFile(join(root, 'bkb.config.json'), 'utf8'));
-    return z.object({ projectId: z.string().min(1).max(256) }).parse(content).projectId;
+    const file = fileIdentitySchema.parse(content);
+    return { projectId: file.projectId, token: file.token ?? file.connection?.token };
   } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return randomUUID();
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+      return { projectId: randomUUID(), token: undefined };
     throw new Error('Invalid bkb.config.json. Expected a nonempty projectId.', { cause: error });
   }
 }

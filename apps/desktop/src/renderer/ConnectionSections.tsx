@@ -1,6 +1,7 @@
 import { Button } from './ui/Button';
 import { PanelSection } from './ui/Layout';
 import { useState } from 'react';
+import { PLACEHOLDER_APP_ID, buildBkbConfig } from '@bkb/protocol';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
 
 type ConnectionAction = (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
@@ -14,12 +15,13 @@ export function useCopySdkSetup(
 ): { copied: boolean; copy: () => void } {
   const [copied, setCopied] = useState(false);
   const copy = (): void => {
-    const setup = {
-      enabled: true,
+    const setup = buildBkbConfig({
       projectId: project.id,
-      connection: { endpoint: snapshot.endpoint, token: project.token },
-      app: { id: 'replace.with.your.application.id', name: project.name },
-    };
+      token: project.token,
+      appId: PLACEHOLDER_APP_ID,
+      appName: project.name,
+      endpoint: snapshot.endpoint,
+    });
     window.bkb
       .copyText(JSON.stringify(setup, null, 2))
       .then(() => setCopied(true))

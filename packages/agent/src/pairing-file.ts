@@ -3,14 +3,16 @@ import { appendFile, chmod, readFile, readdir, rename, stat, writeFile } from 'n
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { PairingFileState, Project } from '@bkb/protocol';
-import { parseJsonFrame } from '@bkb/protocol';
+import {
+  APP_ID_PATTERN as APP_ID,
+  PAIRING_FILE,
+  PLACEHOLDER_APP_ID as PLACEHOLDER_APP,
+  buildBkbConfig,
+  parseJsonFrame,
+} from '@bkb/protocol';
 import { chooseMetroPort } from './metro-port';
 
-export const PAIRING_FILE = 'bkb.config.json';
 const LEGACY_PAIRING_FILE = 'bkb.local.json';
-const PLACEHOLDER_PROJECT = 'replace-with-local-pairing';
-const PLACEHOLDER_APP = 'replace.with.your.application.id';
-const APP_ID = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_-]*)+$/;
 
 // Native application ID from Expo config, Android Gradle or the iOS project, in that order.
 export async function detectAppId(root: string): Promise<string | undefined> {
@@ -43,8 +45,8 @@ async function migrateLegacyFile(root: string): Promise<boolean> {
   return true;
 }
 
-// Writes the development pairing file when it is missing, still the disabled example,
-// or already belongs to this project. A file paired with another project is left alone.
+// Writes the development pairing file when it is missing or already belongs to this project
+// (an older file shape is rewritten). A file paired with another project is left alone.
 export async function writePairingFile(
   project: Project,
   endpoint: string,
@@ -55,12 +57,8 @@ export async function writePairingFile(
   const migrated = await migrateLegacyFile(project.root);
   const path = join(project.root, PAIRING_FILE);
   const existing = await readJson(path);
-  const owned =
-    !existing ||
-    existing.projectId === project.id ||
-    existing.projectId === PLACEHOLDER_PROJECT ||
-    existing.enabled === false;
-  if (!owned) return pairingState(project, 'foreign', undefined, undefined, migrated);
+  if (existing && existing.projectId !== project.id)
+    return pairingState(project, 'foreign', undefined, undefined, migrated);
   const previousApp = typeof existing?.app?.id === 'string' ? existing.app.id : undefined;
   const appId =
     previousApp && previousApp !== PLACEHOLDER_APP && APP_ID.test(previousApp)
@@ -72,13 +70,14 @@ export async function writePairingFile(
     busyPorts.size ? [] : project.metroEndpoints,
     new Set([...takenPorts, ...busyPorts]),
   );
-  const setup = {
-    enabled: true,
+  const setup = buildBkbConfig({
     projectId: project.id,
-    connection: { endpoint, token: project.token },
-    app: { id: appId ?? PLACEHOLDER_APP, name: project.name },
-    metro: { port },
-  };
+    token: project.token,
+    appId: appId ?? PLACEHOLDER_APP,
+    appName: project.name,
+    metroPort: port,
+    endpoint,
+  });
   await writeFile(path, JSON.stringify(setup, null, 2) + '\n', { mode: 0o600 });
   await chmod(path, 0o600);
   return pairingState(project, appId ? 'current' : 'needs-app-id', appId, port, migrated);
@@ -156,8 +155,9 @@ async function gitIgnored(root: string): Promise<boolean | undefined> {
 }
 
 interface PairingJson {
-  enabled?: unknown;
   projectId?: unknown;
+  token?: unknown;
+  connection?: { token?: unknown };
   app?: { id?: unknown };
   metro?: { port?: unknown };
 }

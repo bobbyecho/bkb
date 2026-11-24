@@ -9,11 +9,12 @@ export type ConnectionState = 'disabled' | 'connecting' | 'connected' | 'disconn
 // The content of bkb.config.json: what the Babel plugin injects from the project root, and
 // what you pass as `config` only when the plugin cannot find the file.
 export interface BkbConfig {
-  enabled?: boolean;
   projectId: string;
-  connection: { endpoint: string; token: string };
+  token: string;
   app: { id: string; name?: string; version?: string };
   metro?: { port?: number };
+  // Only to reach BKB somewhere other than ws://127.0.0.1:8347, for example over the LAN.
+  connection?: { endpoint?: string };
 }
 
 // A plugin's source of events. The logger sends every event the provider produces on the
@@ -40,7 +41,7 @@ export interface LoggerExtras {
 }
 
 // Every SDK entry point that connects takes these: nothing is needed when the project's
-// bkb.config.json is injected by `@bkb/core/register`. `enabled` defaults to the file's value.
+// bkb.config.json is injected by `@bkb/core/register`. `enabled` defaults to true.
 export interface ConnectionOptions {
   config?: BkbConfig;
   enabled?: boolean;

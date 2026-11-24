@@ -50,7 +50,8 @@ it('carries store updates from the app to the agent, before and after the logger
   cart.getState().addItem();
   const config: BkbConfig = {
     projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: store.endpoint },
     app: { id: 'zustand', name: 'Zustand test' },
   };
   const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};
@@ -87,7 +88,8 @@ it('keeps the channel out of Console and drops payloads that are not store updat
   const cart = cartStore();
   const config: BkbConfig = {
     projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: store.endpoint },
     app: { id: 'zustand', name: 'Zustand test' },
   };
   const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};
@@ -131,7 +133,8 @@ it('stops reporting when the logger disconnects and starts a backlog again', asy
   const cart = cartStore();
   const config: BkbConfig = {
     projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: store.endpoint },
     app: { id: 'zustand', name: 'Zustand test' },
   };
   const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};
@@ -166,7 +169,8 @@ it('serves the current state of a store to the desktop through the socket', asyn
   const cart = cartStore();
   const config: BkbConfig = {
     projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: store.endpoint },
     app: { id: 'zustand', name: 'Zustand test' },
   };
   const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};
@@ -213,7 +217,8 @@ it('tells the agent how many updates the app threw away before sending, plugin b
   for (let index = 0; index < 300; index++) cart.setState({ count: index } as never);
   const config: BkbConfig = {
     projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: store.endpoint },
     app: { id: 'zustand', name: 'Zustand test' },
   };
   const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};

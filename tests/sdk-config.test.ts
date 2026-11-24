@@ -14,9 +14,9 @@ class Socket {
   }
 }
 const file: BkbConfig = {
-  enabled: true,
   projectId: 'from-file',
-  connection: { endpoint: 'ws://127.0.0.1:1', token: 'file-token' },
+  token: 'file-token',
+  connection: { endpoint: 'ws://127.0.0.1:1' },
   app: { id: 'com.file' },
 };
 const loggers: Logger[] = [];
@@ -60,4 +60,11 @@ it('stays inert, and warns once in development, when no configuration exists', (
   expect(Socket.opened).toEqual([]);
   expect(warn).not.toHaveBeenCalled();
   warn.mockRestore();
+});
+
+it('reaches the default desktop listener when the file has no endpoint', () => {
+  vi.stubGlobal('WebSocket', Socket);
+  publishConfig({ projectId: 'p', token: 't', app: { id: 'com.file' } });
+  track(createLogger());
+  expect(Socket.opened).toEqual(['ws://127.0.0.1:8347']);
 });

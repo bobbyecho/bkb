@@ -154,7 +154,8 @@ it('delivers real SDK events and settles a span once', async () => {
     enabled: true,
     config: {
       projectId: workspace.id,
-      connection: { endpoint: store.endpoint, token: workspace.token },
+      token: workspace.token,
+      connection: { endpoint: store.endpoint },
       app: { id: 'app.test' },
     },
   });

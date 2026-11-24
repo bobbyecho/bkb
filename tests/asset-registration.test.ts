@@ -15,7 +15,8 @@ it('delivers optional runtime assets through authenticated SDK pairing without c
     enabled: true,
     config: {
       projectId: project.id,
-      connection: { endpoint: store.endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint: store.endpoint },
       app: { id: 'assets-app' },
     },
   });
@@ -48,7 +49,7 @@ it('does not access assets or a transport when the registry is disabled', () => 
   try {
     const client = createAssetRegistry({
       enabled: false,
-      config: { projectId: '', connection: { endpoint: '', token: '' }, app: { id: '' } },
+      config: { projectId: '', token: '', connection: { endpoint: '' }, app: { id: '' } },
     });
     const assets = new Proxy([], {
       get() {

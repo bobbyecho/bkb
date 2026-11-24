@@ -39,7 +39,8 @@ export async function storageHarness(custom?: ReadOnlyStorageProvider) {
       enabled: true,
       config: {
         projectId: project.id,
-        connection: { endpoint: store.endpoint, token: project.token },
+        token: project.token,
+        connection: { endpoint: store.endpoint },
         app: { id: 'storage-app' },
       },
     },

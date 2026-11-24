@@ -43,7 +43,7 @@ it('moves the saved Metro port off one another project is using', async () => {
   try {
     await writeFile(
       join(root, 'bkb.config.json'),
-      JSON.stringify({ enabled: false, metro: { port: 8081 }, app: { id: 'com.example.app' } }),
+      JSON.stringify({ projectId: 'p1', metro: { port: 8081 }, app: { id: 'com.example.app' } }),
     );
     const state = await writePairingFile(
       project(root),

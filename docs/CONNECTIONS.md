@@ -14,6 +14,15 @@ is renamed, and Setup warns if git tracks the file). Connect then starts Metro, 
 app on the selected device and binds the runtime by itself. The sections below cover
 Metro registration and routing.
 
+`bkb.config.json` holds `projectId`, `token`, `app` (`id`, `name`) and `metro.port`. The
+desktop SDK listener uses the fixed port 8347 (outside Metro's 8081-8120, React DevTools'
+8097 and Expo's 19000-19002); the SDK derives `ws://127.0.0.1:8347` when the file has no
+`connection.endpoint`. If 8347 is taken, the listener falls back to a saved random port and
+the desktop writes `connection.endpoint` into the file. LAN setup always writes it. Whoever
+creates the file first generates the token; adding a project adopts the file's `projectId`
+and `token`. A file in the earlier shape (`enabled`, `connection.token`) is rewritten when
+you connect the project.
+
 ## Register and reconnect
 
 Choose a project and open **Connections > Attach Metro**. Register each running

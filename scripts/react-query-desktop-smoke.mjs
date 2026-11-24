@@ -112,7 +112,8 @@ async function startApp(project, serverEndpoint) {
   }).mutate({ title: 'Buy milk' });
   const config = {
     projectId: project.id,
-    connection: { endpoint: serverEndpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: serverEndpoint },
     app: { id: 'query-ui', name: 'Query UI' },
   };
   logger = createLogger({ enabled: true, config, ...plugin.extend({ config, native: {} }) });

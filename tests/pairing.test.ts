@@ -53,17 +53,12 @@ it('issues separate workspace/app-scoped LAN credentials, rejects local tokens a
   });
   const session = store.lanPairings[0];
   if (!session) throw new Error('No LAN session');
-  expect(session.setup.connection.token).not.toBe(project.token);
+  expect(session.setup.token).not.toBe(project.token);
   const denied = await client(session.endpoint, project.id, project.token);
   expect((await once(denied, 'close'))[0]).toBe(1008);
-  const wrongApp = await client(
-    session.endpoint,
-    project.id,
-    session.setup.connection.token,
-    'com.other.app',
-  );
+  const wrongApp = await client(session.endpoint, project.id, session.setup.token, 'com.other.app');
   expect((await once(wrongApp, 'close'))[0]).toBe(1008);
-  const accepted = await client(session.endpoint, project.id, session.setup.connection.token);
+  const accepted = await client(session.endpoint, project.id, session.setup.token);
   await once(accepted, 'message');
   expect(store.targets.size).toBe(1);
   const closed = once(accepted, 'close');
@@ -92,14 +87,15 @@ it('preserves the loopback endpoint over restart and reconnects with a new socke
   const store = new SessionStore();
   const project = imageProject();
   store.projects.set(project.workspaceId, project);
-  let close = await startLocalListener(store, directory);
+  let close = await startLocalListener(store, directory, 0);
   cleanup.push(() => close());
   const endpoint = store.endpoint;
   const logger = createLogger({
     enabled: true,
     config: {
       projectId: project.id,
-      connection: { endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint },
       app: { id: 'com.example.app' },
     },
   });
@@ -107,7 +103,7 @@ it('preserves the loopback endpoint over restart and reconnects with a new socke
   await expect.poll(() => store.targets.size).toBe(1);
   const before = [...store.targets.values()][0];
   await close();
-  close = await startLocalListener(store, directory);
+  close = await startLocalListener(store, directory, 0);
   expect(store.endpoint).toBe(endpoint);
   await expect
     .poll(() => [...store.targets.values()][0]?.connectionGeneration, { timeout: 4000 })
@@ -143,7 +139,7 @@ it('keeps one runtime owner across local and LAN listeners and rejects declared 
   const { store, project, lan } = setup();
   const directory = await mkdtemp(join(tmpdir(), 'bkb-owner-'));
   cleanup.push(() => rm(directory, { recursive: true, force: true }));
-  const close = await startLocalListener(store, directory);
+  const close = await startLocalListener(store, directory, 0);
   cleanup.push(close);
   const original = await client(store.endpoint, project.id, project.token);
   await once(original, 'message');
@@ -157,7 +153,7 @@ it('keeps one runtime owner across local and LAN listeners and rejects declared 
   const session = store.lanPairings[0];
   if (!session) throw new Error('No LAN session');
   const replaced = once(original, 'close');
-  const replacement = await client(session.endpoint, project.id, session.setup.connection.token);
+  const replacement = await client(session.endpoint, project.id, session.setup.token);
   await once(replacement, 'message');
   expect((await replaced)[0]).toBe(1008);
   expect(store.sdkOwners.size).toBe(1);
@@ -170,7 +166,7 @@ it('keeps one runtime owner across local and LAN listeners and rejects declared 
       type: 'hello',
       protocolVersion: 1,
       projectId: project.id,
-      token: session.setup.connection.token,
+      token: session.setup.token,
       runtimeInstanceId: 'expo-go',
       app: { id: 'com.example.app', name: 'Go' },
       runtimeMetadata: { workflow: 'expo-go' },

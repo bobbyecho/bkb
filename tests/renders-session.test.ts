@@ -17,7 +17,8 @@ it('routes observer controls and events through the paired SDK socket and reject
     enabled: true,
     config: {
       projectId: project.id,
-      connection: { endpoint: store.endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint: store.endpoint },
       app: { id: 'renders', name: 'Render test' },
     },
     renders: observer,

@@ -103,7 +103,8 @@ async function connectRuntime(page, project, index) {
   const logger = createLogger({
     enabled: true,
     projectId: project.id,
-    connection: { endpoint: initial.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: initial.endpoint },
     app: { id: 'network.app.' + index, name: 'Network runtime ' + index },
   });
   loggers.push(logger);

@@ -57,7 +57,8 @@ async function emitSdkEvents(page) {
   const logger = createLogger({
     enabled: true,
     projectId: project.id,
-    connection: { endpoint: snapshot.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: snapshot.endpoint },
     app: { id: 'dev.bkb.smoke', name: 'SDK smoke runtime' },
   });
   logger.channel('sqlite').log('SELECT products', { rows: 3, token: 'must-be-redacted' });
@@ -90,8 +91,9 @@ async function checkConnections(application, page) {
   await page.getByRole('button', { name: 'Copy SDK setup' }).click();
   const copied = await application.evaluate(({ clipboard }) => clipboard.readText());
   const setup = JSON.parse(copied);
-  expect(setup.connection.endpoint).toMatch(/^ws:\/\/127\.0\.0\.1:/);
-  expect(setup.connection.token.length).toBeGreaterThan(20);
+  expect(setup.connection?.endpoint ?? 'ws://127.0.0.1:8347').toMatch(/^ws:\/\/127\.0\.0\.1:/);
+  expect(setup.token.length).toBeGreaterThan(20);
+  expect(setup.enabled).toBeUndefined();
   await openSetup(page, 'Devices', 'Metro');
   await page.getByRole('button', { name: 'Refresh devices' }).click();
   await page.getByLabel('Metro endpoint').fill('https://example.invalid');

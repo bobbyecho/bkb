@@ -101,7 +101,8 @@ function startStore(project, serverEndpoint) {
   );
   const config = {
     projectId: project.id,
-    connection: { endpoint: serverEndpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: serverEndpoint },
     app: { id: 'zustand-ui', name: 'Zustand UI' },
   };
   logger = createLogger({ enabled: true, config, ...plugin.extend({ config, native: {} }) });

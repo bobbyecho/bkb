@@ -57,7 +57,8 @@ try {
     const logger = createLogger({
       enabled: true,
       projectId: project.id,
-      connection: { endpoint: initial.endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint: initial.endpoint },
       app: { id: 'com.example.same', name: 'Same runtime' },
     });
     loggers.push(logger);

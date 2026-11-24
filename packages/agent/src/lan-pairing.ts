@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { isIPv4 } from 'node:net';
+import { buildBkbConfig } from '@bkb/protocol';
 import type { LanPairingAction, LanPairingSession, LanInterface, Project } from '@bkb/protocol';
 import type { SessionStore } from './store';
 import { openSdkServer } from './sdk-server';
@@ -95,12 +96,13 @@ export class LanPairing {
       address: action.address,
       endpoint: server.endpoint,
       expiresAt,
-      setup: {
-        enabled: true,
+      setup: buildBkbConfig({
         projectId: project.id,
-        connection: { endpoint: server.endpoint, token },
-        app: { id: action.appId, name: project.name },
-      },
+        token,
+        appId: action.appId,
+        appName: project.name,
+        endpoint: server.endpoint,
+      }),
     };
     const session: RunningSession = { state, project, server };
     session.timer = setTimeout(() => {

@@ -46,7 +46,8 @@ async function setup(page) {
     {
       enabled: true,
       projectId: project.id,
-      connection: { endpoint: snapshot.endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint: snapshot.endpoint },
       app: { id: 'storage-ui', name: 'Storage UI runtime' },
     },
     [

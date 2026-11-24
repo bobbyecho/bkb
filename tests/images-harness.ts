@@ -31,7 +31,8 @@ export function imageClient(store: SessionStore, project: Project) {
       enabled: true,
       config: {
         projectId: project.id,
-        connection: { endpoint: store.endpoint, token: project.token },
+        token: project.token,
+        connection: { endpoint: store.endpoint },
         app: { id: 'image-app', name: 'Image app' },
       },
     },

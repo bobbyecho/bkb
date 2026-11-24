@@ -42,7 +42,8 @@ try {
   const config = {
     enabled: true,
     projectId: snapshot.projects[0].id,
-    connection: { endpoint: snapshot.endpoint, token: snapshot.projects[0].token },
+    token: snapshot.projects[0].token,
+    connection: { endpoint: snapshot.endpoint },
     app: { id: 'test.refresh', name: 'Refresh runtime' },
     reload: () => {
       calls++;

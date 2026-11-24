@@ -26,7 +26,8 @@ it('bounds SDK capture and permits only one unacknowledged batch', async () => {
     enabled: true,
     config: {
       projectId: 'project',
-      connection: { endpoint: `ws://127.0.0.1:${address.port}`, token: 'test-pairing-token' },
+      token: 'test-pairing-token',
+      connection: { endpoint: `ws://127.0.0.1:${address.port}` },
       app: { id: 'app' },
     },
   });

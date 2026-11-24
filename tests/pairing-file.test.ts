@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { detectAppId, writePairingFile } from '../packages/agent/src/pairing-file';
+import { DEFAULT_SDK_ENDPOINT } from '../packages/protocol/src/bkb-config';
 import type { Project } from '../packages/protocol/src/models';
 
 async function project(files: Record<string, string>): Promise<Project> {
@@ -52,25 +53,42 @@ describe('pairing file', () => {
     const state = await writePairingFile(target, 'ws://127.0.0.1:61478');
     expect(state.status).toBe('current');
     expect(await read(target)).toEqual({
-      enabled: true,
       projectId: 'project-id',
-      connection: { endpoint: 'ws://127.0.0.1:61478', token: 'token-value-long-enough' },
+      token: 'token-value-long-enough',
       app: { id: 'com.orders', name: 'Orders' },
       metro: { port: expect.any(Number) as number },
+      connection: { endpoint: 'ws://127.0.0.1:61478' },
     });
   });
 
-  it('replaces the disabled example but never another pairing', async () => {
-    const example = await project({
+  it('leaves the endpoint out when the listener is on the default port', async () => {
+    const target = await project({});
+    await writePairingFile(target, DEFAULT_SDK_ENDPOINT);
+    expect(Object.keys(await read(target)).sort()).toEqual(['app', 'metro', 'projectId', 'token']);
+  });
+
+  it('rewrites the earlier file shape for the same project and drops the old keys', async () => {
+    const target = await project({
       'bkb.config.json': JSON.stringify({
-        enabled: false,
-        projectId: 'replace-with-local-pairing',
+        enabled: true,
+        projectId: 'project-id',
+        connection: { endpoint: 'ws://127.0.0.1:61478', token: 'token-value-long-enough' },
+        app: { id: 'com.orders', name: 'Orders' },
+        metro: { port: 8090 },
       }),
     });
-    expect((await writePairingFile(example, 'ws://127.0.0.1:1')).status).toBe('needs-app-id');
-    expect((await read(example)).projectId).toBe('project-id');
+    await writePairingFile(target, DEFAULT_SDK_ENDPOINT);
+    expect(await read(target)).toEqual({
+      projectId: 'project-id',
+      token: 'token-value-long-enough',
+      app: { id: 'com.orders', name: 'Orders' },
+      metro: { port: 8090 },
+    });
+  });
+
+  it('never overwrites a pairing that belongs to another project', async () => {
     const foreign = await project({
-      'bkb.config.json': JSON.stringify({ enabled: true, projectId: 'someone-else' }),
+      'bkb.config.json': JSON.stringify({ projectId: 'someone-else', token: 'x' }),
     });
     expect((await writePairingFile(foreign, 'ws://127.0.0.1:1')).status).toBe('foreign');
     expect((await read(foreign)).projectId).toBe('someone-else');
@@ -79,21 +97,18 @@ describe('pairing file', () => {
 
 describe('legacy pairing file', () => {
   it('renames bkb.local.json to bkb.config.json and keeps its content', async () => {
-    const legacy = JSON.stringify({ enabled: false, projectId: 'replace-with-local-pairing' });
+    const legacy = JSON.stringify({ projectId: 'project-id', token: 'old-token' });
     const target = await project({ 'bkb.local.json': legacy });
     const state = await writePairingFile(target, 'ws://127.0.0.1:9000');
     expect(state.migrated).toBe(true);
-    expect(await read(target)).toMatchObject({ enabled: true, projectId: 'project-id' });
+    expect(await read(target)).toMatchObject({ projectId: 'project-id' });
     await expect(readFile(join(target.root, 'bkb.local.json'), 'utf8')).rejects.toThrow();
   });
 
   it('leaves the old file alone when bkb.config.json already exists', async () => {
     const target = await project({
       'bkb.local.json': '{"enabled":false}',
-      'bkb.config.json': JSON.stringify({
-        enabled: false,
-        projectId: 'replace-with-local-pairing',
-      }),
+      'bkb.config.json': JSON.stringify({ projectId: 'project-id' }),
     });
     const state = await writePairingFile(target, 'ws://127.0.0.1:9000');
     expect(state.migrated).toBeUndefined();

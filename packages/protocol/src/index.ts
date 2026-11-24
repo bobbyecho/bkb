@@ -19,6 +19,7 @@ import { eventRetentionSchema } from './event-retention';
 export * from './event-retention';
 import { lanPairingActionSchema, lanPairingSessionSchema, lanInterfaceSchema } from './pairing';
 export * from './pairing';
+export * from './bkb-config';
 import { identityRegistrySchema, runtimeMetadataSchema } from './identity';
 export * from './identity';
 import { refreshRequestSchema } from './refresh';

@@ -164,7 +164,8 @@ it('negotiates optional SDK metadata over the authenticated socket without treat
     enabled: true,
     config: {
       projectId: project.id,
-      connection: { endpoint: store.endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint: store.endpoint },
       app: { id: 'com.example.app' },
     },
     runtimeMetadata: {

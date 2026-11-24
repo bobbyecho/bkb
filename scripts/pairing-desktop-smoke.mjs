@@ -49,17 +49,14 @@ try {
   await expect.poll(async () => (await snapshot(page)).lanPairings.length).toBe(1);
   await panel.getByRole('button', { name: 'Copy LAN setup' }).click();
   const copied = JSON.parse(await application.evaluate(({ clipboard }) => clipboard.readText()));
-  assert.notEqual(copied.connection.token, initial.projects[0].token);
+  assert.notEqual(copied.token, initial.projects[0].token);
   logger = createLogger(copied);
   await expect.poll(() => logger.getConnectionState()).toBe('connected');
   logger.log('LAN desktop delivery');
   await expect.poll(async () => (await snapshot(page)).events.length).toBe(1);
   await panel.getByRole('button', { name: 'Replace LAN pairing' }).click();
   await expect.poll(() => logger.getConnectionState()).toBe('disconnected');
-  assert.notEqual(
-    (await snapshot(page)).lanPairings[0].setup.connection.token,
-    copied.connection.token,
-  );
+  assert.notEqual((await snapshot(page)).lanPairings[0].setup.token, copied.token);
   await verifyLayouts(page, panel);
   await panel.getByRole('button', { name: 'Stop LAN pairing' }).click();
   await expect.poll(async () => (await snapshot(page)).lanPairings.length).toBe(0);

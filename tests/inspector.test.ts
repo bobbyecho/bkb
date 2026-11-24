@@ -44,7 +44,8 @@ it('routes inspector commands over the authenticated logger socket and rejects a
     enabled: true,
     config: {
       projectId: project.id,
-      connection: { endpoint: store.endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint: store.endpoint },
       app: { id: 'com.example.inspector' },
     },
     inspector: provider,

@@ -131,7 +131,8 @@ function logger(initial, project, name) {
   const logger = createLogger({
     enabled: true,
     projectId: project.id,
-    connection: { endpoint: initial.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: initial.endpoint },
     app: { id: 'com.example.context', name },
   });
   loggers.push(logger);

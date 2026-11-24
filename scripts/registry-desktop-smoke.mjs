@@ -42,7 +42,8 @@ try {
   const config = {
     enabled: true,
     projectId: initial.projects[0].id,
-    connection: { endpoint: initial.endpoint, token: initial.projects[0].token },
+    token: initial.projects[0].token,
+    connection: { endpoint: initial.endpoint },
     app: { id: 'com.example.registry', name: 'Registry logger' },
   };
   logger = createLogger({

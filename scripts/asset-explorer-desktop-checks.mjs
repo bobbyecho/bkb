@@ -24,7 +24,8 @@ export async function checkAssetExplorerBridge(page) {
   const registry = createAssetRegistry({
     enabled: true,
     projectId: project.id,
-    connection: { endpoint: snapshot.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: snapshot.endpoint },
     app: { id: 'assets-bridge', name: 'Assets bridge smoke runtime' },
   });
   try {

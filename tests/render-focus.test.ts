@@ -16,7 +16,8 @@ it('serializes real SDK target handover and late stop without affecting a replac
       enabled: true,
       config: {
         projectId: project.id,
-        connection: { endpoint: store.endpoint, token: project.token },
+        token: project.token,
+        connection: { endpoint: store.endpoint },
         app: { id: name, name },
       },
       renders: observer,

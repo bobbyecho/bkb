@@ -19,7 +19,8 @@ export async function pairFixture(agent, fixture, cleanup) {
   const setup = {
     enabled: true,
     projectId: project.id,
-    connection: { endpoint: snapshot.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: snapshot.endpoint },
     app: { id: fixture.appId, name: fixture.name },
   };
   await writeFile(filename, JSON.stringify(setup, null, 2), { mode: 0o600 });

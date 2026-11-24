@@ -34,7 +34,8 @@ it('carries cache events from the app to the agent and reports the capability', 
   });
   const config: BkbConfig = {
     projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: store.endpoint },
     app: { id: 'query', name: 'Query test' },
   };
   const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};
@@ -74,7 +75,8 @@ it('drops a payload that is not a cache event', async () => {
   const close = await startSdkServer(store);
   const config: BkbConfig = {
     projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: store.endpoint },
     app: { id: 'query', name: 'Query test' },
   };
   const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};

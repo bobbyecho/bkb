@@ -1,5 +1,6 @@
 import type { BkbConfig, ConnectionOptions, LoggerConfig, LoggerOptions } from './types';
 import { isSensitiveKey } from '../../protocol/src/sensitive-key';
+import { DEFAULT_SDK_ENDPOINT } from '../../protocol/src/bkb-config';
 
 declare const global: { __BKB_CONFIG_V1__?: { value: BkbConfig | null } };
 declare const __DEV__: boolean | undefined;
@@ -34,7 +35,8 @@ function warnMissing(): void {
 }
 
 // The connection settings for an entry point: the explicit `config`, else the project's
-// bkb.config.json published by register. `enabled` outside the config wins over the file's.
+// bkb.config.json published by register. A file without an endpoint reaches the desktop's
+// default listener.
 export function resolveConnection(options: ConnectionOptions = {}): LoggerConfig {
   const config = options.config ?? published()?.value;
   if (!config) {
@@ -42,9 +44,12 @@ export function resolveConnection(options: ConnectionOptions = {}): LoggerConfig
     return DISABLED;
   }
   return {
-    enabled: options.enabled ?? config.enabled ?? true,
+    enabled: options.enabled ?? true,
     projectId: config.projectId,
-    connection: config.connection,
+    connection: {
+      endpoint: config.connection?.endpoint ?? DEFAULT_SDK_ENDPOINT,
+      token: config.token,
+    },
     app: config.app,
   };
 }

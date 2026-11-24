@@ -40,7 +40,8 @@ try {
   logger = createLogger({
     enabled: true,
     projectId: snapshot.projects[0].id,
-    connection: { endpoint: snapshot.endpoint, token: snapshot.projects[0].token },
+    token: snapshot.projects[0].token,
+    connection: { endpoint: snapshot.endpoint },
     app: { id: 'test.console', name: 'Console smoke' },
   });
   logger.channel('storage').table('Storage rows', [{ key: 'theme', value: 'dark' }]);

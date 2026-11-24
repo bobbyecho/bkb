@@ -19,7 +19,7 @@ describe('generic SDK contracts', () => {
     };
     const logger = createLogger({
       enabled: false,
-      config: { projectId: '', connection: { endpoint: '', token: '' }, app: { id: '' } },
+      config: { projectId: '', token: '', connection: { endpoint: '' }, app: { id: '' } },
     });
     logger.log('disabled', payload);
     logger.channel('sqlite').log('disabled', payload);
@@ -58,7 +58,8 @@ describe('generic SDK contracts', () => {
       enabled: true,
       config: {
         projectId: 'test',
-        connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
+        token: 'token',
+        connection: { endpoint: 'ws://127.0.0.1:1' },
         app: { id: 'test' },
       },
     };
@@ -92,7 +93,8 @@ it('snapshots configuration and makes retained channels inert after disconnect',
     enabled: true,
     config: {
       projectId: 'snapshot',
-      connection: { endpoint: 'ws://127.0.0.1:1', token: 'original-token' },
+      token: 'original-token',
+      connection: { endpoint: 'ws://127.0.0.1:1' },
       app: { id: 'com.example', name: 'Original' },
     },
     tags: { environment: 'original' },
@@ -101,7 +103,7 @@ it('snapshots configuration and makes retained channels inert after disconnect',
   loggers.push(logger);
   const channel = logger.channel('retained');
   try {
-    config.config.connection.token = 'mutated-token';
+    config.config.token = 'mutated-token';
     config.config.app.name = 'Mutated';
     config.tags.environment = 'mutated';
     Socket.current.onopen?.();
@@ -135,7 +137,8 @@ describe('logger creation order', () => {
       enabled: true,
       config: {
         projectId: 'warn',
-        connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
+        token: 'token',
+        connection: { endpoint: 'ws://127.0.0.1:1' },
         app: { id: 'warn' },
       },
     };
@@ -165,7 +168,8 @@ describe('logger creation order', () => {
       enabled: true,
       config: {
         projectId: 'get',
-        connection: { endpoint: 'ws://127.0.0.1:1', token: 'token' },
+        token: 'token',
+        connection: { endpoint: 'ws://127.0.0.1:1' },
         app: { id: 'get' },
       },
     });

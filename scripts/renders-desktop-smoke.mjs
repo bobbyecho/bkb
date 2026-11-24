@@ -106,7 +106,8 @@ async function connectClient(page, project, name) {
     enabled: true,
     config: {
       projectId: project.id,
-      connection: { endpoint: initial.endpoint, token: project.token },
+      token: project.token,
+      connection: { endpoint: initial.endpoint },
       app: { id: name, name },
     },
     renders: observer,

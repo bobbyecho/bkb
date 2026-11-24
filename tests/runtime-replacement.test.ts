@@ -14,7 +14,8 @@ it('keeps one app runtime per project: the newest connection replaces the older 
       enabled: true,
       config: {
         projectId: project.id,
-        connection: { endpoint: store.endpoint, token: project.token },
+        token: project.token,
+        connection: { endpoint: store.endpoint },
         app: { id: 'com.example', name },
       },
     });

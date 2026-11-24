@@ -47,7 +47,8 @@ async function connectApp(plugin: BkbPlugin) {
   });
   const config: BkbConfig = {
     projectId: project.id,
-    connection: { endpoint: store.endpoint, token: project.token },
+    token: project.token,
+    connection: { endpoint: store.endpoint },
     app: { id: 'control', name: 'Control test' },
   };
   const extras = plugin.extend ? plugin.extend({ config, native: {} as never }) : {};
