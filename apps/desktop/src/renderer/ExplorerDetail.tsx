@@ -7,12 +7,12 @@ import type {
 import { AssetPreview } from './AssetPreview';
 import { Field, SelectField } from './ui/Fields';
 import { PanelSection } from './ui/Layout';
-import { Button } from './ui/Button';
+import { IconButton } from './ui/Button';
+import { Icon } from './ui/Icon';
 import { DetailPanel } from './ui/DetailPanel';
 import type { DetailFact } from './ui/DetailFacts';
 import type { DetailControls } from './ui/InspectionPane';
-import { bytesLabel } from './AssetSummary';
-import { StatusBadge } from './ui/StatusBadge';
+import { bytesLabel } from './asset-list';
 import { operationError } from './use-agent';
 
 export function ExplorerDetail({
@@ -49,18 +49,18 @@ export function ExplorerDetail({
     <DetailPanel
       label="Asset details"
       lead={entry.name}
-      badge={<StatusBadge>{entry.kind}</StatusBadge>}
       actions={
-        <Button
+        <IconButton
+          label="Open asset file"
+          variant="secondary"
           size="compact"
           disabled={measurement?.status !== 'available'}
-          title="Opens this asset file, not a guessed component usage line."
           onClick={() => {
             void open();
           }}
         >
-          Open asset file
-        </Button>
+          <Icon name="code" size={20} />
+        </IconButton>
       }
       facts={variantFacts(entry, inventory, variant)}
       controls={controls}
@@ -84,9 +84,6 @@ export function ExplorerDetail({
           }}
         />
         {measurement?.reason && <p role="status">{measurement.reason}</p>}
-        <p className="muted">
-          Source-file bytes are separate from Bundle Analysis and shipped artifact bytes.
-        </p>
         {message && <p role="status">{message}</p>}
       </PanelSection>
     </DetailPanel>
@@ -133,6 +130,7 @@ function variantFacts(
         ? `${entry.width} × ${entry.height} / reported, not measured`
         : 'Unavailable';
   return [
+    { label: 'Type', value: entry.kind },
     { label: 'Source', value: inventory.source },
     { label: 'Coverage', value: inventory.coverage },
     selected?.pathHint
@@ -160,10 +158,6 @@ function variantFacts(
       value: measurement?.duplicateFiles
         ? `${measurement.duplicateFiles} distinct measured files share this content.`
         : 'Not established beyond the measured subset.',
-    },
-    {
-      label: 'Visibility',
-      value: 'Unknown. Registration or graph membership does not prove display or use.',
     },
   ];
 }

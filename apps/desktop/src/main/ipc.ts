@@ -13,11 +13,9 @@ import {
 import { refreshRequestSchema } from '@bkb/protocol';
 import { registerCollectorIpc } from './collector-ipc';
 import { registerImagesIpc } from './images-ipc';
-import { registerAssetsIpc } from './assets-ipc';
 import { registerAssetExplorerIpc } from './asset-explorer-ipc';
 import { explorerActionSchema } from '@bkb/protocol/asset-explorer';
 import { storageActionSchema } from '@bkb/protocol/storage-workbench';
-import type { AssetsWorkbench } from '../../../../packages/agent/src/assets/workbench';
 import { clipboard, dialog, ipcMain } from 'electron';
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron';
 import { z } from 'zod';
@@ -38,7 +36,6 @@ export function registerIpc(
   window: BrowserWindow,
   agent: AgentClient,
   settings: NavigationSettingsStore,
-  assets: AssetsWorkbench,
 ): void {
   const handle = (channel: string, operation: (input: unknown) => unknown): void => {
     ipcMain.handle(channel, (event, input: unknown) => {
@@ -72,7 +69,6 @@ export function registerIpc(
   registerCollectorIpc(handle, window, agent);
   registerNavigationIpc(handle, window, settings);
   registerImagesIpc(handle, window, agent, settings);
-  registerAssetsIpc(handle, window, assets, settings);
   registerAssetExplorerIpc(handle, window, agent, settings);
   handle('bkb:add-project', async () => {
     const result = await dialog.showOpenDialog(window, {
@@ -84,7 +80,6 @@ export function registerIpc(
   });
   handle('bkb:remove-project', async (input) => {
     const projectId = z.string().min(1).max(256).parse(input);
-    await assets.removeWorkspace(projectId);
     return agent.request({ type: 'remove-project', projectId });
   });
   handle('bkb:refresh-devices', () => agent.request({ type: 'refresh-devices' }));

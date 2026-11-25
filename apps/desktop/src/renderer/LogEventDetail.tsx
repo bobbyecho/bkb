@@ -51,7 +51,6 @@ function LogFrame({
       }
       controls={{ close }}
       tone="plain"
-      flush
       {...(title === undefined ? {} : { title })}
       facts={eventFacts(event, device)}
     >

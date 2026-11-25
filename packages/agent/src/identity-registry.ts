@@ -149,13 +149,7 @@ export function buildIdentityRegistry(sources: RegistrySources): IdentityRegistr
           status: project.metroEndpoints.length ? 'limited' : 'unavailable',
           cause: project.metroEndpoints.length ? 'partial' : 'not-registered',
           reason:
-            'Assets uses the selected registered Metro graph and authorized files; connect the bundler and choose bundle settings.',
-        },
-        bundleAnalysis: {
-          status: 'limited',
-          cause: 'partial',
-          reason:
-            'Import validated workspace bundle/source-map artifacts or explicitly generate an owned build. Supported formats only.',
+            'Assets uses the selected registered Metro graph and authorized files; press Connect to start Metro.',
         },
       },
     })),

@@ -203,7 +203,7 @@ async function verifyRowActionsDoNotSelect(page) {
 }
 
 async function verifyPalette(page) {
-  await page.getByRole('button', { name: 'Search or run a command' }).click();
+  await page.getByRole('button', { name: 'Shortcut' }).click();
   const palette = page.getByRole('dialog', { name: 'Command palette' });
   await expect(palette.getByRole('button', { name: 'Open Metro' })).toBeVisible();
   await expect(

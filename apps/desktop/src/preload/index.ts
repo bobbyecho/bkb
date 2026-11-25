@@ -1,7 +1,6 @@
 import { inspectionFrameSchema, inspectorResultSchema, pluginResultSchema } from '@bkb/protocol';
 import { previewFrameSchema } from '@bkb/protocol';
 import { logSourceResultSchema } from '@bkb/protocol';
-import { assetsApi } from './assets';
 import { explorerResultSchema, explorerPreviewSchema } from '@bkb/protocol/asset-explorer';
 import { storageResultSchema } from '@bkb/protocol/storage-workbench';
 import { contextBridge, ipcRenderer } from 'electron';
@@ -168,7 +167,6 @@ const api: DesktopApi = {
     request: async (action) =>
       explorerResultSchema.parse(await ipcRenderer.invoke('bkb:asset-explorer', action)),
   },
-  assets: assetsApi,
   imageAction: (input) => snapshot('bkb:images-action', input),
   openImageSource: async (input) => {
     await ipcRenderer.invoke('bkb:images-source', input);

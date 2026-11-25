@@ -8,7 +8,7 @@ import { useDevicePanel } from './use-device-panel';
 import { useNetworkBodyLimit } from './use-network-body-limit';
 import { NETWORK_BODY_LIMITS_MB } from '@bkb/protocol';
 import { PanelSection } from './ui/Layout';
-import { useEffect, useId, useState } from 'react';
+import { Fragment, useEffect, useId, useState } from 'react';
 import { applyTheme, readThemePreference } from './use-theme';
 import type { ThemePreference } from './use-theme';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
@@ -23,7 +23,6 @@ export type View =
   | 'zustand'
   | 'react-query'
   | 'assets'
-  | 'bundle-analysis'
   | 'images'
   | 'storage'
   | 'connections'
@@ -42,18 +41,15 @@ export const destinationGroups: { label: string; items: { view: View; label: str
     ],
   },
   {
+    label: 'Build',
+    items: [{ view: 'assets', label: 'Assets' }],
+  },
+  {
     label: 'Plugins',
     items: [
       { view: 'renders', label: 'Re-renders' },
       { view: 'zustand', label: 'Zustand' },
       { view: 'react-query', label: 'React Query' },
-    ],
-  },
-  {
-    label: 'Build',
-    items: [
-      { view: 'assets', label: 'Assets' },
-      { view: 'bundle-analysis', label: 'Bundle Analysis' },
     ],
   },
 ];
@@ -68,6 +64,8 @@ type NavigationProps = {
   view: View;
   select: (view: View) => void;
   plugins: Partial<Record<View, PluginState>>;
+  // Opens the command palette, which lists every command and its shortcut.
+  openPalette: () => void;
 };
 
 // The status of a plugin item: a check when the app reports it, "Setup" when it does not.
@@ -139,12 +137,19 @@ function NavigationItems({
       ))}
       <div className="nav-group nav-bottom">
         {settingsDestinations.map((destination) => (
-          <NavigationItem
-            key={destination.view}
-            destination={destination}
-            compact={compact}
-            {...props}
-          />
+          <Fragment key={destination.view}>
+            {destination.view === 'preferences' && (
+              <Button
+                variant="navigation"
+                popoverTarget={compact ? 'debugging-tools-menu' : undefined}
+                popoverTargetAction={compact ? 'hide' : undefined}
+                onClick={props.openPalette}
+              >
+                Shortcut
+              </Button>
+            )}
+            <NavigationItem destination={destination} compact={compact} {...props} />
+          </Fragment>
         ))}
       </div>
     </>

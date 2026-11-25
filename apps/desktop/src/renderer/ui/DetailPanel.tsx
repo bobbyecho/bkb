@@ -18,7 +18,7 @@ export function DetailPanel({
   actions,
   facts,
   factsAt = 'top',
-  flush = false,
+  flush = true,
   controls,
   tone = 'code',
   title,
@@ -32,7 +32,8 @@ export function DetailPanel({
   actions?: ReactNode;
   facts?: DetailFact[];
   factsAt?: 'top' | 'footer';
-  // The facts' separators run from one edge of the pane to the other.
+  // The facts' separators run from one edge of the pane to the other (the default; pass false
+  // inside a container that has no inset).
   flush?: boolean;
   // `wide` is false in a narrow pane that replaces the list: the close control becomes Back.
   controls: PanelControls;

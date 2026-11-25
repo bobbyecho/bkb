@@ -125,9 +125,6 @@ importers:
       '@bkb/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@jridgewell/trace-mapping':
-        specifier: 0.3.31
-        version: 0.3.31
       ws:
         specifier: 8.23.0
         version: 8.23.0

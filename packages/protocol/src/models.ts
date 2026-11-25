@@ -22,7 +22,6 @@ import type { PluginCapability } from './plugin-channels';
 import type { PluginAction, PluginResult } from './plugin-control';
 import type { PluginSourceSelection } from './plugin-source-selection';
 import type { NetworkBodyReply, NetworkBodyRequest } from './network-bodies';
-import type { AssetsWorkbenchApi } from './assets-workbench';
 import type { SdkEvent, RuntimeMetadata } from './wire';
 import type { NavigationPreferences, NavigationSettingsState } from './navigation';
 
@@ -177,7 +176,6 @@ export interface DesktopApi {
   // Asks a plugin in the selected app to do something (refetch a query, read its data).
   pluginRequest(action: PluginAction): Promise<PluginResult>;
   assetExplorer: AssetExplorerApi;
-  assets: AssetsWorkbenchApi;
   imageAction(input: ImageAction): Promise<AgentSnapshot>;
   openImageSource(input: {
     targetId: string;

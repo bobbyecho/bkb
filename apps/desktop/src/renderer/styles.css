@@ -149,22 +149,6 @@ html[data-platform='darwin'] .app-toolbar :is(button, select, input, a, [role='c
 .ui-icon-button .ui-icon {
   margin-inline: auto;
 }
-.command-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--muted);
-  font-weight: 400;
-}
-.command-trigger > kbd {
-  padding: 0 var(--space-1);
-  border: var(--border-thin) solid var(--control);
-  border-block-end-width: var(--border-marker);
-  border-radius: var(--radius-tag);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 600;
-}
 .toolbar-actions {
   flex-wrap: nowrap;
 }
@@ -594,6 +578,17 @@ nav {
   margin-inline: calc(-1 * var(--detail-inset, 0px));
   padding-inline: var(--detail-inset, 0px);
 }
+/* Every other separator in a detail (tabs, folded sections, settings sections) runs edge to
+   edge as well: the pane's inset moves from the margin to the padding. */
+.event-detail :is(.ui-tabs, .ui-kv-section, .ui-section) {
+  margin-inline: calc(-1 * var(--detail-inset, 0px));
+  padding-inline: var(--detail-inset, 0px);
+  max-inline-size: none;
+}
+/* The facts already end with a separator: a settings section right below does not add another. */
+.ui-detail-facts + .detail-content > .ui-section:first-child {
+  border-block-start: 0;
+}
 .ui-detail-facts__row {
   display: contents;
 }
@@ -639,7 +634,6 @@ dd {
 }
 .connection-view,
 .preferences-view,
-.assets-view,
 .renders-view {
   flex: 1;
   min-block-size: 0;
@@ -698,7 +692,6 @@ dd {
 }
 .connection-view,
 .preferences-view,
-.assets-view,
 .renders-view {
   flex: 1;
   min-block-size: 0;
@@ -915,20 +908,6 @@ dd {
   .ui-row {
     forced-color-adjust: auto;
   }
-}
-
-.asset-job {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-.asset-job p {
-  flex-basis: 100%;
-  overflow-wrap: anywhere;
-}
-.assets-view > .ui-section {
-  max-inline-size: none;
 }
 
 .image-thumbnail {
@@ -1658,7 +1637,7 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
 }
 
 /* An open menu must see clicks on the bar, which on macOS is otherwise a window drag area. */
-html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
+html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:popover-open) {
   -webkit-app-region: no-drag;
 }
 

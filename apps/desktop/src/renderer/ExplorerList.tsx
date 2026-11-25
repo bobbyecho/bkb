@@ -4,7 +4,7 @@ import { AssetPreview } from './AssetPreview';
 import { PanelSection, ActionGroup } from './ui/Layout';
 import { SelectableRow } from './ui/SelectableRow';
 import { Button } from './ui/Button';
-import { bytesLabel } from './AssetSummary';
+import { bytesLabel } from './asset-list';
 
 const PAGE = 50;
 

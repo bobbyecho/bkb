@@ -16,7 +16,7 @@ predefined custom logging adapters remain excluded. See the revised
 [feature inventory](docs/PLAN.md) and [replacement tool plan](docs/DEVELOPMENT-TOOLS.md).
 S7 artifact analysis and S8 explicit-wrapper Images are verified baselines.
 The remaining [desktop alignment plan](docs/DESKTOP-DX.md) covers visual Asset
-Explorer, retained Bundle Analysis, automatic Images where proven and shared
+Explorer, automatic Images where proven and shared
 list/detail inspection. Shared inspection panes and guided setup are implemented
 with Sticker styling. Console has replaced the Logs label and combines
 JS runtime, Metro and custom SDK events; Native Logs names separate native-app output.
@@ -31,8 +31,8 @@ Metro, with a saved shortcut and explicit scope/status.
 Assets automatically discovers the selected Metro bundle’s referenced assets and
 measures authorized files, with visual browsing, image/font previews, filters and
 duplicate/source details. Refresh updates the list; the entry is detected (monorepo
-aware for Expo) and the platform follows the selected device. Bundle Analysis is a separate sidebar destination
-retaining S7 artifact import/generation and comparisons for later product review.
+aware for Expo) and the platform follows the selected device. Bundle Analysis was removed on
+2026-11-26.
 Automatic application-JSX RN/Expo Images capture is implemented with public callback
 wrappers and an optional Babel plugin; dynamic/dependency paths remain explicit
 fallbacks. Console and explicit Metro bundle output are implemented, with verified Android Native Logs;

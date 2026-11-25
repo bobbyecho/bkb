@@ -7,11 +7,12 @@ import { pluginEntries, pluginEntryFor } from './plugins';
 import type { AgentSnapshot } from '@bkb/protocol';
 import { usePresentation } from './use-presentation';
 import { StatusNote } from './ui/StatusNote';
-import { RefreshStatus, useRefresh } from './RefreshControl';
+import { RefreshControl, RefreshStatus, useRefresh } from './RefreshControl';
+import { DeviceMenu } from './DeviceMenu';
+import { useReloadShortcutHint } from './use-navigation-settings';
 import { useAutoBinding } from './use-auto-binding';
 import { RuntimeTools } from './RuntimeTools';
 import { Assets } from './Assets';
-import { BundleAnalysis } from './BundleAnalysis';
 import type { View } from './WorkspaceChrome';
 import { Button, IconButton } from './ui/Button';
 import { Logo } from './ui/Logo';
@@ -84,9 +85,9 @@ export function App(): React.JSX.Element {
             <AppHeader
               snapshot={snapshot}
               selection={selection}
-              palette={() => toggle('palette')}
               panel={panel}
               launch={launch}
+              refresh={refresh}
               connect={() => {
                 void run(() => window.bkb.addProject());
               }}
@@ -143,6 +144,7 @@ function useShellCommands({
   toggle: (key: 'sidebar' | 'drawer' | 'palette') => void;
   metro: MetroController;
 }): Command[] {
+  const reloadHint = useReloadShortcutHint();
   useAutoBinding(
     agent.snapshot,
     selection.project?.workspaceId ?? '',
@@ -162,7 +164,7 @@ function useShellCommands({
   });
   return [
     ...workbenchCommands(select, toggle, panel),
-    ...projectCommands(agent, selection, refresh),
+    ...projectCommands(agent, selection, refresh, reloadHint),
     ...metroCommands(agent.snapshot, metro),
   ];
 }
@@ -238,7 +240,14 @@ function AppBody({
     );
   return (
     <div className="app-body">
-      {layout.sidebar && <Sidebar view={view} select={select} plugins={plugins} />}
+      {layout.sidebar && (
+        <Sidebar
+          view={view}
+          select={select}
+          plugins={plugins}
+          openPalette={() => update({ palette: true })}
+        />
+      )}
       <Workbench
         layout={layout}
         update={update}
@@ -276,7 +285,21 @@ function workbenchCommands(
     { id: 'preferences', label: 'Go to Preferences', run: () => select('preferences') },
     { id: 'drawer', label: 'Toggle drawer', run: () => toggle('drawer') },
     ...(panel.enabled
-      ? [{ id: 'dock', label: 'Show or hide device panel', hint: '⌥⌘B', run: panel.toggle }]
+      ? [
+          { id: 'dock', label: 'Show or hide device panel', hint: '⌥⌘B', run: panel.toggle },
+          {
+            id: 'open-dock',
+            label: 'Open device panel',
+            hint: '⌘]',
+            run: () => panel.setOpen(true),
+          },
+          {
+            id: 'close-dock',
+            label: 'Close device panel',
+            hint: '⌘[',
+            run: () => panel.setOpen(false),
+          },
+        ]
       : []),
     { id: 'sidebar', label: 'Toggle sidebar', hint: '⌘B', run: () => toggle('sidebar') },
   ];
@@ -301,12 +324,20 @@ function projectCommands(
   { snapshot, run }: ReturnType<typeof useAgent>,
   selection: ReturnType<typeof useSelection>,
   refresh: ReturnType<typeof useRefresh>,
+  reloadHint: string,
 ): Command[] {
   const project = selection.project;
   const device = snapshot && launchDevice(snapshot, selection.deviceId);
   const reload: Command[] = refresh.disabled
     ? []
-    : [{ id: 'reload', label: 'Reload app', run: () => void refresh.refresh() }];
+    : [
+        {
+          id: 'reload',
+          label: 'Reload app',
+          ...(reloadHint ? { hint: reloadHint } : {}),
+          run: () => void refresh.refresh(),
+        },
+      ];
   if (!project || !device) return reload;
   return [
     ...reload,
@@ -344,16 +375,16 @@ function useFirstRunView(
 function AppHeader({
   snapshot,
   selection,
-  palette,
   panel,
   connect,
   launch,
+  refresh,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
-  palette: () => void;
   panel: DevicePanel;
   launch: Connect;
+  refresh: ReturnType<typeof useRefresh>;
   connect: () => void;
 }): React.JSX.Element {
   return (
@@ -362,15 +393,7 @@ function AppHeader({
       <Selectors snapshot={snapshot} {...selection} addProject={connect} />
       <ActionGroup className="toolbar-actions">
         <ConnectButton connect={launch} />
-        <Button
-          size="compact"
-          className="command-trigger"
-          aria-label="Search or run a command"
-          title="Search or run a command"
-          onClick={palette}
-        >
-          <Icon name="search" />
-        </Button>
+        {!panel.visible && <HeaderDeviceActions launch={launch} refresh={refresh} />}
         {panel.enabled && (
           <IconButton
             label={panel.visible ? 'Hide device panel' : 'Show device panel'}
@@ -383,6 +406,29 @@ function AppHeader({
         )}
       </ActionGroup>
     </header>
+  );
+}
+
+// The device panel's menu and Reload, kept in the header while the panel is closed.
+function HeaderDeviceActions({
+  launch,
+  refresh,
+}: {
+  launch: Connect;
+  refresh: ReturnType<typeof useRefresh>;
+}): React.JSX.Element {
+  return (
+    <>
+      <DeviceMenu
+        canReset={!launch.disabled}
+        canRefresh={!!launch.device}
+        resetMetro={launch.reset}
+        refreshDevice={() => {
+          void window.bkb.refreshDevices().catch(() => undefined);
+        }}
+      />
+      <RefreshControl state={refresh} />
+    </>
   );
 }
 
@@ -501,7 +547,6 @@ function WorkspaceContent({
       {view === 'assets' && (
         <AssetsView snapshot={snapshot} selection={selection} launch={launch} />
       )}
-      {view === 'bundle-analysis' && <BundleAnalysis project={selection.project} />}
       {(view === 'console' || view === 'native-logs') && (
         <LogTools
           view={view}

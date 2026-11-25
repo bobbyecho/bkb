@@ -205,18 +205,18 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
 
 - **Header**: one row of 56px, also the macOS title bar (empty header space drags the
   window; every control is excluded from dragging). Logo, a Project select with a
-  folder icon button ("Add project") beside it, a Device select, Connect, a small
-  search-icon button for the command palette (no keycap,
-  tooltip "Search or run a command") and a toggle for the device panel. Labels are the
+  folder icon button ("Add project") beside it, a Device select, Connect, the device
+  panel's menu and Reload while that panel is closed, and a toggle for the device panel.
+  The command palette opens from "Shortcut" in the sidebar, above Preferences. Labels are the
   selects' own text and `aria-label`s, not text above the control: "Select project" and
   "Select device" are the placeholders. There is no Metro select (Metro is the
-  project's own), no Refresh button (Reload lives in the device panel) and the App
+  project's own), no separate Refresh button (Reload lives in the device panel, or in the header while the panel is closed) and the App
   select appears only when several live runtimes match. Connect (success variant)
   starts the project's Metro and opens the installed development build on the selected
   device, then opens the device panel; while a Build & install runs it reads
   "Building…". Build & install is a command palette and Setup action. Below 1200px the
   actions move to the first row and the selects wrap below.
-- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Plugins (Re-renders, Zustand, React Query; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height) and Build, with Setup, Metro and
+- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Build (Assets) and Plugins (Re-renders, Zustand, React Query; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height), with Setup, Metro, Shortcut (opens the command palette, which lists each command with its shortcut) and
   Preferences at the bottom. There is no Preview entry: the device panel has its own
   toggle. Current destination marked by fill, weight and the accent marker. Cmd+B
   hides or shows it; below 1200px it becomes the compact menu. An icon rail is not

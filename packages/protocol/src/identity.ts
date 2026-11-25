@@ -71,7 +71,6 @@ export const workspaceIdentitySchema = z.strictObject({
   root: z.string().min(1).max(4096),
   capabilities: z.strictObject({
     assets: registryCapabilitySchema,
-    bundleAnalysis: registryCapabilitySchema,
   }),
 });
 export const metroIdentitySchema = z.strictObject({

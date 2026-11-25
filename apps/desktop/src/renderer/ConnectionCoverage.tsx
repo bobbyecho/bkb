@@ -64,15 +64,7 @@ export function ConnectionCoverage({
             report={summary(snapshot, project.workspaceId, tool)}
           />
         ))}
-        {workspace && (
-          <>
-            <CapabilitySummary label="Assets" report={workspace.capabilities.assets} />
-            <CapabilitySummary
-              label="Bundle Analysis"
-              report={workspace.capabilities.bundleAnalysis}
-            />
-          </>
-        )}
+        {workspace && <CapabilitySummary label="Assets" report={workspace.capabilities.assets} />}
       </dl>
     </PanelSection>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Button } from './Button';
 import { TextField } from './Fields';
 
@@ -7,6 +8,19 @@ export interface Command {
   label: string;
   hint?: string;
   run: () => void;
+}
+
+// A press on a modal dialog's backdrop reports the dialog itself, at a point outside its box.
+function closeOnBackdropPress(close: () => void): (event: MouseEvent<HTMLDialogElement>) => void {
+  return (event) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const outside =
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom;
+    if (event.target === event.currentTarget && outside) close();
+  };
 }
 
 // Modal list of commands filtered by text. Escape closes and focus returns to the
@@ -41,7 +55,13 @@ export function CommandPalette({
     command.run();
   };
   return (
-    <dialog ref={dialog} className="ui-palette" aria-label="Command palette" onClose={close}>
+    <dialog
+      ref={dialog}
+      className="ui-palette"
+      aria-label="Command palette"
+      onClose={close}
+      onClick={closeOnBackdropPress(close)}
+    >
       <TextField
         type="text"
         aria-label="Search commands"

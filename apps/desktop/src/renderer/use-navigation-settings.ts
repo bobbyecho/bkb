@@ -82,3 +82,30 @@ export function useNavigationSettings() {
     dirty: !!draft && JSON.stringify(draft) !== JSON.stringify(state?.preferences),
   };
 }
+
+// The configured Reload shortcut written with key symbols (for example ⌘R), for the command
+// palette; empty until the settings are read or when the shortcut is a mouse button.
+export function useReloadShortcutHint(): string {
+  const [hint, setHint] = useState('');
+  useEffect(() => {
+    let active = true;
+    window.bkb
+      .getNavigationSettings()
+      .then((settings) => {
+        const shortcut = settings.preferences.refreshShortcut;
+        if (active && shortcut?.kind === 'keyboard')
+          setHint(
+            (shortcut.control ? '⌃' : '') +
+              (shortcut.alt ? '⌥' : '') +
+              (shortcut.shift ? '⇧' : '') +
+              (shortcut.meta ? '⌘' : '') +
+              shortcut.code.replace(/^Key|^Digit/, ''),
+          );
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+  return hint;
+}

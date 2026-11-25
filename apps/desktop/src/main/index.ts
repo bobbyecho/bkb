@@ -8,7 +8,6 @@ import { registerIpc } from './ipc';
 import { NavigationSettingsStore } from './navigation-settings';
 import { minimumSize, restoredBounds } from './window-bounds';
 import { WindowStateStore } from './window-state';
-import { AssetsWorkbench } from '../../../../packages/agent/src/assets/workbench';
 
 // Finder/.dmg launches get launchd's minimal PATH; add Android SDK tool locations once so
 // this process and the agent (which inherits the environment) resolve `adb`.
@@ -27,7 +26,6 @@ protocol.registerSchemesAsPrivileged([
 ]);
 let agent: AgentClient | undefined;
 let closing = false;
-let assets: AssetsWorkbench | undefined;
 
 // `pnpm dev` points BKB_DEV_URL at the Vite dev server. The window still loads bkb://app/, so
 // origin checks stay the same; the handler forwards requests and loosens the page's policy
@@ -108,21 +106,7 @@ async function createWindow(): Promise<void> {
       sandbox: true,
     },
   });
-  const activeAgent = agent;
-  assets = new AssetsWorkbench(
-    join(directory, 'asset-jobs'),
-    join(__dirname, 'assets-analyze.cjs'),
-    async (workspaceId) =>
-      (await activeAgent.request({ type: 'snapshot' })).projects.find(
-        (project) => project.workspaceId === workspaceId,
-      ),
-  );
-  registerIpc(
-    window,
-    agent,
-    new NavigationSettingsStore(directory, process.platform === 'darwin'),
-    assets,
-  );
+  registerIpc(window, agent, new NavigationSettingsStore(directory, process.platform === 'darwin'));
   agent.onEvents = () => {
     if (!window.isDestroyed()) window.webContents.send('bkb:events');
   };
@@ -173,7 +157,8 @@ app.on('before-quit', (event) => {
   event.preventDefault();
   closing = true;
   session.defaultSession.flushStorageData();
-  Promise.all([agent.close(), assets?.close()])
+  agent
+    .close()
     .finally(() => app.quit())
     .catch((error: unknown) => console.error(error));
 });

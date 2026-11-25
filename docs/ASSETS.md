@@ -31,12 +31,9 @@ visibly in the empty state. A selected device supplies
 the initial platform; otherwise Android is the displayed default. No device/runtime
 is required. Opening Assets may trigger normal transforms in the already-running Metro.
 
-**Bundle Analysis** is a separate sidebar destination, retained for later product
-review after the full feature set is built. It keeps S7 import/generation, module and
-package contribution estimates and compatible build comparisons. Artifact asset
-inventories are browsed there under Included assets; there is no mode or inventory
-picker in Assets. Optional SDK registry APIs remain available as backend metadata,
-but runtime registries are not mixed into this bundle list.
+Bundle Analysis (S7 artifact import, generation, contribution estimates and build
+comparisons) was removed on 2026-11-26 because it does not fit the current product;
+git history keeps it. Assets is the only build tool in the sidebar.
 
 ## Asset Explorer inventory foundation
 
@@ -159,164 +156,15 @@ remeasurement. Cancellation/forget/workspace removal invalidate old receipts. Re
 and previews remain bounded session data, with no user-facing export or persistent
 history. Development source bytes are never added to shipped artifact totals.
 
-## What Bundle Analysis measures
-
-- The chosen JavaScript bundle or declared Hermes bytecode file, in bytes.
-- Approximate generated-code contribution per source/module and package, with an
-  explicit unattributed remainder. Package names come from node_modules paths;
-  other sources retain their paths under Application / other sources.
-- Copied/referenced image, font and other asset files listed by the artifact producer.
-  Platform, filename extension and scale are shown when the output provides them.
-- Files with identical SHA-256 contents, including distinct names/variants. This is
-  duplicate content in the selected output, not a recommendation to delete files.
-- Compatible snapshot deltas, including added/removed entries and changed bytes.
-
-The directory of project source assets is not treated as shipped output. An import
-manifest supplies its file list; generation uses Community CLI copied output or
-Expo's version-0 Metro export metadata. Expo deduplicates exported assets by hash,
-so two source references may correspond to one exported file. Hashed Expo filenames
-retain their known extensions, but original logical names/scales can be unavailable.
-Android drawable density directories and filename @Nx suffixes provide known scales.
-
-Source-map bytes are separate from bundle/asset totals. Gzip/Brotli values are BKB's
-whole-bundle recompression, not APK/IPA sizes or exact compressed module shares.
-Bytecode only has file/compression totals: JS range attribution is unavailable.
-A missing asset inventory is unavailable, not a verified empty build.
-
-## Import existing output
-
-Choose **Import artifact manifest** and select `bkb-assets.json`. Its version-1
-schema is defined in [assets-workbench.ts](../packages/protocol/src/assets-workbench.ts).
-All file references are relative to that manifest and carry SHA-256 digests. It
-records the canonical application workspace, build ID, platform, mode, framework,
-format, dependency-version declarations and a build-configuration fingerprint.
-
-To prepare a manifest for existing CLI output, build BKB first and run:
-
-```sh
-pnpm build
-pnpm assets:prepare --project /absolute/application --directory /absolute/output --bundle main.jsbundle --map main.jsbundle.map --assets assets --platform android --mode production --configuration android-release-minified
-```
-
-Use the actual filenames. `--assets` must identify the copied, referenced output,
-not a repository-wide inventory. Omit it for bundle-only input; inventory then stays
-unavailable. `--map` is optional; absent maps produce no module attribution. For a
-binary size-only import, use `--format hermes-bytecode`. The configuration label is
-producer-declared: use the same label only for comparable build settings. The helper
-refuses to overwrite an existing manifest and executes no project configuration.
-
-Import verifies the selected root, regular-file bounds, relative/canonical paths,
-checksums and supported map structure/ranges. Member symlinks cannot escape the
-manifest directory. Wrong map file names and out-of-range mappings fail. Checksums
-verify the declared pair; they cannot independently prove that a producer generated
-a map from a particular bundle. Imported files remain untouched.
-
-Flat and indexed version-3 maps use pinned `@jridgewell/trace-mapping` 0.3.31. Module
-sizes allocate generated UTF-16 column ranges as UTF-8 bytes. Unmapped gaps/newlines
-stay unattributed. This is an approximation, not exact compiler/module accounting.
-Atlas-specific analysis imports and RAM bundle module formats are not implemented;
-the current Expo path uses bundle/source-map export instead.
-
-## Generate from the selected project
-
-Open **Configure bundle generation**, choose the project's Node executable, platform
-and build mode. Community CLI also accepts a workspace entry file. Expo uses its
-configured package entry, including Expo Router entry modules.
-
-**Preview bundle command** resolves installed CLI paths and reads configuration
-fingerprints without executing project code. Changing options invalidates that
-preview. **Generate bundle** explicitly executes the displayed argument-array plan:
-
-- Community CLI: installed `react-native/cli.js bundle`, source map and asset output.
-- Expo: installed `expo/bin/cli export`, source maps, `--no-bytecode`, selected platform.
-
-Existing Metro/Babel/Expo configuration is preserved and may execute during this
-explicit build. BKB supplies an owned temporary output, two bundler workers and
-non-interactive/offline Expo options. Build/config fingerprints are displayed through
-the snapshot and used for comparison. Output directories are removed after analysis;
-the in-memory snapshot retains hashes, byte totals, entry metadata and provenance.
-
-Jobs expose preparation/generation and analysis phases, completion, failure and
-cancellation. Cancellation stops the owned process group and its inherited children,
-waits for its analysis worker to stop, and prevents publication. Workspace removal
-or application shutdown performs the same cleanup. View/project switching does not
-move a job: artifact work stays with the workspace in which it was started.
-
-## Browse, compare and open source
-
-Select Modules, Packages or Included assets, search, and use 50-row pages. Normal
-ranking is descending bytes. Choose a baseline for signed deltas or the Changes
-view; changes rank by absolute delta. Removed entries have zero current bytes and
-a negative delta. Module/package views are alternative aggregations, not additive
-categories. Changed same-size content remains distinguishable when hashes exist.
-
-Comparisons require the same project/workspace, platform, build mode, file/bytecode
-format, byte basis and configuration fingerprint, plus compatible inventory coverage.
-A mismatch is shown instead of a regression score. Bundle and asset totals have
-separate deltas; unavailable inventory is never converted to zero.
-
-Select an entry for hashes, duplicate group, logical name and available variant
-metadata. **Open module source** uses saved editor preferences. The main process
-resolves the stored entry ID, checks the application or nearest declared monorepo
-root, and rejects source hashes that changed since capture. Virtual/unavailable or
-removed sources cannot be opened as arbitrary files. Device/Metro toolbar filters
-do not alter an asset snapshot's workspace ownership.
-
-## Retention and bounds
-
-Snapshots last for the current BKB session. **Forget snapshot** removes report data,
-not imported files; a forgotten/evicted selection stays unavailable until changed.
-A completed job does not override a snapshot explicitly selected while it was running.
-There is no user-facing diagnostic export or cross-restart snapshot history.
-
-| Boundary                      | Limit                                                            |
-| ----------------------------- | ---------------------------------------------------------------- |
-| Snapshots                     | 8 per workspace, 24 total, 64 MiB of report data                 |
-| Active jobs                   | 1 per workspace, 2 total                                         |
-| Report / page                 | 16 MiB UTF-8 per report; 50 entries / 200,000 row bytes per page |
-| Bundle / map / asset file     | 64 / 128 / 64 MiB                                                |
-| Manifest / asset list         | 2 MiB / 5,000 files; total imported assets 256 MiB               |
-| Map decoding                  | 4 million segments, 50,000 sources, bounded indexed sections     |
-| Worker / generation           | 512 MiB V8 old heap; 120-second analysis / five-minute CLI limit |
-| CLI output / generated inputs | 8 MiB output budget / 448 MiB input budget                       |
-
-Bounds may reject a larger project; the workbench reports the failure rather than
-returning incomplete totals as a complete analysis. The worker isolates parsing and
-compression from the renderer and live-log agent. No CPU, heap, native-memory or
-battery profiling is started.
-
 ## Verification
 
-`pnpm check` covers meaningful unit tests and owned worker/process contracts after
-build. `pnpm test:assets-desktop` exercises the real Electron controls, command
-preview/generation, import, editor arguments, paging/search, valid/incompatible
-comparison, cancellation, forgotten selection, themes and layout. Table headers/cells
-align at 960/1280/1440 widths; 200% Electron zoom keeps scrolling in its panel and
-text remains at least 14px. The reusable DataTable/TableAction primitives own cell
-insets. Hidden accessibility captions/legends no longer create a document scrollbar.
-
-`pnpm test:assets-fixtures` generates two production Android JS builds in each of
-RN 0.70.15, Expo 58.0.26/RN 0.88.1 and RN 0.62.3 using their pinned Node toolchains.
-Temporary module/image changes exercise contributor growth, included variants,
-duplicate content and added/removed asset deltas. App/configuration hashes are checked
-and original sources restored in finally. Evidence is local build output under
-`.bkb-local/evidence/assets-s7`; see [assets verification](../compatibility/assets-verification.json).
-
-The fixture scope remains exactly those three projects. iOS bundle generation,
-other RN/Expo versions, Atlas/RAM formats and bytecode-specific parsing are not
-verified by these Android JS runs. Native device inspection, image lifecycle,
-Storage and Re-renders retain their own acceptance gates.
-
-Implementation references: [Metro bundling API](https://metrobundler.dev/docs/api/),
-[Expo bundle analysis/export](https://docs.expo.dev/guides/analyzing-bundles/),
-and [source-map decoder](https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping).
+`pnpm check` covers the unit tests and owned contracts after build.
 
 `pnpm test:asset-explorer-desktop` exercises automatic discovery/measurement, Refresh,
-advanced entry overrides, multiple-Metro isolation/retry, separate menu navigation and 50-tile paging,
+multiple-Metro isolation/retry, separate menu navigation and 50-tile paging,
 restoration, search/kind/size/order controls, PNG and decoded font previews, SVG
 refusal, changed-file rejection, configured editor arguments,
-keyboard Back/focus, select geometry, both themes and 200% zoom. The retained
-`test:assets-desktop` verifies retained Bundle Analysis directly from its own menu.
+keyboard Back/focus, select geometry, both themes and 200% zoom.
 Focused integration tests cover measurement generation/ownership, duplicate identity,
 path/symlink/monorepo authority and bounded raster/OpenType parsing.
 
