@@ -1,5 +1,11 @@
 {
   "projectId": "copy-from-bkb",
   "token": "copy-from-bkb",
-  "app": { "id": "com.bkbhermes", "name": "BkbHermes" }
+  "app": {
+    "id": "com.bkbhermes",
+    "name": "BkbHermes"
+  },
+  "metro": {
+    "port": 8088
+  }
 }

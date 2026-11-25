@@ -278,8 +278,10 @@ async function metroProcess(
   const project = store.projects.get(projectId);
   if (!project) throw new Error('Workspace is unavailable.');
   if (action === 'stop') return metroProcesses.stop(projectId);
-  let port = store.pairingFiles.get(projectId)?.metroPort;
-  if (!port) {
+  const saved = store.pairingFiles.get(projectId);
+  let port = saved?.metroPort;
+  // A file in an earlier shape is rewritten first: its app could not connect to this listener.
+  if (!port || saved?.status === 'outdated') {
     const state = await writePairingFile(project, store.endpoint, takenPorts(projectId));
     rememberPairing(projectId, state);
     port = state.metroPort;
@@ -375,7 +377,7 @@ async function pairingFile(projectId: string, action: 'write' | 'ignore'): Promi
     projectId,
     action === 'write'
       ? await writePairingFile(project, store.endpoint, takenPorts(projectId))
-      : await readPairingState(project),
+      : await readPairingState(project, store.endpoint),
   );
 }
 
@@ -390,7 +392,7 @@ function takenPorts(workspaceId: string): Set<number> {
 
 async function loadPairingStates(): Promise<void> {
   for (const project of store.projects.values())
-    rememberPairing(project.workspaceId, await readPairingState(project));
+    rememberPairing(project.workspaceId, await readPairingState(project, store.endpoint));
 }
 
 // Stores a project's pairing file state and tells the developer when the file was renamed.

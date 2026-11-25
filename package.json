@@ -19,6 +19,7 @@
     "test:desktop": "node scripts/desktop-smoke.mjs",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:probe-contracts && pnpm test:assets-contracts && pnpm test:collector-contracts",
     "test:sdk": "node scripts/sdk-artifact.mjs",
+    "fixtures:sdk": "node scripts/fixtures-sdk.mjs",
     "test:release-noop": "node scripts/release-noop.mjs",
     "test:fixture-babel": "node scripts/fixture-babel.mjs",
     "test:inspector-babel": "node scripts/inspector-babel.mjs",

@@ -146,7 +146,7 @@ export const sdkBatchSchema = z.object({
 
 export const pairingFileStateSchema = z.object({
   workspaceId: identifier,
-  status: z.enum(['current', 'needs-app-id', 'missing', 'foreign']),
+  status: z.enum(['current', 'needs-app-id', 'outdated', 'missing', 'foreign']),
   appId: z.string().max(256).optional(),
   ignored: z.boolean().optional(),
   tracked: z.boolean().optional(),

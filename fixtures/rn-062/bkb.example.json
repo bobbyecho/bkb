@@ -1,5 +1,11 @@
 {
   "projectId": "copy-from-bkb",
   "token": "copy-from-bkb",
-  "app": { "id": "com.bkblegacy", "name": "BKB legacy probe" }
+  "app": {
+    "id": "com.bkblegacy",
+    "name": "BKB legacy probe"
+  },
+  "metro": {
+    "port": 8087
+  }
 }

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { detectAppId } from '../packages/agent/src/app-id';
-import { writePairingFile } from '../packages/agent/src/pairing-file';
+import { readPairingState, writePairingFile } from '../packages/agent/src/pairing-file';
 import { DEFAULT_SDK_ENDPOINT } from '../packages/protocol/src/bkb-config';
 import type { Project } from '../packages/protocol/src/models';
 
@@ -150,5 +150,46 @@ describe('metro port', () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
     expect(await portFree(port)).toBe(true);
+  });
+});
+
+describe('pairing file state', () => {
+  it('reports an earlier-shape file with a saved Metro port as outdated, then current after the rewrite', async () => {
+    const old = {
+      projectId: 'project-id',
+      enabled: true,
+      app: { id: 'com.orders', name: 'Orders' },
+      metro: { port: 8082 },
+      connection: { endpoint: 'ws://127.0.0.1:64130', token: 'token-value-long-enough' },
+    };
+    const target = await project({ 'bkb.config.json': JSON.stringify(old) });
+    const before = await readPairingState(target, DEFAULT_SDK_ENDPOINT);
+    expect(before).toMatchObject({ status: 'outdated', metroPort: 8082, appId: 'com.orders' });
+    await writePairingFile(target, DEFAULT_SDK_ENDPOINT);
+    expect(await readPairingState(target, DEFAULT_SDK_ENDPOINT)).toMatchObject({
+      status: 'current',
+      metroPort: 8082,
+    });
+  });
+
+  it('reports a file as outdated when its endpoint or token is not what the listener writes', async () => {
+    const file = (extra: object): Record<string, unknown> => ({
+      projectId: 'project-id',
+      token: 'token-value-long-enough',
+      app: { id: 'com.orders', name: 'Orders' },
+      ...extra,
+    });
+    const lan = 'ws://127.0.0.1:50000';
+    const cases: Array<[object, string, string]> = [
+      [{}, DEFAULT_SDK_ENDPOINT, 'current'],
+      [{ connection: { endpoint: lan } }, lan, 'current'],
+      [{ connection: { endpoint: lan } }, DEFAULT_SDK_ENDPOINT, 'outdated'],
+      [{}, lan, 'outdated'],
+      [{ token: 'another-token-long-enough' }, DEFAULT_SDK_ENDPOINT, 'outdated'],
+    ];
+    for (const [extra, endpoint, status] of cases) {
+      const target = await project({ 'bkb.config.json': JSON.stringify(file(extra)) });
+      expect((await readPairingState(target, endpoint)).status).toBe(status);
+    }
   });
 });

@@ -216,3 +216,147 @@ Change:
   for matching. Unknown origin: show the device under no Metro rather than guessing.
 - Tests: unit tests for matching (two Metros in one project, unknown origin, several devices on
   one Metro); update the Metro smoke and the docs.
+
+---
+
+# Follow-up brief 2: Connect after BKB-146, fixture SDK refresh, toolbar segment, table rows, detail header
+
+Approved by the owner on 2026-11-25. Start after BKB-151 is committed. Same branch
+`metro-cli-config`, same rules (AGENTS.md, DESIGN.md, antislop `during`, 80-line functions,
+English, no Claude attribution, one commit per task, no push, no PR). Append this brief to
+docs/METRO-CLI-CONFIG-PLAN.md and add BKB-152 to BKB-155 to TODO.md.
+Order: BKB-152 first (it blocks device testing), then 153, 154, 155.
+
+## BKB-152: Connect fails after BKB-146 ("The app did not connect to BKB")
+
+Found by the owner on the Pixel 9 Pro emulator with fixtures/rn-070:
+
+- `fixtures/rn-070/bkb.config.json` still has the old shape with
+  `"endpoint": "ws://127.0.0.1:64130"`. The desktop now listens on 8347 (checked with lsof);
+  nothing listens on 64130.
+- BKB-146's TODO note says an earlier-shape file is rewritten on Connect. It is not: the Connect
+  path (`metroProcess` in `packages/agent/src/index.ts` around line 280) only writes the file
+  when no Metro port is known, and rn-070 already has `metro.port: 8082`.
+- The fixtures' installed `@bkb/core` is the old tarball, which requires `connection.endpoint`,
+  so even a rewritten file without endpoint would still not connect.
+
+Fix:
+
+- `readPairingState` reports an older-shape file, or one whose endpoint differs from the current
+  listener, as a new status `outdated`; Connect / Start Metro rewrite such a file before
+  starting Metro. Unit test this exact case (old file with an existing `metro.port`).
+- Correct the BKB-146 TODO note. Update `bkb.example.json` in the three fixtures to the new shape.
+- Fixture SDK refresh. Keep the packed tarballs (owner asked about `workspace:`; answer: fixtures
+  are npm projects outside the pnpm workspace on Node 14/16/22, npm 6 has no workspaces, and
+  symlinks break Metro on RN 0.62/0.70; fixtures/README.md already says to install a packed SDK).
+  The real problem is staleness: the version stays 0.1.0, so a plain `npm install` keeps the old
+  copy. Add one root script, e.g. `pnpm fixtures:sdk`, that builds and packs every `@bkb/*`
+  package, then in each fixture runs `npm install <tgz>` (core and the plugins it lists) under the
+  fixture's `.nvmrc` Node so the lockfile integrity updates, and prints the installed version.
+  Document it in fixtures/README.md. Run it.
+- Verify Connect end to end on the emulator with rn-070 (Metro start, app opens, SDK runtime
+  connects, Console shows logs). Report exactly what ran.
+
+## BKB-153: SegmentedControl height in toolbars
+
+`ui/SegmentedControl` is always compact 32px (`ui/primitives.css` around line 593) while the
+toolbar search, selects and Clear are 36px. Add `size: 'compact' | 'default'`; the React Query
+toolbar uses `default`, the device panel Interact | Inspect stays `compact`. Screenshot check.
+
+## BKB-154: whole-row selection in every table, one selected marker
+
+Problem: only the `TableAction` button in one cell selects a row (in Zustand only the Store
+cell); and a selected row shows two accent markers because both `tr[data-selected]` and the
+button's `.ui-row.selected` draw an inset left marker. Same pattern in every TableAction table:
+Network, AsyncStorage, Images, Assets, Re-renders, Zustand, React Query, Metro.
+
+Fix in the primitive, once:
+
+- `SelectableTableRow` in `ui/DataTable.tsx` replaces the hand-written `<tr data-selected>` in
+  each consumer. The whole row is clickable, with row hover and a pointer cursor.
+- The selected marker and background are drawn only on the row; a `TableAction` inside a table
+  no longer draws its own.
+- Keyboard stays on the button in the row (Tab, Enter, accessible name, test hooks preserved).
+- Clicks on other buttons in the row (Metro actions, ActionMenu) and text-selection drags do
+  not select the row.
+- Tests: row click on any cell selects, one marker, inner button does not select, keyboard.
+
+## BKB-155: one detail header for every list/detail tool
+
+Today Console and AsyncStorage use `DetailPanel` (bar: lead left, actions right, ✕). Zustand,
+React Query, Network, Images, Re-renders, Assets/Explorer and Metro use the default
+"Close details" text button from `ui/InspectionPane.tsx` (around line 126) with the title below.
+
+Design (the owner rejected joining facts with " · "; never use that separator here):
+
+```
+rename  ×3                               [</> Jump to code]  [✕]
+─────────────────────────────────────────────────────────────────
+Store        cart
+Time         09:58:13.935
+Created in   src/cart-store.ts:7:22
+─────────────────────────────────────────────────────────────────
+What changed
+```
+
+React Query: title `["todos", 1]` + Success badge; facts Client, Observers, Updated, Created in;
+then Refetch / Invalidate and Data. Metro: title `Port 8081` + status badge, no Jump to code;
+facts Project, Started by, Endpoint (with Copy), Process (PID and command). Network: title like
+`GET 200`; facts URL, Duration, Time. Images, AsyncStorage, Re-renders, Assets follow the same
+pattern with their own primary name and facts.
+
+Rules:
+
+- Bar: one primary identity on the left in mono semibold, matching the same column in the table;
+  status as a `StatusBadge` beside it, not joined text. Actions right, ✕ last.
+- "Open in editor" in plugin details becomes **Jump to code**, same icon and label as Console.
+  One Jump to code in the bar; disabled with the reason in a tooltip when the location is unknown.
+- Facts: label/value rows in two aligned columns; label secondary normal text; value mono for
+  technical data (paths, times, ports), regular text for names; all selectable.
+- "Created in" replaces "where the store is created".
+- Long paths truncate from the start so file name and line stay visible
+  (`…/src/cart-store.ts:7:22`); full path in the tooltip and accessible name.
+- Narrow pane: ✕ becomes Back in the same bar; focus and scroll restoration as today.
+- Facts sit right under the bar in plugin and Metro details (their content is long: diffs,
+  trees). Console keeps its facts in the footer (short payloads), but uses the same primitive.
+
+Code:
+
+- New primitive `ui/DetailFacts.tsx` moved from Console's `detail-meta` recipe in
+  `LogEventDetail.tsx` (Console is the first consumer); `metro-facts` in `MetroDetail.tsx` and
+  all plugin details use it.
+- `DetailPanel` becomes the only owner of the detail header; remove the default "Close details"
+  button from `InspectionPane` and migrate Zustand, React Query, Network, Images, Re-renders,
+  Assets/Explorer and Metro.
+- Console's Device fact currently reads "Pixel 9 Pro · Android 16": split it into two facts,
+  Device and OS (owner approved).
+- Zustand "What changed" (ValueDiff in the narrow detail) scrolls horizontally and wraps
+  "Changed" under the field name: make it fit the detail width without horizontal scroll, the
+  change kind on the same line as the field (owner approved tidying it).
+- Update DESIGN.md (Zustand and React Query wording "Open in editor" -> "Jump to code", the
+  detail header recipe, primitive list) and docs/PLUGINS.md where it names the button.
+- Tests and the desktop smokes that click "Close details" or "Open in editor" updated;
+  screenshots of every migrated detail in both themes and a narrow pane.
+
+---
+
+## BKB-156 (owner feedback on BKB-150, queued right after BKB-152)
+
+The icon-only Stop reads as a checkbox (an outlined square). Change:
+
+1. Stop becomes a compact (32px) outlined danger button with icon plus label "Stop"; the stop
+   glyph is a solid filled small rounded square, not an outline (fill support in `ui/Icon` for
+   that glyph only if needed).
+2. Reconnect, the primary action of a saved endpoint, gets the same shape: compact outlined
+   secondary button with the refresh icon and the label "Reconnect".
+3. The ⋯ menu trigger becomes a compact outlined icon button (bordered, 32px square) so it
+   matches the buttons beside it.
+4. Force stop stays the labelled red button.
+   Rows stay one line at 36px; the actions column is widened just enough for the labelled button
+   plus ⋯, right-aligned. Keep aria-labels with the port, the tooltip and the danger hover. Update
+   the Metro smoke and screenshots in both themes.
+
+## Correction to BKB-155 (owner, same day)
+
+Keep Console's Device fact exactly as it is ("Pixel 9 Pro · Android 16"); do NOT split it into
+Device and OS. The sentence about splitting it in the BKB-155 section above is withdrawn.

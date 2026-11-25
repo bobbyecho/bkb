@@ -235,6 +235,14 @@ function configItem(state: PairingFileState | undefined, actions: SetupActions):
       detail: 'bkb.config.json is written. Set app.id to your native application ID.',
       action: actions.copySetup,
     };
+  if (state?.status === 'outdated')
+    return {
+      name,
+      state: 'needed',
+      detail:
+        'bkb.config.json is in an earlier format that this version of BKB cannot connect to. Connect rewrites it.',
+      action: actions.copySetup,
+    };
   if (state?.status === 'foreign')
     return {
       name,

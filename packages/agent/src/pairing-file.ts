@@ -5,6 +5,7 @@ import type { PairingFileState, Project } from '@bkb/protocol/models';
 import {
   APP_ID_PATTERN as APP_ID,
   PAIRING_FILE,
+  DEFAULT_SDK_ENDPOINT,
   PLACEHOLDER_APP_ID as PLACEHOLDER_APP,
   buildBkbConfig,
 } from '@bkb/protocol/bkb-config';
@@ -109,7 +110,20 @@ export async function writePairingFile(
   );
 }
 
-export async function readPairingState(project: Project): Promise<PairingFileState> {
+// A file this project owns that an SDK on the current listener could not use: the earlier
+// shape (`enabled`, `connection.token`), another token, or an endpoint that is not the one the
+// listener would write (none on the default port).
+function isOutdated(existing: PairingJson, project: Project, endpoint: string): boolean {
+  if ('enabled' in existing || existing.connection?.token !== undefined) return true;
+  if (existing.token !== project.token) return true;
+  const expected = endpoint === DEFAULT_SDK_ENDPOINT ? undefined : endpoint;
+  return existing.connection?.endpoint !== expected;
+}
+
+export async function readPairingState(
+  project: Project,
+  endpoint: string,
+): Promise<PairingFileState> {
   const migrated = await migrateLegacyFile(project.root);
   const existing = await readJson(join(project.root, PAIRING_FILE));
   if (!existing) return pairingState(project, 'missing', undefined, undefined, migrated);
@@ -117,13 +131,12 @@ export async function readPairingState(project: Project): Promise<PairingFileSta
     return pairingState(project, 'foreign', undefined, undefined, migrated);
   const appId = typeof existing.app?.id === 'string' ? existing.app.id : undefined;
   const port = typeof existing.metro?.port === 'number' ? existing.metro.port : undefined;
-  return pairingState(
-    project,
-    appId && appId !== PLACEHOLDER_APP ? 'current' : 'needs-app-id',
-    appId,
-    port,
-    migrated,
-  );
+  const status = isOutdated(existing, project, endpoint)
+    ? 'outdated'
+    : appId && appId !== PLACEHOLDER_APP
+      ? 'current'
+      : 'needs-app-id';
+  return pairingState(project, status, appId, port, migrated);
 }
 
 export async function ignorePairingFile(project: Project): Promise<void> {

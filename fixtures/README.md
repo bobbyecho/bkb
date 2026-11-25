@@ -27,14 +27,24 @@ pnpm build
 pnpm test:sdk
 ```
 
-Then select a fixture's Node version and run `npm ci --ignore-scripts --no-audit --no-fund`
-inside that fixture. Its lockfile points at the local archive in `.bkb-local/artifacts`.
-Reinstall an updated archive explicitly when its contents change; an unchanged local
-file dependency version can remain cached. Do not upgrade the app's React/RN to
-satisfy desktop dependency requirements.
+Then refresh every fixture's packed SDK with one command from the repository root:
+
+```sh
+pnpm fixtures:sdk
+```
+
+It builds, packs `@bkb/core` and the three plugins into `.bkb-local/artifacts`, updates
+the integrity of those archives in each fixture's lockfile (nothing else in the lockfile
+changes) and runs `npm ci` under the fixture's `.nvmrc` Node, then prints the installed
+version and archive hash. The archive version stays 0.1.0, so a plain `npm install` would
+keep the old copy; run the script after every SDK change. Fixtures keep packed archives
+instead of `workspace:` links: they are npm projects outside the pnpm workspace on Node
+14/16/22, npm 6 has no workspaces, and symlinks break Metro on RN 0.62 and 0.70. The
+lockfiles are version 3, which npm 6 cannot read, so RN 0.62 installs with npm 8 on Node 14.
+Do not upgrade the app's React/RN to satisfy desktop dependency requirements.
 
 Keep SDK paths, downloaded dependencies, private `bkb.config.json`, and build outputs
-out of version control. The disabled example contains no usable credentials.
+out of version control. `bkb.example.json` shows the file's shape with placeholder credentials; the desktop app writes the real one when you add the project.
 
 ## Build Android
 

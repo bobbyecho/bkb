@@ -1,5 +1,11 @@
 {
   "projectId": "copy-from-bkb",
   "token": "copy-from-bkb",
-  "app": { "id": "dev.bkb.expo58" }
+  "app": {
+    "id": "dev.bkb.expo58",
+    "name": "BKB Expo 58"
+  },
+  "metro": {
+    "port": 8089
+  }
 }
