@@ -191,6 +191,7 @@ function QueryToolbar({
         <>
           <SegmentedControl
             label="React Query view"
+            size="default"
             value={view}
             onChange={setView}
             options={[

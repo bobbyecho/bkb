@@ -51,6 +51,7 @@ try {
   await verifyDisabled(page);
   await verifyTimeline(page);
   await verifyFilterAndClear(page);
+  await verifyToolbarHeights(page);
   await verifyToolbarInset(application, page, ['Console', 'React Query'], evidence);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
   await verifySecondClient(page);
@@ -236,6 +237,26 @@ async function verifyFilterAndClear(page) {
     .getByRole('group', { name: 'React Query view' })
     .getByRole('button', { name: 'Queries' })
     .click();
+}
+
+// The Queries | Timeline control is as tall as the search, the selects and Clear beside it.
+async function verifyToolbarHeights(page) {
+  await navigateTo(page, 'React Query');
+  const heights = await page.evaluate(() => {
+    const toolbar = document.querySelector('.react-query-view .ui-toolbar');
+    const height = (element) => Math.round(element.getBoundingClientRect().height);
+    return {
+      search: height(toolbar.querySelector('input')),
+      segmented: height(toolbar.querySelector('.ui-segmented')),
+      clear: height(
+        [...toolbar.querySelectorAll('button')].find((b) =>
+          /Clear/.test(b.getAttribute('aria-label') + b.textContent),
+        ),
+      ),
+    };
+  });
+  expect(heights).toEqual({ search: 36, segmented: 36, clear: 36 });
+  await captureWindow(application, page, join(evidence, 'toolbar-segmented.png'));
 }
 
 async function verifyTheme(page, theme) {

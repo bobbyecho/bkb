@@ -12,14 +12,17 @@ export function SegmentedControl<T extends string>({
   value,
   options,
   onChange,
+  size = 'compact',
 }: {
   label: string;
   value: T;
   options: Array<SegmentOption<T>>;
   onChange: (value: T) => void;
+  // `default` matches the 36px toolbar controls beside it; `compact` the 32px buttons.
+  size?: 'compact' | 'default';
 }): React.JSX.Element {
   return (
-    <div className="ui-segmented" role="group" aria-label={label}>
+    <div className={`ui-segmented ui-segmented--${size}`} role="group" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value}

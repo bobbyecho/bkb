@@ -593,6 +593,9 @@
   border-radius: var(--radius-control, 8px);
   background: var(--canvas);
 }
+.ui-segmented--default {
+  min-block-size: var(--control-height);
+}
 .ui-segmented__option {
   min-block-size: calc(var(--control-compact-height) - 6px);
   padding-inline: var(--space-3);
@@ -603,6 +606,9 @@
   font: inherit;
   font-weight: 500;
   cursor: pointer;
+}
+.ui-segmented--default .ui-segmented__option {
+  min-block-size: calc(var(--control-height) - 6px);
 }
 .ui-segmented__option:hover:enabled:not([aria-pressed='true']) {
   background: var(--hover);
