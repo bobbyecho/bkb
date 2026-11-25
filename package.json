@@ -20,6 +20,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:probe-contracts && pnpm test:assets-contracts && pnpm test:collector-contracts",
     "test:sdk": "node scripts/sdk-artifact.mjs",
     "fixtures:sdk": "node scripts/fixtures-sdk.mjs",
+    "test:cli-node14": "node scripts/cli-node14-check.mjs",
     "yalc:publish": "node scripts/yalc-publish.mjs",
     "test:release-noop": "node scripts/release-noop.mjs",
     "test:fixture-babel": "node scripts/fixture-babel.mjs",
