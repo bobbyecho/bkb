@@ -5,7 +5,7 @@ import { ReactQueryDetail } from './ReactQueryDetail';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
-import { DataTable, TableAction } from './ui/DataTable';
+import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { StatusBadge } from './ui/StatusBadge';
@@ -307,7 +307,7 @@ function QueryTable({
       }
     >
       {rows.map((entry) => (
-        <tr key={entry.id} data-selected={selectedId === entry.id}>
+        <SelectableTableRow key={entry.id} selected={selectedId === entry.id}>
           <td className="ui-table-action-cell">
             <TableAction
               data-inspection-key={entry.id}
@@ -327,7 +327,7 @@ function QueryTable({
           <td className="code">
             {entry.row.updatedAt === null ? 'Never' : formatUpdateTime(entry.row.updatedAt)}
           </td>
-        </tr>
+        </SelectableTableRow>
       ))}
     </DataTable>
   );
@@ -368,7 +368,7 @@ function TimelineTable({
         const query = queryEntryFor(entry);
         const subject = subjectWithClient(text.subject, entry.event.clientId, showClient);
         return (
-          <tr key={entry.id} data-selected={!!query && selectedId === query.id}>
+          <SelectableTableRow key={entry.id} selected={!!query && selectedId === query.id}>
             <td className="code">{formatUpdateTime(entry.timestamp)}</td>
             <td>{text.kind}</td>
             <td className="ui-table-action-cell">
@@ -385,7 +385,7 @@ function TimelineTable({
               )}
             </td>
             <td className="code">{text.text}</td>
-          </tr>
+          </SelectableTableRow>
         );
       })}
     </DataTable>

@@ -180,7 +180,7 @@ Implemented primitives: ValueDiff (changed values as path, before and after; Re-
 Zustand) and ValueTree (a folding JSON tree on native `<details>`; React Query data),
 Button/IconButton, Field (stacked or inline), TextField,
 SelectField (default or compact), Stack, ActionGroup, PanelHeader, PanelSection,
-StatusBadge, SelectableRow, DataTable (with DataTableGroup and visually hidden column names), TableAction, ActionMenu, ConfirmDialog, InspectionPane, StatusNote, Logo,
+StatusBadge, SelectableRow, DataTable (with DataTableGroup, visually hidden column names and SelectableTableRow: the whole row selects, only the row draws hover and the one selected marker), TableAction, ActionMenu, ConfirmDialog, InspectionPane, StatusNote, Logo,
 Splitter (shared by InspectionPane, drawer and dock), CommandPalette and InfoPopover
 (secondary details such as retention limits). The drawer and dock live in
 `Workbench.tsx` as shell composition. Planned, each with its first real consumer:

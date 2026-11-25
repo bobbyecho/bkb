@@ -8,7 +8,7 @@ import type { AgentMetroAction } from './metro-rows';
 import { SCAN_RANGE_TEXT } from './metro-rows';
 import type { MetroController } from './use-metro-actions';
 import { Button } from './ui/Button';
-import { DataTable, DataTableGroup, TableAction } from './ui/DataTable';
+import { DataTable, DataTableGroup, SelectableTableRow, TableAction } from './ui/DataTable';
 import { EmptyState } from './ui/EmptyState';
 import { InspectionPane } from './ui/InspectionPane';
 import { ActionGroup, PanelHeader } from './ui/Layout';
@@ -68,7 +68,7 @@ function MetroRows({
   choose: Choose;
 }): React.JSX.Element[] {
   return servers.map((server) => (
-    <tr key={server.port} data-selected={selectedPort === server.port}>
+    <SelectableTableRow key={server.port} selected={selectedPort === server.port}>
       <td className="ui-table-action-cell">
         <TableAction
           data-inspection-key={String(server.port)}
@@ -91,7 +91,7 @@ function MetroRows({
       <td className="metro-row-actions">
         <MetroActions server={server} placement="row" busy={busy} choose={choose} />
       </td>
-    </tr>
+    </SelectableTableRow>
   ));
 }
 

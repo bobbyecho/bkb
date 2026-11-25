@@ -5,7 +5,7 @@ import { NetworkDetail } from './NetworkDetail';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
-import { DataTable, TableAction } from './ui/DataTable';
+import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
 import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
 import { FollowTail } from './ui/FollowTail';
@@ -191,7 +191,7 @@ function NetworkTable({
       {rows.map((row) => {
         const event = row.start ?? row.latest;
         return (
-          <tr key={row.id} data-selected={selectedId === row.id}>
+          <SelectableTableRow key={row.id} selected={selectedId === row.id}>
             <td className="ui-table-action-cell">
               <TableAction
                 data-inspection-key={row.id}
@@ -210,7 +210,7 @@ function NetworkTable({
                 : row.end.durationMs.toFixed(1) + ' ms'}
             </td>
             <td>{event.transport}</td>
-          </tr>
+          </SelectableTableRow>
         );
       })}
       {!rows.length && (

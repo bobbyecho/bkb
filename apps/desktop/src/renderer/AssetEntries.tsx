@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { AssetPage, AssetQuery, AssetRow } from '@bkb/protocol/assets-workbench';
 import { Button } from './ui/Button';
 import { ActionGroup, PanelSection } from './ui/Layout';
-import { DataTable, TableAction } from './ui/DataTable';
+import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { operationError } from './use-agent';
 import { bytesLabel } from './AssetSummary';
 
@@ -102,7 +102,7 @@ function AssetRankingTable({
   return (
     <DataTable caption="Bundle size ranking" headers={['Entry', 'Bytes', 'Delta', 'Status']}>
       {rows.map((row) => (
-        <tr key={row.id} data-selected={row.id === selected ? 'true' : undefined}>
+        <SelectableTableRow key={row.id} selected={row.id === selected}>
           <td className="ui-table-action-cell">
             <TableAction
               data-inspection-key={row.id}
@@ -125,7 +125,7 @@ function AssetRankingTable({
               : `${row.deltaBytes > 0 ? '+' : ''}${bytesLabel(row.deltaBytes)}`}
           </td>
           <td>{row.change ?? (row.duplicateGroup ? 'Duplicate content' : 'Included')}</td>
-        </tr>
+        </SelectableTableRow>
       ))}
     </DataTable>
   );

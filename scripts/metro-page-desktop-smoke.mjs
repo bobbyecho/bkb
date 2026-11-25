@@ -8,6 +8,7 @@ import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
+import { verifyRowSelection } from './table-row-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 
 // The Metro page in the real desktop app against a real Metro: the rn-070 fixture's own
@@ -41,6 +42,8 @@ try {
   await openMetroPage(page);
   await verifyList(page, project);
   const pid = await verifyDetail(page);
+  await verifyRowSelection(page.getByRole('table', { name: 'Metro servers' }));
+  await verifyRowActionsDoNotSelect(page);
   await verifyPalette(page);
   await verifyStop(page, pid);
   await verifyForeignOccupant(page);
@@ -174,6 +177,19 @@ async function verifyDetail(page) {
   );
   await captureWindow(application, page, join(evidence, 'detail.png'));
   return pid;
+}
+
+// Pressing a row action or opening a row's menu must not select that row.
+async function verifyRowActionsDoNotSelect(page) {
+  const rows = page
+    .getByRole('table', { name: 'Metro servers' })
+    .locator('tbody tr.ui-table-row--selectable');
+  const target = rows.last();
+  const before = await target.getAttribute('data-selected');
+  await target.getByRole('button', { name: /^More actions for the Metro/ }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await target.getAttribute('data-selected')).toBe(before);
 }
 
 async function verifyPalette(page) {

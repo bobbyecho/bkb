@@ -2,7 +2,7 @@ import { InspectionPane } from './ui/InspectionPane';
 import { createViewState } from './use-view-state';
 import { useMemo } from 'react';
 import type { ImageLoad, ImageSession } from '@bkb/protocol/images-workbench';
-import { DataTable, TableAction } from './ui/DataTable';
+import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import type { ReactNode } from 'react';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
@@ -328,7 +328,7 @@ function ImageRows({
         headers={['Source', 'Outcome', 'Duration', 'Retained loads']}
       >
         {rows.map((load) => (
-          <tr key={load.id} aria-selected={selectedId === load.id}>
+          <SelectableTableRow key={load.id} selected={selectedId === load.id}>
             <td className="ui-table-action-cell">
               <TableAction
                 data-inspection-key={load.id}
@@ -358,7 +358,7 @@ function ImageRows({
               {load.durationMs === undefined ? 'Unavailable' : load.durationMs.toFixed(1) + ' ms'}
             </td>
             <td>{counts.get(load.source)}</td>
-          </tr>
+          </SelectableTableRow>
         ))}
       </DataTable>
       {more > 0 && !moreFirst && showMoreButton}

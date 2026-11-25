@@ -5,7 +5,7 @@ import { ZustandDetail } from './ZustandDetail';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
-import { DataTable, TableAction } from './ui/DataTable';
+import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { DroppedNote } from './DroppedNote';
 import { InspectionPane } from './ui/InspectionPane';
 import { ClearButton, Toolbar } from './ui/Toolbar';
@@ -157,7 +157,7 @@ function UpdateTable({
       layout="timeline"
     >
       {rows.map((row) => (
-        <tr key={row.id} data-selected={selectedId === row.id}>
+        <SelectableTableRow key={row.id} selected={selectedId === row.id}>
           <td className="code">{formatUpdateTime(row.timestamp)}</td>
           <td className="ui-table-action-cell">
             <TableAction
@@ -173,7 +173,7 @@ function UpdateTable({
             {row.count > 1 ? ' ×' + row.count : ''}
           </td>
           <td className="code">{changeSummary(row.update) || 'No readable change'}</td>
-        </tr>
+        </SelectableTableRow>
       ))}
     </DataTable>
   );

@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+import { verifyRowSelection } from './table-row-checks.mjs';
 import { verifyToolbarInset } from './tool-toolbar-checks.mjs';
 
 // The Zustand tool in the real desktop app: a real zustand store tracked by the plugin build,
@@ -46,6 +47,7 @@ try {
   await navigateTo(page, 'Zustand');
   await verifyList(page, cart);
   await verifyDetail(page);
+  await verifyRowSelection(page.getByRole('table', { name: 'Store updates' }));
   await verifyFilters(page);
   await verifySidebarUniform(page);
   await verifyToolbarInset(application, page, ['Console', 'Zustand'], evidence);

@@ -41,6 +41,34 @@ export function DataTable({
     </div>
   );
 }
+const INTERACTIVE = 'button, a, input, select, textarea, summary, [role="menu"], [popover]';
+
+// A table row that is selected by clicking anywhere on it. The click is passed on to the row's
+// TableAction button, so that button stays the one owner of what selecting does and the
+// keyboard path (Tab, Enter) is unchanged. Clicks on other controls in the row (row actions,
+// menus) and the end of a text selection drag do not select the row. Only this row draws the
+// selected marker and background.
+export function SelectableTableRow({
+  selected,
+  className = '',
+  onClick,
+  ...props
+}: ComponentPropsWithRef<'tr'> & { selected: boolean }): React.JSX.Element {
+  return (
+    <tr
+      {...props}
+      data-selected={selected}
+      className={`ui-table-row--selectable ${className}`}
+      onClick={(event) => {
+        onClick?.(event);
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target || target.closest(INTERACTIVE) || window.getSelection()?.toString()) return;
+        event.currentTarget.querySelector<HTMLButtonElement>('.ui-table-action')?.click();
+      }}
+    />
+  );
+}
+
 export function TableAction(
   props: ComponentPropsWithRef<'button'> & { selected: boolean },
 ): React.JSX.Element {

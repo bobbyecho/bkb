@@ -315,10 +315,28 @@
   font-size: var(--text-small);
   line-height: var(--line-code);
 }
+/* The row is the one thing that shows hover and selection; the TableAction button inside it draws
+   neither (its own .ui-row recipe is for lists that are not tables). */
+.ui-table-row--selectable {
+  cursor: pointer;
+}
+.ui-table-row--selectable:hover {
+  background: var(--hover);
+}
 .ui-table tr[data-selected='true'] {
   background: var(--selected);
   color: var(--on-selected);
   box-shadow: inset var(--border-marker) 0 0 var(--accent);
+}
+.ui-table-action,
+.ui-table-action:hover,
+.ui-table-action.selected {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.ui-table tr[data-selected='true'] .muted {
+  color: var(--selected-secondary);
 }
 .ui-row.selected .muted {
   color: var(--selected-secondary);

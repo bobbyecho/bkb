@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+import { verifyRowSelection } from './table-row-checks.mjs';
 import { verifyToolbarInset } from './tool-toolbar-checks.mjs';
 
 // The React Query tool in the real desktop app: a real query client tracked by the plugin build,
@@ -47,6 +48,8 @@ try {
   await navigateTo(page, 'React Query');
   await verifyQueries(page);
   await verifyDetail(page);
+  await verifyRowSelection(queriesTable(page));
+  await queryButton(page, "['user', 'me']").click();
   await verifyActions(page);
   await verifyDisabled(page);
   await verifyTimeline(page);

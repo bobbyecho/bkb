@@ -5,7 +5,7 @@ import { RenderControls } from './RenderControls';
 import { RenderDetail } from './RenderDetail';
 import { useRenders } from './use-renders';
 import { InspectionPane } from './ui/InspectionPane';
-import { DataTable, TableAction } from './ui/DataTable';
+import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { Field, TextField, SelectField } from './ui/Fields';
 import { Button } from './ui/Button';
 import { ActionGroup, FieldGrid, PanelSection } from './ui/Layout';
@@ -165,7 +165,7 @@ function RenderTable({
       headers={['Component / instance', 'Re-renders', 'Mounts', 'Latest cause']}
     >
       {rows.map((row) => (
-        <tr key={row.id} data-selected={selectedId === row.id}>
+        <SelectableTableRow key={row.id} selected={selectedId === row.id}>
           <td className="ui-table-action-cell">
             <TableAction
               selected={selectedId === row.id}
@@ -180,7 +180,7 @@ function RenderTable({
           <td>{row.latest.renderCount}</td>
           <td>{row.latest.mountCount}</td>
           <td>{renderCauseLabel(row.latest)}</td>
-        </tr>
+        </SelectableTableRow>
       ))}
       {!rows.length && (
         <tr>

@@ -9,7 +9,7 @@ import {
 } from './use-storage';
 import { StorageDetail } from './StorageDetail';
 import { Button } from './ui/Button';
-import { DataTable, TableAction } from './ui/DataTable';
+import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { EmptyState } from './ui/EmptyState';
 import { InlineDetailRow } from './ui/InlineDetail';
 import { InspectionPane } from './ui/InspectionPane';
@@ -130,7 +130,7 @@ function StorageRows({
       <DataTable caption="AsyncStorage" headers={['Key', 'Value']}>
         {keys.map((key) => (
           <Fragment key={key.id}>
-            <tr data-selected={selectedId === key.id}>
+            <SelectableTableRow selected={selectedId === key.id}>
               <td className="ui-table-action-cell">
                 <TableAction
                   data-inspection-key={key.id}
@@ -143,7 +143,7 @@ function StorageRows({
               <td>
                 <span className="code storage-value">{valueText(values.get(key.id))}</span>
               </td>
-            </tr>
+            </SelectableTableRow>
             {detail && selectedId === key.id && (
               <InlineDetailRow colSpan={2} close={() => choose(key.id)}>
                 {detail()}
