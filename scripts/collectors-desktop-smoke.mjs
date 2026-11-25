@@ -55,14 +55,19 @@ try {
   await page.getByLabel('Log channel').selectOption('storage');
   await page.getByRole('button', { name: /Storage rows/ }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('table', { name: 'SDK table' })).toContainText('theme');
+  // The detail shows the raw payload for every kind of event (commit 09ba060), a table included.
+  await expect(page.getByLabel('Selected event', { exact: true }).locator('pre')).toContainText(
+    '"key": "theme"',
+  );
   await page.keyboard.press('Escape');
   await page.getByLabel('Log channel').selectOption('all');
   await page
     .getByRole('button', { name: /Read storage/ })
     .last()
     .click();
-  await expect(page.getByText('Completed', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Selected event', { exact: true }).locator('pre')).toContainText(
+    '"value": "dark"',
+  );
   await page.getByRole('button', { name: 'Copy logs', exact: true }).click();
   await page.keyboard.press('Escape');
   logger.log('Late event');
@@ -70,8 +75,9 @@ try {
   await verifyRetentionAndCopy(page, logger);
   await verifyViewOnlyClear(page, logger);
   await navigateTo(page, 'Native Logs');
-  await expect(page.getByRole('button', { name: 'Verify and start native logs' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Refresh devices', exact: true }).click();
+  // Native logs bind by themselves; without a device the empty list says what is needed.
+  await expect(page.getByText('Connect an app on a device to see its native logs.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Resume capture', exact: true })).toBeDisabled();
   await verifyCollectorLayout(page);
   console.log(
     'Console/Native Logs UI passed: filters, table/span, keyboard, pause, scoped Clear, native empty state and select geometry.',
