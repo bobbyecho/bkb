@@ -75,6 +75,13 @@ function hasPlugin(source: string, plugins: Expression): boolean {
   return source.slice(plugins.start, plugins.end).includes(BABEL_PLUGIN);
 }
 
+// A computed plugin list, such as `isTest ? [] : [...]`, keeps its expression and gains the BKB
+// plugin after it. The plugin stays inactive outside Metro development bundles (Jest included).
+function spreadIntoList(source: string, plugins: Expression, entry: string): string {
+  const expression = source.slice(plugins.start, plugins.end);
+  return `${source.slice(0, plugins.start)}[...(${expression}), ${entry}]${source.slice(plugins.end)}`;
+}
+
 function addToObject(
   source: string,
   config: ObjectExpression,
@@ -87,9 +94,13 @@ function addToObject(
     const key = isJson ? '"plugins"' : 'plugins';
     return { kind: 'edited', text: appendProperty(source, config, `${key}: [${entry}]`) };
   }
-  if (plugins.type !== 'ArrayExpression')
-    return { kind: 'manual', reason: '"plugins" is not a plain list.' };
   if (hasPlugin(source, plugins)) return { kind: 'present' };
+  if (plugins.type !== 'ArrayExpression') {
+    // The list is built elsewhere in the file; adding the plugin twice would make Babel throw.
+    if (source.includes(BABEL_PLUGIN)) return { kind: 'present' };
+    if (isJson) return { kind: 'manual', reason: '"plugins" is not a plain list.' };
+    return { kind: 'edited', text: spreadIntoList(source, plugins, entry) };
+  }
   return { kind: 'edited', text: appendArrayElement(source, plugins, entry) };
 }
 

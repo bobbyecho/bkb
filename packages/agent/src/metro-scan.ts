@@ -30,13 +30,9 @@ export interface ScanDependencies {
   listener: (port: number) => Promise<ListenerInfo | undefined>;
 }
 
-// A Metro answers /status with `packager-status:running` and names the project it serves in
-// the `x-react-native-project-root` header.
-export async function probeMetro(port: number): Promise<MetroProbe> {
+async function probeAt(origin: string): Promise<MetroProbe> {
   try {
-    const response = await fetch(`http://127.0.0.1:${port}/status`, {
-      signal: AbortSignal.timeout(800),
-    });
+    const response = await fetch(`${origin}/status`, { signal: AbortSignal.timeout(800) });
     const body = await response.text();
     if (!body.includes('packager-status:running')) return { running: false };
     const projectRoot = response.headers.get('x-react-native-project-root');
@@ -44,6 +40,14 @@ export async function probeMetro(port: number): Promise<MetroProbe> {
   } catch {
     return { running: false };
   }
+}
+
+// A Metro answers /status with `packager-status:running` and names the project it serves in
+// the `x-react-native-project-root` header. One that listens only on ::1 is still listed, so it
+// can be seen and stopped.
+export async function probeMetro(port: number): Promise<MetroProbe> {
+  const ipv4 = await probeAt(`http://127.0.0.1:${port}`);
+  return ipv4.running ? ipv4 : probeAt(`http://[::1]:${port}`);
 }
 
 async function runTool(file: string, args: string[]): Promise<string> {

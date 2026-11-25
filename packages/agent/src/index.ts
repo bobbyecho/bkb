@@ -3,7 +3,13 @@ import { RefreshService } from './refresh';
 import { drainNativeStreams } from './native/platform';
 import { NativeService } from './native/service';
 import { MetroOutputService } from './metro-output';
-import type { AgentCommand, Device, MetroProcessState, PairingFileState } from '@bkb/protocol';
+import type {
+  AgentCommand,
+  Device,
+  MetroProcessState,
+  PairingFileState,
+  Project,
+} from '@bkb/protocol';
 import { agentRequestSchema } from '@bkb/protocol';
 import { SessionStore } from './store';
 import { inspectProject, loadProjects, saveProjects } from './projects';
@@ -12,9 +18,14 @@ import { PortForwarding, forwardedPorts } from './port-forwarding';
 import { findTool } from './tool-paths';
 import { MetroProcessService, foreignMetro, metroEndpointListening } from './metro-process';
 import { CacheMemory } from './metro-cache';
-import { appInstalled, expoScheme, launchApp } from './app-launch';
+import { appInstalled, installedVariant, launchApp, launchScheme } from './app-launch';
 import { AppBuildService } from './app-build';
-import { ignorePairingFile, readPairingState, writePairingFile } from './pairing-file';
+import {
+  ignorePairingFile,
+  readPairingState,
+  setPairingAppId,
+  writePairingFile,
+} from './pairing-file';
 import { startLocalListener } from './local-listener';
 import { moveMetroPort, scanMetro, stopMetro } from './metro-commands';
 import type { MetroCommandContext } from './metro-commands';
@@ -316,9 +327,10 @@ async function launchProject(
   if (!project) throw new Error('Workspace is unavailable.');
   await metroProcess(projectId, 'start');
   const state = await metroReady(projectId);
-  const appId = store.pairingFiles.get(projectId)?.appId;
-  if (!appId) throw new Error('Set app.id in bkb.config.json to the native application ID.');
+  const savedAppId = store.pairingFiles.get(projectId)?.appId;
+  if (!savedAppId) throw new Error('Set app.id in bkb.config.json to the native application ID.');
   const device = await connectedDevice(deviceId);
+  const appId = await installedAppId(project, device, savedAppId);
   if (!(await appInstalled(device, appId))) {
     if (afterBuild)
       throw new Error(
@@ -328,8 +340,23 @@ async function launchProject(
     await appBuilds.start(project, device, state.port);
     return;
   }
-  await launchApp(device, { appId, port: state.port, expoScheme: await expoScheme(project) });
+  const scheme = await launchScheme(project, device, appId);
+  await launchApp(device, { appId, port: state.port, expoScheme: scheme });
   await syncForwarding();
+}
+
+// The saved application ID, or the one build variant of it installed on the device (a project
+// whose ID changes per variant, such as `.staging`); the variant is saved to bkb.config.json so
+// the app's runtime reports the ID of the process it runs in.
+async function installedAppId(project: Project, device: Device, appId: string): Promise<string> {
+  if (await appInstalled(device, appId)) return appId;
+  const variant = await installedVariant(device, appId);
+  if (!variant) return appId;
+  rememberPairing(project.workspaceId, await setPairingAppId(project, variant, store.endpoint));
+  store.notice(
+    `Using ${variant}, installed on the device; bkb.config.json now names it as app.id.`,
+  );
+  return variant;
 }
 
 // Reset & restart: Metro restarts with a cleared cache (the project's own bundler: Expo CLI

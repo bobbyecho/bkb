@@ -61,9 +61,26 @@ describe('Babel config as a script', () => {
     ).toBe('present');
   });
 
+  it('adds the plugin after a computed plugins list', () => {
+    const source = `module.exports = function (api) {\n  api.cache(true);\n  return {\n    plugins: process.env.NODE_ENV === "test" ? [] : ["./icons.js"]\n  };\n};\n`;
+    expect(edited(addPluginToScript(source))).toBe(
+      source.replace(
+        `plugins: process.env.NODE_ENV === "test" ? [] : ["./icons.js"]`,
+        `plugins: [...(process.env.NODE_ENV === "test" ? [] : ["./icons.js"]), "@bkb/core/babel"]`,
+      ),
+    );
+    expect(edited(addPluginToScript(`module.exports = { plugins: basePlugins };`))).toBe(
+      `module.exports = { plugins: [...(basePlugins), '@bkb/core/babel'] };`,
+    );
+  });
+
+  it('does not add the plugin twice when a computed list already holds it', () => {
+    const source = `const base = ['@bkb/core/babel'];\nmodule.exports = { plugins: base.concat([]) };`;
+    expect(addPluginToScript(source).kind).toBe('present');
+  });
+
   it('leaves dynamic or unparsable configs alone', () => {
     expect(addPluginToScript(`module.exports = makeConfig();`).kind).toBe('manual');
-    expect(addPluginToScript(`module.exports = { plugins: basePlugins };`).kind).toBe('manual');
     expect(addPluginToScript(`module.exports = {{{`).kind).toBe('manual');
   });
 });

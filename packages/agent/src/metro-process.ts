@@ -10,26 +10,14 @@ import type { CacheMemory } from './metro-cache';
 import type { SessionStore } from './store';
 import { resolveNode } from './node-runtime';
 import { refreshWatchman } from './watchman';
+import { ipv6OnlyMessage, metroReach, nodeVersionOf, withIpv4First } from './metro-loopback';
+
+export { metroEndpointListening, metroListening } from './metro-loopback';
 
 interface Running {
   child: ChildProcess;
   target: Target;
   state: MetroProcessState;
-}
-
-export async function metroListening(port: number): Promise<boolean> {
-  return metroEndpointListening(`http://127.0.0.1:${port}`);
-}
-
-export async function metroEndpointListening(endpoint: string): Promise<boolean> {
-  try {
-    const response = await fetch(new URL('/status', endpoint), {
-      signal: AbortSignal.timeout(1000),
-    });
-    return (await response.text()).includes('packager-status:running');
-  } catch {
-    return false;
-  }
 }
 
 // The project directory a Metro serves, from the header it sends with /status.
@@ -106,7 +94,9 @@ export class MetroProcessService {
   // `forced` is the reason to clear the cache regardless of what changed.
   async start(project: Project, port: number, forced?: string): Promise<void> {
     if (this.running.has(project.workspaceId)) return;
-    if (await metroListening(port)) {
+    const reach = await metroReach(port);
+    if (reach === 'ipv6-only') throw new Error(ipv6OnlyMessage(port));
+    if (reach === 'ipv4') {
       const other = await foreignMetro(project, port);
       if (other) throw new Error(`Port ${port} is used by a Metro for ${other}, not this project.`);
       this.publish(project.workspaceId, {
@@ -118,6 +108,8 @@ export class MetroProcessService {
       return;
     }
     const node = await resolveNode(project.root);
+    const nodeVersion = node.version ?? (await nodeVersionOf(node.path));
+    const nodeOptions = withIpv4First(process.env.NODE_OPTIONS, nodeVersion);
     const fingerprint = await babelFingerprint(project.root);
     const reason =
       forced ??
@@ -137,6 +129,7 @@ export class MetroProcessService {
         CI: 'false',
         BROWSER: 'none',
         EXPO_NO_TELEMETRY: '1',
+        ...(nodeOptions ? { NODE_OPTIONS: nodeOptions } : {}),
       },
     });
     const target = processTarget(project, 'Metro', `http://127.0.0.1:${port}`);
@@ -172,9 +165,19 @@ export class MetroProcessService {
     for (let attempt = 0; attempt < 120; attempt++) {
       const entry = this.running.get(project.workspaceId);
       if (!entry || entry.state.status !== 'starting') return;
-      if (await metroListening(port)) {
+      const reach = await metroReach(port);
+      if (reach === 'ipv4') {
         this.publish(project.workspaceId, { ...entry.state, status: 'running' });
         await this.ready(project, port).catch(() => undefined);
+        return;
+      }
+      // Possible only with a Node too old for --dns-result-order; say so instead of waiting.
+      if (reach === 'ipv6-only') {
+        this.publish(project.workspaceId, {
+          ...entry.state,
+          status: 'error',
+          message: ipv6OnlyMessage(port),
+        });
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, 500));

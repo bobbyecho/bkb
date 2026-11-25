@@ -4,6 +4,7 @@ import { delimiter, dirname, join } from 'node:path';
 import type { AppBuildState, Device, Project } from '@bkb/protocol';
 import type { SessionStore } from './store';
 import { resolveNode } from './node-runtime';
+import { expoDeviceArgument } from './expo-device';
 import { captureOutput, killGroup, processTarget } from './process-output';
 
 type Exists = (path: string) => boolean;
@@ -25,6 +26,8 @@ export function buildCommand(
   device: Device,
   port: number,
   exists: Exists = existsSync,
+  // What `expo run --device` accepts for this device (see expo-device.ts); the serial by default.
+  expoDevice?: string,
 ): BuildCommand {
   const serial = device.id.slice(device.id.indexOf(':') + 1);
   const android = device.platform === 'android';
@@ -34,7 +37,7 @@ export function buildCommand(
   if (project.framework === 'expo' && exists(expo)) {
     const run = android ? 'run:android' : 'run:ios';
     // expo run rejects --port with --no-bundler; Connect points the app at Metro.
-    const args = [expo, run, '--device', serial, '--no-bundler'];
+    const args = [expo, run, '--device', expoDevice ?? serial, '--no-bundler'];
     return { file: 'node', args, cwd: project.root };
   }
   // run-android, given a device, makes older RN CLIs build every variant (release too);
@@ -85,7 +88,9 @@ export class AppBuildService {
 
   async start(project: Project, device: Device, port: number): Promise<void> {
     if (this.running.has(project.workspaceId)) throw new Error('A build is already running.');
-    const command = buildCommand(project, device, port);
+    const expoDevice =
+      project.framework === 'expo' ? await expoDeviceArgument(project.root, device) : undefined;
+    const command = buildCommand(project, device, port, existsSync, expoDevice);
     const node = await resolveNode(project.root);
     const env = buildEnvironment(process.env, node.path, this.store.tools.adb);
     const file = command.file === 'node' ? node.path : command.file;

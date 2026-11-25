@@ -7,6 +7,7 @@ import { agentReplySchema, snapshotSchema } from '@bkb/protocol';
 import type { AgentCommand, AgentSnapshot, PluginAction, PluginResult } from '@bkb/protocol';
 import type { ExplorerAction, ExplorerResult } from '@bkb/protocol/asset-explorer';
 import type { StorageAction, StorageResult } from '@bkb/protocol/storage-workbench';
+import { requestTimeout } from './request-timeout';
 
 type AgentResponse = {
   snapshot: AgentSnapshot;
@@ -97,7 +98,7 @@ export class AgentClient {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error('Agent request timed out.'));
-      }, 20000);
+      }, requestTimeout(command));
       this.pending.set(id, { resolve, reject, timer });
       try {
         this.process.postMessage({ id, command });

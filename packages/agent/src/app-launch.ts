@@ -1,9 +1,8 @@
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Device, Project } from '@bkb/protocol';
-import { parseJsonFrame } from '@bkb/protocol';
 import type { RunNative } from './native/types';
 import { runNative } from './native/platform';
+import { readJsonFile } from './json-file';
 
 export interface LaunchPlan {
   appId: string;
@@ -11,17 +10,46 @@ export interface LaunchPlan {
   expoScheme?: string | undefined;
 }
 
-// Expo development builds register "exp+<slug>" for their dev-client links.
+// Expo development builds (expo-dev-client) register "exp+<slug>" for their dev-client links.
+// A project without expo-dev-client (bare Expo) has no such link and opens like an RN CLI app.
 export async function expoScheme(project: Project): Promise<string | undefined> {
   if (project.framework !== 'expo') return undefined;
-  try {
-    const config = parseJsonFrame(await readFile(join(project.root, 'app.json'), 'utf8')) as {
-      expo?: { slug?: unknown };
-    };
-    return typeof config.expo?.slug === 'string' ? 'exp+' + config.expo.slug : undefined;
-  } catch {
+  if (!(await readJsonFile(join(project.root, 'node_modules/expo-dev-client/package.json'))))
     return undefined;
-  }
+  const config = (await readJsonFile(join(project.root, 'app.json'))) as
+    { expo?: { slug?: unknown } } | undefined;
+  return typeof config?.expo?.slug === 'string' ? 'exp+' + config.expo.slug : undefined;
+}
+
+// The dev-client scheme the app installed on an Android device registers, read from the device:
+// right for an app.config.js slug and for a build variant, and absent for a bare Expo build.
+export async function installedDevClientScheme(
+  device: Device,
+  appId: string,
+  run: RunNative = runNative,
+): Promise<string | undefined> {
+  const output = await run('adb', [
+    '-s',
+    device.id.slice(8),
+    'shell',
+    'dumpsys',
+    'package',
+    appId,
+  ]).catch(() => '');
+  return /Scheme: "(exp\+[^"]+)"/.exec(output)?.[1];
+}
+
+// How Connect opens an Expo app: its dev-client link when it has one, else the debug host.
+export async function launchScheme(
+  project: Project,
+  device: Device,
+  appId: string,
+  run: RunNative = runNative,
+): Promise<string | undefined> {
+  if (project.framework !== 'expo') return undefined;
+  return device.platform === 'android'
+    ? installedDevClientScheme(device, appId, run)
+    : expoScheme(project);
 }
 
 export function devClientLink(scheme: string, port: number): string {
@@ -54,6 +82,31 @@ export async function appInstalled(
     () => true,
     () => false,
   );
+}
+
+// The one installed Android package that is a build variant of `appId` (`<appId>.staging`,
+// `<appId>.debug`), for a project whose ID changes per variant. Undefined when there is none
+// or more than one, so BKB never guesses between variants.
+export async function installedVariant(
+  device: Device,
+  appId: string,
+  run: RunNative = runNative,
+): Promise<string | undefined> {
+  if (device.platform !== 'android') return undefined;
+  const output = await run('adb', [
+    '-s',
+    device.id.slice(8),
+    'shell',
+    'pm',
+    'list',
+    'packages',
+    appId,
+  ]).catch(() => '');
+  const variants = output
+    .split('\n')
+    .map((line) => line.trim().replace(/^package:/, ''))
+    .filter((name) => name.startsWith(appId + '.'));
+  return variants.length === 1 ? variants[0] : undefined;
 }
 
 // Launches the installed development build on the device, pointed at the project's Metro.

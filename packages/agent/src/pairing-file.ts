@@ -139,6 +139,22 @@ export async function readPairingState(
   return pairingState(project, status, appId, port, migrated);
 }
 
+// Points the pairing file at the application ID installed on the device (a build variant such
+// as `.staging`), keeping every other field. A file paired with another project is left alone.
+export async function setPairingAppId(
+  project: Project,
+  appId: string,
+  endpoint: string,
+): Promise<PairingFileState> {
+  const path = join(project.root, PAIRING_FILE);
+  const existing = (await readJson(path)) as (PairingJson & Record<string, unknown>) | undefined;
+  if (!existing || existing.projectId !== project.id) return readPairingState(project, endpoint);
+  const next = { ...existing, app: { ...(existing.app ?? {}), id: appId } };
+  await writeFile(path, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
+  await chmod(path, 0o600);
+  return readPairingState(project, endpoint);
+}
+
 export async function ignorePairingFile(project: Project): Promise<void> {
   await ensureGitignored(project.root, PAIRING_FILE);
 }
