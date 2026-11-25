@@ -34,6 +34,7 @@ import { NavigationContext, ShowLogsContext } from './navigation';
 import type { LogRequest } from './Console';
 import { useWorkbenchLayout, useWorkbenchShortcuts } from './use-workbench';
 import { useDevicePanel } from './use-device-panel';
+import { useNetworkBodyLimitSync } from './use-network-body-limit';
 import type { DevicePanel } from './use-device-panel';
 import { CommandPalette } from './ui/CommandPalette';
 import { MetroPage } from './MetroPage';
@@ -223,6 +224,7 @@ function AppBody({
     metro: MetroController;
   };
 }): React.JSX.Element {
+  useNetworkBodyLimitSync();
   const { snapshot, selection, report } = tools;
   const plugins: Partial<Record<View, PluginState>> = {};
   for (const entry of pluginEntries)

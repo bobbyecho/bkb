@@ -19,6 +19,7 @@ import { buildIdentityRegistry } from './identity-registry';
 import { ImageRegistry } from './images/registry';
 import { AssetExplorer } from './assets/explorer';
 import { StorageRegistry } from './storage';
+import { NetworkBodyStore } from './network-bodies';
 import { randomUUID } from 'node:crypto';
 import type {
   AgentSnapshot,
@@ -30,7 +31,13 @@ import type {
   MetroOutput,
   EventScope,
 } from '@bkb/protocol';
-import { PROTOCOL_VERSION, captureLayer } from '@bkb/protocol';
+import {
+  NETWORK_CHANNEL,
+  PLUGIN_CHANNELS,
+  PROTOCOL_VERSION,
+  RENDERS_CHANNEL,
+  captureLayer,
+} from '@bkb/protocol';
 import type { CaptureLayer } from '@bkb/protocol';
 import { boundedPayload } from './payload-bounds';
 
@@ -54,6 +61,7 @@ export class SessionStore {
   readonly inspector = new InspectorRegistry(this.projects, this.targets, () => this.devices);
   readonly assetExplorer = new AssetExplorer(this.projects, this.targets);
   readonly storage = new StorageRegistry(this.projects, this.targets);
+  readonly networkBodies = new NetworkBodyStore();
   readonly nativePeers = new Map<
     string,
     { target: Target; project: Project; send: (message: unknown) => void }
@@ -159,6 +167,7 @@ export class SessionStore {
     this.storage.removeWorkspace(workspaceId);
     this.assetExplorer.removeWorkspace(workspaceId);
     this.images.removeWorkspace(workspaceId);
+    this.networkBodies.removeWorkspace(workspaceId);
     this.projects.delete(workspaceId);
     for (const layer of ['console', 'network'] as const)
       this.paused.delete(`${workspaceId}:${layer}`);
@@ -240,6 +249,22 @@ export class SessionStore {
 
   clearEvents(scope: EventScope): void {
     this.buffer.clear(scope);
+    if (scope.channel !== NETWORK_CHANNEL) return;
+    if (scope.targetId === 'all') this.networkBodies.removeWorkspace(scope.workspaceId);
+    else this.networkBodies.removeTarget(scope.targetId);
+  }
+
+  // The app reloaded (a new app runtime replaced the older one): nothing the workspace captured
+  // before is kept. Console (app, runtime and Metro sources), Network and its full bodies,
+  // Re-renders, the plugin channels, Native Logs and image loads go through their own Clear.
+  clearForReload(workspaceId: string): void {
+    const scope = { workspaceId, targetId: 'all', deviceId: 'all', metroEndpoint: 'all' };
+    this.buffer.clear({ ...scope, layer: 'console' });
+    for (const channel of [NETWORK_CHANNEL, RENDERS_CHANNEL, ...Object.values(PLUGIN_CHANNELS)])
+      this.buffer.clear({ ...scope, layer: 'console', channel });
+    this.buffer.clear({ ...scope, layer: 'native' });
+    this.networkBodies.removeWorkspace(workspaceId);
+    this.images.clearWorkspace(workspaceId);
   }
 
   runtimeLog(

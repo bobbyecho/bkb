@@ -6,6 +6,9 @@ const body = z.object({
   state: z.enum(['captured', 'omitted']),
   reason: z.string().max(256),
   value: z.json().optional(),
+  size: z.number().int().nonnegative().optional(),
+  truncated: z.boolean().optional(),
+  bodyId: z.string().min(1).max(64).optional(),
 });
 const data = z.object({ headers: z.record(z.string().max(128), z.string().max(256)), body });
 const base = z.object({

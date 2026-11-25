@@ -23,6 +23,7 @@ export function DetailPanel({
   title,
   children,
   footer,
+  fill = false,
 }: {
   label: string;
   lead?: ReactNode;
@@ -37,11 +38,13 @@ export function DetailPanel({
   title?: string;
   children?: ReactNode;
   footer?: ReactNode;
+  // The content takes the pane's remaining height so one region inside it can scroll on its own.
+  fill?: boolean;
 }): React.JSX.Element {
   const { close, wide = true, label: paneLabel } = controls;
   const factList = facts?.length ? <DetailFacts facts={facts} label={label + ' facts'} /> : null;
   return (
-    <aside className="event-detail" aria-label={label}>
+    <aside className={fill ? 'event-detail event-detail--fill' : 'event-detail'} aria-label={label}>
       <header className="detail-bar">
         <div className="detail-bar__identity">
           {lead}

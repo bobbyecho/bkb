@@ -72,7 +72,7 @@ export class NetworkSession {
     }
     try {
       this.emit({
-        ...record.info,
+        ...withoutRequestPreview(record.info),
         version: 1,
         requestId: record.id,
         transport: record.transport,
@@ -121,6 +121,17 @@ export class NetworkSession {
       this.delivering = false;
     }
   }
+}
+// The start event carries the request body preview. The end event keeps only its size and id,
+// so the response preview gets the whole room of one event.
+function withoutRequestPreview(info: NetworkRequestInfo): NetworkRequestInfo {
+  const request = info.request;
+  if (!request || request.body.value === undefined) return info;
+  const { state, reason, size, truncated, bodyId } = request.body;
+  return {
+    ...info,
+    request: { headers: request.headers, body: { state, reason, size, truncated, bodyId } },
+  };
 }
 function clock(): number {
   return typeof performance !== 'undefined' && typeof performance.now === 'function'

@@ -7,6 +7,7 @@ import { storageResultSchema } from '@bkb/protocol/storage-workbench';
 import { contextBridge, ipcRenderer } from 'electron';
 import { z } from 'zod';
 import {
+  networkBodyReplySchema,
   snapshotSchema,
   navigationPreferencesSchema,
   navigationSettingsStateSchema,
@@ -210,6 +211,9 @@ const api: DesktopApi = {
     snapshot('bkb:pairing-file', { projectId: workspaceId, action }),
   removeMetro: (workspaceId, endpoint) =>
     snapshot('bkb:remove-metro', { projectId: workspaceId, endpoint }),
+  networkBody: async (request) =>
+    networkBodyReplySchema.parse(await ipcRenderer.invoke('bkb:network-body', request)),
+  setNetworkBodyLimit: (megabytes) => snapshot('bkb:network-body-limit', megabytes),
   copyText: async (text) => {
     await ipcRenderer.invoke('bkb:copy', text);
   },

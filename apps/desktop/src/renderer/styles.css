@@ -566,6 +566,19 @@ nav {
   margin: 0;
   color: var(--danger);
 }
+/* DetailPanel `fill`: the content takes the rest of the pane so one region inside it (the
+   Network body box) scrolls while the header and summary stay in place. */
+.event-detail--fill {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+.event-detail--fill > .detail-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
 /* A section title with its one action (Copy JSON) at the end of the row. */
 .detail-section-head {
   display: flex;
@@ -1698,4 +1711,120 @@ html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
 }
 .metro-this-project {
   margin-inline-start: var(--space-2);
+}
+
+/* Network detail: summary, Response | Request tabs, folded headers, then the body box, which
+   takes the remaining height of the pane and scrolls on its own. */
+.network-summary {
+  display: grid;
+  gap: var(--space-2);
+}
+.network-url {
+  display: grid;
+  min-inline-size: 0;
+  font-family: var(--font-mono);
+  user-select: text;
+}
+.network-url__address {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* The full query string, wrapped: nothing of the URL is cut. */
+.network-url__query {
+  overflow-wrap: anywhere;
+  color: var(--secondary);
+}
+.network-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+.network-facts__item {
+  display: flex;
+  gap: var(--space-2);
+}
+.network-facts dt {
+  color: var(--secondary);
+}
+.network-facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+.network-summary__line,
+.network-exchange__line,
+.network-body__line {
+  margin: 0;
+  color: var(--secondary);
+}
+.network-summary__failure {
+  margin: 0;
+  color: var(--danger);
+}
+.network-exchange {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-block-size: 0;
+}
+.network-exchange > .ui-segmented {
+  align-self: flex-start;
+}
+.network-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-block-size: 0;
+}
+.network-body__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.network-body__title {
+  font-weight: 600;
+}
+.network-body__meta {
+  color: var(--secondary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.network-body__copy {
+  margin-inline-start: auto;
+}
+.network-body__box {
+  flex: 1 1 0;
+  min-block-size: var(--body-box-min-height);
+  overflow: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--code-surface);
+}
+/* In the narrow accordion the pane has no fixed height: the box stops at a height that keeps
+   the rows below it reachable. */
+.event-inline .network-body__box {
+  flex: none;
+  max-block-size: var(--body-box-inline-max-height);
+}
+.network-body__box:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.network-body__text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--line-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.network-body__notice {
+  margin: var(--space-3) 0 0;
+  color: var(--secondary);
 }

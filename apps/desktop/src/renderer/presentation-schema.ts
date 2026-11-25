@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { eventScopeSchema } from '@bkb/protocol';
+import { eventScopeSchema, networkBodyLimitSchema } from '@bkb/protocol';
 const id = z.string().min(1).max(256);
 export const workspaceContextSchema = z.strictObject({
   workspaceId: id,
@@ -36,6 +36,8 @@ export const presentationSchema = z.strictObject({
     .array(z.strictObject({ scope: eventScopeSchema, filters: consolePreferencesSchema }))
     .max(32),
   devicePanel: devicePanelSchema.default(defaultDevicePanel),
+  // Memory for full network bodies in the agent, in MB (absent: 100).
+  networkBodyLimitMb: networkBodyLimitSchema.optional(),
 });
 export type PresentationPreferences = z.infer<typeof presentationSchema>;
 export type ConsolePreferences = z.infer<typeof consolePreferencesSchema>;

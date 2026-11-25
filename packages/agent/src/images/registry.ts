@@ -59,9 +59,7 @@ export class ImageRegistry {
     if (!registration) throw new Error('This image provider is no longer registered.');
     const session = registration.session;
     if (input.action === 'clear') {
-      session.loads = [];
-      session.dropped = 0;
-      session.droppedEvents = 0;
+      clearLoads(session);
       return;
     }
     if (session.status === 'disconnected') throw new Error('The image runtime is disconnected.');
@@ -227,6 +225,11 @@ export class ImageRegistry {
       finishOpenImageLoads(registration.session.loads, reason);
     }
   }
+  // Clear for every image session of the workspace (the app reloaded).
+  clearWorkspace(workspaceId: string): void {
+    for (const registration of this.registrations.values())
+      if (registration.session.scope.workspaceId === workspaceId) clearLoads(registration.session);
+  }
   removeWorkspace(workspaceId: string): void {
     for (const [key, registration] of this.registrations)
       if (registration.session.scope.workspaceId === workspaceId) this.remove(key);
@@ -244,4 +247,10 @@ export class ImageRegistry {
   private key(targetId: string, providerInstanceId: string): string {
     return JSON.stringify([targetId, providerInstanceId]);
   }
+}
+
+function clearLoads(session: ImageSession): void {
+  session.loads = [];
+  session.dropped = 0;
+  session.droppedEvents = 0;
 }

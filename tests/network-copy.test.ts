@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyJson, requestAsCurl, requestAsJson } from '../apps/desktop/src/renderer/network-copy';
+import { requestAsCurl, requestAsJson } from '../apps/desktop/src/renderer/network-copy';
 import type { NetworkRow } from '../packages/protocol/src';
 
 const row = {
@@ -24,14 +24,6 @@ const row = {
 } as unknown as NetworkRow;
 
 describe('network copy', () => {
-  it('offers JSON only for JSON bodies', () => {
-    expect(bodyJson({ state: 'captured', reason: '', value: { a: 1 } })).toBe('{\n  "a": 1\n}');
-    expect(bodyJson({ state: 'captured', reason: '', value: '[1,2]' })).toBe('[\n  1,\n  2\n]');
-    expect(bodyJson({ state: 'captured', reason: '', value: 'plain text' })).toBeUndefined();
-    expect(bodyJson({ state: 'captured', reason: '', value: '42' })).toBeUndefined();
-    expect(bodyJson({ state: 'omitted', reason: 'Stream body is not read' })).toBeUndefined();
-  });
-
   it('builds a curl command with quoted values and without content-length', () => {
     expect(requestAsCurl(row)).toBe(
       [
@@ -52,5 +44,14 @@ describe('network copy', () => {
       request: { body: { id: 1 } },
       response: { body: 'ok' },
     });
+  });
+
+  it('uses the full bodies when the agent has them', () => {
+    const full = { request: '{"id":1,"items":[1,2,3]}', response: '{"done":true}' };
+    expect(JSON.parse(requestAsJson(row, full))).toMatchObject({
+      request: { body: { id: 1, items: [1, 2, 3] } },
+      response: { body: { done: true } },
+    });
+    expect(requestAsCurl(row, full)).toContain(`--data-raw '{"id":1,"items":[1,2,3]}'`);
   });
 });

@@ -7,6 +7,7 @@ export type { ConsoleCapture } from './console-capture';
 import { createChannel } from './channel';
 import { PLUGIN_CHANNELS } from '../../protocol/src/plugin-channels';
 import { LoggerTransport } from './transport';
+import { attachLoggerInternals } from './logger-internals';
 import { createId } from './types';
 import type { Logger, LoggerConfig, LoggerOptions, LogChannel } from './types';
 
@@ -132,6 +133,13 @@ export function createLogger(options: LoggerOptions = {}): Logger {
       if (instances.get(key) === logger) instances.delete(key);
     },
   };
+  attachLoggerInternals(logger, {
+    logPayload: (channel, name, payload, correlationId) => {
+      if (transport.acceptsEvents())
+        emit({ channel, name, kind: 'log', level: 'info', payload, tags: {}, correlationId });
+    },
+    sendBody: (bodyId, text) => transport.enqueueBody(bodyId, text),
+  });
   if (config.inspector?.enabled) withInspector.add(logger);
   instances.set(key, logger);
   return logger;

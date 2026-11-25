@@ -7,7 +7,7 @@ const captures: Array<Pick<NetworkCapture, 'dispose'>> = [];
 afterEach(() => {
   for (const capture of captures.splice(0)) capture.dispose();
 });
-it('bounds XHR headers and JSON bodies and shows their values while forwarding original application values', () => {
+it('bounds XHR headers, keeps bodies as raw text and forwards original application values', () => {
   class Xhr extends NetworkTestXhr {}
   const events: NetworkEvent[] = [];
   const capture = installNetworkCapture({
@@ -27,13 +27,12 @@ it('bounds XHR headers and JSON bodies and shows their values while forwarding o
   expect(xhr.requestHeaders['Authorization']).toBe('Bearer private');
   expect(events[0]?.request).toMatchObject({
     headers: { authorization: 'Bearer private' },
-    body: { value: { name: 'visible', password: 'hidden' } },
+    body: { value: input, size: input.length, truncated: false },
   });
   expect(events[1]).toMatchObject({
     response: { headers: { 'set-cookie': 'private=value' }, body: { value: 'original body' } },
   });
   if (events[1]?.phase === 'end') expect(typeof events[1].durationMs).toBe('number');
-  expect(bodyPreview('😀'.repeat(600)).state).toBe('omitted');
   expect(bodyPreview('password=hidden').value).toBe('password=hidden');
 });
 it('leaves response streams unread and unlocked while capturing headers and timing', async () => {

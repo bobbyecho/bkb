@@ -1,4 +1,6 @@
 import type { Logger } from '../types';
+import { loggerInternals } from '../logger-internals';
+import { prepareNetworkEvent } from './full-bodies';
 import type { NetworkEvent } from '../../../protocol/src/network-provider';
 export interface NetworkCoverage {
   mode: 'javascript' | 'android-okhttp';
@@ -43,8 +45,22 @@ export function createNetworkReporter(logger: Logger): {
   reportCoverage: (coverage: NetworkCoverage) => void;
 } {
   const channel = logger.channel('bkb.network');
-  return {
-    onEvent: (event) => channel.log('event', event, { correlationId: event.requestId }),
-    reportCoverage: (coverage) => channel.log('coverage', coverage),
+  const internals = loggerInternals(logger);
+  // Body ids already handed to the transport; the start and end events can both name one.
+  const sentBodies: string[] = [];
+  const onEvent = (event: NetworkEvent): void => {
+    if (!internals) {
+      channel.log('event', event, { correlationId: event.requestId });
+      return;
+    }
+    const prepared = prepareNetworkEvent(event);
+    internals.logPayload('bkb.network', 'event', prepared.payload, event.requestId);
+    for (const body of prepared.bodies) {
+      if (sentBodies.indexOf(body.bodyId) >= 0) continue;
+      sentBodies.push(body.bodyId);
+      if (sentBodies.length > 256) sentBodies.shift();
+      internals.sendBody(body.bodyId, body.text);
+    }
   };
+  return { onEvent, reportCoverage: (coverage) => channel.log('coverage', coverage) };
 }

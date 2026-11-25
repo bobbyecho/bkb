@@ -67,9 +67,13 @@ Preview limits apply before SDK transport:
 - Headers use at most 16 names, 128 characters per name and 256 per value, values
   included as sent (Authorization and Cookie too). Header previews are normalized
   summaries rather than raw wire headers.
-- Request string bodies and already-materialized response text are limited to
-  2 KiB in UTF-8. Larger bodies are omitted, without retaining a partial secret.
-- JSON previews use the shared bounded serializer; text previews are kept as sent.
+- Request string bodies and already-materialized response text are captured whole
+  (BKB-171, [plan](NETWORK-DETAIL-PLAN.md)). The event carries the first 32 KB of the
+  raw text (not parsed), its UTF-8 size and whether it is cut. A longer text is sent
+  once to the agent on its own `network-body` wire message in frames of at most
+  192 KiB, from its own bounded SDK queue, never as log events. The agent keeps full
+  bodies in memory up to the "Network bodies kept in memory" preference (100 MB by
+  default, oldest first out) and drops them with their workspace, runtime or a reload.
 - Binary, Blob, FormData, unknown bodies and response streams are explicitly omitted.
   The collector never clones, reads, locks or cancels application response streams.
   An RN polyfill's already-materialized string body can be previewed; unsupported

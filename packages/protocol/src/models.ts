@@ -21,6 +21,7 @@ import type { StorageAction, StorageResult } from './storage-workbench';
 import type { PluginCapability } from './plugin-channels';
 import type { PluginAction, PluginResult } from './plugin-control';
 import type { PluginSourceSelection } from './plugin-source-selection';
+import type { NetworkBodyReply, NetworkBodyRequest } from './network-bodies';
 import type { AssetsWorkbenchApi } from './assets-workbench';
 import type { SdkEvent, RuntimeMetadata } from './wire';
 import type { NavigationPreferences, NavigationSettingsState } from './navigation';
@@ -202,6 +203,9 @@ export interface DesktopApi {
   launchApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   resetMetro(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   buildApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
+  // A part of a full network body the agent keeps; see network-bodies.ts.
+  networkBody(request: NetworkBodyRequest): Promise<NetworkBodyReply>;
+  setNetworkBodyLimit(megabytes: number): Promise<AgentSnapshot>;
   copyText(text: string): Promise<void>;
 }
 

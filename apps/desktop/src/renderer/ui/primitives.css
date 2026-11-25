@@ -1004,3 +1004,74 @@
     animation: none;
   }
 }
+
+/* KeyValueList: one line per name and value, opened in place with a Copy button. A
+   KeyValueSection folds it under a summary row (title, count, one hint). */
+.ui-kv-section {
+  border-block-end: var(--border-thin) solid var(--divider);
+}
+.ui-kv-section__summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+  min-inline-size: 0;
+}
+/* Flex layout drops the browser's marker, so the fold state is drawn here (as in ValueTree). */
+.ui-kv-section__summary::before {
+  content: '';
+  flex-shrink: 0;
+  inline-size: 0;
+  block-size: 0;
+  border-block: 6px solid transparent;
+  border-inline-start: 8px solid var(--secondary);
+  transition: transform 120ms ease-out;
+}
+.ui-kv-section[open] > .ui-kv-section__summary::before {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-kv-section__summary::before {
+    transition: none;
+  }
+}
+.ui-kv-section__summary:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.ui-kv-section__title {
+  font-weight: 600;
+}
+.ui-kv-section__count {
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+/* One row per entry, stacked: overrides the global two-column `dl` grid. */
+.ui-kv-list {
+  display: block;
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  max-block-size: var(--kv-list-max-height);
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--line-code);
+}
+/* Two aligned columns: the name, then the whole value wrapped (a long token included). */
+.ui-kv-list__row {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+}
+.ui-kv-list__key {
+  overflow-wrap: anywhere;
+  color: var(--secondary);
+}
+.ui-kv-list__value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}

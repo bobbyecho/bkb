@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { networkRows } from '@bkb/protocol';
 import type { LogEvent, Target, NetworkRow } from '@bkb/protocol';
 import { NetworkDetail } from './NetworkDetail';
@@ -9,6 +9,8 @@ import { EmptyState } from './ui/EmptyState';
 import { DetailUnavailable } from './ui/DetailPanel';
 import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
+import type { DetailControls } from './ui/InspectionPane';
+import { InlineDetailRow } from './ui/InlineDetail';
 import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
 import { FollowTail } from './ui/FollowTail';
 import type { CapturePause } from './use-capture-pause';
@@ -78,31 +80,69 @@ export function Network({
           reset={() => change({ query: '', status: 'all' })}
         />
       ) : (
-        <InspectionPane
-          scope={'network:' + target.id + ':' + target.runtimeInstanceId}
-          label="Network"
-          selectedId={selected?.id ?? ''}
-          close={() => select('')}
-          list={
-            <>
-              <NetworkTable rows={rows} selectedId={selectedId} select={select} />
-              <FollowTail count={rows.length} active={filter.sort === 'chronological'} />
-            </>
-          }
-          detail={(controls) =>
-            selected ? (
-              <NetworkDetail row={selected} controls={controls} />
-            ) : (
-              <DetailUnavailable
-                label="Request details"
-                message="This request is no longer retained."
-                controls={controls}
-              />
-            )
-          }
+        <NetworkInspection
+          target={target}
+          rows={rows}
+          selected={selected}
+          selectedId={selectedId}
+          select={select}
+          follow={filter.sort === 'chronological'}
         />
       )}
     </section>
+  );
+}
+
+// A wide pane shows the detail beside the list; a narrow one opens it in place under its row
+// (the accordion of Console and AsyncStorage), so the list stays on screen.
+function NetworkInspection({
+  target,
+  rows,
+  selected,
+  selectedId,
+  select,
+  follow,
+}: {
+  target: Target;
+  rows: NetworkRow[];
+  selected: NetworkRow | undefined;
+  selectedId: string;
+  select: (id: string) => void;
+  follow: boolean;
+}): React.JSX.Element {
+  const close = (): void => select('');
+  const detail = (controls: DetailControls): React.JSX.Element =>
+    selected ? (
+      <NetworkDetail row={selected} target={target} controls={controls} />
+    ) : (
+      <DetailUnavailable
+        label="Request details"
+        message="This request is no longer retained."
+        controls={controls}
+      />
+    );
+  return (
+    <InspectionPane
+      scope={'network:' + target.id + ':' + target.runtimeInstanceId}
+      label="Network"
+      selectedId={selected?.id ?? ''}
+      close={close}
+      inline
+      list={({ wide }) => (
+        <>
+          <NetworkTable
+            rows={rows}
+            selectedId={selected?.id ?? ''}
+            // Choosing the open row of the accordion closes it again.
+            select={(id) => select(!wide && id === selectedId ? '' : id)}
+            detail={wide ? undefined : () => detail({ close, wide: true, label: 'Network' })}
+          />
+          {/* While a row is open in place, new requests do not pull the list to the end. */}
+          <FollowTail count={rows.length} active={follow && (wide || !selected)} />
+        </>
+      )}
+      detail={detail}
+    />
   );
 }
 
@@ -193,10 +233,12 @@ function NetworkTable({
   rows,
   selectedId,
   select,
+  detail,
 }: {
   rows: NetworkRow[];
   selectedId: string;
   select: (id: string) => void;
+  detail: (() => React.JSX.Element) | undefined;
 }): React.JSX.Element {
   return (
     <DataTable
@@ -207,31 +249,40 @@ function NetworkTable({
       {rows.map((row) => {
         const event = row.start ?? row.latest;
         return (
-          <SelectableTableRow key={row.id} selected={selectedId === row.id}>
-            <td>
-              <span className={'ui-tone ui-tone--' + methodTone(event.method)}>{event.method}</span>
-            </td>
-            <td className="ui-table-action-cell">
-              <TableAction
-                data-inspection-key={row.id}
-                selected={selectedId === row.id}
-                aria-label={event.method + ' ' + event.url}
-                onClick={() => select(row.id)}
-              >
-                <span className="code ui-truncate" title={event.url}>
-                  {event.url}
+          <Fragment key={row.id}>
+            <SelectableTableRow selected={selectedId === row.id}>
+              <td>
+                <span className={'ui-tone ui-tone--' + methodTone(event.method)}>
+                  {event.method}
                 </span>
-              </TableAction>
-            </td>
-            <td>
-              <span className={'ui-tone ui-tone--' + statusTone(row)}>{row.status}</span>
-            </td>
-            <td>
-              {row.end?.durationMs === undefined
-                ? 'Unavailable'
-                : row.end.durationMs.toFixed(1) + ' ms'}
-            </td>
-          </SelectableTableRow>
+              </td>
+              <td className="ui-table-action-cell">
+                <TableAction
+                  data-inspection-key={row.id}
+                  selected={selectedId === row.id}
+                  aria-label={event.method + ' ' + event.url}
+                  onClick={() => select(row.id)}
+                >
+                  <span className="code ui-truncate" title={event.url}>
+                    {event.url}
+                  </span>
+                </TableAction>
+              </td>
+              <td>
+                <span className={'ui-tone ui-tone--' + statusTone(row)}>{row.status}</span>
+              </td>
+              <td>
+                {row.end?.durationMs === undefined
+                  ? 'Unavailable'
+                  : row.end.durationMs.toFixed(1) + ' ms'}
+              </td>
+            </SelectableTableRow>
+            {detail && selectedId === row.id && (
+              <InlineDetailRow colSpan={4} close={() => select(row.id)}>
+                {detail()}
+              </InlineDetailRow>
+            )}
+          </Fragment>
         );
       })}
       {!rows.length && (

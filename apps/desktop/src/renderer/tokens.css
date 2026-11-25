@@ -83,6 +83,11 @@
   --splitter-hit: 12px;
   /* The side detail never gets narrower than its buttons and metadata need. */
   --detail-min-width: 420px;
+  /* Network detail: a header or query list stops at about 40% of the detail pane (the pane is
+     most of the window height) and a body box is never shorter than a readable block. */
+  --kv-list-max-height: 30dvh;
+  --body-box-min-height: 240px;
+  --body-box-inline-max-height: 50dvh;
 }
 :root[data-theme='dark'],
 /* Connect's card floats over the dark device screen in both themes. */

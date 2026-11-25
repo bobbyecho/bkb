@@ -12,6 +12,7 @@ import {
   parseJsonFrame,
   sdkHelloSchema,
   sdkBatchSchema,
+  networkBodyChunkSchema,
 } from '@bkb/protocol';
 import type { Project, Target } from '@bkb/protocol';
 import type { SessionStore } from './store';
@@ -151,6 +152,7 @@ function releaseRuntime(store: SessionStore, targetId: string): void {
   store.renders.disconnect(targetId);
   store.pluginControl.disconnect(targetId);
   store.forgetClientDrops(targetId);
+  store.networkBodies.dropUnfinished(targetId);
 }
 
 // Images, Storage and the asset registry connect beside the app, each as its own runtime.
@@ -163,21 +165,26 @@ function runtimeRole(target: Target): string {
 }
 
 // A project runs one app: when a runtime registers, every older SDK runtime of the same
-// project and role is closed and forgotten, so the newest connection is the only one.
-function replaceOlderRuntimes(
+// project and role is closed and forgotten, so the newest connection is the only one. A new
+// app runtime replacing an older one is a reload: the workspace's captured data is cleared.
+export function replaceOlderRuntimes(
   store: SessionStore,
   owners: Map<string, WebSocket>,
   target: Target,
 ): void {
+  let replaced = false;
   for (const other of [...store.targets.values()]) {
     if (other.id === target.id || other.workspaceId !== target.workspaceId) continue;
     if (other.source !== 'sdk' || runtimeRole(other) !== runtimeRole(target)) continue;
     const socket = owners.get(other.id);
     owners.delete(other.id);
     releaseRuntime(store, other.id);
+    store.networkBodies.removeTarget(other.id);
     store.targets.delete(other.id);
     socket?.close(1008, 'Runtime replaced by a newer connection');
+    replaced = true;
   }
+  if (replaced && runtimeRole(target) === 'app') store.clearForReload(target.workspaceId);
 }
 
 function acceptSdk(
@@ -262,6 +269,10 @@ function receiveDiagnostic(
     return true;
   }
   if (!('type' in message)) return false;
+  if (message.type === 'network-body') {
+    store.networkBodies.receive(target, networkBodyChunkSchema.parse(message));
+    return true;
+  }
   if (message.type === 'renders-result') {
     store.renders.receive(target, message);
     return true;

@@ -1,47 +1,25 @@
-import type { NetworkRow, NetworkData } from '@bkb/protocol';
-import { PanelSection } from './ui/Layout';
-import { DataTable } from './ui/DataTable';
-import { CopyButton, DetailPanel } from './ui/DetailPanel';
-import type { DetailFact } from './ui/DetailFacts';
-import type { DetailControls } from './ui/InspectionPane';
+import type { NetworkRow, Target } from '@bkb/protocol';
+import { DetailPanel } from './ui/DetailPanel';
+import type { PanelControls } from './ui/DetailPanel';
 import { ActionMenu } from './ui/ActionMenu';
 import { methodTone, statusTone } from './network-tone';
-import { bodyJson, requestAsCurl, requestAsJson } from './network-copy';
-import { useCopyText } from './use-copy-text';
-function requestFacts(row: NetworkRow): DetailFact[] {
-  const event = row.start ?? row.latest;
-  return [
-    { label: 'URL', value: event.url, mono: true },
-    {
-      label: 'Duration',
-      value:
-        row.end?.durationMs === undefined ? 'Unavailable' : row.end.durationMs.toFixed(1) + ' ms',
-      mono: true,
-    },
-    { label: 'Time', value: new Date(event.timestamp).toLocaleTimeString(), mono: true },
-    { label: 'Transport', value: event.transport },
-    { label: 'Completion', value: row.end?.boundary ?? 'Waiting for a response' },
-    ...(row.end?.responseUrl
-      ? [
-          {
-            label: 'Final URL',
-            value: row.end.responseUrl + (row.end.redirected ? ' (redirected)' : ''),
-            mono: true,
-          },
-        ]
-      : []),
-  ];
-}
+import { NetworkSummary } from './NetworkSummary';
+import { NetworkExchange } from './NetworkExchange';
+import { useNetworkCopy } from './use-network-bodies';
 
+// The detail of one request: the bar (method, status, Copy as, close), the summary that stays in
+// view, then the Response and Request tabs whose body box scrolls on its own.
 export function NetworkDetail({
   row,
+  target,
   controls,
 }: {
   row: NetworkRow;
-  controls: DetailControls;
+  target: Target;
+  controls: PanelControls;
 }): React.JSX.Element {
   const event = row.start ?? row.latest;
-  const copy = useCopyText();
+  const actions = useNetworkCopy(target, row);
   return (
     <DetailPanel
       label="Request details"
@@ -55,89 +33,24 @@ export function NetworkDetail({
             {
               id: 'json',
               label: 'Copy as JSON',
-              description: 'Method, URL, status, headers and bodies as captured.',
-              onSelect: () => copy(requestAsJson(row), 'the request as JSON'),
+              description: 'Method, URL, status, headers and the full bodies.',
+              onSelect: actions.copyAsJson,
             },
             {
               id: 'curl',
               label: 'Copy as cURL',
-              description: 'A curl command with the captured headers and body.',
-              onSelect: () => copy(requestAsCurl(row), 'the request as cURL'),
+              description: 'A curl command with the headers and the full request body.',
+              onSelect: actions.copyAsCurl,
             },
           ]}
         />
       }
-      facts={requestFacts(row)}
       controls={controls}
       tone="plain"
+      fill
     >
-      {(!row.start || !row.end) && (
-        <PanelSection>
-          {!row.start && (
-            <p role="status">Start event is no longer retained. Details may be incomplete.</p>
-          )}
-          {!row.end && (
-            <p role="status">
-              {row.status === 'Disconnected'
-                ? 'Runtime disconnected before completion was recorded.'
-                : 'No terminal event retained yet.'}
-            </p>
-          )}
-        </PanelSection>
-      )}
-      <NetworkDataSection label="Request" data={event.request} copy={copy} />
-      <NetworkDataSection label="Response" data={row.end?.response} copy={copy} />
+      <NetworkSummary row={row} />
+      <NetworkExchange key={row.id} row={row} actions={actions} />
     </DetailPanel>
-  );
-}
-function NetworkDataSection({
-  label,
-  data,
-  copy,
-}: {
-  label: string;
-  data?: NetworkData | undefined;
-  copy: (text: string, what: string) => void;
-}): React.JSX.Element {
-  const preview = data?.body;
-  const json = bodyJson(preview);
-  const headers = Object.entries(data?.headers ?? {});
-  return (
-    <PanelSection>
-      <h3>{label} headers</h3>
-      {headers.length ? (
-        <DataTable caption={label + ' headers'} headers={['Name', 'Value']} layout="fit">
-          {headers.map(([name, value]) => (
-            <tr key={name}>
-              <th scope="row" className="code">
-                {name}
-              </th>
-              <td className="code path">{value}</td>
-            </tr>
-          ))}
-        </DataTable>
-      ) : (
-        <p>No headers captured.</p>
-      )}
-      <div className="detail-section-head">
-        <h3>{label} body</h3>
-        <CopyButton
-          label="Copy JSON"
-          title={
-            json ? 'Copy the ' + label.toLowerCase() + ' body as JSON' : 'This body is not JSON'
-          }
-          disabled={!json}
-          onCopy={() => json && copy(json, 'the ' + label.toLowerCase() + ' body')}
-        />
-      </div>
-      <p>{preview?.reason ?? 'No preview recorded.'}</p>
-      {preview?.state === 'captured' && (
-        <pre aria-label={label + ' body preview'}>
-          {typeof preview.value === 'string'
-            ? preview.value
-            : JSON.stringify(preview.value, null, 2)}
-        </pre>
-      )}
-    </PanelSection>
   );
 }

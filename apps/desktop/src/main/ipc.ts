@@ -4,7 +4,12 @@ import { registerPreviewIpc } from './preview-ipc';
 import { registerPluginSourceIpc } from './plugin-source-ipc';
 import { registerRendersIpc } from './renders-ipc';
 import { registerLogSourceIpc } from './log-source-ipc';
-import { lanPairingActionSchema, pluginActionSchema } from '@bkb/protocol';
+import {
+  lanPairingActionSchema,
+  networkBodyLimitSchema,
+  networkBodyRequestSchema,
+  pluginActionSchema,
+} from '@bkb/protocol';
 import { refreshRequestSchema } from '@bkb/protocol';
 import { registerCollectorIpc } from './collector-ipc';
 import { registerImagesIpc } from './images-ipc';
@@ -55,6 +60,12 @@ export function registerIpc(
   handle('bkb:snapshot', () => agent.request({ type: 'snapshot' }));
   handle('bkb:storage', (input) => agent.requestStorage(storageActionSchema.parse(input)));
   handle('bkb:plugin', (input) => agent.requestPlugin(pluginActionSchema.parse(input)));
+  handle('bkb:network-body', (input) =>
+    agent.requestNetworkBody(networkBodyRequestSchema.parse(input)),
+  );
+  handle('bkb:network-body-limit', (input) =>
+    agent.request({ type: 'network-body-limit', megabytes: networkBodyLimitSchema.parse(input) }),
+  );
   handle('bkb:asset-explorer', (input) =>
     agent.requestAssetExplorer(explorerActionSchema.parse(input)),
   );
@@ -87,11 +98,12 @@ export function registerIpc(
       return agent.request({ type, ...fields });
     });
   }
+  // Full network bodies are copied whole; the largest body store setting is 500 MB.
   handle('bkb:copy', (input) =>
     clipboard.writeText(
       z
         .string()
-        .max(1024 * 1024)
+        .max(512 * 1024 * 1024)
         .parse(input),
     ),
   );
@@ -109,6 +121,8 @@ function removeWindowHandlers(window: BrowserWindow): void {
       'refresh',
       'asset-explorer',
       'storage',
+      'network-body',
+      'network-body-limit',
       'add-project',
       'remove-project',
       'refresh-devices',

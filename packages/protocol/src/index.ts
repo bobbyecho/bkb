@@ -48,6 +48,11 @@ import {
 import { MAX_BATCH_EVENTS, PROTOCOL_VERSION } from './wire';
 import { PLUGIN_CAPABILITIES } from './plugin-channels';
 import { pluginActionSchema, pluginResultSchema } from './plugin-control';
+import {
+  networkBodyLimitSchema,
+  networkBodyReplySchema,
+  networkBodyRequestSchema,
+} from './network-bodies';
 
 export * from './wire';
 export * from './navigation';
@@ -247,6 +252,8 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('asset-explorer'), action: explorerActionSchema }),
   z.object({ type: z.literal('storage'), action: storageActionSchema }),
   z.object({ type: z.literal('plugin'), action: pluginActionSchema }),
+  z.object({ type: z.literal('network-body'), request: networkBodyRequestSchema }),
+  z.object({ type: z.literal('network-body-limit'), megabytes: networkBodyLimitSchema }),
   z.object({ type: z.literal('native-action'), ...nativeActionSchema.shape }),
   z.object({ type: z.literal('clear-events'), ...eventScopeSchema.shape }),
   z.object({ type: z.literal('capture-pause'), ...capturePausedSchema.shape, paused: z.boolean() }),
@@ -274,6 +281,7 @@ export const agentReplySchema = z.discriminatedUnion('ok', [
     storage: storageResultSchema.optional(),
     plugin: pluginResultSchema.optional(),
     inspector: inspectorDataSchema.optional(),
+    networkBody: networkBodyReplySchema.optional(),
   }),
   z.object({ id: identifier, ok: z.literal(false), error: z.string().max(2048) }),
 ]);
@@ -364,3 +372,4 @@ export { captureLayer } from './capture-layer';
 export { CONSOLE_CAPTURE_CHANNEL, isForwardedClientLog } from './metro-client-log';
 export type * from './network-provider';
 export * from './network';
+export * from './network-bodies';

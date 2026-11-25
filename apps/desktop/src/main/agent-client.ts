@@ -4,13 +4,22 @@ import type { UtilityProcess } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { agentReplySchema, snapshotSchema } from '@bkb/protocol';
-import type { AgentCommand, AgentSnapshot, PluginAction, PluginResult } from '@bkb/protocol';
+import type {
+  AgentCommand,
+  AgentSnapshot,
+  NetworkBodyReply,
+  NetworkBodyRequest,
+  PluginAction,
+  PluginResult,
+} from '@bkb/protocol';
 import type { ExplorerAction, ExplorerResult } from '@bkb/protocol/asset-explorer';
 import type { StorageAction, StorageResult } from '@bkb/protocol/storage-workbench';
 import { requestTimeout } from './request-timeout';
 
 type AgentResponse = {
-  snapshot: AgentSnapshot;
+  // Absent only from a network body reply.
+  snapshot?: AgentSnapshot;
+  networkBody?: NetworkBodyReply;
   assetExplorer?: ExplorerResult;
   storage?: StorageResult;
   plugin?: PluginResult;
@@ -62,7 +71,15 @@ export class AgentClient {
   }
 
   async request(command: AgentCommand): Promise<AgentSnapshot> {
-    return (await this.exchange(command)).snapshot;
+    const { snapshot } = await this.exchange(command);
+    if (!snapshot) throw new Error('Agent returned no snapshot.');
+    return snapshot;
+  }
+
+  async requestNetworkBody(request: NetworkBodyRequest): Promise<NetworkBodyReply> {
+    const response = await this.exchange({ type: 'network-body', request });
+    if (!response.networkBody) throw new Error('Agent returned no network body.');
+    return response.networkBody;
   }
 
   async requestAssetExplorer(action: ExplorerAction): Promise<ExplorerResult> {
@@ -132,6 +149,10 @@ export class AgentClient {
     this.pending.delete(reply.data.id);
     if (!reply.data.ok) {
       request.reject(new Error(reply.data.error));
+      return;
+    }
+    if (reply.data.networkBody) {
+      request.resolve({ networkBody: reply.data.networkBody });
       return;
     }
     const snapshot = snapshotSchema.safeParse(reply.data.snapshot);

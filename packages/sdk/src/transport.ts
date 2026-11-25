@@ -1,4 +1,5 @@
 import { utf8Bytes } from './environment';
+import { BodyQueue } from './body-queue';
 import { RuntimeReload } from './runtime-reload';
 import { nativeBindingAvailable, handleNativeBinding } from './native-binding';
 import type { SdkEvent } from '../../protocol/src/wire';
@@ -28,6 +29,8 @@ export class LoggerTransport {
   // The part of `dropped` that belonged to each plugin's channel.
   private readonly droppedByPlugin: Partial<Record<PluginCapability, number>> = {};
   private bytes = 0;
+  private readonly bodies = new BodyQueue();
+  private bodyTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly config: LoggerConfig,
@@ -91,6 +94,41 @@ export class LoggerTransport {
     this.flush();
   }
 
+  // A full network body, sent to the agent apart from the events (see BodyQueue).
+  enqueueBody(bodyId: string, text: string): void {
+    if (this.stopped) return;
+    this.bodies.add(bodyId, text);
+    this.scheduleBodies(0);
+  }
+
+  private scheduleBodies(delayMs: number): void {
+    if (this.stopped || this.bodyTimer !== undefined || !this.bodies.size) return;
+    this.bodyTimer = setTimeout(() => {
+      this.bodyTimer = undefined;
+      this.sendBody();
+    }, delayMs);
+  }
+
+  // One frame per turn of the event loop; waits while the socket still has much to send. A
+  // disconnected transport resumes when the agent answers `ready` again.
+  private sendBody(): void {
+    const socket = this.socket;
+    if (this.state !== 'connected' || !socket || socket.readyState !== 1) return;
+    if (socket.bufferedAmount > 262144) {
+      this.scheduleBodies(50);
+      return;
+    }
+    const frame = this.bodies.next();
+    if (frame === undefined) return;
+    try {
+      socket.send(frame);
+    } catch {
+      socket.close();
+      return;
+    }
+    this.scheduleBodies(0);
+  }
+
   disconnect(): void {
     if (this.stopped) return;
     this.stopped = true;
@@ -100,6 +138,9 @@ export class LoggerTransport {
     if (this.handshakeTimer !== undefined) clearTimeout(this.handshakeTimer);
     if (this.retry !== undefined) clearTimeout(this.retry);
     if (this.acknowledgmentTimer !== undefined) clearTimeout(this.acknowledgmentTimer);
+    if (this.bodyTimer !== undefined) clearTimeout(this.bodyTimer);
+    this.bodyTimer = undefined;
+    this.bodies.clear();
     this.dropped += this.queue.length + this.inFlight.length;
     this.queue = [];
     this.inFlight = [];
@@ -174,6 +215,7 @@ export class LoggerTransport {
         this.failures = 0;
         this.extension?.receive(reply);
         this.flush();
+        this.scheduleBodies(0);
       } else if (reply.type === 'ready') {
         this.socket?.close(1008, 'Unsupported SDK protocol');
       } else if (this.state !== 'connected') return;
@@ -248,6 +290,7 @@ export class LoggerTransport {
     if (this.acknowledgmentTimer !== undefined) clearTimeout(this.acknowledgmentTimer);
     this.queue = this.inFlight.concat(this.queue);
     this.inFlight = [];
+    this.bodies.restart();
     if (this.stopped) return;
     if (this.retry !== undefined) clearTimeout(this.retry);
     const delay = Math.min(1000 * Math.pow(2, this.failures++), 30000);

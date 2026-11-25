@@ -74,7 +74,8 @@ export function Console({
         key={scope}
         scope={layer + ':' + scope}
         label={title}
-        selectedId={state.selectedId}
+        // A selected log that is gone (cleared, or the app reloaded) closes its detail.
+        selectedId={selected ? state.selectedId : ''}
         close={closeDetail}
         inline
         list={({ wide }) => (

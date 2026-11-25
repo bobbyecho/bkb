@@ -148,13 +148,13 @@ async function command(command: AgentCommand): Promise<void> {
       await store.renders.action(command.action);
       return;
     case 'asset-explorer':
-      return;
     case 'inspector':
-      return;
     case 'storage':
-      return;
     case 'plugin':
+    case 'network-body':
       return;
+    case 'network-body-limit':
+      return store.networkBodies.setLimit(command.megabytes);
     case 'shutdown':
       await closeAgent();
       return;
@@ -166,6 +166,12 @@ async function receive(message: unknown): Promise<void> {
   if (!request.success) return;
   try {
     await command(request.data.command);
+    if (request.data.command.type === 'network-body') {
+      // A part of a full body; replies stay small, so no snapshot is attached.
+      const networkBody = store.networkBodies.read(request.data.command.request);
+      send({ id: request.data.id, ok: true, networkBody });
+      return;
+    }
     const assetExplorer =
       request.data.command.type === 'asset-explorer'
         ? store.assetExplorer.request(request.data.command.action)
@@ -216,6 +222,7 @@ async function start(): Promise<void> {
       request.success &&
       (request.data.command.type === 'storage' ||
         request.data.command.type === 'plugin' ||
+        request.data.command.type === 'network-body' ||
         request.data.command.type === 'native-action' ||
         request.data.command.type === 'refresh' ||
         request.data.command.type === 'launch-app' ||

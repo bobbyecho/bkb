@@ -5,6 +5,8 @@ import { CheckboxField, Field, SelectField } from './ui/Fields';
 import { Icon } from './ui/Icon';
 import type { PluginState } from './plugin-state';
 import { useDevicePanel } from './use-device-panel';
+import { useNetworkBodyLimit } from './use-network-body-limit';
+import { NETWORK_BODY_LIMITS_MB } from '@bkb/protocol';
 import { PanelSection } from './ui/Layout';
 import { useEffect, useId, useState } from 'react';
 import { applyTheme, readThemePreference } from './use-theme';
@@ -222,6 +224,7 @@ export function Preferences({
         </Field>
       </PanelSection>
       <DevicePreviewSetting />
+      <NetworkBodySetting />
       <SourceNavigationSettings />
       {project && <ProjectEditorSettings key={project.workspaceId} project={project} />}
       <ProjectPreference project={project} run={run} />
@@ -241,6 +244,33 @@ function DevicePreviewSetting(): React.JSX.Element {
         Show the device panel and live preview
       </CheckboxField>
       <p>Turn this off to stop mirroring the device. Reload still works with the shortcut.</p>
+    </PanelSection>
+  );
+}
+
+function NetworkBodySetting(): React.JSX.Element {
+  const [megabytes, setMegabytes] = useNetworkBodyLimit();
+  return (
+    <PanelSection>
+      <h2>Network</h2>
+      <Field>
+        Network bodies kept in memory
+        <SelectField
+          aria-label="Network bodies kept in memory"
+          value={String(megabytes)}
+          onChange={(event) => setMegabytes(Number(event.target.value))}
+        >
+          {NETWORK_BODY_LIMITS_MB.map((value) => (
+            <option key={value} value={value}>
+              {value} MB
+            </option>
+          ))}
+        </SelectField>
+      </Field>
+      <p>
+        Copy reads full request and response bodies from this memory. When it is full, the oldest
+        bodies go first and Copy falls back to the 32 KB preview.
+      </p>
     </PanelSection>
   );
 }
