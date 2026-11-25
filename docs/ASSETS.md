@@ -12,17 +12,22 @@ Choose the project and Metro in the global toolbar, then open Assets. A single
 registered Metro is used automatically; when several are registered, select one
 explicitly rather than merging their bundles. Discovery and measurement run without
 Collect/Measure steps. The list appears while sizes are being checked. Assets are
-ordered by known size by default, with search, kind/size filters and details.
-**Refresh assets** recollects and measures this context; it does not reload the app,
+ordered by known size, with a search field and details; the view shows only the list.
+**Refresh assets** (the icon button beside the search) recollects and measures this context; it does not reload the app,
 restart Metro or clear its caches. Returning from another tool reuses the retained
 inventory for the same workspace, endpoint, entry and platform.
 
-**Bundle settings** is collapsed by default. Use it to override the entry/platform
-when automatic detection is unsuitable. RN uses package.json main or index; Expo
+There are no bundle settings (removed 2026-11-26): the entry is always detected and the
+platform comes from the selected device. RN uses package.json main or index; Expo
 resolves its configured main (including installed package entries), falling back to
-expo/AppEntry. Resolution reads metadata and module paths without evaluating app code.
+expo/AppEntry. In a pnpm/Yarn/npm monorepo, Expo's Metro serves files from the monorepo
+root, so the Expo entry is taken relative to that root (for example apps/cashier/index).
+An Expo Router app also sends `transform.routerRoot` like Expo's own bundle URL (from
+app.json `extra.router.root` or the expo-router plugin `root`, else `src/app` or `app`);
+without it Metro finds no routes and lists only library assets.
+Resolution reads metadata and module paths without evaluating app code.
 An entry outside the application's Metro-visible root or an unsupported route fails
-visibly and requires an appropriate local entry override. A selected device supplies
+visibly in the empty state. A selected device supplies
 the initial platform; otherwise Android is the displayed default. No device/runtime
 is required. Opening Assets may trigger normal transforms in the already-running Metro.
 

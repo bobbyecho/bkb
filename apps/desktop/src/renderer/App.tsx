@@ -75,7 +75,7 @@ export function App(): React.JSX.Element {
   if (!agent.snapshot) return <Startup error={agent.error} />;
   const { run, report, error } = agent;
   const snapshot = agent.snapshot;
-  const tools = { snapshot, selection, run, report, metro };
+  const tools = { snapshot, selection, run, report, metro, launch };
   return (
     <NavigationContext.Provider value={select}>
       <ShowLogsContext.Provider value={showLogs}>
@@ -224,6 +224,7 @@ function AppBody({
     run: ReturnType<typeof useAgent>['run'];
     report: (message: string) => void;
     metro: MetroController;
+    launch: Connect;
   };
 }): React.JSX.Element {
   useNetworkBodyLimitSync();
@@ -437,9 +438,11 @@ function Startup({ error }: { error: string }): React.JSX.Element {
 function AssetsView({
   snapshot,
   selection,
+  launch,
 }: {
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
+  launch: Connect;
 }): React.JSX.Element {
   const device = snapshot.devices.find((entry) => entry.id === selection.deviceId);
   return (
@@ -447,6 +450,7 @@ function AssetsView({
       project={selection.project}
       metroEndpoint={selection.metroTarget}
       platform={device?.platform ?? 'android'}
+      connect={<ConnectButton connect={launch} />}
     />
   );
 }
@@ -457,6 +461,7 @@ function WorkspaceContent({
   selection,
   run,
   metro,
+  launch,
   logRequest,
 }: {
   view: View;
@@ -464,6 +469,7 @@ function WorkspaceContent({
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
   metro: MetroController;
+  launch: Connect;
   logRequest?: LogRequest | undefined;
 }): React.JSX.Element {
   const entry = pluginEntryFor(view);
@@ -492,7 +498,9 @@ function WorkspaceContent({
       {toolView && (
         <RuntimeTools view={toolView} snapshot={snapshot} selection={selection} run={run} />
       )}
-      {view === 'assets' && <AssetsView snapshot={snapshot} selection={selection} />}
+      {view === 'assets' && (
+        <AssetsView snapshot={snapshot} selection={selection} launch={launch} />
+      )}
       {view === 'bundle-analysis' && <BundleAnalysis project={selection.project} />}
       {(view === 'console' || view === 'native-logs') && (
         <LogTools

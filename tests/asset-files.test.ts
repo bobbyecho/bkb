@@ -133,3 +133,21 @@ it('detects bundle entries without evaluating project configuration', async () =
     await rm(root, { recursive: true, force: true });
   }
 });
+
+it('takes an Expo entry in a monorepo relative to the monorepo root Metro serves', async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'bkb-monorepo-')));
+  try {
+    await writeFile(join(root, 'pnpm-workspace.yaml'), "packages:\n  - 'apps/*'\n");
+    const app = join(root, 'apps', 'cashier');
+    await mkdir(app, { recursive: true });
+    await writeFile(join(app, 'package.json'), JSON.stringify({ main: 'index.js' }));
+    await writeFile(join(app, 'index.js'), 'throw new Error("Do not execute this entry");');
+    const project = { ...imageProject(), root: app };
+    expect(await resolveAssetEntry({ ...project, framework: 'expo' })).toBe(
+      'apps/cashier/index.js',
+    );
+    expect(await resolveAssetEntry(project)).toBe('index.js');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

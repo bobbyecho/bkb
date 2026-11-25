@@ -19,6 +19,7 @@ import type {
 } from '@bkb/protocol/asset-explorer';
 import { assertMetroOwnership, metroEndpointKey, normalizeMetroEndpoint } from '../metro-endpoint';
 import { assetKind, collectMetroAssets, metroInventoryUrl } from './explorer-metro';
+import { expoRouterRoot } from './router-root';
 import { measureInventory, explorerFileKey } from './measure';
 
 interface Inventory {
@@ -325,7 +326,9 @@ export class AssetExplorer {
     const controller = new AbortController();
     this.retain(inventory);
     this.jobs.set(id, controller);
-    void collectMetroAssets(url, AbortSignal.any([controller.signal, AbortSignal.timeout(120000)]))
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(120000)]);
+    void routedInventoryUrl(project, url)
+      .then((routed) => collectMetroAssets(routed, signal))
       .then((entries) => {
         if (!this.current(project, inventory, controller)) return;
         if (Buffer.byteLength(JSON.stringify(entries)) > MAX_ASSET_INVENTORY_BYTES)
@@ -414,4 +417,15 @@ export class AssetExplorer {
     }
     this.inventories.set(inventory.summary.id, inventory);
   }
+}
+
+// An Expo Router app's bundle graph reaches its screens (and their assets) only when Metro is
+// told where the routes live, the way Expo's own bundle URL does.
+async function routedInventoryUrl(project: Project, url: URL): Promise<URL> {
+  if (project.framework !== 'expo') return url;
+  const routerRoot = await expoRouterRoot(project.root);
+  if (!routerRoot) return url;
+  const routed = new URL(url);
+  routed.searchParams.set('transform.routerRoot', routerRoot);
+  return routed;
 }

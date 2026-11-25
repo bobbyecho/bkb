@@ -1,13 +1,13 @@
 import type { AssetRow, AssetSnapshot } from '@bkb/protocol/assets-workbench';
+import { bytesLabel } from './asset-list';
+
+export { bytesLabel };
 import { PanelSection } from './ui/Layout';
 import { DetailPanel } from './ui/DetailPanel';
 import type { DetailControls } from './ui/InspectionPane';
 import { JumpToCode } from './ui/JumpToCode';
 import { StatusBadge } from './ui/StatusBadge';
 
-export function bytesLabel(bytes: number | undefined): string {
-  return bytes === undefined ? 'Unavailable' : `${bytes.toLocaleString('en-US')} B`;
-}
 const assetCoverageLabels = {
   'cli-output': 'CLI output',
   'declared-list': 'Declared manifest list',

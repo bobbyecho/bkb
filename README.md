@@ -30,8 +30,8 @@ Toolbar [Refresh](docs/REFRESH.md) targets one SDK runtime or broadcasts to the 
 Metro, with a saved shortcut and explicit scope/status.
 Assets automatically discovers the selected Metro bundle’s referenced assets and
 measures authorized files, with visual browsing, image/font previews, filters and
-duplicate/source details. Refresh updates the list; entry/platform overrides are
-collapsed under Bundle settings. Bundle Analysis is a separate sidebar destination
+duplicate/source details. Refresh updates the list; the entry is detected (monorepo
+aware for Expo) and the platform follows the selected device. Bundle Analysis is a separate sidebar destination
 retaining S7 artifact import/generation and comparisons for later product review.
 Automatic application-JSX RN/Expo Images capture is implemented with public callback
 wrappers and an optional Babel plugin; dynamic/dependency paths remain explicit

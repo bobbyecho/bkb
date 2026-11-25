@@ -6,6 +6,7 @@ import type { Project } from '@bkb/protocol';
 import { readBounded } from './files';
 import { metroInventoryUrl } from './explorer-metro';
 import { resolveExpoEntry } from './entry';
+import { declaredMonorepoRoot } from './authorization';
 
 export async function resolveAssetEntry(project: Project): Promise<string> {
   const metadata = z
@@ -17,8 +18,11 @@ export async function resolveAssetEntry(project: Project): Promise<string> {
   if (project.framework === 'expo') {
     const root = await realpath(project.root);
     const resolveModule = createRequire(join(root, 'package.json')).resolve;
+    // Expo's Metro serves files from the monorepo root when there is one, so a bundle path
+    // such as apps/cashier/index is relative to that root, not to the app.
+    const serverRoot = (await declaredMonorepoRoot(root)) ?? root;
     entry = relative(
-      root,
+      serverRoot,
       resolveExpoEntry(resolveModule, metadata.main ?? 'node_modules/expo/AppEntry.js'),
     )
       .split(sep)

@@ -6,17 +6,21 @@ import type { ExplorerFile } from '@bkb/protocol/asset-explorer';
 
 export async function assetSourceRoot(projectRoot: string, file: string): Promise<string> {
   if (isInside(projectRoot, file)) return projectRoot;
+  const monorepo = await declaredMonorepoRoot(projectRoot);
+  if (monorepo && isInside(monorepo, file)) return monorepo;
+  throw new Error('Asset is outside the registered application and its declared monorepo.');
+}
+
+// The nearest ancestor (up to 8 levels) that declares a pnpm, Yarn or npm workspace.
+export async function declaredMonorepoRoot(projectRoot: string): Promise<string | undefined> {
   let parent = dirname(projectRoot);
   for (let depth = 0; depth < 8; depth++) {
-    if (await declaredWorkspace(parent)) {
-      if (isInside(parent, file)) return parent;
-      break;
-    }
+    if (await declaredWorkspace(parent)) return parent;
     const next = dirname(parent);
-    if (next === parent) break;
+    if (next === parent) return undefined;
     parent = next;
   }
-  throw new Error('Asset is outside the registered application and its declared monorepo.');
+  return undefined;
 }
 async function declaredWorkspace(root: string): Promise<boolean> {
   try {

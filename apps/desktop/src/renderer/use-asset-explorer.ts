@@ -2,14 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ExplorerEntry, ExplorerSummary } from '@bkb/protocol/asset-explorer';
 import { operationError } from './use-agent';
 
-export interface ExplorerPresentation {
-  search: string;
-  kind: string;
-  size: string;
-  order: string;
-  offset: number;
-  selectedId: string;
-}
+export type { ExplorerPresentation } from './asset-list';
 
 export function useExplorerEntries(workspaceId: string, inventory: ExplorerSummary) {
   const [entries, setEntries] = useState<ExplorerEntry[]>([]);
