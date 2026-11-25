@@ -88,7 +88,7 @@ function ConsoleCallDetail({
   payload,
   ...props
 }: DetailProps & { payload: JsonValue[] }): React.JSX.Element {
-  const { texts, stateOf } = useLogValues(props.event, payload);
+  const { texts, stateOf, reasonOf } = useLogValues(props.event, payload);
   const actions = useLogCopy(props.event, payload, texts);
   return (
     <LogFrame {...props} copyAll={actions.copyAll}>
@@ -98,6 +98,7 @@ function ConsoleCallDetail({
             key={argument.position}
             argument={argument}
             state={stateOf(argument)}
+            reason={reasonOf(argument)}
             copy={() => actions.copyArgument(argument.position)}
           />
         ))}
@@ -110,14 +111,16 @@ function ConsoleCallDetail({
 function ConsoleArgumentBlock({
   argument,
   state,
+  reason,
   copy,
 }: {
   argument: ConsoleArgument;
   state: FullValueState;
+  reason: string;
   copy: () => void;
 }): React.JSX.Element {
   const label = 'Argument ' + argument.position;
-  const notice = cutNotice(argument, state);
+  const notice = cutNotice(argument, state, reason);
   return (
     <section className="console-argument" aria-label={label}>
       {argument.position > 1 && (

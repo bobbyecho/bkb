@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { JsonValue, LogEvent, LogValuePreview } from '@bkb/protocol';
+import { NETWORK_BODY_ARRIVING, NETWORK_BODY_GONE } from '@bkb/protocol';
 import { readFullBody } from './network-body';
 import { operationError } from './use-agent';
 import { consoleArguments, consoleText, loadsByItself, valuesToLoad } from './console-call';
@@ -8,6 +9,22 @@ import { useCopyText } from './use-copy-text';
 import { useNotify } from './ui/Notifications';
 
 type Reading = ReadonlyMap<string, string>;
+
+const ARRIVING_RETRIES = 8;
+const ARRIVING_DELAY_MS = 400;
+
+// A body still arriving from the app is asked for again shortly; other failures are final.
+async function readValueWhenArrived(event: LogEvent, value: LogValuePreview): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await readValue(event, value);
+    } catch (error) {
+      const arriving = operationError(error).includes(NETWORK_BODY_ARRIVING);
+      if (!arriving || attempt >= ARRIVING_RETRIES) throw error;
+      await new Promise((resolve) => setTimeout(resolve, ARRIVING_DELAY_MS));
+    }
+  }
+}
 
 function readValue(event: LogEvent, value: LogValuePreview): Promise<string> {
   return readFullBody((request) => window.bkb.networkBody(request), {
@@ -24,15 +41,15 @@ export function useLogValues(event: LogEvent, payload: JsonValue[]) {
     key: '',
     texts: new Map(),
   });
-  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const [failed, setFailed] = useState<ReadonlyMap<string, string>>(new Map());
   const key = event.eventId + ':' + event.runtimeInstanceId;
   const latest = useRef(payload);
   latest.current = payload;
   useEffect(() => {
     let active = true;
-    setGone(new Set());
+    setFailed(new Map());
     for (const value of valuesToLoad(latest.current))
-      readValue(event, value).then(
+      readValueWhenArrived(event, value).then(
         (text) => {
           if (!active) return;
           setLoaded((previous) => ({
@@ -40,8 +57,9 @@ export function useLogValues(event: LogEvent, payload: JsonValue[]) {
             texts: new Map([...(previous.key === key ? previous.texts : []), [value.bodyId, text]]),
           }));
         },
-        () => {
-          if (active) setGone((previous) => new Set([...previous, value.bodyId]));
+        (error: unknown) => {
+          if (active)
+            setFailed((previous) => new Map([...previous, [value.bodyId, operationError(error)]]));
         },
       );
     return () => {
@@ -51,10 +69,13 @@ export function useLogValues(event: LogEvent, payload: JsonValue[]) {
   const texts: Reading = loaded.key === key ? loaded.texts : new Map();
   const stateOf = (argument: ConsoleArgument): FullValueState => {
     if (!argument.cut) return 'large';
-    if (gone.has(argument.cut.bodyId)) return 'gone';
+    const reason = failed.get(argument.cut.bodyId);
+    if (reason !== undefined) return reason.includes(NETWORK_BODY_GONE) ? 'gone' : 'failed';
     return loadsByItself(argument.cut) ? 'loading' : 'large';
   };
-  return { texts, stateOf };
+  const reasonOf = (argument: ConsoleArgument): string =>
+    (argument.cut && failed.get(argument.cut.bodyId)) || '';
+  return { texts, stateOf, reasonOf };
 }
 
 // Copy actions of the Console detail: one argument, or the whole call, each with the full

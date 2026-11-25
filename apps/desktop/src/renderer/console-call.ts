@@ -59,7 +59,7 @@ function parseJsonText(text: string): JsonValue | undefined {
 
 // Where the full text of a cut argument stands: not asked for yet or being read, no longer kept
 // in the agent, or larger than the detail loads by itself.
-export type FullValueState = 'loading' | 'gone' | 'large';
+export type FullValueState = 'loading' | 'gone' | 'failed' | 'large';
 
 function describeText(text: string, position: number, size?: number): ConsoleArgument {
   const parsed = parseJsonText(text);
@@ -120,12 +120,18 @@ export function valuesToLoad(payload: JsonValue[]): LogValuePreview[] {
 }
 
 // The one-line notice under a cut argument, in the wording Network uses for its bodies.
-export function cutNotice(argument: ConsoleArgument, state: FullValueState): string | undefined {
+export function cutNotice(
+  argument: ConsoleArgument,
+  state: FullValueState,
+  reason = '',
+): string | undefined {
   if (!argument.cut) return undefined;
   const start = `Showing the first ${formatBytes(utf8Size(argument.cut.preview))} of ${argument.size}.`;
   if (state === 'loading') return `Loading the full value. ${start}`;
   if (state === 'gone')
     return `The full value is no longer kept (evicted or the app reloaded). ${start}`;
+  if (state === 'failed')
+    return `Could not load the full value${reason ? ': ' + reason : '.'} ${start}`;
   return `${start} Copy argument ${argument.position} copies all.`;
 }
 

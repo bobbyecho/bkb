@@ -276,7 +276,8 @@ export const agentReplySchema = z.discriminatedUnion('ok', [
   z.object({
     id: identifier,
     ok: z.literal(true),
-    snapshot: z.unknown(),
+    // Absent from a network body reply. Zod 4 makes a bare unknown() key required.
+    snapshot: z.unknown().optional(),
     assetExplorer: explorerResultSchema.optional(),
     storage: storageResultSchema.optional(),
     plugin: pluginResultSchema.optional(),
