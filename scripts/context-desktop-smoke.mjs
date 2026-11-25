@@ -35,36 +35,41 @@ try {
   const initial = await snapshot(page);
   const left = initial.projects.find((project) => project.root === roots[0]);
   const right = initial.projects.find((project) => project.root === roots[1]);
+  // A project keeps one app runtime and the newest connection replaces the older one, so the
+  // saved filters of a runtime are tested across a replacement, not between two live runtimes.
   const alpha = logger(initial, left, 'Alpha');
-  const beta = logger(initial, left, 'Beta');
   const gamma = logger(initial, right, 'Gamma');
   alpha.channel('redux').log('alpha event');
-  beta.log('beta event');
   gamma.log('gamma event');
-  await expect.poll(async () => (await snapshot(page)).events.length).toBe(3);
-  const targets = (await snapshot(page)).targets;
-  const alphaId = targets.find((target) => target.name === 'Alpha').id;
-  const betaId = targets.find((target) => target.name === 'Beta').id;
+  await expect.poll(async () => (await snapshot(page)).events.length).toBe(2);
+  const alphaId = (await snapshot(page)).targets.find((target) => target.name === 'Alpha').id;
   await page.getByLabel('Project', { exact: true }).selectOption(left.workspaceId);
   await chooseRuntime(page, alphaId);
   await search(page).fill('alpha');
   await page.getByLabel('Log channel').selectOption('redux');
+  alpha.disconnect();
+  const beta = logger(initial, left, 'Beta');
+  beta.log('beta event');
+  await expect
+    .poll(async () => (await snapshot(page)).targets.some((target) => target.name === 'Beta'))
+    .toBe(true);
+  const betaId = (await snapshot(page)).targets.find((target) => target.name === 'Beta').id;
+  // The selection follows the live replacement of the same app, as a new scope: the filters of
+  // the runtime it replaced are not inherited.
   await chooseRuntime(page, betaId);
   await expect(search(page)).toHaveValue('');
+  await expect(page.getByLabel('Log channel')).toHaveValue('all');
   await search(page).fill('beta');
-  await chooseRuntime(page, alphaId);
-  await expect(search(page)).toHaveValue('alpha');
-  await expect(page.getByLabel('Log channel')).toHaveValue('redux');
   await page.getByLabel('Project', { exact: true }).selectOption(right.workspaceId);
   await expect(search(page)).toHaveValue('');
   await search(page).fill('gamma');
   await page.getByLabel('Project', { exact: true }).selectOption(left.workspaceId);
-  await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', alphaId);
-  await expect(search(page)).toHaveValue('alpha');
+  await expect(selectedRuntime(page)).toHaveAttribute('data-runtime-id', betaId);
+  await expect(search(page)).toHaveValue('beta');
   await navigateTo(page, 'Native Logs');
   await search(page).fill('native-only');
   await navigateTo(page, 'Console');
-  await expect(search(page)).toHaveValue('alpha');
+  await expect(search(page)).toHaveValue('beta');
   assert.equal(
     await page.evaluate(
       () => JSON.parse(window.localStorage.getItem('bkb.presentation.v1')).workspaceId,
@@ -102,7 +107,8 @@ try {
   await page.getByRole('button', { name: 'Show device panel' }).click();
   await expect(page.getByRole('button', { name: 'Reload', exact: true })).toBeDisabled();
   await navigateTo(page, 'Native Logs');
-  await expect(page.getByRole('button', { name: 'Verify and start native logs' })).toBeDisabled();
+  await expect(page.getByText('Connect an app on a device to see its native logs.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Resume capture', exact: true })).toBeDisabled();
   await verifyLayouts(page);
   await page.getByLabel('Project', { exact: true }).selectOption(right.workspaceId);
   await page.evaluate((id) => window.bkb.removeProject(id), right.workspaceId);
@@ -150,7 +156,12 @@ async function simulateUnavailableContext(page, workspaceId) {
   await page.evaluate((workspaceId) => {
     const key = 'bkb.presentation.v1';
     const preferences = JSON.parse(window.localStorage.getItem(key));
-    const context = preferences.contexts.find((entry) => entry.workspaceId === workspaceId);
+    // A project has a saved context only once something beyond the project was chosen.
+    let context = preferences.contexts.find((entry) => entry.workspaceId === workspaceId);
+    if (!context) {
+      context = { workspaceId, deviceId: 'all', targetId: 'all', metroEndpoint: 'all' };
+      preferences.contexts.push(context);
+    }
     context.deviceId = 'missing-device';
     context.metroEndpoint = 'http://127.0.0.1:9555';
     window.localStorage.setItem(key, JSON.stringify(preferences));
