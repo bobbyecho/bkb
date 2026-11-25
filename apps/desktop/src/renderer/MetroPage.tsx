@@ -3,8 +3,8 @@ import type { AgentSnapshot, MetroServer, Project } from '@bkb/protocol';
 import { AttachMetroForm } from './AttachMetroForm';
 import { MetroActions } from './MetroActions';
 import { MetroDetail } from './MetroDetail';
-import { connectedApps, groupServers, projectLabel, statusLabel } from './metro-rows';
-import type { MetroAction } from './metro-rows';
+import { connectedApps, groupServers, projectLabel, shortPath, statusLabel } from './metro-rows';
+import type { AgentMetroAction } from './metro-rows';
 import { SCAN_RANGE_TEXT } from './metro-rows';
 import type { MetroController } from './use-metro-actions';
 import { Button } from './ui/Button';
@@ -16,8 +16,9 @@ import { StatusBadge } from './ui/StatusBadge';
 import { StatusNote } from './ui/StatusNote';
 
 type Run = (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-type Choose = (server: MetroServer, action: MetroAction) => void;
-const COLUMNS = ['Port', 'Project', 'Status', 'Apps connected', 'Actions'];
+type Choose = (server: MetroServer, action: AgentMetroAction) => void;
+const ACTIONS_COLUMN = 'Actions';
+const COLUMNS = ['Port', 'Project', 'Status', 'Apps connected', ACTIONS_COLUMN];
 
 function badgeTone(server: MetroServer): 'neutral' | 'success' | 'warning' | 'danger' {
   if (server.status === 'error') return 'danger';
@@ -35,7 +36,12 @@ function ProjectCell({
   selectedWorkspaceId: string | undefined;
 }): React.JSX.Element {
   const label = projectLabel(server, projects, selectedWorkspaceId);
-  if (!label.name) return <span className="code path">{label.root ?? 'Unknown project'}</span>;
+  if (!label.name)
+    return (
+      <span className="code metro-folder" title={label.root}>
+        {label.root ? shortPath(label.root) : 'Unknown project'}
+      </span>
+    );
   return (
     <>
       {label.name}
@@ -83,7 +89,7 @@ function MetroRows({
         <StatusBadge tone={badgeTone(server)}>{statusLabel(server)}</StatusBadge>
       </td>
       <td className="code">{connectedApps(snapshot, server).length}</td>
-      <td>
+      <td className="metro-row-actions">
         <MetroActions server={server} placement="row" busy={busy} choose={choose} />
       </td>
     </tr>
@@ -101,7 +107,12 @@ function MetroTable(props: {
 }): React.JSX.Element {
   const { running, notRunning } = groupServers(props.servers);
   return (
-    <DataTable caption="Metro servers" headers={COLUMNS} layout="equal">
+    <DataTable
+      caption="Metro servers"
+      headers={COLUMNS}
+      layout="equal"
+      hiddenHeaders={[ACTIONS_COLUMN]}
+    >
       {running.length > 0 && <DataTableGroup label="Running" columns={COLUMNS.length} />}
       <MetroRows {...props} servers={running} />
       {notRunning.length > 0 && <DataTableGroup label="Not running" columns={COLUMNS.length} />}

@@ -1,10 +1,10 @@
 import type { AgentSnapshot, MetroServer } from '@bkb/protocol';
-import type { MetroAction } from './metro-rows';
+import type { AgentMetroAction } from './metro-rows';
 
 // Sends one row action to the agent. Every action returns the new snapshot.
 export function performMetroAction(
   server: MetroServer,
-  action: MetroAction['id'],
+  action: AgentMetroAction['id'],
 ): Promise<AgentSnapshot> {
   const workspaceId = server.workspaceId ?? '';
   switch (action) {

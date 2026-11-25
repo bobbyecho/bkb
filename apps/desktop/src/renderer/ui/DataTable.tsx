@@ -6,12 +6,15 @@ export function DataTable({
   headers,
   children,
   layout = 'source',
+  hiddenHeaders = [],
 }: {
   caption: string;
   headers: string[];
   children: ReactNode;
   // `timeline`: short leading columns (time, source, kind) and one wide last column.
   layout?: 'source' | 'equal' | 'details' | 'timeline';
+  // Column names kept for screen readers but not drawn (an actions column of icon buttons).
+  hiddenHeaders?: string[];
 }): React.JSX.Element {
   return (
     <div className="ui-table-scroll" role="region" aria-label={caption} tabIndex={0}>
@@ -24,7 +27,11 @@ export function DataTable({
           <tr>
             {headers.map((header) => (
               <th key={header} scope="col">
-                {header}
+                {hiddenHeaders.includes(header) ? (
+                  <span className="visually-hidden">{header}</span>
+                ) : (
+                  header
+                )}
               </th>
             ))}
           </tr>

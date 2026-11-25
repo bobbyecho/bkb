@@ -28,6 +28,13 @@ export function groupServers(servers: MetroServer[]): {
   };
 }
 
+// The last two folders of a path, so a table row stays on one line; the full path is the tooltip
+// and the detail pane's Project folder.
+export function shortPath(path: string): string {
+  const parts = path.split('/').filter(Boolean);
+  return parts.length > 2 ? `…/${parts.slice(-2).join('/')}` : path;
+}
+
 export interface ProjectLabel {
   name: string | undefined;
   // The folder, shown for a Metro that no project owns.
@@ -62,15 +69,33 @@ export function connectedApps(snapshot: AgentSnapshot, server: MetroServer): Tar
 }
 
 export interface MetroAction {
-  id: 'restart' | 'stop' | 'force-stop' | 'reconnect' | 'forget' | 'attach' | 'move-port';
+  id:
+    | 'restart'
+    | 'stop'
+    | 'force-stop'
+    | 'reconnect'
+    | 'forget'
+    | 'attach'
+    | 'move-port'
+    | 'copy-url'
+    | 'open-console';
   label: string;
   danger: boolean;
-  // Shown in the table row as well as in the detail pane.
-  inRow: boolean;
+  // The one action a table row shows as an icon button; the rest go in its menu.
+  primary?: boolean;
   // Why the action cannot run now; the button is disabled and says so.
   disabledReason?: string;
   // A question to answer before running (stopping a Metro BKB did not start).
   confirm?: { title: string; body: string; confirmLabel: string };
+}
+
+// Actions the agent performs; Copy URL and Open in Console happen in the window.
+export type AgentMetroAction = MetroAction & {
+  id: Exclude<MetroAction['id'], 'copy-url' | 'open-console'>;
+};
+
+export function isAgentAction(action: MetroAction): action is AgentMetroAction {
+  return action.id !== 'copy-url' && action.id !== 'open-console';
 }
 
 function stopAction(server: MetroServer): MetroAction[] {
@@ -81,7 +106,6 @@ function stopAction(server: MetroServer): MetroAction[] {
         id: 'force-stop',
         label: 'Force stop',
         danger: true,
-        inRow: true,
         confirm: {
           title: `Force stop the Metro on port ${server.port}?`,
           body: `It did not stop within 5 seconds. BKB will kill process ${server.pid ?? ''} without letting it clean up.`,
@@ -95,7 +119,6 @@ function stopAction(server: MetroServer): MetroAction[] {
       id: 'stop',
       label: 'Stop',
       danger: true,
-      inRow: true,
       ...(outside
         ? {
             confirm: {
@@ -111,6 +134,22 @@ function stopAction(server: MetroServer): MetroAction[] {
   ];
 }
 
+function consoleAction(server: MetroServer): MetroAction {
+  return {
+    id: 'open-console',
+    label: 'Open in Console',
+    danger: false,
+    ...(isRunning(server) ? {} : { disabledReason: 'This Metro is not running.' }),
+  };
+}
+
+// The primary action of a row: Stop while the Metro runs, Reconnect for a saved endpoint that
+// does not. A reserved port has none.
+function markPrimary(server: MetroServer, actions: MetroAction[]): MetroAction[] {
+  const id = isRunning(server) ? 'stop' : 'reconnect';
+  return actions.map((action) => (action.id === id ? { ...action, primary: true } : action));
+}
+
 // The actions that make sense for a row. Stop is offered only where BKB may stop the process
 // (see MetroServer.canStop); a port held by another program shows no Stop at all.
 export function metroActions(server: MetroServer): MetroAction[] {
@@ -120,31 +159,50 @@ export function metroActions(server: MetroServer): MetroAction[] {
       id: 'restart',
       label: 'Restart',
       danger: false,
-      inRow: true,
       ...(server.status === 'starting' ? { disabledReason: 'Metro is still starting.' } : {}),
     });
   actions.push(...stopAction(server));
   if (server.saved && server.workspaceId)
-    actions.push(
-      { id: 'reconnect', label: 'Reconnect', danger: false, inRow: true },
-      { id: 'forget', label: 'Forget', danger: true, inRow: true },
-    );
+    actions.push({ id: 'reconnect', label: 'Reconnect', danger: false });
   else if (server.status === 'running' && server.origin === 'unregistered' && server.workspaceId)
-    actions.push({ id: 'attach', label: 'Attach', danger: false, inRow: true });
+    actions.push({ id: 'attach', label: 'Attach', danger: false });
+  actions.push(consoleAction(server), { id: 'copy-url', label: 'Copy URL', danger: false });
   if (server.reservedBy)
     actions.push({
       id: 'move-port',
       label: 'Use another port',
       danger: false,
-      inRow: false,
       ...(server.origin === 'bkb' && isRunning(server)
         ? { disabledReason: "Stop this project's Metro first." }
         : {}),
     });
-  return actions;
+  if (server.saved && server.workspaceId)
+    actions.push({ id: 'forget', label: 'Forget', danger: true });
+  return markPrimary(server, actions);
+}
+
+export interface RowActions {
+  primary?: MetroAction;
+  // Shown as a labelled red button, only while a stop has not finished.
+  forceStop?: MetroAction;
+  menu: MetroAction[];
+}
+
+// What a table row shows: one icon action, the rest in a menu with Forget last.
+export function rowActions(server: MetroServer): RowActions {
+  const actions = metroActions(server);
+  const primary = actions.find((action) => action.primary);
+  const forceStop = actions.find((action) => action.id === 'force-stop');
+  return {
+    ...(primary ? { primary } : {}),
+    ...(forceStop ? { forceStop } : {}),
+    menu: actions.filter((action) => action !== primary && action !== forceStop),
+  };
 }
 
 // The action the command palette runs for "Stop Metro on port N", when a stop is possible.
-export function stopActionFor(server: MetroServer): MetroAction | undefined {
-  return metroActions(server).find((action) => action.id === 'stop' || action.id === 'force-stop');
+export function stopActionFor(server: MetroServer): AgentMetroAction | undefined {
+  return metroActions(server)
+    .filter(isAgentAction)
+    .find((action) => action.id === 'stop' || action.id === 'force-stop');
 }

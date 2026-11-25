@@ -102,6 +102,17 @@
   background: transparent;
   border-color: transparent;
 }
+.ui-button--ghost-danger {
+  background: transparent;
+  border-color: transparent;
+}
+.ui-button--ghost-danger:hover:enabled {
+  background: var(--danger-fill);
+  color: var(--on-fill);
+}
+.ui-button--ghost-danger:focus-visible {
+  color: var(--danger);
+}
 .ui-button--navigation {
   inline-size: 100%;
   text-align: start;
@@ -515,6 +526,34 @@
 .ui-popover:popover-open {
   display: grid;
   gap: var(--space-3);
+}
+.ui-action-menu {
+  inline-size: min(300px, calc(100vw - var(--space-8)));
+  padding: var(--space-2);
+  gap: var(--space-1);
+}
+.ui-action-menu:popover-open {
+  gap: var(--space-1);
+}
+.ui-action-menu__item {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  text-align: start;
+  white-space: normal;
+}
+.ui-action-menu__item span {
+  opacity: 0.8;
+}
+.ui-action-menu__item--danger {
+  color: var(--danger);
+}
+.ui-action-menu__separator {
+  inline-size: 100%;
+  margin-block: var(--space-1);
+  border: 0;
+  border-block-start: var(--border-thin) solid var(--divider);
 }
 
 .ui-row--log {

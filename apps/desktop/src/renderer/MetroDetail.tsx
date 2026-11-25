@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import type { AgentSnapshot, MetroServer } from '@bkb/protocol';
 import { MetroActions } from './MetroActions';
 import { connectedApps, projectLabel, statusLabel } from './metro-rows';
-import type { MetroAction } from './metro-rows';
+import type { AgentMetroAction } from './metro-rows';
 import { ShowLogsContext } from './navigation';
 import { Button } from './ui/Button';
 import { ActionGroup } from './ui/Layout';
@@ -113,7 +113,7 @@ export function MetroDetail({
   snapshot: AgentSnapshot;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
   busy: boolean;
-  choose: (server: MetroServer, action: MetroAction) => void;
+  choose: (server: MetroServer, action: AgentMetroAction) => void;
   close: () => void;
 }): React.JSX.Element {
   const showLogs = useContext(ShowLogsContext);

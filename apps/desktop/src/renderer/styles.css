@@ -1670,22 +1670,6 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
   padding: 0;
 }
 
-.device-menu {
-  inline-size: min(300px, calc(100vw - var(--space-8)));
-  padding: var(--space-2);
-  gap: var(--space-1);
-}
-.device-menu__item {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-1);
-  padding-block: var(--space-3);
-  text-align: start;
-  white-space: normal;
-}
-.device-menu__item span {
-  opacity: 0.8;
-}
 /* An open menu must see clicks on the bar, which on macOS is otherwise a window drag area. */
 html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
   -webkit-app-region: no-drag;
@@ -1719,6 +1703,25 @@ html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
   flex: 1;
   flex-direction: column;
   min-block-size: 0;
+}
+.metro-view .ui-table :is(th, td):last-child {
+  inline-size: 10rem;
+  padding-inline-end: var(--space-2);
+  white-space: nowrap;
+}
+.metro-folder {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.metro-view .ui-table td.metro-row-actions {
+  padding-block: 0;
+}
+.metro-row-actions .ui-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
 }
 .metro-this-project {
   margin-inline-start: var(--space-2);

@@ -161,7 +161,8 @@ can grow at 200% zoom.
 | Info      | Open setup guide, explain a limitation (outlined)                   |
 | Toggle    | Pause/Resume, Inspect on/off; `aria-pressed`                        |
 
-Implemented in `ui/Button.tsx`: primary, secondary, success, danger, info, ghost,
+Implemented in `ui/Button.tsx`: primary, secondary, success, danger, info, ghost, ghost-danger
+(transparent; filled red on hover, red on focus; for an icon action that stops something),
 navigation and image, plus the `aria-pressed` toggle state. Info is used by the
 Setup guide links in empty states. One primary per view. Disabled is one treatment
 for every variant: 45% opacity; border style does not change; a tooltip states the
@@ -180,7 +181,7 @@ Implemented primitives: ValueDiff (changed values as path, before and after; Re-
 Zustand) and ValueTree (a folding JSON tree on native `<details>`; React Query data),
 Button/IconButton, Field (stacked or inline), TextField,
 SelectField (default or compact), Stack, ActionGroup, PanelHeader, PanelSection,
-StatusBadge, SelectableRow, DataTable (with DataTableGroup), TableAction, ConfirmDialog, InspectionPane, StatusNote, Logo,
+StatusBadge, SelectableRow, DataTable (with DataTableGroup and visually hidden column names), TableAction, ActionMenu, ConfirmDialog, InspectionPane, StatusNote, Logo,
 Splitter (shared by InspectionPane, drawer and dock), CommandPalette and InfoPopover
 (secondary details such as retention limits). The drawer and dock live in
 `Workbench.tsx` as shell composition. Planned, each with its first real consumer:
@@ -308,10 +309,16 @@ menus fit the viewport, handle Escape and return focus.
 - **Metro** (view id `metro`): a machine-wide list of Metro servers, merged by loopback port from the
   Metros BKB started, the endpoints projects saved, the ports their bkb.config.json files
   reserve and what a scan of 8081 to 8120 finds. A DataTable grouped Running and Not
-  running (Port in Geist Mono, Project with a "This project" marker, Status in words, Apps
-  connected, row actions) beside an InspectionPane detail (endpoint with Copy, project
+  running (Port in Geist Mono, Project with a "This project" marker and a long folder cut to
+  its last two folders, Status in words, Apps connected, and a narrow right-aligned actions
+  column whose "Actions" name is for screen readers only) beside an InspectionPane detail (endpoint with Copy, project
   folder, PID and command, Node version, reservation, connected apps, build output, Open in
-  Console). Stop asks first for a Metro BKB did not start (ConfirmDialog), only for a PID that
+  Console). A row shows one primary action as a 32px ghost icon button with a tooltip and
+  aria-label (Stop while running, Reconnect for a saved endpoint, none for a reserved port)
+  and an ActionMenu (⋯) with the rest: Restart, Reconnect, Open in Console, Copy URL, Use
+  another port, then a separator and Forget in the danger colour; unavailable items are
+  disabled with the reason. Force stop is a labelled red button in the row only while a stop
+  has not finished. The detail pane keeps every action as a labelled button. Stop asks first for a Metro BKB did not start (ConfirmDialog), only for a PID that
   listens on the port per lsof and whose port answers /status as a running packager; a
   Metro that ignores SIGTERM for 5 seconds shows Force stop. It scans on open, after each
   action and on Scan ports, never in the background.

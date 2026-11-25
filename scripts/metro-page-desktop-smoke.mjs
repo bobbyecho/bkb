@@ -16,6 +16,7 @@ import { verifyRenderedContrast } from './theme-control-checks.mjs';
 // Only the Metro this script starts is ever stopped.
 process.env.BKB_WINDOW_MIN = '0';
 process.env.BKB_DEVICE_DISCOVERY = '0';
+const MENU_BUTTON = 'More actions for the Metro on port 8117';
 const METRO_PORT = 8118;
 const fixtureNode =
   process.env.BKB_FIXTURE_NODE ?? join(homedir(), '.nvm/versions/node/v16.20.2/bin/node');
@@ -153,7 +154,7 @@ async function verifyPalette(page) {
 }
 
 async function verifyStop(page, pid) {
-  const stop = page.getByRole('button', { name: `Stop, port ${METRO_PORT}` }).first();
+  const stop = page.getByRole('button', { name: `Stop Metro on port ${METRO_PORT}` });
   await stop.click();
   const dialog = page.getByRole('dialog', { name: `Stop the Metro on port ${METRO_PORT}?` });
   await expect(dialog).toContainText('It was started outside BKB');
@@ -210,8 +211,7 @@ async function verifySavedEndpoint(page) {
     const table = page.getByRole('table', { name: 'Metro servers' });
     const row = table.locator('tr', { hasText: '8117' });
     await expect(row).toContainText('Started outside BKB', { timeout: 20000 });
-    await row.getByRole('button', { name: 'Reconnect, port 8117' }).click();
-    await expect(row).toContainText('Started outside BKB');
+    await verifyRowMenu(page, row);
     await row.getByRole('button', { name: '8117', exact: true }).click();
     const detail = page.getByRole('region', { name: 'Metro servers details' });
     await detail.getByRole('button', { name: 'Open in Console' }).click();
@@ -220,13 +220,66 @@ async function verifySavedEndpoint(page) {
     await row.getByRole('button', { name: '8117', exact: true }).click();
     await detail.getByRole('button', { name: 'Close details' }).click();
     await expect(detail).toHaveCount(0);
-    await row.getByRole('button', { name: 'Forget, port 8117' }).click();
-    await expect(row.getByRole('button', { name: 'Forget, port 8117' })).toHaveCount(0, {
-      timeout: 20000,
-    });
+    await forgetFromMenu(page, row);
   } finally {
     await new Promise((done) => fake.close(done));
   }
+}
+
+// Items are disabled while a scan runs, so the menu opens once it has finished.
+async function openMenuByKeyboard(page, row) {
+  await expect(page.getByRole('status').filter({ hasText: 'Scanning ports' })).toHaveCount(0, {
+    timeout: 20000,
+  });
+  const more = row.getByRole('button', { name: MENU_BUTTON });
+  await more.focus();
+  await page.keyboard.press('Enter');
+  const menu = page.getByRole('menu', { name: MENU_BUTTON });
+  await expect(menu).toBeVisible();
+  return { more, menu };
+}
+
+// One primary icon action per row and the rest in a menu that works from the keyboard. Rows
+// stay on one line (the status badge sets a 39px row; a wrapped one is 49px or more).
+async function verifyRowMenu(page, row) {
+  const table = page.getByRole('table', { name: 'Metro servers' });
+  await expect(table.getByRole('columnheader', { name: 'Actions' })).toHaveCount(1);
+  await expect(row.getByRole('button', { name: /^(Reconnect|Stop|Restart|Forget)/ })).toHaveCount(
+    1,
+  );
+  const heights = await table
+    .locator('tbody tr:not(.ui-table-group)')
+    .evaluateAll((rows) =>
+      rows.map((element) => Math.round(element.getBoundingClientRect().height)),
+    );
+  expect(Math.max(...heights), 'row heights ' + heights).toBeLessThanOrEqual(40);
+  expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+  const { more, menu } = await openMenuByKeyboard(page, row);
+  const items = menu.getByRole('menuitem');
+  await expect(items.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(items.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(items.first()).toBeFocused();
+  await captureWindow(application, page, join(evidence, 'row-menu.png'));
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(more).toBeFocused();
+  await expect(row.locator('.ui-table-action')).toHaveAttribute('aria-pressed', 'false');
+  await openMenuByKeyboard(page, row);
+  await menu.getByRole('menuitem', { name: 'Reconnect' }).click();
+  await expect(row).toContainText('Started outside BKB');
+}
+
+// Forget is the last menu item, after a separator, and runs from the keyboard.
+async function forgetFromMenu(page, row) {
+  const { menu } = await openMenuByKeyboard(page, row);
+  await expect(menu.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(menu.getByRole('menuitem', { name: 'Forget' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  // The fake Metro still runs, so the scan lists it again, now as one BKB does not know.
+  await expect(row).toContainText('Not added to BKB', { timeout: 20000 });
 }
 
 // Use another port moves metro.port in the project's bkb.config.json to the next free port.

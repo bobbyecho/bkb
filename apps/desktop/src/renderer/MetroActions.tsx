@@ -1,10 +1,75 @@
-import { Button } from './ui/Button';
-import { ActionGroup } from './ui/Layout';
+import { useContext } from 'react';
 import type { MetroServer } from '@bkb/protocol';
-import { metroActions } from './metro-rows';
-import type { MetroAction } from './metro-rows';
+import { isAgentAction, metroActions, rowActions } from './metro-rows';
+import type { AgentMetroAction, MetroAction } from './metro-rows';
+import { ShowLogsContext } from './navigation';
+import { ActionMenu } from './ui/ActionMenu';
+import type { ActionMenuItem } from './ui/ActionMenu';
+import { Button, IconButton } from './ui/Button';
+import { Icon } from './ui/Icon';
+import { ActionGroup } from './ui/Layout';
 
-// The buttons for one Metro. A row shows the quick ones; the detail pane shows all of them.
+type Choose = (server: MetroServer, action: AgentMetroAction) => void;
+
+// Copy URL and Open in Console happen in the window; the rest go to the agent through `choose`.
+function useRunAction(server: MetroServer, choose: Choose): (action: MetroAction) => void {
+  const showLogs = useContext(ShowLogsContext);
+  return (action) => {
+    if (action.id === 'copy-url') void window.bkb.copyText(server.endpoint);
+    else if (action.id === 'open-console') showLogs('source:metro');
+    else if (isAgentAction(action)) choose(server, action);
+  };
+}
+
+function RowActions({
+  server,
+  busy,
+  choose,
+}: {
+  server: MetroServer;
+  busy: boolean;
+  choose: Choose;
+}): React.JSX.Element {
+  const run = useRunAction(server, choose);
+  const { primary, forceStop, menu } = rowActions(server);
+  const items: ActionMenuItem[] = menu.map((action) => ({
+    id: action.id,
+    label: action.label,
+    danger: action.danger,
+    separated: action.id === 'forget',
+    disabled: (busy && action.id !== 'copy-url') || !!action.disabledReason,
+    ...(action.disabledReason ? { disabledReason: action.disabledReason } : {}),
+    onSelect: () => run(action),
+  }));
+  return (
+    <ActionGroup aria-label={`Actions for the Metro on port ${server.port}`}>
+      {forceStop && (
+        <Button size="compact" variant="danger" onClick={() => run(forceStop)}>
+          {forceStop.label}
+        </Button>
+      )}
+      {primary && (
+        <IconButton
+          label={`${primary.label} Metro on port ${server.port}`}
+          variant={primary.danger ? 'ghost-danger' : 'ghost'}
+          size="compact"
+          disabled={busy}
+          onClick={() => run(primary)}
+        >
+          <Icon name={primary.id === 'stop' ? 'stop' : 'refresh'} size={20} />
+        </IconButton>
+      )}
+      <ActionMenu
+        label={`More actions for the Metro on port ${server.port}`}
+        variant="ghost"
+        items={items}
+      />
+    </ActionGroup>
+  );
+}
+
+// The actions of one Metro. A table row shows one icon action plus a menu; the detail pane shows
+// every action as a labelled button (Copy and Open in Console have their own controls there).
 export function MetroActions({
   server,
   placement,
@@ -14,9 +79,10 @@ export function MetroActions({
   server: MetroServer;
   placement: 'row' | 'detail';
   busy: boolean;
-  choose: (server: MetroServer, action: MetroAction) => void;
+  choose: Choose;
 }): React.JSX.Element {
-  const actions = metroActions(server).filter((action) => placement === 'detail' || action.inRow);
+  if (placement === 'row') return <RowActions server={server} busy={busy} choose={choose} />;
+  const actions = metroActions(server).filter(isAgentAction);
   return (
     <ActionGroup aria-label={`Actions for the Metro on port ${server.port}`}>
       {actions.map((action) => (

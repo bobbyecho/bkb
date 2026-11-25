@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AgentSnapshot, MetroServer } from '@bkb/protocol';
-import type { MetroAction } from './metro-rows';
+import type { AgentMetroAction } from './metro-rows';
 import { performMetroAction } from './metro-run';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 
@@ -10,7 +10,7 @@ export interface MetroController {
   scanning: boolean;
   scan: () => Promise<void>;
   // Runs an action now, or asks first when it stops a Metro BKB did not start.
-  choose: (server: MetroServer, action: MetroAction) => void;
+  choose: (server: MetroServer, action: AgentMetroAction) => void;
   // The confirmation dialog; render it once, anywhere in the shell.
   dialog: React.JSX.Element;
 }
@@ -19,18 +19,18 @@ export interface MetroController {
 // a Metro the same way. Each action is followed by a scan: there is no background polling.
 export function useMetroActions(run: Run): MetroController {
   const [scanning, setScanning] = useState(false);
-  const [pending, setPending] = useState<{ server: MetroServer; action: MetroAction }>();
+  const [pending, setPending] = useState<{ server: MetroServer; action: AgentMetroAction }>();
   const scan = async (): Promise<void> => {
     setScanning(true);
     await run(() => window.bkb.scanMetro());
     setScanning(false);
   };
-  const perform = async (server: MetroServer, action: MetroAction): Promise<void> => {
+  const perform = async (server: MetroServer, action: AgentMetroAction): Promise<void> => {
     setPending(undefined);
     await run(() => performMetroAction(server, action.id));
     await scan();
   };
-  const choose = (server: MetroServer, action: MetroAction): void => {
+  const choose = (server: MetroServer, action: AgentMetroAction): void => {
     if (action.confirm) setPending({ server, action });
     else void perform(server, action);
   };
