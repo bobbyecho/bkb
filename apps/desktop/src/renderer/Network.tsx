@@ -263,9 +263,7 @@ function NetworkTable({
                   aria-label={event.method + ' ' + event.url}
                   onClick={() => select(row.id)}
                 >
-                  <span className="code ui-truncate" title={event.url}>
-                    {event.url}
-                  </span>
+                  <span className="code ui-wrap">{event.url}</span>
                 </TableAction>
               </td>
               <td>

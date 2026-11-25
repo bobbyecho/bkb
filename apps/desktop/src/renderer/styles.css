@@ -1718,11 +1718,14 @@ html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
 .network-summary {
   display: grid;
   gap: var(--space-2);
+  padding-block-end: var(--space-3);
 }
 .network-url {
   display: grid;
   min-inline-size: 0;
   font-family: var(--font-mono);
+  font-size: var(--text-title);
+  line-height: 1.5;
   user-select: text;
 }
 .network-url__address {
@@ -1770,8 +1773,12 @@ html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
   gap: var(--space-3);
   min-block-size: 0;
 }
-.network-exchange > .ui-segmented {
-  align-self: flex-start;
+.network-exchange__panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-block-size: 0;
 }
 .network-body {
   display: flex;

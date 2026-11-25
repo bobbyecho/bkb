@@ -536,12 +536,19 @@
 .ui-table--request th:nth-child(4) {
   inline-size: 8rem;
 }
-/* A long value stays on one line; its element carries the full text as a title. */
-.ui-truncate {
+
+/* A long value wraps over as many lines as it needs, so none of it is cut. */
+.ui-wrap {
   display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  inline-size: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: start;
+}
+.ui-table-action:has(.ui-wrap) {
+  block-size: auto;
+  inline-size: 100%;
+  padding-block: var(--space-2);
 }
 
 /* Text that names its meaning and adds a tone: an HTTP method, a status code. */
@@ -1074,4 +1081,36 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   user-select: text;
+}
+
+.ui-tabs {
+  display: flex;
+  gap: var(--space-4);
+  border-block-end: var(--border-thin) solid var(--divider);
+}
+.ui-tabs__tab {
+  min-block-size: var(--control-compact-height);
+  padding: 0 var(--space-1);
+  /* The underline sits on the divider so the active tab joins the content below. */
+  margin-block-end: calc(var(--border-thin) * -1);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: transparent;
+  color: var(--secondary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ui-tabs__tab:hover:not([aria-selected='true']) {
+  color: var(--text);
+  border-block-end-color: var(--divider);
+}
+.ui-tabs__tab[aria-selected='true'] {
+  color: var(--text);
+  font-weight: 600;
+  border-block-end-color: var(--accent);
+}
+.ui-tabs__tab:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
 }

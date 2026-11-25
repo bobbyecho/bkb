@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { NetworkData, NetworkRow } from '@bkb/protocol';
-import { SegmentedControl } from './ui/SegmentedControl';
+import { Tabs } from './ui/Tabs';
 import { KeyValueSection } from './ui/KeyValueList';
 import { NetworkBodyView } from './NetworkBodyView';
 import { queryParameters } from './network-body';
@@ -29,8 +29,9 @@ export function NetworkExchange({
   const query = side === 'request' ? queryParameters(event.url) : [];
   return (
     <div className="network-exchange">
-      <SegmentedControl<Side>
+      <Tabs<Side>
         label="Exchange side"
+        panelId="network-exchange-panel"
         value={side}
         options={[
           { value: 'response', label: 'Response' },
@@ -38,21 +39,23 @@ export function NetworkExchange({
         ]}
         onChange={setSide}
       />
-      {query.length > 0 && <KeyValueSection title="Query" entries={query} />}
-      {side === 'response' && !row.end ? (
-        <p className="network-exchange__line">No response yet.</p>
-      ) : (
-        <>
-          <HeaderList data={data} />
-          <NetworkBodyView
-            key={side}
-            label={side}
-            body={data?.body}
-            contentType={data?.headers['content-type'] ?? ''}
-            copyBody={actions.copyBody}
-          />
-        </>
-      )}
+      <div id="network-exchange-panel" role="tabpanel" className="network-exchange__panel">
+        {query.length > 0 && <KeyValueSection title="Query" entries={query} />}
+        {side === 'response' && !row.end ? (
+          <p className="network-exchange__line">No response yet.</p>
+        ) : (
+          <>
+            <HeaderList data={data} />
+            <NetworkBodyView
+              key={side}
+              label={side}
+              body={data?.body}
+              contentType={data?.headers['content-type'] ?? ''}
+              copyBody={actions.copyBody}
+            />
+          </>
+        )}
+      </div>
     </div>
   );
 }
