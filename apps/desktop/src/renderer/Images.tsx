@@ -14,7 +14,7 @@ export function Images({
 }): React.JSX.Element {
   const { session, selectProvider, error, operate, pause, report } = useImages(sessions, targetId);
   return (
-    <section className="images-view" aria-label="Images">
+    <section className="ui-tool-view images-view" aria-label="Images">
       {error && <StatusNote role="alert">{error}</StatusNote>}
       {session ? (
         <ImageBrowser

@@ -58,7 +58,7 @@ export function Network({
     select('');
   };
   return (
-    <section className="network-view" aria-label="Network">
+    <section className="ui-tool-view network-view" aria-label="Network">
       <NetworkToolbar
         filter={filter}
         change={change}

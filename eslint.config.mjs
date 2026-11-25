@@ -50,6 +50,7 @@ export default tseslint.config(
       'scripts/*desktop-smoke.mjs',
       'scripts/theme-desktop-checks.mjs',
       'scripts/theme-control-checks.mjs',
+      'scripts/tool-toolbar-checks.mjs',
       'scripts/asset-explorer-desktop-checks.mjs',
       'scripts/element-inspector-checks.mjs',
       'scripts/inspector-editor-checks.mjs',

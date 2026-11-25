@@ -29,7 +29,7 @@ export function Storage({
   const available = sessions.filter((session) => session.scope.targetId === targetId);
   const session = available.find((entry) => entry.status === 'connected') ?? available[0];
   return (
-    <section className="storage-view" aria-label="AsyncStorage">
+    <section className="ui-tool-view storage-view" aria-label="AsyncStorage">
       {error && <StatusNote role="alert">{error}</StatusNote>}
       {!ready ? null : session?.status === 'connected' ? (
         <StorageBrowser key={session.provider.instanceId} session={session} />

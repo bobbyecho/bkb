@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+import { verifyToolbarInset } from './tool-toolbar-checks.mjs';
 
 // The React Query tool in the real desktop app: a real query client tracked by the plugin build,
 // the real SDK logger and agent. Queries, detail with data, Refetch and Invalidate through the
@@ -50,6 +51,7 @@ try {
   await verifyDisabled(page);
   await verifyTimeline(page);
   await verifyFilterAndClear(page);
+  await verifyToolbarInset(application, page, ['Console', 'React Query'], evidence);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
   await verifySecondClient(page);
   console.log('React Query desktop smoke passed.');

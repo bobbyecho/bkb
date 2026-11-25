@@ -65,7 +65,7 @@ export function ReactQuery({
   const showClient = clientIds.length > 1;
   const empty = !target || (view === 'queries' ? !queries.length : !timeline.length);
   return (
-    <section className="react-query-view" aria-label="React Query">
+    <section className="ui-tool-view react-query-view" aria-label="React Query">
       <DroppedNote count={dropped} what="query cache events" />
       <QueryToolbar
         view={view}

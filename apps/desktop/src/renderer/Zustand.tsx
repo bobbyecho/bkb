@@ -43,7 +43,7 @@ export function Zustand({
     select('');
   };
   return (
-    <section className="zustand-view" aria-label="Zustand">
+    <section className="ui-tool-view zustand-view" aria-label="Zustand">
       <DroppedNote count={dropped} what="store updates" />
       <ZustandToolbar
         filter={filter}

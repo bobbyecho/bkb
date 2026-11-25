@@ -122,3 +122,97 @@ Target shape:
   agent modules for scan/merge and stop; commands `stopMetro(port, { force })`,
   `moveMetroPort(workspaceId)`; main/preload IPC; unit tests (merge, refusing non-Metro kill),
   and one real-app check with a fixture Metro.
+
+---
+
+# Follow-up brief: plugin toolbar inset, Metro row actions, Metro Apps column
+
+The owner approved this on 2026-11-25 after reviewing BKB-148. Same branch `metro-cli-config`,
+same rules as before (AGENTS.md, DESIGN.md, antislop `during`, 80-line functions, English, no
+Claude attribution, commit per task, no push, no PR). Add BKB-149, BKB-150 and BKB-151 to
+TODO.md and append this brief to docs/METRO-CLI-CONFIG-PLAN.md (scratchpad copies can vanish).
+Order: BKB-149, BKB-150, BKB-151.
+
+## BKB-149: Zustand and React Query toolbars match Console / Native Logs
+
+Root cause: all five tools already use `ui/Toolbar`. The difference is the view container.
+`.zustand-view` and `.react-query-view` are missing from the selector lists at
+`apps/desktop/src/renderer/styles.css:336` (flex column layout) and `styles.css:346`
+(`container-type: inline-size` and `--log-inset`). With `--log-inset` undefined,
+`padding: var(--space-3) var(--log-inset)` on `.ui-toolbar` is invalid and falls back to 0, so the
+search touches the sidebar, Clear touches the right edge and there is no gap below the header;
+the narrow-pane container queries (two rows under 900px, icon-only under 520px) also never apply.
+
+Fix:
+
+- One shared class `ui-tool-view` on the sections of Console/Native Logs, Network, Images,
+  AsyncStorage, Zustand and React Query. It replaces the two enumerated selector lists and the
+  empty-state rule at `styles.css:1720` (and the `.logs-view` narrow override around line 902
+  if it applies to all). Feature classes stay for their specific rules. Check Re-renders too.
+- The Queries | Timeline segmented control stays in the actions slot at the compact 32px height.
+- Unchanged: no Pause in the plugin tools (removed on purpose in BKB-142); the disabled Clear
+  look is the shared primitive's disabled state.
+- Verify with screenshots of Console, Native Logs, Zustand, React Query at 1440px, under 900px,
+  under 520px, both themes; add a desktop smoke check that toolbar inset and position match
+  across these tools.
+
+## BKB-150: Metro row actions, one primary action plus a ⋯ menu
+
+Problem: up to four labelled buttons per row wrap to two lines (rows lose the 36px Data row
+height), two red buttons per row, and each row has a different arrangement.
+
+Design:
+
+- Rows stay one line, 36px. The actions column is narrow and right-aligned; its "Actions"
+  header stays for screen readers but is visually hidden.
+- One primary action per row by state, as a 32px ghost IconButton with tooltip and aria-label
+  ("Stop Metro on port 8081"):
+  - Running: Stop (new square `stop` icon; ghost, red on hover/focus per the Danger recipe).
+  - Saved endpoint, not running: Reconnect (`refresh` icon).
+  - Port reserved: no primary action, menu only.
+- A ⋯ menu with the rest, by state: Restart (BKB-started only), Reconnect, Open in Console,
+  Copy URL, Use another port; then a separator and Forget last, in the danger colour.
+  Unavailable items are disabled with the reason, like the device menu.
+- Force stop stays a labelled red button in the row only while a Stop has not finished after
+  5 s (the one exception: urgent and temporary).
+- Row click still opens the detail pane, which keeps every action as labelled buttons.
+- Keyboard: Enter/Space opens the menu, Up/Down move between items, Escape closes and returns
+  focus to ⋯. Pressing an action button never selects the row. No hover-only actions.
+
+Code:
+
+- New primitive `ui/ActionMenu.tsx` extracted from `DeviceMenu.tsx` (⋯ IconButton, popover
+  `role="menu"`, items with label, optional description, danger, disabled with reason, the
+  outside-press close handling). Migrate DeviceMenu as the first consumer, Metro as the second.
+- `MetroActions.tsx`: `row` placement becomes the icon button plus ActionMenu; `detail` keeps
+  labelled buttons.
+- `metro-rows.ts`: replace `inRow: boolean` with a primary-action marker; add Copy URL and Open
+  in Console to the action list.
+- `ui/Icon.tsx`: add one `stop` glyph (square). `refresh`, `more`, `copy`, `terminal` exist.
+- Update DESIGN.md (primitive list, Metro page description) in the same change.
+- Tests: unit tests for the primary action per state; update the Metro page smoke for Stop via
+  the icon, the ⋯ menu by keyboard, Forget from the menu, and that the row height stays 36px
+  with the most actions.
+
+## BKB-151: replace the Metro "Apps connected" column
+
+Finding: `connectedApps` (`apps/desktop/src/renderer/metro-rows.ts:52`) counts connected
+**Metro debugger targets** (pages Metro lists, attached in `packages/agent/src/metro.ts:145`)
+whose endpoint port matches. SDK runtimes (`@bkb/core`) carry no `metroEndpoint`, so they are not
+counted: the owner saw 0 with the app running through the SDK. It can also over-count when a
+React Native version lists more than one debugger page for one app. One Metro serving several
+devices legitimately gives more than one.
+
+Change:
+
+- Remove the Apps column from the table (columns: Port, Project, Status, actions).
+- In the detail pane, replace "Apps connected" with "Devices": the names of the devices whose
+  app loaded its bundle from this Metro (for example "Pixel 9 Pro · Android 16"), not a count.
+- Source it from SDK runtimes, not debugger pages. A project can have two Metros (8081 and 8082),
+  so the SDK must report where its bundle came from (the dev server script URL) when it
+  connects. First check whether the SDK hello / runtime metadata already carries it; if not, add
+  it to the SDK (development only, bounded, validated in the protocol schema) and match by
+  loopback port in the agent. Android with adb reverse reports a loopback URL; keep that in mind
+  for matching. Unknown origin: show the device under no Metro rather than guessing.
+- Tests: unit tests for matching (two Metros in one project, unknown origin, several devices on
+  one Metro); update the Metro smoke and the docs.

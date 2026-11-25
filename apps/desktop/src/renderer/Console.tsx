@@ -58,7 +58,7 @@ export function Console({
     <ConsoleDetail selected={selected} devices={devices} report={report} close={close} />
   );
   return (
-    <section className="logs-view" aria-label={title}>
+    <section className="ui-tool-view logs-view" aria-label={title}>
       <LogFilters
         state={state}
         change={change}

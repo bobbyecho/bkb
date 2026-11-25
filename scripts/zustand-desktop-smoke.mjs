@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+import { verifyToolbarInset } from './tool-toolbar-checks.mjs';
 
 // The Zustand tool in the real desktop app: a real zustand store tracked by the plugin build,
 // the real SDK logger and agent, then the list, the detail, the filters, Clear and both themes.
@@ -47,6 +48,7 @@ try {
   await verifyDetail(page);
   await verifyFilters(page);
   await verifySidebarUniform(page);
+  await verifyToolbarInset(application, page, ['Console', 'Zustand'], evidence);
   for (const theme of ['light', 'dark']) await verifyTheme(page, theme);
   await verifyClear(page);
   for (const theme of ['light', 'dark']) await verifySetupPage(page, theme);
