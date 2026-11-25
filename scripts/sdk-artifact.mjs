@@ -138,7 +138,10 @@ async function checkDisabledIntegrations() {
         throw new Error('Production inspector read root');
       },
     });
-    const client = context.module.exports[factory](config, providers);
+    // Images and Storage take their providers first and the connection options second.
+    const arguments_ =
+      stem === 'images' || stem === 'storage' ? [providers, config] : [config, providers];
+    const client = context.module.exports[factory](...arguments_);
     if (stem === 'renders') checkDisabledOverlay(context.module.exports);
     if (stem === 'images' || stem === 'inspector' || stem === 'renders')
       assert.equal(client.enabled, false);
@@ -207,14 +210,15 @@ import { createLogger, installConsoleCapture } from '@bkb/core';
 import { createImageDiagnostics, ImageLoadObserver } from '@bkb/core/images';
 import { createAssetRegistry } from '@bkb/core/assets';
 import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/core/storage';
-const storage = createStorageDiagnostics({enabled: false, projectId: '', connection: {endpoint: '', token: ''}, app: {id: ''}}, [{provider: createAsyncStorageProvider({getAllKeys: async () => [], multiGet: async () => []}), version: 'test', enumeration: 'native-all-keys'}]); storage.disconnect();
-const registry = createAssetRegistry({enabled: false, projectId: '', connection: {endpoint: '', token: ''}, app: {id: ''}});
+const connection = {enabled: false, config: {projectId: '', token: '', app: {id: ''}}};
+const storage = createStorageDiagnostics([{provider: createAsyncStorageProvider({getAllKeys: async () => [], multiGet: async () => []}), version: 'test', enumeration: 'native-all-keys'}], connection); storage.disconnect();
+const registry = createAssetRegistry(connection);
 registry.register([{id: 'logo', name: 'logo', type: 'png', scales: [1, 2]}]); registry.disconnect();
-const images = createImageDiagnostics({enabled: false, projectId: '', connection: {endpoint: '', token: ''}, app: {id: ''}}, []);
+const images = createImageDiagnostics([], connection);
 const observer = new ImageLoadObserver(images, 'react-native-image', 'instance', 0, 1);
 observer.mount(); observer.dispose(); images.disconnect();
 const inspector = createReactNativeInspector({enabled: false, root: () => null, native: () => null}); inspector.dispose();
-const logger = createLogger({ enabled: false, projectId: 'test', connection: { endpoint: '', token: '' }, app: { id: 'test' } });
+const logger = createLogger({ enabled: false, config: { projectId: 'test', token: '', connection: { endpoint: 'ws://127.0.0.1:8347' }, app: { id: 'test' } } });
 installConsoleCapture({enabled: false, logger}).dispose();
 logger.channel('sqlite').log('query', { count: 1 });
 logger.startSpan('load').end({ count: 1 });
