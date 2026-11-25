@@ -52,9 +52,12 @@ try {
     ...config,
     runtimeMetadata: { platform: 'android', engine: 'hermes', workflow: 'bare' },
   });
-  images = createImageDiagnostics({ ...config, app: { ...config.app, name: 'Registry Images' } }, [
-    { providerId: 'react-native-image', version: '0.70.15' },
-  ]);
+  // Providers first, connection options second. The Images connection is a provider runtime
+  // beside the app's own one, which a project keeps alone.
+  images = createImageDiagnostics(
+    [{ providerId: 'react-native-image', version: '0.70.15' }],
+    config,
+  );
   await expect
     .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).registry.runtimes.length)
     .toBe(2);
