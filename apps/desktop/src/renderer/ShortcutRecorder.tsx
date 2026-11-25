@@ -1,5 +1,7 @@
 import { Button } from './ui/Button';
-import { ActionGroup } from './ui/Layout';
+import { SettingRow } from './ui/SettingRow';
+import { Keycaps } from './ui/Keycap';
+import { shortcutKeys } from './shortcut-keys';
 import { useRef } from 'react';
 import { describeSourceShortcut } from '@bkb/protocol';
 import type { SourceShortcut } from '@bkb/protocol';
@@ -7,6 +9,7 @@ import { useShortcutRecording } from './use-shortcut-recording';
 
 interface Props {
   label: string;
+  description: string;
   value: SourceShortcut;
   keyboardOnly?: boolean;
   purpose?: 'source' | 'refresh';
@@ -61,15 +64,16 @@ function RecordButton({
     >
       {recording.recording
         ? keyboardOnly
-          ? 'Press a key'
-          : 'Press a key or click here'
-        : 'Record shortcut'}
+          ? 'Press a key…'
+          : 'Press a key or click here…'
+        : 'Record'}
     </Button>
   );
 }
 
 export function ShortcutRecorder({
   label,
+  description,
   value,
   keyboardOnly = false,
   purpose = 'source',
@@ -77,27 +81,20 @@ export function ShortcutRecorder({
 }: Props): React.JSX.Element {
   const recording = useShortcutRecording(keyboardOnly, change, purpose === 'refresh');
   return (
-    <div className="shortcut-setting" role="group" aria-label={label}>
-      <span>{label}</span>
-      <ActionGroup>
-        <code>{describeSourceShortcut(value)}</code>
-        <RecordButton label={label} keyboardOnly={keyboardOnly} recording={recording} />
-        {recording.recording && (
-          <Button type="button" onClick={recording.cancel}>
-            Cancel recording
-          </Button>
-        )}
-      </ActionGroup>
-      <p className="muted">
-        {recording.recording
-          ? 'Use a modified key or function key. Escape cancels.'
-          : purpose === 'refresh'
-            ? 'Reloads the selected runtime or broadcasts to the selected Metro.'
-            : keyboardOnly
-              ? 'Keyboard alternative for opening source.'
-              : 'Applies inside the inspector preview.'}
-      </p>
-      {recording.error && <p role="alert">{recording.error}</p>}
-    </div>
+    <SettingRow
+      label={label}
+      description={
+        recording.recording ? 'Use a modified key or function key. Escape cancels.' : description
+      }
+      error={recording.error}
+    >
+      <Keycaps keys={shortcutKeys(value)} label={describeSourceShortcut(value)} />
+      <RecordButton label={label} keyboardOnly={keyboardOnly} recording={recording} />
+      {recording.recording && (
+        <Button type="button" onClick={recording.cancel}>
+          Cancel
+        </Button>
+      )}
+    </SettingRow>
   );
 }

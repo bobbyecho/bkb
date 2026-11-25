@@ -1,18 +1,9 @@
-import { ProjectEditorSettings } from './ProjectEditorSettings';
 import { Button, IconButton } from './ui/Button';
 import { StatusBadge } from './ui/StatusBadge';
-import { CheckboxField, Field, SelectField } from './ui/Fields';
 import { Icon } from './ui/Icon';
 import type { PluginState } from './plugin-state';
-import { useDevicePanel } from './use-device-panel';
-import { useNetworkBodyLimit } from './use-network-body-limit';
-import { NETWORK_BODY_LIMITS_MB } from '@bkb/protocol';
-import { PanelSection } from './ui/Layout';
-import { Fragment, useEffect, useId, useState } from 'react';
-import { applyTheme, readThemePreference } from './use-theme';
-import type { ThemePreference } from './use-theme';
-import type { AgentSnapshot, Project } from '@bkb/protocol';
-import { SourceNavigationSettings } from './SourceNavigationSettings';
+import { Fragment, useId } from 'react';
+import type { AgentSnapshot } from '@bkb/protocol';
 
 export type View =
   | 'preview'
@@ -192,118 +183,5 @@ export function StatusBar({ snapshot }: { snapshot: AgentSnapshot }): React.JSX.
         {notice}
       </span>
     </footer>
-  );
-}
-
-export function Preferences({
-  project,
-  run,
-}: {
-  project: Project | undefined;
-  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-}): React.JSX.Element {
-  const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
-  useEffect(() => {
-    applyTheme(theme);
-    localStorage.setItem('bkb.theme', theme);
-  }, [theme]);
-  return (
-    <section className="preferences-view">
-      <h1>Preferences</h1>
-      <PanelSection>
-        <h2>Appearance</h2>
-        <Field>
-          Theme
-          <SelectField
-            aria-label="Theme"
-            value={theme}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (value === 'system' || value === 'light' || value === 'dark') setTheme(value);
-            }}
-          >
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </SelectField>
-        </Field>
-      </PanelSection>
-      <DevicePreviewSetting />
-      <NetworkBodySetting />
-      <SourceNavigationSettings />
-      {project && <ProjectEditorSettings key={project.workspaceId} project={project} />}
-      <ProjectPreference project={project} run={run} />
-    </section>
-  );
-}
-
-function DevicePreviewSetting(): React.JSX.Element {
-  const panel = useDevicePanel();
-  return (
-    <PanelSection>
-      <h2>Device preview</h2>
-      <CheckboxField
-        checked={panel.enabled}
-        onChange={(event) => panel.setEnabled(event.target.checked)}
-      >
-        Show the device panel and live preview
-      </CheckboxField>
-      <p>Turn this off to stop mirroring the device. Reload still works with the shortcut.</p>
-    </PanelSection>
-  );
-}
-
-function NetworkBodySetting(): React.JSX.Element {
-  const [megabytes, setMegabytes] = useNetworkBodyLimit();
-  return (
-    <PanelSection>
-      <h2>Captured values</h2>
-      <Field>
-        Network bodies and long log values kept in memory
-        <SelectField
-          aria-label="Network bodies and long log values kept in memory"
-          value={String(megabytes)}
-          onChange={(event) => setMegabytes(Number(event.target.value))}
-        >
-          {NETWORK_BODY_LIMITS_MB.map((value) => (
-            <option key={value} value={value}>
-              {value} MB
-            </option>
-          ))}
-        </SelectField>
-      </Field>
-      <p>
-        Copy reads full request and response bodies, and the Console detail reads long log
-        arguments, from this memory. When it is full, the oldest go first and Copy falls back to the
-        preview.
-      </p>
-    </PanelSection>
-  );
-}
-
-function ProjectPreference({
-  project,
-  run,
-}: {
-  project: Project | undefined;
-  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-}): React.JSX.Element {
-  return (
-    <PanelSection>
-      <h2>Connected project</h2>
-      <p>
-        Remove the project from BKB and disconnect its runtimes. Your application files are
-        preserved.
-      </p>
-      <Button
-        variant="danger"
-        disabled={!project}
-        onClick={() => {
-          if (project) void run(() => window.bkb.removeProject(project.workspaceId));
-        }}
-      >
-        Remove selected project
-      </Button>
-    </PanelSection>
   );
 }

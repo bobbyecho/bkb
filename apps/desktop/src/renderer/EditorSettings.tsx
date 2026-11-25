@@ -1,6 +1,6 @@
 import { Button } from './ui/Button';
-import { Field, TextField, SelectField } from './ui/Fields';
-import { ActionGroup, Stack } from './ui/Layout';
+import { TextField, SelectField } from './ui/Fields';
+import { SettingRow } from './ui/SettingRow';
 import { useState } from 'react';
 import { z } from 'zod';
 import { editorPreferencesSchema } from '@bkb/protocol';
@@ -11,9 +11,11 @@ interface Props {
   editor: EditorPreferences;
   change: (editor: EditorPreferences) => void;
   report: (error: string) => void;
+  // What is wrong with the arguments, shown on their row.
+  error?: string;
 }
 
-function CustomEditorFields({ editor, change, report }: Props): React.JSX.Element {
+function CustomEditorFields({ editor, change, report, error }: Props): React.JSX.Element {
   const [argumentsText, setArgumentsText] = useState(JSON.stringify(editor.arguments));
   const [browseError, setBrowseError] = useState('');
   async function browse(): Promise<void> {
@@ -37,51 +39,60 @@ function CustomEditorFields({ editor, change, report }: Props): React.JSX.Elemen
     }
   }
   return (
-    <Stack>
-      <ActionGroup className="editor-path">
-        <Field>
-          Editor executable
-          <TextField
-            value={editor.executable}
-            placeholder="/absolute/path/to/editor"
-            onChange={(event) => {
-              setBrowseError('');
-              change({ ...editor, executable: event.target.value });
-            }}
-          />
-        </Field>
+    <>
+      <SettingRow
+        label="Editor executable"
+        description="The absolute path of the program that opens a source file."
+        error={browseError}
+        stacked
+      >
+        <TextField
+          aria-label="Editor executable"
+          value={editor.executable}
+          placeholder="/absolute/path/to/editor"
+          onChange={(event) => {
+            setBrowseError('');
+            change({ ...editor, executable: event.target.value });
+          }}
+        />
         <Button
           type="button"
           onClick={() => {
             void browse();
           }}
         >
-          Browse executable
+          Browse
         </Button>
-      </ActionGroup>
-      {browseError && <p role="alert">{browseError}</p>}
-      <Field>
-        Editor arguments
+      </SettingRow>
+      <SettingRow
+        label="Editor arguments"
+        description={
+          <>
+            A JSON array of separate arguments. Use {'{file}'}, {'{line}'} and {'{column}'} for the
+            source location. No shell command is evaluated.
+          </>
+        }
+        error={error}
+        stacked
+      >
         <TextField
+          aria-label="Editor arguments"
           monospace
           value={argumentsText}
           onChange={(event) => editArguments(event.target.value)}
         />
-      </Field>
-      <p className="muted">
-        A JSON array of separate arguments. Use {'{file}'}, {'{line}'}, and {'{column}'} for the
-        source location. No shell command is evaluated.
-      </p>
-    </Stack>
+      </SettingRow>
+    </>
   );
 }
 
+// The rows of one editor choice (the global one, or a project's own); the caller puts them on a
+// SettingsCard.
 export function EditorSettings(props: Props): React.JSX.Element {
   const { editor, change, report } = props;
   return (
-    <Stack>
-      <Field>
-        Preferred editor
+    <>
+      <SettingRow label="Preferred editor" description="Opens source files from Jump to code.">
         <SelectField
           aria-label="Preferred editor"
           value={editor.kind}
@@ -96,8 +107,8 @@ export function EditorSettings(props: Props): React.JSX.Element {
           <option value="windsurf">Windsurf</option>
           <option value="custom">Custom editor</option>
         </SelectField>
-      </Field>
+      </SettingRow>
       {editor.kind === 'custom' && <CustomEditorFields {...props} />}
-    </Stack>
+    </>
   );
 }

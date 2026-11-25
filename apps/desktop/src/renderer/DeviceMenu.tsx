@@ -17,6 +17,7 @@ export function DeviceMenu({
   return (
     <ActionMenu
       label="Device actions"
+      icon="wrench"
       popoverClassName="device-menu"
       items={[
         {

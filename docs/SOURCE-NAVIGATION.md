@@ -1,6 +1,6 @@
 # Source navigation preferences
 
-Open **Preferences > Source navigation** to configure the editor and input bindings.
+Open **Preferences > Editor** and **Preferences > Shortcuts** to configure the editor and input bindings.
 Shortcuts are global to this BKB installation. The default editor can be overridden per registered project. Preview [element inspection](ELEMENT-INSPECTOR.md) now displays hierarchy, props and
 source metadata and opens the selected source using these preferences. Android and iOS Simulator
 orientation acceptance is recorded for BKB-038; the separate
@@ -14,21 +14,24 @@ orientation acceptance is recorded for BKB-038; the separate
 - Keyboard alternative: **Command + Shift + Enter** on macOS; the platform default
   uses Control instead of Command elsewhere. This does not imply desktop release support elsewhere.
 
-Choose **Save source navigation** to persist changes. Settings remain after a page
-reload or application restart. Switching projects does not change the global preference.
-Use **Project editor settings** to save an override for the selected project, or inherit the global editor. Overrides do not change shortcuts. **Restore navigation defaults** resets
-the draft; save afterward to apply it.
+Changes are saved by themselves half a second after the last edit (a "Saved." notice
+confirms it); an invalid value is not saved and its reason shows on its row. Settings
+remain after a page reload or application restart. Switching projects does not change the
+global preference. Under **This project** on the Editor page, choose **Override** to save an
+editor for the selected project, or **Use global**. Overrides do not change shortcuts.
+**Restore defaults** on the Editor and Shortcuts cards resets both the editor and the
+shortcuts (Reload included) and saves them.
 
 ## Record a binding
 
-Use the appropriate **Record shortcut** button. The primary gesture accepts
+Use the **Record** button of the row. The primary gesture accepts
 mouse buttons with optional modifiers or a keyboard combination. The independent
 keyboard alternative always requires keyboard input. Keyboard bindings use physical
 key codes. Bare typing, an unmodified left click, and reserved app quit/close/reload
 bindings are rejected. Escape, cancel, focus loss or leaving Preferences ends recording.
 App menu shortcuts are suppressed only while an owned recorder is active.
 
-The **Try the shortcut** area checks either binding and reports each detection.
+The **Try the shortcuts** box checks either binding and reports each detection.
 It does not select a component or launch an editor. Changing a binding does not
 install a global operating-system mouse or keyboard hook.
 
@@ -68,7 +71,7 @@ and exercised by the separate Paper/Fabric harness. Console source resolution an
 The same persisted settings now include Refresh, defaulting to Command + R on macOS
 and Control + R elsewhere. The shared recorder rejects Open Source conflicts and
 reserved application/editing keys. Existing settings files receive the platform
-Refresh default on read. Save source navigation applies all shortcut/editor changes;
+Refresh default on read. Every shortcut/editor change is saved by itself;
 restore defaults includes Refresh. See [Refresh behavior](REFRESH.md) for runtime,
 Metro and shell reload boundaries.
 

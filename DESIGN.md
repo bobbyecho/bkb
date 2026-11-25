@@ -250,7 +250,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   in, so the panel never shows an empty rectangle; the "Inspector is not active in this app"
   block with Copy setup appears when the app reports no inspector. A successful
   Connect opens it. Cmd+Alt+B and the header toggle open or close it, and closing it
-  stops the live stream. Preferences has a "Device preview" switch that removes the
+  stops the live stream. Preferences has a "Device preview" switch (Device page) that removes the
   panel and its toggle; Reload (Cmd+R and the palette) works either way. Open state,
   width and the switch are saved with the view preferences. BKB verifies the selected
   app process by itself after Connect, independently of the panel.
@@ -377,3 +377,16 @@ A documentation update cannot establish zero layout defects.
   [logo](apps/desktop/src/renderer/ui/Logo.tsx),
   [Electron theme checks](scripts/theme-desktop-checks.mjs) and
   [control state checks](scripts/theme-control-checks.mjs).
+
+## Preferences
+
+One category at a time: General (Theme as System, Light or Dark; Danger zone with Remove
+project, which asks first), Device (the device panel switch), Memory (memory for full bodies
+and long values), Editor (global editor and, with a project selected, its own override) and
+Shortcuts (open source gesture, keyboard shortcut, Reload shortcut, each with a Record button
+and its keys as keycaps, plus a box to try them). A list of categories sits at the side; in a
+pane narrower than 40rem it becomes tabs. Settings live on cards (`SettingsCard`) of rows
+(`SettingRow`: name and one line of help on the left, control on the right); the lines between
+rows, under the title and beside the category list run from edge to edge. Every setting is saved
+as soon as it changes (editor and shortcuts after half a second, with a "Saved." notice); a
+card header offers Restore defaults. There are no Save buttons.

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { matchesSourceShortcut } from '@bkb/protocol';
 import type { NavigationPreferences, ShortcutInput } from '@bkb/protocol';
+import { SettingRow } from './ui/SettingRow';
 
 export function ShortcutTestArea({
   preferences,
@@ -18,9 +19,11 @@ export function ShortcutTestArea({
     return true;
   }
   return (
-    <div className="shortcut-test">
-      <h3>Try the shortcut</h3>
-      <p>This checks the binding only; it does not open an editor.</p>
+    <SettingRow
+      label="Try the shortcuts"
+      description="Focus the box, then use either source binding. This does not open an editor."
+      stacked
+    >
       <div
         role="region"
         aria-label="Shortcut test area"
@@ -48,11 +51,8 @@ export function ShortcutTestArea({
             event.preventDefault();
         }}
       >
-        Focus here, then use either binding.
-      </div>
-      <p role="status" aria-live="polite">
         {detected ? `Shortcut detected (${detected}).` : 'Waiting for a shortcut.'}
-      </p>
-    </div>
+      </div>
+    </SettingRow>
   );
 }

@@ -637,6 +637,10 @@
 .ui-action-menu__item--danger {
   color: var(--danger);
 }
+/* The "more" button's dots are pure white in the dark theme so they stand out. */
+:root[data-theme='dark'] .ui-action-menu__trigger {
+  color: #fff;
+}
 .ui-action-menu__separator {
   inline-size: 100%;
   margin-block: var(--space-1);
@@ -688,6 +692,7 @@
   min-block-size: var(--control-height);
 }
 .ui-segmented__option {
+  white-space: nowrap;
   min-block-size: calc(var(--control-compact-height) - 6px);
   padding-inline: var(--space-3);
   border: 0;
@@ -1202,4 +1207,150 @@
 .ui-content-box__notice {
   margin: var(--space-3) 0 0;
   color: var(--secondary);
+}
+
+/* Settings: cards of rows (name and help on the left, control on the right). The lines between
+   rows run from edge to edge of the card. */
+.ui-settings-card {
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-popover);
+  background: var(--surface);
+  overflow: hidden;
+}
+.ui-settings-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-thin) solid var(--divider);
+}
+.ui-settings-card__head h2 {
+  margin: 0;
+}
+/* The text takes the room the control leaves; when it would be squeezed below 18rem the control
+   moves under it instead of overlapping. */
+.ui-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4);
+}
+.ui-setting + .ui-setting {
+  border-block-start: var(--border-thin) solid var(--divider);
+}
+.ui-setting--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+.ui-setting__text {
+  display: grid;
+  flex: 1 1 18rem;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.ui-setting__label {
+  font-weight: 600;
+}
+.ui-setting__help {
+  color: var(--secondary);
+}
+.ui-setting__error {
+  color: var(--danger);
+}
+.ui-setting__control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex: 0 0 auto;
+  max-inline-size: 100%;
+}
+.ui-setting--stacked .ui-setting__text {
+  flex: none;
+}
+.ui-setting--stacked .ui-setting__control {
+  justify-content: stretch;
+}
+.ui-setting--stacked .ui-setting__control > * {
+  flex: 1 1 14rem;
+}
+@container (max-inline-size: 36rem) {
+  .ui-setting {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+  .ui-setting__text {
+    flex: none;
+  }
+  .ui-setting__control {
+    justify-content: flex-start;
+  }
+}
+
+.ui-switch {
+  position: relative;
+  inline-size: 44px;
+  block-size: 24px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--control);
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.ui-switch[aria-checked='true'] {
+  background: var(--accent);
+}
+.ui-switch__thumb {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: transform 120ms ease-out;
+}
+.ui-switch[aria-checked='true'] .ui-switch__thumb {
+  transform: translateX(20px);
+}
+.ui-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-switch:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-switch,
+  .ui-switch__thumb {
+    transition: none;
+  }
+}
+
+.ui-keycaps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.ui-keycap {
+  min-inline-size: 28px;
+  padding: 2px var(--space-2);
+  border: var(--border-thin) solid var(--control);
+  border-block-end-width: var(--border-marker);
+  border-radius: var(--radius-tag);
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-body, inherit);
+  font-weight: 600;
+  text-align: center;
 }

@@ -97,12 +97,15 @@ export function ActionMenu({
   variant = 'secondary',
   popoverClassName = '',
   text,
+  icon = 'more',
 }: {
   label: string;
   items: ActionMenuItem[];
   variant?: ButtonProps['variant'];
   popoverClassName?: string;
   text?: string;
+  // The trigger's glyph: the three dots by default, or one that names what the menu holds.
+  icon?: 'more' | 'wrench';
 }): React.JSX.Element {
   const id = useId();
   const menu = useRef<HTMLDivElement>(null);
@@ -124,10 +127,11 @@ export function ActionMenu({
           label={label}
           variant={variant}
           size="compact"
+          className="ui-action-menu__trigger"
           popoverTarget={id}
           aria-haspopup="menu"
         >
-          <Icon name="more" size={20} />
+          <Icon name={icon} size={icon === 'wrench' ? 16 : 20} />
         </IconButton>
       )}
       <div
