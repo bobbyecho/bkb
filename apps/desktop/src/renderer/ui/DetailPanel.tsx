@@ -113,9 +113,9 @@ export function CopyButton({
   disabled?: boolean;
 }): React.JSX.Element {
   return (
-    <Button size="compact" title={title} disabled={disabled} onClick={onCopy}>
+    <Button size="compact" title={title} aria-label={label} disabled={disabled} onClick={onCopy}>
       <Icon name="copy" size={16} />
-      {label}
+      <span className="ui-button__label">{label}</span>
     </Button>
   );
 }

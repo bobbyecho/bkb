@@ -124,7 +124,7 @@ These heuristics do not detect every secret; avoid logging sensitive application
 Set `installConsoleCapture({enabled: __DEV__, logger})` only when intentionally using
 SDK console fallback instead of CDP console collection for that runtime. Importing
 the SDK or calling createLogger does not patch console. The opt-in installer captures
-log/info/debug/warn/error into the `console-fallback` channel under the Custom SDK
+log/info/debug/warn/error into the `console` channel under the Custom SDK
 source, preserving original console calls, returns and exceptions. It does not capture
 console.table, engine exceptions that bypass console, or native logs.
 

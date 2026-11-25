@@ -38,7 +38,7 @@ export function installConsoleCapture(options: {
   const restorers: Array<() => void> = [];
   let active = true;
   let busy = false;
-  const channel = options.logger.channel('console-fallback');
+  const channel = options.logger.channel('console');
   const methods = ['log', 'info', 'debug', 'warn', 'error'] as const;
   try {
     for (const method of methods) {

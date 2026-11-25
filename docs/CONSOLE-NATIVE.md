@@ -15,7 +15,7 @@ quota eviction (no age-based expiry), loss counts and redaction limits.
 ## JavaScript console fallback
 
 [SDK console capture](SDK-LOGGING.md) provides an opt-in fallback for runtimes without
-a usable CDP console stream. It appears in Console as Custom SDK / console-fallback.
+a usable CDP console stream. It appears in Console as Custom SDK / console.
 Use one console collection path per runtime; unrelated connections are not merged
 by text or app name. Normal CDP collection also reports uncaught runtime exceptions.
 

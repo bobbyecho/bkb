@@ -471,8 +471,8 @@ nav {
   color: var(--secondary);
 }
 .log-gap {
-  padding: var(--space-2) var(--log-inset) var(--space-1);
-  border-block-start: var(--border-thin) dashed var(--divider);
+  padding: var(--space-2) var(--log-inset);
+  border-block-end: var(--border-thin) solid var(--divider);
   color: var(--muted);
   font-size: var(--text-small);
   line-height: var(--line-small);

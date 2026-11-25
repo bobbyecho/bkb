@@ -153,6 +153,8 @@ function useShellCommands({
   useWorkbenchShortcuts({
     sidebar: () => toggle('sidebar'),
     dock: panel.toggle,
+    openDock: () => panel.setOpen(true),
+    closeDock: () => panel.setOpen(false),
     tool: (index) => {
       const destination = toolDestinations[index];
       if (destination) select(destination.view);

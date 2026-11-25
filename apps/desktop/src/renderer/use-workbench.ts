@@ -33,10 +33,12 @@ export function useWorkbenchLayout() {
 export interface ShortcutActions {
   sidebar: () => void;
   dock: () => void;
+  openDock: () => void;
+  closeDock: () => void;
   tool: (index: number) => void;
 }
 
-// Cmd/Ctrl+B sidebar, +Alt+B dock, +1..9 tools. Cmd+J and Cmd+K belong to the device panel.
+// Cmd/Ctrl+B sidebar, +Alt+B dock, +] opens and +[ closes the device dock, +1..9 tools. Cmd+J and Cmd+K belong to the device panel.
 export function useWorkbenchShortcuts(actions: ShortcutActions): void {
   const latest = useRef(actions);
   latest.current = actions;
@@ -57,6 +59,8 @@ export function useWorkbenchShortcuts(actions: ShortcutActions): void {
 function shortcutAction(event: KeyboardEvent, actions: ShortcutActions): (() => void) | null {
   if (event.altKey) return event.code === 'KeyB' ? actions.dock : null;
   if (event.code === 'KeyB') return actions.sidebar;
+  if (event.code === 'BracketRight') return actions.openDock;
+  if (event.code === 'BracketLeft') return actions.closeDock;
   const digit = /^Digit([1-9])$/.exec(event.code);
   return digit ? () => actions.tool(Number(digit[1]) - 1) : null;
 }

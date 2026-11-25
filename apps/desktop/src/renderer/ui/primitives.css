@@ -639,7 +639,6 @@
   align-items: baseline;
   min-block-size: 36px;
   padding: var(--space-2) var(--log-inset, var(--gutter));
-  border-block-end: 0;
   font-family: var(--font-mono);
   font-size: var(--text-small);
   line-height: var(--line-code);
@@ -975,6 +974,8 @@
 .ui-notification p {
   flex: 1;
   margin: 0;
+  /* The global paragraph colour is secondary; the message must read at full strength. */
+  color: inherit;
   overflow-wrap: anywhere;
 }
 .ui-notification__icon {
@@ -999,6 +1000,11 @@
 }
 .ui-notification--info .ui-notification__icon {
   color: var(--info);
+}
+/* In the dark theme the card is lifted off the dark panels and its text is pure white. */
+:root[data-theme='dark'] .ui-notification {
+  background: var(--sidebar);
+  color: #fff;
 }
 @keyframes ui-notification-in {
   from {
@@ -1113,4 +1119,19 @@
 .ui-tabs__tab:focus-visible {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
+}
+
+/* In a narrow detail pane the header actions keep only their icon (the title and aria-label
+   still name them). */
+.event-detail {
+  container-type: inline-size;
+}
+@container (max-inline-size: 30rem) {
+  .detail-bar .ui-button:has(> .ui-button__label) {
+    inline-size: var(--control-min);
+    padding-inline: 0;
+  }
+  .detail-bar .ui-button__label {
+    display: none;
+  }
 }

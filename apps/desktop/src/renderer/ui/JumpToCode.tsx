@@ -20,9 +20,10 @@ export function JumpToCode({
       size="compact"
       disabled={!!disabledReason || busy || props.disabled}
       title={disabledReason ?? title}
+      aria-label="Jump to code"
     >
       <Icon name="code" size={16} />
-      Jump to code
+      <span className="ui-button__label">Jump to code</span>
     </Button>
   );
 }

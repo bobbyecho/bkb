@@ -9,4 +9,4 @@ export function isForwardedClientLog(line: string): boolean {
 
 // The SDK's console capture reports under this channel. When a project's retained events
 // include it, the same console calls also arrive as forwarded Metro lines.
-export const CONSOLE_CAPTURE_CHANNEL = 'console-fallback';
+export const CONSOLE_CAPTURE_CHANNEL = 'console';

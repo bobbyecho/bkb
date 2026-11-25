@@ -33,7 +33,7 @@ No JS is evaluated merely to format a console message.
 
 `installConsoleCapture` is an explicit development-only SDK fallback for runtimes
 without a usable CDP console path. It captures log/info/debug/warn/error into the
-`console-fallback` channel. Importing the SDK never patches console automatically.
+`console` channel. Importing the SDK never patches console automatically.
 One runtime has one capture owner; repeated installation reuses its handle. Original
 console behavior is preserved, recursive capture is suppressed, and disposal/logger
 shutdown releases owned methods while preserving third-party replacements.
