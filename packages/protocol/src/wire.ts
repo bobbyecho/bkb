@@ -26,6 +26,7 @@ export interface SdkHello {
   sessionProtocol?: 1;
   capabilityVersion?: 1;
   runtimeMetadata?: RuntimeMetadata;
+  bundleOrigin?: string;
   type: 'hello';
   protocolVersion: number;
   projectId: string;

@@ -2,6 +2,7 @@ import { _electron as electron, expect } from '@playwright/test';
 import electronPath from 'electron';
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -16,6 +17,9 @@ import { verifyRenderedContrast } from './theme-control-checks.mjs';
 // Only the Metro this script starts is ever stopped.
 process.env.BKB_WINDOW_MIN = '0';
 process.env.BKB_DEVICE_DISCOVERY = '0';
+const require = createRequire(import.meta.url);
+const { createLogger } = require('../packages/sdk/dist/index.cjs');
+const loggers = [];
 const MENU_BUTTON = 'More actions for the Metro on port 8117';
 const METRO_PORT = 8118;
 const fixtureNode =
@@ -33,6 +37,7 @@ const application = await electron.launch({
 try {
   const page = await application.firstWindow();
   const project = await connectProject(page);
+  await connectApps(page, project);
   await openMetroPage(page);
   await verifyList(page, project);
   const pid = await verifyDetail(page);
@@ -49,6 +54,7 @@ try {
   await captureWindow(application, await application.firstWindow(), join(evidence, 'failure.png'));
   throw error;
 } finally {
+  for (const logger of loggers) logger.disconnect();
   await application.close();
   metro.kill('SIGKILL');
   await rm(directory, { recursive: true, force: true });
@@ -93,6 +99,29 @@ async function connectProject(page) {
   return (await page.evaluate(() => window.bkb.snapshot())).projects[0];
 }
 
+// An SDK app that reports it loaded its bundle from the fixture Metro. (Apps without an origin
+// and several Metros per project are covered by unit tests.)
+async function connectApps(page, project) {
+  const { endpoint } = await page.evaluate(() => window.bkb.snapshot());
+  const config = (id, name) => ({
+    projectId: project.id,
+    token: project.token,
+    connection: { endpoint },
+    app: { id, name },
+  });
+  loggers.push(
+    createLogger({
+      enabled: true,
+      config: config('metro-ui', 'Origin App'),
+      bundleOrigin: `http://127.0.0.1:${METRO_PORT}`,
+    }),
+  );
+  for (const logger of loggers) logger.log('Ready');
+  await expect
+    .poll(async () => (await page.evaluate(() => window.bkb.snapshot())).targets.length)
+    .toBe(1);
+}
+
 async function openMetroPage(page) {
   await navigateTo(page, 'Metro');
   await expect(page.getByRole('heading', { name: 'Metro', level: 1 })).toBeVisible();
@@ -130,6 +159,10 @@ async function verifyDetail(page) {
   await expect(detail).toContainText(`http://127.0.0.1:${METRO_PORT}`);
   await expect(detail).toContainText('fixtures/rn-070');
   await expect(detail).toContainText('cli.js');
+  await expect(detail.getByText('Devices', { exact: true })).toBeVisible();
+  await expect(detail).toContainText('Origin App (device not identified)');
+  await expect(detail).not.toContainText('Apps connected');
+  await expect(table.getByRole('columnheader', { name: 'Apps connected' })).toHaveCount(0);
   const pid = execFileSync('lsof', ['-nP', `-iTCP:${METRO_PORT}`, '-sTCP:LISTEN', '-t'])
     .toString()
     .trim()

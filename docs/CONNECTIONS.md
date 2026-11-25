@@ -28,6 +28,19 @@ terminal: it writes the same file with the same shape, adds the Babel plugin and
 import, and avoids Metro ports that other BKB projects hold. See
 [METRO-CLI-CONFIG-PLAN](METRO-CLI-CONFIG-PLAN.md).
 
+## Which Metro serves which device
+
+In a development build the SDK reads the dev server script URL from React Native's
+`SourceCode` module (`scriptURL`, or `getConstants().scriptURL`) and sends only its origin
+(`scheme://host:port`, no path or query) as `bundleOrigin` in the hello message. A bundle
+embedded in the app has none. The agent matches the origin to a Metro on this Mac by port
+when the host is loopback (also what `adb reverse` reports), an Android emulator alias
+(`10.0.2.2`, `10.0.3.2`) or an address of this Mac. The Metro page lists the matching
+devices in the detail pane as "Devices" (for example `Pixel 9 Pro · Android 16`). An app
+that reports no origin, or one that is not this Mac, appears under no Metro; an app whose
+device BKB cannot identify is listed by app name with "(device not identified)". Debugger
+pages that Metro itself lists are not used for this.
+
 ## Register and reconnect
 
 Choose a project and open **Connections > Attach Metro**. Register each running

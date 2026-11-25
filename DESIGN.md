@@ -310,9 +310,9 @@ menus fit the viewport, handle Escape and return focus.
   Metros BKB started, the endpoints projects saved, the ports their bkb.config.json files
   reserve and what a scan of 8081 to 8120 finds. A DataTable grouped Running and Not
   running (Port in Geist Mono, Project with a "This project" marker and a long folder cut to
-  its last two folders, Status in words, Apps connected, and a narrow right-aligned actions
+  its last two folders, Status in words, and a narrow right-aligned actions
   column whose "Actions" name is for screen readers only) beside an InspectionPane detail (endpoint with Copy, project
-  folder, PID and command, Node version, reservation, connected apps, build output, Open in
+  folder, PID and command, Node version, reservation, Devices (the devices whose app loaded its bundle from this Metro, by the origin the SDK reports, not a count), build output, Open in
   Console). A row shows one primary action as a 32px ghost icon button with a tooltip and
   aria-label (Stop while running, Reconnect for a saved endpoint, none for a reserved port)
   and an ActionMenu (⋯) with the rest: Restart, Reconnect, Open in Console, Copy URL, Use

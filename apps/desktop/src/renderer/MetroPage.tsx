@@ -3,7 +3,7 @@ import type { AgentSnapshot, MetroServer, Project } from '@bkb/protocol';
 import { AttachMetroForm } from './AttachMetroForm';
 import { MetroActions } from './MetroActions';
 import { MetroDetail } from './MetroDetail';
-import { connectedApps, groupServers, projectLabel, shortPath, statusLabel } from './metro-rows';
+import { groupServers, projectLabel, shortPath, statusLabel } from './metro-rows';
 import type { AgentMetroAction } from './metro-rows';
 import { SCAN_RANGE_TEXT } from './metro-rows';
 import type { MetroController } from './use-metro-actions';
@@ -18,7 +18,7 @@ import { StatusNote } from './ui/StatusNote';
 type Run = (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 type Choose = (server: MetroServer, action: AgentMetroAction) => void;
 const ACTIONS_COLUMN = 'Actions';
-const COLUMNS = ['Port', 'Project', 'Status', 'Apps connected', ACTIONS_COLUMN];
+const COLUMNS = ['Port', 'Project', 'Status', ACTIONS_COLUMN];
 
 function badgeTone(server: MetroServer): 'neutral' | 'success' | 'warning' | 'danger' {
   if (server.status === 'error') return 'danger';
@@ -88,7 +88,6 @@ function MetroRows({
       <td>
         <StatusBadge tone={badgeTone(server)}>{statusLabel(server)}</StatusBadge>
       </td>
-      <td className="code">{connectedApps(snapshot, server).length}</td>
       <td className="metro-row-actions">
         <MetroActions server={server} placement="row" busy={busy} choose={choose} />
       </td>

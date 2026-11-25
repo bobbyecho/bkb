@@ -1,4 +1,4 @@
-import type { AgentSnapshot, MetroServer, Project, Target } from '@bkb/protocol';
+import type { MetroServer, Project } from '@bkb/protocol';
 
 export const SCAN_RANGE_TEXT = 'Scanning ports 8081 to 8120…';
 
@@ -53,19 +53,6 @@ export function projectLabel(
     root: project ? undefined : server.projectRoot,
     isSelected: !!project && project.workspaceId === selectedWorkspaceId,
   };
-}
-
-// Connected apps that loaded their bundle from this Metro, matched by loopback port.
-export function connectedApps(snapshot: AgentSnapshot, server: MetroServer): Target[] {
-  return snapshot.targets.filter((target) => {
-    if (target.kind === 'bundler' || target.status !== 'connected' || !target.metroEndpoint)
-      return false;
-    try {
-      return Number(new URL(target.metroEndpoint).port) === server.port;
-    } catch {
-      return false;
-    }
-  });
 }
 
 export interface MetroAction {

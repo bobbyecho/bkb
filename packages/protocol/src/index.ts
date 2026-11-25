@@ -78,6 +78,11 @@ export const sdkEventSchema = z.object({
   durationMs: z.number().finite().nonnegative().optional(),
 });
 
+export const bundleOriginSchema = z
+  .string()
+  .max(256)
+  .regex(/^https?:\/\/[^\s/?#]+$/);
+
 export const sdkHelloSchema = z.object({
   renders: identifier.optional(),
   // The plugins that report events, each with the id of its provider in the app.
@@ -86,6 +91,9 @@ export const sdkHelloSchema = z.object({
   capabilityVersion: z.literal(1).optional(),
   runtimeMetadata: runtimeMetadataSchema.optional(),
   runtimeReload: z.literal('sdk-reload-v1').optional(),
+  // Where this runtime loaded its JavaScript bundle from, as scheme://host:port (development
+  // builds only): lets BKB tell which Metro serves which device.
+  bundleOrigin: bundleOriginSchema.optional(),
   inspector: z.string().min(1).max(256).optional(),
   nativeBinding: z.literal('rn-native-log-v1').optional(),
   type: z.literal('hello'),
@@ -179,6 +187,8 @@ export const metroServerSchema = z.object({
   canStop: z.boolean().optional(),
   // SIGTERM was sent and the port still answered after five seconds.
   stopStalled: z.boolean().optional(),
+  // The devices whose app loaded its bundle from this Metro, as "Pixel 9 Pro · Android 16".
+  devices: z.array(z.string().max(256)).max(32).optional(),
 });
 
 export const appBuildStateSchema = z.object({
@@ -306,6 +316,7 @@ export const targetSchema = z.object({
   status: z.enum(['connected', 'disconnected']),
   deviceId: z.string().optional(),
   metroEndpoint: z.string().optional(),
+  bundleOrigin: bundleOriginSchema.optional(),
 });
 export const logEventSchema = sdkEventSchema.extend({
   deviceId: identifier.optional(),

@@ -64,6 +64,8 @@ export interface Target {
   status: 'connected' | 'disconnected';
   deviceId?: string | undefined;
   metroEndpoint?: string | undefined;
+  // scheme://host:port the runtime loaded its bundle from (SDK runtimes, development only).
+  bundleOrigin?: string | undefined;
 }
 
 export interface RuntimeDrops {
@@ -252,6 +254,7 @@ export interface MetroServer {
   occupant?: { name: string; pid: number } | undefined;
   canStop?: boolean | undefined;
   stopStalled?: boolean | undefined;
+  devices?: string[] | undefined;
 }
 
 // Build & install for a project; `installed` means the build finished and BKB opened the app.

@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { createLogger } from './index';
 import type { AndroidNetworkBridge } from './network/android';
 import { createReactNativeInspector } from './inspector-native';
+import { readBundleOrigin } from './bundle-origin';
 import { resolveConnection } from './configuration';
 import type { ConnectionOptions, Logger, LoggerExtras } from './types';
 
@@ -23,13 +24,18 @@ export interface AutoNative {
   Platform?: { OS: string };
   PixelRatio?: { get(): number };
   // Present for the Android debug network bridge (it is absent elsewhere).
-  NativeModules?: { BKBNetwork?: AndroidNetworkBridge };
+  NativeModules?: { BKBNetwork?: AndroidNetworkBridge; SourceCode?: unknown };
   DeviceEventEmitter?: {
     addListener(name: string, listener: (event: unknown) => void): { remove(): void };
   };
 }
 
 let started: Logger | undefined;
+
+function originOf(native: AutoNative): { bundleOrigin?: string } {
+  const origin = readBundleOrigin(native.NativeModules?.SourceCode);
+  return origin ? { bundleOrigin: origin } : {};
+}
 
 export interface StartOptions extends ConnectionOptions {
   // Both default to on; a plugin list entry or the Babel options can switch them off.
@@ -73,6 +79,7 @@ export function startBkb(native: AutoNative, options: StartOptions = {}): Logger
   started = createLogger({
     ...(options.config ? { config: options.config } : {}),
     ...options.extend,
+    ...originOf(native),
     enabled,
     ...(inspector.enabled ? { inspector } : {}),
     ...(options.reload === false ? {} : { reload: () => native.DevSettings.reload() }),

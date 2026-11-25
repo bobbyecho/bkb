@@ -68,6 +68,7 @@ function createSdkTarget(project: Project, hello: ReturnType<typeof sdkHelloSche
     status: 'connected',
     capabilityVersion: hello.capabilityVersion,
     runtimeMetadata: hello.runtimeMetadata,
+    ...(hello.bundleOrigin ? { bundleOrigin: hello.bundleOrigin } : {}),
     capabilities,
     inspectorInstanceId: hello.inspector,
   };

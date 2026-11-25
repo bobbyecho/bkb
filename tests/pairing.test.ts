@@ -8,6 +8,7 @@ import { SessionStore } from '../packages/agent/src/store';
 import { LanPairing, privateAddress } from '../packages/agent/src/lan-pairing';
 import { startLocalListener } from '../packages/agent/src/local-listener';
 import { createLogger } from '../packages/sdk/src';
+import type { Project } from '../packages/protocol/src/models';
 import { imageProject } from './images-harness';
 const cleanup: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
@@ -174,4 +175,43 @@ it('keeps one runtime owner across local and LAN listeners and rejects declared 
   );
   expect((await once(go, 'close'))[0]).toBe(1008);
   expect(store.targets.size).toBe(1);
+});
+async function helloWith(endpoint: string, project: Project, token: string, extra: object) {
+  const socket = new WebSocket(endpoint);
+  socket.on('error', () => undefined);
+  cleanup.push(() => socket.terminate());
+  await once(socket, 'open');
+  socket.send(
+    JSON.stringify({
+      type: 'hello',
+      protocolVersion: 1,
+      projectId: project.id,
+      token,
+      runtimeInstanceId: 'origin',
+      app: { id: 'com.example.app', name: 'App' },
+      ...extra,
+    }),
+  );
+  return socket;
+}
+it('keeps the bundle origin an app reports and rejects one that is not scheme://host:port', async () => {
+  const { store, project, lan } = setup();
+  await lan.action({
+    operation: 'start',
+    workspaceId: project.workspaceId,
+    appId: 'com.example.app',
+    address: '127.0.0.1',
+  });
+  const session = store.lanPairings[0];
+  if (!session) throw new Error('No LAN session');
+  const bad = await helloWith(session.endpoint, project, session.setup.token, {
+    bundleOrigin: 'http://localhost:8081/index.bundle?dev=true',
+  });
+  expect((await once(bad, 'close'))[0]).toBe(1008);
+  expect(store.targets.size).toBe(0);
+  const good = await helloWith(session.endpoint, project, session.setup.token, {
+    bundleOrigin: 'http://localhost:8081',
+  });
+  await once(good, 'message');
+  expect([...store.targets.values()][0]?.bundleOrigin).toBe('http://localhost:8081');
 });

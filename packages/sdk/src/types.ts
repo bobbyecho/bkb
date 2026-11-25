@@ -37,6 +37,8 @@ export interface LoggerExtras {
   renders?: RenderProvider;
   reload?: () => void;
   runtimeMetadata?: RuntimeMetadata;
+  // scheme://host:port the app loaded its bundle from; see readBundleOrigin.
+  bundleOrigin?: string;
   tags?: Record<string, string>;
 }
 
@@ -57,6 +59,7 @@ export interface LoggerConfig {
   renders?: RenderProvider;
   reload?: () => void;
   runtimeMetadata?: RuntimeMetadata;
+  bundleOrigin?: string;
   projectId: string;
   connection: { endpoint: string; token: string };
   app: { id: string; name?: string; version?: string };

@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import type { AgentSnapshot, MetroServer } from '@bkb/protocol';
 import { MetroActions } from './MetroActions';
-import { connectedApps, projectLabel, statusLabel } from './metro-rows';
+import { projectLabel, statusLabel } from './metro-rows';
 import type { AgentMetroAction } from './metro-rows';
 import { ShowLogsContext } from './navigation';
 import { Button } from './ui/Button';
@@ -53,7 +53,6 @@ function Facts({
   snapshot: AgentSnapshot;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
-  const apps = connectedApps(snapshot, server);
   const owner = projectLabel(server, snapshot.projects, undefined);
   const reservedBy = snapshot.projects.find((project) => project.workspaceId === server.reservedBy);
   return (
@@ -94,8 +93,8 @@ function Facts({
           ? `metro.port in ${reservedBy.name}'s bkb.config.json`
           : 'No project reserves it.'}
       </dd>
-      <dt>Apps connected</dt>
-      <dd>{apps.length ? apps.map((app) => app.name).join(', ') : 'None'}</dd>
+      <dt>Devices</dt>
+      <dd>{server.devices?.length ? server.devices.join(', ') : 'None'}</dd>
       <BuildOutput server={server} snapshot={snapshot} run={run} />
     </dl>
   );

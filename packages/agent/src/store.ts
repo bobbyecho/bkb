@@ -230,6 +230,8 @@ export class SessionStore {
         ),
         scan: this.metroScan,
         stalledPorts: this.metroStalled,
+        targets: [...this.targets.values()],
+        devices: this.devices,
       }),
       appBuilds: [...this.appBuilds.values()],
       tools: { ...this.tools },

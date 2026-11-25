@@ -207,6 +207,7 @@ export class LoggerTransport {
           sessionProtocol: 1,
           capabilityVersion: 1,
           ...(this.config.runtimeMetadata ? { runtimeMetadata: this.config.runtimeMetadata } : {}),
+          ...(this.config.bundleOrigin ? { bundleOrigin: this.config.bundleOrigin } : {}),
           type: 'hello',
           protocolVersion: PROTOCOL_VERSION,
           projectId: this.config.projectId,

@@ -1,4 +1,6 @@
-import type { MetroProcessState, MetroServer, Project } from '@bkb/protocol';
+import type { Device, MetroProcessState, MetroServer, Project, Target } from '@bkb/protocol';
+import { devicesOnMetro, localHostCheck } from './metro-devices';
+import type { IsLocalHost } from './metro-devices';
 import type { MetroScan } from './metro-scan';
 
 export interface MetroServerInputs {
@@ -9,6 +11,10 @@ export interface MetroServerInputs {
   reservations: Map<string, number>;
   scan: MetroScan | undefined;
   stalledPorts: Set<number>;
+  // Connected SDK runtimes and the known devices, for the devices each Metro serves.
+  targets?: Target[];
+  devices?: Device[];
+  isLocalHost?: IsLocalHost;
 }
 
 function loopbackPort(endpoint: string): number | undefined {
@@ -75,7 +81,11 @@ function statusOf(
 // store; everything else from the last scan, so a port that has not been scanned is not
 // reported as running unless BKB itself runs it.
 export function mergeMetroServers(input: MetroServerInputs): MetroServer[] {
-  return candidatePorts(input).map((port) => buildServer(input, port));
+  const isLocalHost = input.isLocalHost ?? localHostCheck();
+  return candidatePorts(input).map((port) => {
+    const devices = devicesOnMetro(port, input.targets ?? [], input.devices ?? [], isLocalHost);
+    return { ...buildServer(input, port), ...(devices.length ? { devices } : {}) };
+  });
 }
 
 function buildServer(input: MetroServerInputs, port: number): MetroServer {
