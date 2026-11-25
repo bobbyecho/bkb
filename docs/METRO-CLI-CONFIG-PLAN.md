@@ -379,3 +379,45 @@ Commit a570a7e (`yalc:publish`) is the owner's own change and stays as it is.
    Do not start a second BKB desktop that touches `fixtures/rn-070/bkb.config.json` or port 8347
    while the owner's app runs; the owner tests Connect on the emulator. Record BKB-157 in TODO.md
    and this plan; one commit; report exactly what passed and what still fails.
+
+---
+
+## BKB-158: make the branch green (owner, after BKB-157)
+
+Fix the remaining failures and sweep every non-device check. (1) `test:collectors-desktop`: find
+when the Console detail stopped rendering an SDK table and fix the product if it is a regression.
+(2) `test:registry-desktop` and `test:context-desktop`: rewrite them for the current rule that a
+project keeps one runtime (commit cf5c95c), keeping what they guard. (3) `test:sdk` has failed
+since BKB-138: find the cause. (4) One final pass of every non-device check after one build; a
+product bug gets a fix and a test; device probes are listed as not run. Never start a desktop
+instance that touches `fixtures/rn-070/bkb.config.json` or port 8347 while the owner's app runs.
+Then merge `metro-cli-config` into `main` with `--ff-only` (stop and report if that is not
+possible), stay on `main`, no push, no PR.
+
+### Results of the final pass
+
+| Check                                                                                        | Result                           |
+| -------------------------------------------------------------------------------------------- | -------------------------------- |
+| format:check (Prettier)                                                                      | pass                             |
+| lint (ESLint with the 80-line rule, dependency-cruiser on 598 modules, native syntax checks) | pass                             |
+| typecheck (8 projects)                                                                       | pass                             |
+| test (unit, vitest)                                                                          | pass: 120 files, 623 tests       |
+| build                                                                                        | pass                             |
+| test:sdk                                                                                     | pass (was failing since BKB-138) |
+| test:release-noop                                                                            | pass (rn-070, expo-058)          |
+| test:fixture-babel, test:inspector-babel, test:wrap-babel, test:images-babel                 | pass                             |
+| test:probe-contracts, test:assets-contracts, test:collector-contracts, test:inspector-expo   | pass                             |
+| test:assets-fixtures, test:asset-explorer-fixtures                                           | pass                             |
+| test:core-setup                                                                              | pass (three fixtures)            |
+| test:react-renderers                                                                         | pass (16.11.0, 17.0.2, 18.3.1)   |
+| test:expo-prebuild                                                                           | pass (no device needed)          |
+| test:cli-node14 (new: the built CLI on Node 14.21.3 against copies of the three fixtures)    | pass                             |
+| test:desktop                                                                                 | pass                             |
+| test:assets-desktop, test:asset-explorer-desktop                                             | pass                             |
+| test:storage-desktop, test:images-desktop, test:network-desktop, test:renders-desktop        | pass                             |
+| test:collectors-desktop                                                                      | pass (was failing)               |
+| test:registry-desktop, test:context-desktop                                                  | pass (were failing)              |
+| test:refresh-desktop, test:pairing-desktop, test:source-console-desktop                      | pass                             |
+| test:metro-page-desktop, test:zustand-desktop, test:react-query-desktop                      | pass                             |
+
+Not run (they need a device, an emulator or a simulator): test:inspector, test:native, test:storage-native, test:images-native, test:collectors-native, test:refresh-native, test:simulator-binding (and simulator:build), test:sdk-native, test:network-native, test:renders-native, test:plugins-native, test:native-phone, test:preview-desktop, test:element-inspector, test:inspector-editor, test:inspector-acceptance.
