@@ -138,7 +138,8 @@ function LiveScreen({
   const cancelled = useCancelledNotice(mode);
   useModeShortcuts(mode, setMode);
   useEffect(() => {
-    if (mode !== 'inspect') {
+    if (mode === 'inspect') inspector.retry();
+    else {
       inspector.clearHover();
       setPinned(null);
     }
@@ -369,7 +370,9 @@ function useLivePointer(
       send(normalized(event), 0);
     },
     onClick: (event: React.MouseEvent<HTMLCanvasElement>) => {
-      if (mode === 'inspect') choose(event);
+      if (mode !== 'inspect') return;
+      if (inspector.ready) choose(event);
+      else inspector.retry();
     },
     onAuxClick: (event: React.MouseEvent<HTMLCanvasElement>) => {
       if (mode === 'inspect' && sourceMouseMatches(preferences, event)) choose(event);

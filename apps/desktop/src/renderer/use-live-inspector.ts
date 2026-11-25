@@ -18,8 +18,7 @@ export function useLiveInspector(request: PreviewRequest | undefined, available:
   const [hover, setHover] = useState<LiveHover | null>(null);
   const [error, setError] = useState('');
   const [epoch, setEpoch] = useState(0);
-  const inFlight = useRef(false);
-  const queued = useRef<Point | undefined>(undefined);
+  const preparing = useRef(false);
   // The request object is rebuilt on every snapshot; only the binding it names matters.
   const requestKey = request
     ? `${request.targetId}:${request.runtimeInstanceId}:${request.bindingId}`
@@ -27,6 +26,8 @@ export function useLiveInspector(request: PreviewRequest | undefined, available:
   useEffect(() => {
     if (!available || !request) return;
     let active = true;
+    preparing.current = true;
+    setError('');
     window.bkb
       .startLiveInspection(request)
       .then((started) => {
@@ -34,6 +35,9 @@ export function useLiveInspector(request: PreviewRequest | undefined, available:
       })
       .catch((failure: unknown) => {
         if (active && !isCancelled(failure)) setError(operationError(failure));
+      })
+      .finally(() => {
+        if (active) preparing.current = false;
       });
     return () => {
       active = false;
@@ -42,24 +46,7 @@ export function useLiveInspector(request: PreviewRequest | undefined, available:
       void window.bkb.closeInspection().catch(() => undefined);
     };
   }, [available, requestKey, epoch]);
-  const hoverAt = (point: Point): void => {
-    if (!session) return;
-    if (inFlight.current) {
-      queued.current = point;
-      return;
-    }
-    inFlight.current = true;
-    void window.bkb
-      .hoverInspection({ id: session.id, ...point })
-      .then(setHover)
-      .catch(() => setHover(null))
-      .finally(() => {
-        inFlight.current = false;
-        const next = queued.current;
-        queued.current = undefined;
-        if (next) hoverAt(next);
-      });
-  };
+  const hoverAt = useHoverQueue(session, setHover, () => setEpoch((count) => count + 1));
   const open = async (point: Point): Promise<void> => {
     if (!session) return;
     setError('');
@@ -74,10 +61,52 @@ export function useLiveInspector(request: PreviewRequest | undefined, available:
   };
   return {
     ready: !!session,
+    // The first preparation runs while the app may still be opening and can fail; switching to
+    // Inspect or clicking the screen prepares again when there is no session.
+    retry: (): void => {
+      if (!session && !preparing.current) setEpoch((count) => count + 1);
+    },
     hover,
     error,
     hoverAt,
     open,
     clearHover: () => setHover(null),
   };
+}
+
+// Hovers are latest-wins with at most one in flight. A hover the main process rejects because
+// it holds a newer session (or none) asks once per session for a new one, instead of letting
+// every later hover fail without a word.
+function useHoverQueue(
+  session: { id: string } | undefined,
+  setHover: (hover: LiveHover | null) => void,
+  renew: () => void,
+): (point: Point) => void {
+  const inFlight = useRef(false);
+  const queued = useRef<Point | undefined>(undefined);
+  const renewedFor = useRef<string | undefined>(undefined);
+  const hoverAt = (point: Point): void => {
+    if (!session) return;
+    if (inFlight.current) {
+      queued.current = point;
+      return;
+    }
+    inFlight.current = true;
+    void window.bkb
+      .hoverInspection({ id: session.id, ...point })
+      .then(setHover)
+      .catch((failure: unknown) => {
+        setHover(null);
+        if (!STALE.test(operationError(failure)) || renewedFor.current === session.id) return;
+        renewedFor.current = session.id;
+        renew();
+      })
+      .finally(() => {
+        inFlight.current = false;
+        const next = queued.current;
+        queued.current = undefined;
+        if (next) hoverAt(next);
+      });
+  };
+  return hoverAt;
 }

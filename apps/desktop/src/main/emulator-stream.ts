@@ -80,11 +80,14 @@ function controller(endpoint: EmulatorEndpoint, protoDirectory: string): Control
   }) as unknown as ControllerStub;
 }
 
+const RESTART_DELAY_MS = 500;
+
 // One emulator connection: a scaled RGBA frame stream plus touch and key input in
 // normalized coordinates. Frames are kept latest-only; slow readers skip frames.
 export class EmulatorSession {
   private latest: LiveFrame | undefined;
   private stream: grpc.ClientReadableStream<ImageReply> | undefined;
+  private closed = false;
   private readonly metadata = new grpc.Metadata();
   private constructor(
     private readonly stub: ControllerStub,
@@ -112,7 +115,10 @@ export class EmulatorSession {
   }
 
   start(width: number): void {
-    this.stream?.cancel();
+    // Forget the old stream before cancelling it, so its own ending does not reopen it.
+    const previous = this.stream;
+    this.stream = undefined;
+    previous?.cancel();
     const scaled = Math.max(120, Math.min(this.device.width, Math.round(width)));
     // The emulator scales only when both width and height are set.
     const height = Math.round((scaled * this.device.height) / this.device.width);
@@ -130,7 +136,17 @@ export class EmulatorSession {
         data: new Uint8Array(image.image),
       };
     });
-    stream.on('error', () => undefined);
+    // A stream that ends or fails by itself (not replaced or closed here) is opened again, so
+    // the picture never stays frozen on its last frame.
+    const reopen = (): void => {
+      if (this.closed || this.stream !== stream) return;
+      this.stream = undefined;
+      setTimeout(() => {
+        if (!this.closed && !this.stream) this.start(width);
+      }, RESTART_DELAY_MS).unref();
+    };
+    stream.on('error', reopen);
+    stream.on('end', reopen);
     this.stream = stream;
   }
 
@@ -159,6 +175,7 @@ export class EmulatorSession {
   }
 
   close(): void {
+    this.closed = true;
     this.stream?.cancel();
     this.stub.close();
   }

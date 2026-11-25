@@ -41,8 +41,11 @@ export function registerPreviewIpc(
     if (mainFrame) close();
   });
   window.webContents.on('render-process-gone', () => close());
-  window.on('minimize', () => close());
-  window.on('hide', () => close());
+  // A hidden window stops only the screenshot capture. The inspector session is plain state:
+  // closing it here made every return to BKB (macOS also emits hide when focus moves, for
+  // example after Jump to code opens the editor) prepare Inspect again for seconds.
+  window.on('minimize', () => preview.close());
+  window.on('hide', () => preview.close());
   window.once('closed', () => {
     close();
     for (const operation of ['prepare', 'select', 'close', 'source', 'live', 'hover'])
