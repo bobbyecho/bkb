@@ -360,3 +360,22 @@ The icon-only Stop reads as a checkbox (an outlined square). Change:
 
 Keep Console's Device fact exactly as it is ("Pixel 9 Pro · Android 16"); do NOT split it into
 Device and OS. The sentence about splitting it in the BKB-155 section above is withdrawn.
+
+---
+
+## BKB-157: repair the desktop smokes and close the real-app gaps (owner, after BKB-156)
+
+Commit a570a7e (`yalc:publish`) is the owner's own change and stays as it is.
+
+1. Fix `pnpm test:network-desktop`, `test:storage-desktop`, `test:images-desktop` and
+   `test:renders-desktop`: find the real failure in each (the `createLogger` SDK-config shape in
+   those scripts predates BKB-146, plus later drift); fix the scripts, not the product, unless a
+   real product bug shows up, and then say so.
+2. Run them and `pnpm test:desktop`; extend them to cover BKB-154 (whole-row click, one marker)
+   and BKB-155 (shared detail header, Jump to code wording, narrow Back to the tool) for Network,
+   AsyncStorage, Images, Re-renders, Assets/Asset Explorer and Console; screenshots in both themes.
+3. Add the Metro Reconnect row button and Force stop to the Metro smoke if it can be done without a
+   device.
+   Do not start a second BKB desktop that touches `fixtures/rn-070/bkb.config.json` or port 8347
+   while the owner's app runs; the owner tests Connect on the emulator. Record BKB-157 in TODO.md
+   and this plan; one commit; report exactly what passed and what still fails.

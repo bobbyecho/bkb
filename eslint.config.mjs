@@ -53,6 +53,7 @@ export default tseslint.config(
       'scripts/tool-toolbar-checks.mjs',
       'scripts/detail-header-checks.mjs',
       'scripts/table-row-checks.mjs',
+      'scripts/metro-row-buttons-checks.mjs',
       'scripts/asset-explorer-desktop-checks.mjs',
       'scripts/element-inspector-checks.mjs',
       'scripts/inspector-editor-checks.mjs',

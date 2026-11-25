@@ -5,6 +5,13 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { createAssetRegistry } = require('../packages/sdk/dist/assets.cjs');
 
+const bridgeConfig = (project, snapshot) => ({
+  projectId: project.id,
+  token: project.token,
+  connection: { endpoint: snapshot.endpoint },
+  app: { id: 'assets-bridge', name: 'Assets bridge smoke runtime' },
+});
+
 export async function checkAssetExplorerBridge(page) {
   const snapshot = await page.evaluate(() => window.bkb.snapshot());
   const project = snapshot.projects[0];
@@ -21,13 +28,7 @@ export async function checkAssetExplorerBridge(page) {
   const endpoint = 'http://127.0.0.1:' + server.address().port;
   const request = (action) =>
     page.evaluate((action) => window.bkb.assetExplorer.request(action), action);
-  const registry = createAssetRegistry({
-    enabled: true,
-    projectId: project.id,
-    token: project.token,
-    connection: { endpoint: snapshot.endpoint },
-    app: { id: 'assets-bridge', name: 'Assets bridge smoke runtime' },
-  });
+  const registry = createAssetRegistry({ enabled: true, config: bridgeConfig(project, snapshot) });
   try {
     await page.evaluate(({ workspaceId, endpoint }) => window.bkb.addMetro(workspaceId, endpoint), {
       workspaceId: project.workspaceId,

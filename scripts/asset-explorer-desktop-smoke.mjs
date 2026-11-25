@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createAssetFixture } from './assets-test-fixture.mjs';
 import { navigateTo } from './desktop-navigation.mjs';
+import { captureDetailThemes, verifyDetailHeader } from './detail-header-checks.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 // The product minimum window is larger than the narrow layouts these checks exercise.
@@ -305,6 +306,16 @@ async function main() {
     await verifyMetroSwitch(page, fixture, workspaceId);
     await verifyBrowse(application, page);
     await verifyEditor(page, directory, fixture);
+    // The shared header; the file is opened with "Open asset file" (it is not code).
+    await verifyDetailHeader(
+      page.getByRole('region', { name: 'Asset Explorer details', exact: true }),
+      {
+        facts: ['Source', 'Coverage', 'Path', 'Size', 'Dimensions'],
+        jump: false,
+        buttons: ['Open asset file'],
+      },
+    );
+    await captureDetailThemes(application, page, evidence, 'asset-explorer');
     await verifyPreviews(page, fixture, workspaceId);
     const measurements = await verifyLayouts(application, page);
     expect(errors).toEqual([]);

@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { join } from 'node:path';
-import { navigateTo } from './desktop-navigation.mjs';
+import { navigateTo, openSetup } from './desktop-navigation.mjs';
+import { captureDetailThemes, verifyDetailHeader } from './detail-header-checks.mjs';
 
 async function resize(application, width) {
   await application.evaluate(
@@ -52,7 +53,16 @@ export async function checkInspectionPane(application, page, logger, evidence) {
   await expect(page.getByRole('searchbox', { name: 'Search logs' })).toHaveValue(
     'Inspection event',
   );
-  await expect(page.getByRole('region', { name: 'Console details', exact: true })).toBeVisible();
+  const detail = page.getByRole('region', { name: 'Console details', exact: true });
+  await expect(detail).toBeVisible();
+  // The shared header; a log's facts stay in the footer.
+  await verifyDetailHeader(detail, {
+    facts: ['Channel', 'Source'],
+    factsAt: 'footer',
+    jump: true,
+    buttons: ['Copy logs'],
+  });
+  await captureDetailThemes(application, page, evidence, 'console');
   await expect(page.getByRole('separator')).toHaveAttribute('aria-valuenow', '50');
   await expect.poll(() => stream.evaluate((element) => element.scrollTop)).toBe(offset);
   // In a narrow pane the detail opens inside the list (an accordion), with no separate view.
@@ -82,6 +92,7 @@ export async function checkInspectionPane(application, page, logger, evidence) {
 }
 
 export async function checkGuidedSetup(application, page) {
+  await openSetup(page, 'Connected apps', 'Tool coverage', 'Integration examples');
   await expect(page.getByRole('region', { name: 'Connection setup guide' })).toContainText(
     'Expo Go is unsupported',
   );
@@ -93,21 +104,27 @@ export async function checkGuidedSetup(application, page) {
   await expect(coverage).toContainText('Authenticated custom SDK events.');
   await expect(coverage).not.toContainText('Collector integration is pending');
   await expect(coverage).toContainText('No current usable Images provider.');
+  const copyExample = async (label) => {
+    await page.getByLabel(label, { exact: true }).getByRole('button', { name: 'Copy' }).click();
+    return application.evaluate(({ clipboard }) => clipboard.readText());
+  };
   for (const label of ['Setup', 'Logging example']) {
     await page.locator('summary').filter({ hasText: label }).click();
-    await page.getByRole('button', { name: 'Copy ' + label, exact: true }).click();
-    const copied = await application.evaluate(({ clipboard }) => clipboard.readText());
+    const copied = await copyExample(label);
     expect(copied).toContain(label === 'Setup' ? "import '@bkb/core/register'" : 'getLogger()');
     expect(copied).not.toContain('bkb.config.json');
     await page.locator('summary').filter({ hasText: label }).click();
   }
-  // The explicit Storage and Images examples still build their own configuration.
-  for (const label of ['Storage example', 'RN Images example']) {
+  // The Storage and Images examples need no configuration of their own: the app's register import
+  // supplies it.
+  for (const [label, call] of [
+    ['Storage example', 'createStorageDiagnostics('],
+    ['RN Images example', 'createImageDiagnostics('],
+  ]) {
     await page.locator('summary').filter({ hasText: label }).click();
-    await page.getByRole('button', { name: 'Copy ' + label, exact: true }).click();
-    const copied = await application.evaluate(({ clipboard }) => clipboard.readText());
-    expect(copied).toContain('enabled: __DEV__ && configuration.enabled');
-    expect(copied).toContain("from './bkb.config.json'");
+    const copied = await copyExample(label);
+    expect(copied).toContain(call);
+    expect(copied).not.toContain('bkb.config.json');
     await page.locator('summary').filter({ hasText: label }).click();
   }
 }

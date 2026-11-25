@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createAssetFixture } from './assets-test-fixture.mjs';
 import { navigateTo } from './desktop-navigation.mjs';
+import { verifyListDetail } from './detail-header-checks.mjs';
 // The product minimum window is larger than the narrow layouts these checks exercise.
 process.env.BKB_WINDOW_MIN = '0';
 // Results must not depend on the devices attached to this machine.
@@ -313,6 +314,19 @@ async function main() {
       .inputValue();
     await verifySource(page, directory, fixture);
     await generateAndBrowse(page, workspaceId);
+    // Whole-row selection and the shared header on the generated bundle's many entries; Back in
+    // the narrow window closes the detail.
+    await expect(
+      page.getByRole('table', { name: 'Bundle size ranking' }).getByRole('row'),
+    ).toHaveCount(51);
+    await verifyListDetail(application, page, {
+      table: page.getByRole('table', { name: 'Bundle size ranking' }),
+      detail: page.getByRole('region', { name: 'Assets details', exact: true }),
+      header: { facts: ['Size', 'Package', 'SHA-256', 'Extension'], jump: true },
+      directory: evidence,
+      name: 'assets',
+      pane: 'Assets',
+    });
     await verifyComparison(page, workspaceId, importedId, fixture);
     await verifyCancellation(page, workspaceId);
     const measurements = await captureLayouts(application, page, workspaceId);

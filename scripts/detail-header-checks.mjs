@@ -1,13 +1,20 @@
 import { expect } from '@playwright/test';
 import { join } from 'node:path';
+import { verifyRowSelection } from './table-row-checks.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 
 // The detail header every list/detail tool shares (DetailPanel): the identity on the left in mono
 // semibold, the actions, then the close control last; the facts right under the bar in two aligned
 // columns; no " · " between facts. `detail` is the Playwright locator of the detail pane.
-export async function verifyDetailHeader(detail, { identity, facts, jump }) {
+// `identity` is the text to expect (any non-empty text when omitted), `facts` the labels to find
+// (none to skip: AsyncStorage has no facts), `factsAt: 'footer'` for Console.
+export async function verifyDetailHeader(
+  detail,
+  { identity, facts = [], jump, factsAt = 'top', buttons = [] },
+) {
   const bar = detail.locator('.detail-bar');
-  await expect(bar.locator('.detail-bar__identity')).toContainText(identity);
+  if (identity) await expect(bar.locator('.detail-bar__identity')).toContainText(identity);
+  else await expect(bar.locator('.detail-bar__identity')).not.toHaveText('');
   const look = await bar.locator('.detail-bar__identity').evaluate((element) => {
     const style = getComputedStyle(element);
     const buttons = [...element.closest('.detail-bar').querySelectorAll('button')];
@@ -22,6 +29,15 @@ export async function verifyDetailHeader(detail, { identity, facts, jump }) {
   expect(look.closeIsLast).toBe(true);
   const jumps = bar.getByRole('button', { name: 'Jump to code', exact: true });
   await expect(jumps).toHaveCount(jump ? 1 : 0);
+  for (const name of buttons) await expect(bar.getByRole('button', { name })).toBeVisible();
+  if (facts.length) await verifyFacts(detail, facts, factsAt);
+  // Console's Device fact keeps its compact form with a separator, by the owner's decision.
+  const parts = factsAt === 'footer' ? '.detail-bar' : '.detail-bar, .ui-detail-facts';
+  const text = await detail.locator(parts).allTextContents();
+  expect(text.join('\n'), 'no " · " separators in the header or facts').not.toContain(' · ');
+}
+
+async function verifyFacts(detail, facts, factsAt) {
   const labels = await detail.locator('.ui-detail-facts dt').allTextContents();
   expect(labels).toEqual(expect.arrayContaining(facts));
   const layout = await detail.locator('.ui-detail-facts').evaluate((list) => {
@@ -30,12 +46,15 @@ export async function verifyDetailHeader(detail, { identity, facts, jump }) {
         Math.round(value.getBoundingClientRect().left),
       ),
     );
-    const next = list.previousElementSibling;
-    return { valueColumns: lefts.size, afterBar: next?.classList.contains('detail-bar') };
+    return {
+      valueColumns: lefts.size,
+      afterBar: !!list.previousElementSibling?.classList.contains('detail-bar'),
+      last: !list.nextElementSibling,
+    };
   });
-  expect(layout).toEqual({ valueColumns: 1, afterBar: true });
-  const text = await detail.locator('.detail-bar, .ui-detail-facts').allTextContents();
-  expect(text.join('\n'), 'no " · " separators in the header or facts').not.toContain(' · ');
+  expect(layout.valueColumns).toBe(1);
+  if (factsAt === 'top') expect(layout.afterBar).toBe(true);
+  else expect(layout.last).toBe(true);
 }
 
 // Both themes of the same detail, by switching the document theme.
@@ -69,4 +88,18 @@ export async function verifyNarrowBack(application, page, { pane, directory, nam
   await application.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0].setSize(1440, 900);
   });
+}
+
+// One list/detail tool end to end: a click anywhere on a row selects it with one marker, the
+// shared header, both themes, and Back in a narrow window (`pane` is the tool's pane label; omit it
+// where the detail opens inside the list instead of replacing it).
+export async function verifyListDetail(
+  application,
+  page,
+  { table, detail, header, directory, name, pane },
+) {
+  await verifyRowSelection(table);
+  await verifyDetailHeader(detail, header);
+  await captureDetailThemes(application, page, directory, name);
+  if (pane) await verifyNarrowBack(application, page, { pane, directory, name });
 }

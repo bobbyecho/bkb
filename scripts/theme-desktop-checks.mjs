@@ -17,7 +17,9 @@ async function measureControls(page) {
           line: style.lineHeight === 'normal' ? null : parseFloat(style.lineHeight),
           inlineInset: parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth),
           blockInset: parseFloat(style.paddingTop) + parseFloat(style.borderTopWidth),
-          icon: element.classList.contains('ui-icon-button'),
+          icon:
+            element.classList.contains('ui-icon-button') ||
+            element.classList.contains('ui-toolbar__button--icon'),
           compact: element.classList.contains('ui-control--compact'),
           insideViewport: rect.left >= 0 && rect.right <= window.innerWidth + 1,
         };
@@ -167,7 +169,7 @@ async function verifyVirtualRows(page, logger) {
   });
   await page.getByRole('button', { name: /Layout 118: long/ }).click();
   // Wide panes show the detail beside the list, narrow ones open it inside the list.
-  await expect(page.getByLabel('Selected event')).toContainText(
+  await expect(page.getByLabel('Selected event', { exact: true })).toContainText(
     'Layout 118: long wrapped diagnostic content',
   );
   await page.getByRole('button', { name: 'Close details', exact: true }).click();

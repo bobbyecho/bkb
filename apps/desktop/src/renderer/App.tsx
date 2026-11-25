@@ -55,7 +55,7 @@ export function App(): React.JSX.Element {
   const [view, setView] = useState<View>('console');
   const { layout, update, toggle } = useWorkbenchLayout();
   const panel = useDevicePanel();
-  const metro = useMetroActions(agent.run);
+  const metro = useMetroActions(agent.run, agent.report);
   const launch = useConnect(agent.snapshot, selection, agent.run, () => panel.setOpen(true));
   const select = (next: View): void => {
     if (next !== 'preview') setView(next);

@@ -79,7 +79,7 @@ function NetworkDataSection({
     <PanelSection>
       <h3>{label} headers</h3>
       {headers.length ? (
-        <DataTable caption={label + ' headers'} headers={['Name', 'Value']}>
+        <DataTable caption={label + ' headers'} headers={['Name', 'Value']} layout="fit">
           {headers.map(([name, value]) => (
             <tr key={name}>
               <th scope="row" className="code">

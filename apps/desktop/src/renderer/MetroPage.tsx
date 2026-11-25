@@ -132,7 +132,7 @@ export function MetroPage({
 }): React.JSX.Element {
   const [selectedPort, setSelectedPort] = useState(0);
   const [attaching, setAttaching] = useState(false);
-  const { scanning, scan, choose } = metro;
+  const { scanning, scan, attach, choose } = metro;
   const servers = snapshot.metroServers ?? [];
   useEffect(() => {
     void scan();
@@ -148,7 +148,7 @@ export function MetroPage({
         attach={() => setAttaching((value) => !value)}
       />
       {attaching && project && (
-        <AttachMetroForm project={project} run={run} scan={scan} done={() => setAttaching(false)} />
+        <AttachMetroForm project={project} attach={attach} done={() => setAttaching(false)} />
       )}
       {scanning && <StatusNote role="status">{SCAN_RANGE_TEXT}</StatusNote>}
       {servers.length === 0 && !scanning ? (

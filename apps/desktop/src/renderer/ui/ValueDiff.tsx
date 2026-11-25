@@ -27,7 +27,7 @@ export function ValueDiff({
   rows: DiffRow[];
 }): React.JSX.Element {
   return (
-    <DataTable caption={caption} headers={['Field', 'Before', 'After']} layout="diff">
+    <DataTable caption={caption} headers={['Field', 'Before', 'After']} layout="fit">
       {rows.map((row) => (
         <tr key={row.id}>
           <th scope="row">

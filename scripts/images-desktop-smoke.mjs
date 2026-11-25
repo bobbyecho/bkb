@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
+import { verifyListDetail } from './detail-header-checks.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 // The product minimum window is larger than the narrow layouts these checks exercise.
 process.env.BKB_WINDOW_MIN = '0';
@@ -48,14 +49,16 @@ async function connect(page) {
   const initial = await snapshot(page);
   const project = initial.projects[0];
   client = createImageDiagnostics(
+    [{ providerId: 'react-native-image', version: '0.70.15', platform: 'android' }],
     {
       enabled: true,
-      projectId: project.id,
-      token: project.token,
-      connection: { endpoint: initial.endpoint },
-      app: { id: 'images.smoke', name: 'Images smoke runtime' },
+      config: {
+        projectId: project.id,
+        token: project.token,
+        connection: { endpoint: initial.endpoint },
+        app: { id: 'images.smoke', name: 'Images smoke runtime' },
+      },
     },
-    [{ providerId: 'react-native-image', version: '0.70.15', platform: 'android' }],
   );
   await expect.poll(async () => (await snapshot(page)).images.length).toBe(1);
   return (await snapshot(page)).images[0];
@@ -93,7 +96,7 @@ async function emitLoads() {
   }
 }
 async function checkDetails(page) {
-  await page.getByLabel('Search image loads').fill('repeated.png');
+  await page.getByLabel('Search images').fill('repeated.png');
   await expect(
     page.getByRole('region', { name: 'Image loads', exact: true }).getByRole('button'),
   ).toHaveCount(3);
@@ -102,13 +105,29 @@ async function checkDetails(page) {
     .first()
     .focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Image load details' })).toBeVisible();
+  await expect(page.getByLabel('Image load details', { exact: true })).toBeVisible();
   await expect(page.getByAltText('Captured image thumbnail')).toBeVisible();
-  await expect(page.getByText('24 × 24', { exact: true })).toBeVisible();
-  await expect(
-    page.getByText('12 × 12 logical pixels / layout callback', { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByText('2 / app-reported', { exact: true })).toBeVisible();
+  const facts = page.getByLabel('Image load details', { exact: true });
+  await expect(facts.locator('dt:text-is("Natural size") + dd')).toHaveText('24 × 24');
+  await expect(facts.locator('dt:text-is("Display size") + dd')).toHaveText(
+    '12 × 12 logical pixels',
+  );
+  await expect(facts.locator('dt:text-is("Pixel ratio") + dd')).toHaveText('2');
+  await verifyListDetail(application, page, {
+    table: page.getByRole('table', { name: 'Image loads' }),
+    detail: page.getByRole('region', { name: 'Images details', exact: true }),
+    header: {
+      facts: ['Duration', 'Natural size', 'Display size', 'Pixel ratio', 'Cache'],
+      jump: true,
+    },
+    directory: evidence,
+    name: 'images',
+    pane: 'Images',
+  });
+  await page
+    .getByRole('button', { name: 'https://images.test/repeated.png', exact: true })
+    .first()
+    .click();
   await page.evaluate(
     async ({ editorScript, executable }) => {
       const state = await window.bkb.getNavigationSettings();
@@ -197,21 +216,15 @@ async function run() {
     page.getByRole('button', { name: 'Add project', exact: true }).first(),
   ).toBeVisible();
   await navigateTo(page, 'Images');
-  await expect(page.getByRole('heading', { name: 'Select one app / runtime' })).toBeVisible();
   const session = await connect(page);
   // The Images tool finds its provider connection itself; no app is selected.
   expect(session.scope.targetId).toBeTruthy();
-  await expect(
-    page.getByRole('button', { name: 'Start image capture', exact: true }),
-  ).toBeEnabled();
-  await page.getByRole('button', { name: 'Start image capture', exact: true }).click();
+  // Capture starts by itself while Images is open.
   await expect.poll(() => client.active('react-native-image')).toBe(true);
   await emitLoads();
   await expect.poll(async () => (await snapshot(page)).images[0].loads.length).toBe(55);
   const table = page.getByRole('region', { name: 'Image loads', exact: true });
-  await expect(table.getByRole('button')).toHaveCount(50);
-  await page.getByRole('button', { name: 'Next image page', exact: true }).click();
-  await expect(table.getByRole('button')).toHaveCount(5);
+  await expect(table.getByRole('button')).toHaveCount(55);
   await checkDetails(page);
   await verifyLayout(page);
   await application.evaluate(({ BrowserWindow }) =>
@@ -220,14 +233,14 @@ async function run() {
   await navigateTo(page, 'Console');
   await expect.poll(() => client.active('react-native-image')).toBe(false);
   await navigateTo(page, 'Images');
-  await expect(page.getByLabel('Search image loads')).toHaveValue('repeated.png');
+  await expect(page.getByLabel('Search images')).toHaveValue('repeated.png');
   await expect(page.getByLabel('Order', { exact: true })).toHaveValue('repeated');
-  await expect(page.getByRole('heading', { name: 'Image load details' })).toBeVisible();
+  await expect(page.getByLabel('Image load details', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Back to Images', exact: true }).click();
   await expect(
     page.getByRole('region', { name: 'Image loads', exact: true }).getByRole('button'),
   ).toHaveCount(3);
-  await page.getByRole('button', { name: 'Clear image history', exact: true }).click();
+  await page.getByRole('button', { name: 'Clear images', exact: true }).click();
   await expect.poll(async () => (await snapshot(page)).images[0].loads.length).toBe(0);
   expect(errors).toEqual([]);
   await writeFile(

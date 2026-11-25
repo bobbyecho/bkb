@@ -41,10 +41,12 @@ try {
   const initial = await page.evaluate(() => window.bkb.snapshot());
   const config = {
     enabled: true,
-    projectId: initial.projects[0].id,
-    token: initial.projects[0].token,
-    connection: { endpoint: initial.endpoint },
-    app: { id: 'com.example.registry', name: 'Registry logger' },
+    config: {
+      projectId: initial.projects[0].id,
+      token: initial.projects[0].token,
+      connection: { endpoint: initial.endpoint },
+      app: { id: 'com.example.registry', name: 'Registry logger' },
+    },
   };
   logger = createLogger({
     ...config,

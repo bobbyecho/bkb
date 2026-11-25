@@ -130,10 +130,12 @@ async function launch() {
 function logger(initial, project, name) {
   const logger = createLogger({
     enabled: true,
-    projectId: project.id,
-    token: project.token,
-    connection: { endpoint: initial.endpoint },
-    app: { id: 'com.example.context', name },
+    config: {
+      projectId: project.id,
+      token: project.token,
+      connection: { endpoint: initial.endpoint },
+      app: { id: 'com.example.context', name },
+    },
   });
   loggers.push(logger);
   return logger;

@@ -56,10 +56,12 @@ try {
     });
     const logger = createLogger({
       enabled: true,
-      projectId: project.id,
-      token: project.token,
-      connection: { endpoint: initial.endpoint },
-      app: { id: 'com.example.same', name: 'Same runtime' },
+      config: {
+        projectId: project.id,
+        token: project.token,
+        connection: { endpoint: initial.endpoint },
+        app: { id: 'com.example.same', name: 'Same runtime' },
+      },
     });
     loggers.push(logger);
     logger.log((index === 0 ? 'Left' : 'Right') + ' source failure', {

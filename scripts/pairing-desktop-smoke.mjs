@@ -50,7 +50,7 @@ try {
   await panel.getByRole('button', { name: 'Copy LAN setup' }).click();
   const copied = JSON.parse(await application.evaluate(({ clipboard }) => clipboard.readText()));
   assert.notEqual(copied.token, initial.projects[0].token);
-  logger = createLogger(copied);
+  logger = createLogger({ enabled: true, config: copied });
   await expect.poll(() => logger.getConnectionState()).toBe('connected');
   logger.log('LAN desktop delivery');
   await expect.poll(async () => (await snapshot(page)).events.length).toBe(1);

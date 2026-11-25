@@ -1,4 +1,4 @@
-import { navigateTo } from './desktop-navigation.mjs';
+import { metroScanIdle, navigateTo } from './desktop-navigation.mjs';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { expect } from '@playwright/test';
@@ -21,15 +21,24 @@ async function startEmptyMetro(available) {
 }
 
 const portOf = (endpoint) => new URL(endpoint).port;
+// A saved endpoint that does not answer as a Metro offers Reconnect as its primary button.
+const reconnect = (page, endpoint) =>
+  page.getByRole('button', { name: `Reconnect Metro on port ${portOf(endpoint)}`, exact: true });
+
+// Forget is the last item of the row's menu.
+async function forget(page, endpoint) {
+  const port = portOf(endpoint);
+  await page.getByRole('button', { name: `More actions for the Metro on port ${port}` }).click();
+  await page.getByRole('menuitem', { name: 'Forget' }).click();
+}
 
 // Attach Metro on the Metro page saves the endpoint even when that Metro is offline.
 async function attach(page, endpoint) {
+  await metroScanIdle(page);
   await page.getByRole('button', { name: 'Attach Metro', exact: true }).first().click();
   await page.getByLabel(/Metro endpoint/).fill(endpoint);
   await page.getByRole('button', { name: 'Attach', exact: true }).click();
-  await expect(
-    page.getByRole('button', { name: `Reconnect, port ${portOf(endpoint)}`, exact: true }),
-  ).toBeVisible();
+  await expect(reconnect(page, endpoint)).toBeVisible();
 }
 
 export async function checkSavedMetros(page, evidence) {
@@ -50,28 +59,20 @@ export async function checkSavedMetros(page, evidence) {
     await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
     await page.getByRole('searchbox', { name: 'Search logs' }).fill('');
     await navigateTo(page, 'Metro');
-    await page
-      .getByRole('button', { name: `Forget, port ${portOf(first.endpoint)}`, exact: true })
-      .click();
-    await expect(
-      page.getByRole('button', { name: `Reconnect, port ${portOf(first.endpoint)}`, exact: true }),
-    ).toHaveCount(0);
+    await forget(page, first.endpoint);
+    await expect(reconnect(page, first.endpoint)).toHaveCount(0);
     await expect(page.getByLabel('Metro', { exact: true })).toHaveCount(0);
     await navigateTo(page, 'Console');
     await page.getByRole('searchbox', { name: 'Search logs' }).fill('SELECT products');
     await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
     await page.getByRole('searchbox', { name: 'Search logs' }).fill('');
     await navigateTo(page, 'Metro');
-    await page
-      .getByRole('button', { name: `Reconnect, port ${portOf(second.endpoint)}`, exact: true })
-      .click();
+    await reconnect(page, second.endpoint).click();
     await page.screenshot({ path: join(evidence, 'multi-metro-connections.png') });
     await page.reload();
     await expect(page.getByLabel('Metro', { exact: true })).toHaveCount(0);
     await navigateTo(page, 'Metro');
-    await expect(
-      page.getByRole('button', { name: `Reconnect, port ${portOf(second.endpoint)}`, exact: true }),
-    ).toBeVisible();
+    await expect(reconnect(page, second.endpoint)).toBeVisible();
     await navigateTo(page, 'Console');
   } finally {
     await first.close();

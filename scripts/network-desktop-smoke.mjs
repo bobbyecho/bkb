@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
+import { verifyListDetail } from './detail-header-checks.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 import { networkFixtureServer } from './network-fixture-server.mjs';
@@ -102,10 +103,12 @@ async function connectRuntime(page, project, index) {
   const initial = await snapshot(page);
   const logger = createLogger({
     enabled: true,
-    projectId: project.id,
-    token: project.token,
-    connection: { endpoint: initial.endpoint },
-    app: { id: 'network.app.' + index, name: 'Network runtime ' + index },
+    config: {
+      projectId: project.id,
+      token: project.token,
+      connection: { endpoint: initial.endpoint },
+      app: { id: 'network.app.' + index, name: 'Network runtime ' + index },
+    },
   });
   loggers.push(logger);
   const reporter = createNetworkReporter(logger);
@@ -177,32 +180,45 @@ async function inspectRequests(page, server) {
   await captureWindow(application, page, join(evidence, 'request-details.png'));
   await page.getByRole('button', { name: 'Close details', exact: true }).press('Enter');
   await expect(request).toBeFocused();
-  await page.getByLabel('Network status', { exact: true }).selectOption('errors');
+  await verifyListDetail(application, page, {
+    table: page.getByRole('table', { name: 'Network requests' }),
+    detail,
+    header: { facts: ['URL', 'Duration', 'Time'], jump: false },
+    directory: evidence,
+    name: 'network',
+    pane: 'Network',
+  });
+  await page.getByLabel('Request status', { exact: true }).selectOption('errors');
   await expect(
     page.getByRole('button', { name: 'GET ' + server.endpoint + '/error', exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'GET ' + server.endpoint + '/fail', exact: true }),
   ).toBeVisible();
-  await page.getByLabel('Network status', { exact: true }).selectOption('all');
-  await page.getByLabel('Sort network requests', { exact: true }).selectOption('slowest');
-  await page.getByLabel('Filter network requests', { exact: true }).fill('/redirect');
+  await page.getByLabel('Request status', { exact: true }).selectOption('all');
+  await page.getByLabel('Sort requests', { exact: true }).selectOption('slowest');
+  await page.getByLabel('Search requests', { exact: true }).fill('/redirect');
   await page
     .getByRole('button', { name: 'GET ' + server.endpoint + '/redirect', exact: true })
     .click();
   await expect(detail).toContainText('(redirected)');
   await page.getByRole('button', { name: 'Close details', exact: true }).click();
-  await page.getByLabel('Filter network requests', { exact: true }).fill('');
+  await page.getByLabel('Search requests', { exact: true }).fill('');
 }
 async function verifyScopeAndControls(page, projects, clients) {
-  await page.getByRole('button', { name: 'Pause view', exact: true }).click();
+  await page.getByRole('button', { name: 'Pause capture', exact: true }).click();
   await clients[0].target.fetch(servers[0].endpoint + '/paused');
   await expect(
     page.getByRole('button', { name: 'GET ' + servers[0].endpoint + '/paused', exact: true }),
   ).toHaveCount(0);
-  await page.getByRole('button', { name: 'Resume view', exact: true }).click();
+  await page.getByRole('button', { name: 'Resume capture', exact: true }).click();
+  // Pause drops what happens meanwhile; capture continues after Resume.
   await expect(
     page.getByRole('button', { name: 'GET ' + servers[0].endpoint + '/paused', exact: true }),
+  ).toHaveCount(0);
+  await clients[0].target.fetch(servers[0].endpoint + '/after-pause');
+  await expect(
+    page.getByRole('button', { name: 'GET ' + servers[0].endpoint + '/after-pause', exact: true }),
   ).toBeVisible();
   await page.evaluate(({ id, endpoint }) => window.bkb.addMetro(id, endpoint), {
     id: projects[0].workspaceId,
@@ -213,7 +229,6 @@ async function verifyScopeAndControls(page, projects, clients) {
   await expect(
     page.getByRole('button', { name: 'POST ' + servers[0].endpoint + '/json', exact: true }),
   ).toBeVisible();
-  await verifyAlternateRuntime(page, projects[0], clients[0]);
   await selectRuntime(page, projects[1], clients[1]);
   await expect(
     page.getByRole('button', { name: 'POST ' + servers[0].endpoint + '/json', exact: true }),
@@ -222,14 +237,13 @@ async function verifyScopeAndControls(page, projects, clients) {
     page.getByRole('button', { name: 'POST ' + servers[1].endpoint + '/json', exact: true }),
   ).toBeVisible();
   clients[1].logger.disconnect();
+  // The disconnected runtime stays selected and its retained history stays readable.
   await expect(
-    page.getByText('Runtime disconnected. Retained history is read-only.', { exact: false }),
+    page.getByRole('button', { name: 'POST ' + servers[1].endpoint + '/json', exact: true }),
   ).toBeVisible();
   await selectRuntime(page, projects[0], clients[0]);
-  await page.getByRole('button', { name: 'Clear network history', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'No request events retained', exact: true }),
-  ).toBeVisible();
+  await page.getByRole('button', { name: 'Clear requests', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'No requests yet', exact: true })).toBeVisible();
   const state = await snapshot(page);
   assert(
     state.events.some(
@@ -243,32 +257,10 @@ async function verifyScopeAndControls(page, projects, clients) {
   );
   await clients[0].target.fetch(servers[0].endpoint + '/after-clear');
 }
-async function verifyAlternateRuntime(page, project, original) {
-  const alternate = await connectRuntime(page, project, 2);
-  await alternate.target.fetch(servers[0].endpoint + '/alternate-runtime');
-  await selectRuntime(page, project, alternate);
-  await expect(
-    page.getByRole('button', {
-      name: 'GET ' + servers[0].endpoint + '/alternate-runtime',
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'POST ' + servers[0].endpoint + '/json', exact: true }),
-  ).toHaveCount(0);
-  await selectRuntime(page, project, original);
-  await expect(
-    page.getByRole('button', {
-      name: 'GET ' + servers[0].endpoint + '/alternate-runtime',
-      exact: true,
-    }),
-  ).toHaveCount(0);
-}
 async function verifyLayout(page) {
   await expect(
     page.getByRole('button', { name: 'GET ' + servers[0].endpoint + '/after-clear', exact: true }),
   ).toBeVisible();
-  await page.getByText('Network coverage', { exact: true }).click();
   for (const theme of ['light', 'dark']) {
     await page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme;

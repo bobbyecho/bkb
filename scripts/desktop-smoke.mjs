@@ -1,4 +1,4 @@
-import { navigateTo, openSetup, selectedRuntime } from './desktop-navigation.mjs';
+import { metroScanIdle, navigateTo, openSetup, selectedRuntime } from './desktop-navigation.mjs';
 import { _electron as electron, expect } from '@playwright/test';
 import electronPath from 'electron';
 import { createRequire } from 'node:module';
@@ -56,10 +56,12 @@ async function emitSdkEvents(page) {
   if (!project) throw new Error('Project was not registered.');
   const logger = createLogger({
     enabled: true,
-    projectId: project.id,
-    token: project.token,
-    connection: { endpoint: snapshot.endpoint },
-    app: { id: 'dev.bkb.smoke', name: 'SDK smoke runtime' },
+    config: {
+      projectId: project.id,
+      token: project.token,
+      connection: { endpoint: snapshot.endpoint },
+      app: { id: 'dev.bkb.smoke', name: 'SDK smoke runtime' },
+    },
   });
   logger.channel('sqlite').log('SELECT products', { rows: 3, token: 'must-be-redacted' });
   logger.table('results', [{ id: 1, name: 'Product' }]);
@@ -72,7 +74,7 @@ async function checkLogInteractions(page) {
   await expect(page.getByText('SELECT products', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /SELECT products/ }).click();
   await expect(
-    page.getByLabel('Selected event').getByText('[redacted]', { exact: false }),
+    page.getByLabel('Selected event', { exact: true }).getByText('[redacted]', { exact: false }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Copy logs' }).click();
   await page.getByRole('button', { name: 'Close details' }).click();
@@ -97,6 +99,7 @@ async function checkConnections(application, page) {
   await openSetup(page, 'Devices');
   await page.getByRole('button', { name: 'Refresh devices' }).click();
   await navigateTo(page, 'Metro');
+  await metroScanIdle(page);
   await page.getByRole('button', { name: 'Attach Metro', exact: true }).first().click();
   await page.getByLabel(/Metro endpoint/).fill('https://example.invalid');
   await page.getByRole('button', { name: 'Attach', exact: true }).click();

@@ -8,6 +8,7 @@ import {
   useStorageValues,
 } from './use-storage';
 import { StorageDetail } from './StorageDetail';
+import { keyIdentities } from './storage-key-identity';
 import { Button } from './ui/Button';
 import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { EmptyState } from './ui/EmptyState';
@@ -48,6 +49,7 @@ function StorageBrowser({ session }: { session: StorageSession }): React.JSX.Ele
   const scope = useStorageScope(session);
   const keys = useStorageKeys(scope);
   const [selectedId, select] = useState('');
+  const identities = keyIdentities(keys.keys);
   const [limit, setLimit] = useState(PAGE);
   const shown = keys.keys.slice(0, limit);
   const values = useStorageValues(
@@ -55,7 +57,7 @@ function StorageBrowser({ session }: { session: StorageSession }): React.JSX.Ele
     keys.listingId,
     shown.map((key) => key.id),
   );
-  const selected = keys.keys.find((key) => key.id === selectedId);
+  const selected = keys.keys.find((key) => identities.get(key.id) === selectedId);
   // Nothing is drawn until the first read finishes, so the view does not flash empty states.
   if (!keys.ready) return <></>;
   if (!keys.keys.length)
@@ -95,6 +97,7 @@ function StorageBrowser({ session }: { session: StorageSession }): React.JSX.Ele
           more={keys.keys.length - limit}
           showMore={() => setLimit(limit + PAGE)}
           selectedId={selectedId}
+          identities={identities}
           // A narrow pane opens the detail in place; choosing the open row closes it again.
           choose={(id) => select(!wide && id === selectedId ? '' : id)}
           detail={wide ? undefined : () => detail({ close, wide: true, label: 'AsyncStorage' })}
@@ -118,6 +121,7 @@ function StorageRows({
   more,
   showMore,
   selectedId,
+  identities,
   choose,
   detail,
 }: {
@@ -126,35 +130,39 @@ function StorageRows({
   more: number;
   showMore: () => void;
   selectedId: string;
+  identities: Map<string, string>;
   choose: (id: string) => void;
   detail: (() => React.JSX.Element) | undefined;
 }): React.JSX.Element {
   return (
     <>
       <DataTable caption="AsyncStorage" headers={['Key', 'Value']}>
-        {keys.map((key) => (
-          <Fragment key={key.id}>
-            <SelectableTableRow selected={selectedId === key.id}>
-              <td className="ui-table-action-cell">
-                <TableAction
-                  data-inspection-key={key.id}
-                  selected={selectedId === key.id}
-                  onClick={() => choose(key.id)}
-                >
-                  <span className="code path">{key.label}</span>
-                </TableAction>
-              </td>
-              <td>
-                <span className="code storage-value">{valueText(values.get(key.id))}</span>
-              </td>
-            </SelectableTableRow>
-            {detail && selectedId === key.id && (
-              <InlineDetailRow colSpan={2} close={() => choose(key.id)}>
-                {detail()}
-              </InlineDetailRow>
-            )}
-          </Fragment>
-        ))}
+        {keys.map((key) => {
+          const identity = identities.get(key.id) ?? key.id;
+          return (
+            <Fragment key={key.id}>
+              <SelectableTableRow selected={selectedId === identity}>
+                <td className="ui-table-action-cell">
+                  <TableAction
+                    data-inspection-key={identity}
+                    selected={selectedId === identity}
+                    onClick={() => choose(identity)}
+                  >
+                    <span className="code path">{key.label}</span>
+                  </TableAction>
+                </td>
+                <td>
+                  <span className="code storage-value">{valueText(values.get(key.id))}</span>
+                </td>
+              </SelectableTableRow>
+              {detail && selectedId === identity && (
+                <InlineDetailRow colSpan={2} close={() => choose(identity)}>
+                  {detail()}
+                </InlineDetailRow>
+              )}
+            </Fragment>
+          );
+        })}
       </DataTable>
       {more > 0 && (
         <div className="ui-list-more">

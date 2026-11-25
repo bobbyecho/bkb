@@ -39,10 +39,12 @@ try {
   const snapshot = await page.evaluate(() => window.bkb.snapshot());
   logger = createLogger({
     enabled: true,
-    projectId: snapshot.projects[0].id,
-    token: snapshot.projects[0].token,
-    connection: { endpoint: snapshot.endpoint },
-    app: { id: 'test.console', name: 'Console smoke' },
+    config: {
+      projectId: snapshot.projects[0].id,
+      token: snapshot.projects[0].token,
+      connection: { endpoint: snapshot.endpoint },
+      app: { id: 'test.console', name: 'Console smoke' },
+    },
   });
   logger.channel('storage').table('Storage rows', [{ key: 'theme', value: 'dark' }]);
   const span = logger.startSpan('Read storage', { key: 'theme' });

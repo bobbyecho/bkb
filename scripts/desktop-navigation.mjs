@@ -39,3 +39,11 @@ export async function chooseRuntime(page, targetId) {
 export function selectedRuntime(page) {
   return page.locator('.context-selectors');
 }
+
+// The Metro page scans when it opens and that scan's result clears any error shown meanwhile, so
+// checks that expect an error wait for the scan first.
+export async function metroScanIdle(page) {
+  await expect(page.getByRole('status').filter({ hasText: 'Scanning ports' })).toHaveCount(0, {
+    timeout: 20000,
+  });
+}

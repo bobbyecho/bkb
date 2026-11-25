@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 import { captureDetailThemes, verifyDetailHeader } from './detail-header-checks.mjs';
+import { verifyReconnectButton, verifyForceStop } from './metro-row-buttons-checks.mjs';
 import { verifyRowSelection } from './table-row-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 
@@ -47,6 +48,8 @@ try {
   await verifyRowActionsDoNotSelect(page);
   await verifyPalette(page);
   await verifyStop(page, pid);
+  await verifyForceStop(application, page, evidence);
+  await verifyReconnectButton(application, page, evidence);
   await verifyForeignOccupant(page);
   await verifySavedEndpoint(page);
   await verifyMovePort(page);
@@ -284,14 +287,17 @@ async function verifySavedEndpoint(page) {
 
 // Items are disabled while a scan runs, so the menu opens once it has finished.
 async function openMenuByKeyboard(page, row) {
-  await expect(page.getByRole('status').filter({ hasText: 'Scanning ports' })).toHaveCount(0, {
-    timeout: 20000,
-  });
   const more = row.getByRole('button', { name: MENU_BUTTON });
-  await more.focus();
-  await page.keyboard.press('Enter');
   const menu = page.getByRole('menu', { name: MENU_BUTTON });
-  await expect(menu).toBeVisible();
+  // Items are disabled while a scan runs (the page scans when it opens), which drops the focus
+  // they were given; open again until the first item holds it.
+  await expect(async () => {
+    if (await menu.isVisible()) await page.keyboard.press('Escape');
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitem').first()).toBeFocused({ timeout: 1500 });
+  }).toPass({ timeout: 20000 });
   return { more, menu };
 }
 

@@ -4,7 +4,8 @@ import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
+import { navigateTo } from './desktop-navigation.mjs';
+import { verifyListDetail } from './detail-header-checks.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 // The product minimum window is larger than the narrow layouts these checks exercise.
 process.env.BKB_WINDOW_MIN = '0';
@@ -43,13 +44,6 @@ async function setup(page) {
   const snapshot = await page.evaluate(() => window.bkb.snapshot());
   const project = snapshot.projects[0];
   client = createStorageDiagnostics(
-    {
-      enabled: true,
-      projectId: project.id,
-      token: project.token,
-      connection: { endpoint: snapshot.endpoint },
-      app: { id: 'storage-ui', name: 'Storage UI runtime' },
-    },
     [
       {
         provider: createAsyncStorageProvider({
@@ -63,6 +57,15 @@ async function setup(page) {
         enumeration: 'native-all-keys',
       },
     ],
+    {
+      enabled: true,
+      config: {
+        projectId: project.id,
+        token: project.token,
+        connection: { endpoint: snapshot.endpoint },
+        app: { id: 'storage-ui', name: 'Storage UI runtime' },
+      },
+    },
   );
   await expect.poll(() => client.getConnectionState()).toBe('connected');
   const state = await page.evaluate(
@@ -71,38 +74,48 @@ async function setup(page) {
   );
   // The Storage tool finds its provider connection itself; no app is selected.
   expect(state.sessions.length).toBeGreaterThan(0);
-  await navigateTo(page, 'Storage');
-  await expect(page.getByText('69 matching keys.', { exact: false })).toBeVisible();
-  expect(reads).toBe(0);
+  await navigateTo(page, 'AsyncStorage');
+  // The list and the values follow the app by themselves: no paging, search or refresh controls.
+  await expect(page.getByRole('button', { name: 'a.json', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Refresh keys', exact: true })).toHaveCount(0);
+  await expect.poll(() => reads).toBeGreaterThan(0);
 }
+const prettyJson = (text) => JSON.stringify(JSON.parse(text), null, 2);
+// The list is read again every five seconds, so changes need a longer wait than a click.
+const FOLLOWS_APP = { timeout: 20000 };
+
 async function inspectValues(page) {
-  await page.getByRole('button', { name: 'Next keys', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Previous keys', exact: true })).toBeEnabled();
-  await page.getByRole('searchbox', { name: 'Search storage keys' }).fill('a.json');
+  // Whole-row selection and the shared detail header (the detail opens inside the list in a
+  // narrow pane, so there is no Back here).
+  await verifyListDetail(application, page, {
+    table: page.getByRole('table', { name: 'AsyncStorage' }),
+    detail: page.getByRole('region', { name: 'AsyncStorage details', exact: true }),
+    header: { jump: false, buttons: ['Copy value'] },
+    directory: evidence,
+    name: 'storage',
+  });
+  await page.getByRole('button', { name: 'Close details', exact: true }).click();
   await page.getByRole('button', { name: 'a.json', exact: true }).click();
-  await expect(page.getByLabel('Storage value preview')).toContainText('native-style storage');
-  await page.getByLabel('Value format', { exact: true }).selectOption('raw');
+  const value = page.getByLabel('Value', { exact: true });
+  await expect(value).toContainText('native-style storage');
   await page.getByRole('button', { name: 'Copy value', exact: true }).click();
   expect(await application.evaluate(({ clipboard }) => clipboard.readText())).toBe(
-    data.get('a.json'),
+    prettyJson(data.get('a.json')),
   );
   data.set('a.json', '{"count":4}');
-  await page.getByRole('button', { name: 'Refresh value', exact: true }).click();
-  await expect(page.getByLabel('Storage value preview')).toHaveText('{"count":4}');
+  await expect(value).toHaveText(prettyJson('{"count":4}'), FOLLOWS_APP);
   data.delete('a.json');
-  await page.getByRole('button', { name: 'Refresh value', exact: true }).click();
-  await expect(page.getByText('Key no longer exists. Refresh the key list.')).toBeVisible();
+  await expect(page.getByText('This key no longer exists.')).toBeVisible(FOLLOWS_APP);
   await page.getByRole('button', { name: 'Close details', exact: true }).click();
-  await page.getByRole('searchbox', { name: 'Search storage keys' }).fill('a.large');
   await page.getByRole('button', { name: 'a.large', exact: true }).click();
-  await expect(page.getByText('Value preview truncated. Copy is unavailable.')).toBeVisible();
+  await expect(page.getByText('Value truncated to the preview size.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy value', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'Close details', exact: true }).click();
-  await page.getByRole('searchbox', { name: 'Search storage keys' }).fill('redacted');
-  await page.getByRole('button', { name: '[redacted key] (redacted)', exact: true }).click();
-  await expect(page.getByText('Sensitive value redacted. Copy is unavailable.')).toBeVisible();
+  await page.getByRole('button', { name: '[redacted key]', exact: true }).click();
+  await expect(page.getByText('Sensitive value redacted.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy value', exact: true })).toBeDisabled();
   expect(await page.locator('body').innerText()).not.toContain('private-storage-value');
+  await page.getByRole('button', { name: 'Close details', exact: true }).click();
 }
 async function layouts(page) {
   for (const theme of ['light', 'dark']) {
@@ -138,15 +151,8 @@ async function layouts(page) {
       await captureWindow(application, page, join(evidence, `storage-${theme}-${width}.png`));
     }
   }
-  await expect(page.getByRole('button', { name: 'Back to Storage', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Back to Storage', exact: true }).click();
-  await expect(
-    page.getByRole('button', { name: '[redacted key] (redacted)', exact: true }),
-  ).toBeFocused();
-  await page.getByRole('button', { name: 'Refresh keys', exact: true }).click();
-  await page.getByRole('searchbox', { name: 'Search storage keys' }).fill('a.unicode');
   await page.getByRole('button', { name: 'a.unicode', exact: true }).click();
-  await expect(page.getByLabel('Storage value preview')).toHaveText('日本語 🌿');
+  await expect(page.getByLabel('Value', { exact: true })).toHaveText('日本語 🌿');
   await application.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(2),
   );
@@ -171,8 +177,6 @@ try {
   await setup(page);
   await inspectValues(page);
   await layouts(page);
-  if (await chooseRuntime(page, 'all'))
-    await expect(page.getByRole('heading', { name: 'Select one app / runtime' })).toBeVisible();
   expect(errors).toEqual([]);
   await writeFile(
     join(evidence, 'storage-desktop.json'),

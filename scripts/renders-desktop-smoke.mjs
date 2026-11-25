@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo, chooseRuntime } from './desktop-navigation.mjs';
+import { verifyListDetail } from './detail-header-checks.mjs';
 import { captureWindow, verifySelectGeometry } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 // The product minimum window is larger than the narrow layouts these checks exercise.
@@ -26,14 +27,17 @@ const application = await electron.launch({
 });
 try {
   const page = await application.firstWindow();
-  const project = await connectProject(page);
-  for (const name of ['Left', 'Right']) clients.push(await connectClient(page, project, name));
-  await selectRuntime(page, project, clients[0]);
+  // A project keeps one app runtime (the newest connection replaces the older), so two runtimes
+  // need two projects.
+  const projects = [await connectProject(page, 'left'), await connectProject(page, 'right')];
+  for (const [index, name] of ['Left', 'Right'].entries())
+    clients.push(await connectClient(page, projects[index], name));
+  await selectRuntime(page, projects[0], clients[0]);
   await navigateTo(page, 'Re-renders');
   await inspectUpdates(page, clients[0]);
   await verifySource(page);
   await verifyLayout(page);
-  await verifyControls(page, project);
+  await verifyControls(page, projects);
   await writeFile(
     join(evidence, 'result.json'),
     JSON.stringify(
@@ -72,19 +76,19 @@ try {
 function snapshot(page) {
   return page.evaluate(() => window.bkb.snapshot());
 }
-async function connectProject(page) {
-  const root = join(directory, 'project');
+async function connectProject(page, name) {
+  const root = join(directory, name);
   await mkdir(root);
   await writeFile(
     join(root, 'package.json'),
-    JSON.stringify({ name: 'renders-ui', dependencies: { 'react-native': '0.70.15' } }),
+    JSON.stringify({ name: 'renders-' + name, dependencies: { 'react-native': '0.70.15' } }),
   );
   await writeFile(join(root, 'App.tsx'), '// Controlled source fixture\nexport const count = 1;\n');
   await application.evaluate(({ dialog }, root) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [root] });
   }, root);
   await page.getByRole('button', { name: 'Add project', exact: true }).first().click();
-  return (await snapshot(page)).projects[0];
+  return (await snapshot(page)).projects.find((project) => project.root === root);
 }
 async function connectClient(page, project, name) {
   const root = { current: fiber('Parent', 0) };
@@ -158,7 +162,7 @@ async function inspectUpdates(page, client) {
   await expect(table.locator('tbody tr').first()).toContainText('Counter');
   await table.getByRole('button', { name: /Counter/ }).press('Enter');
   const detail = page.getByRole('region', { name: 'Re-renders details', exact: true });
-  await expect(detail).toContainText('2 re-renders');
+  await expect(detail.locator('dt:text-is("Re-renders") + dd')).toHaveText('2');
   await expect(detail).toContainText('Observed props change');
   await expect(detail.getByRole('table', { name: 'Component value changes' })).toContainText('1');
   await page.getByLabel('Retained commit', { exact: true }).selectOption({ index: 1 });
@@ -167,8 +171,23 @@ async function inspectUpdates(page, client) {
   await expect(table.getByRole('button', { name: /Counter/ })).toBeFocused();
   await page.getByLabel('Filter components', { exact: true }).fill('missing');
   await expect(table).toContainText('No retained components');
+  await page.getByLabel('Filter components', { exact: true }).fill('');
+  await verifyListDetail(application, page, {
+    table,
+    detail,
+    header: {
+      facts: ['Re-renders', 'Mounts', 'Backend', 'Renderer', 'Defined in', 'Instance'],
+      jump: true,
+    },
+    directory: evidence,
+    name: 'renders',
+    pane: 'Re-renders',
+  });
   await page.getByLabel('Filter components', { exact: true }).fill('Counter');
-  await table.getByRole('button', { name: /Counter/ }).click();
+  await table
+    .getByRole('button', { name: /Counter/ })
+    .first()
+    .click();
 }
 async function verifySource(page) {
   const output = join(directory, 'editor.txt'),
@@ -235,7 +254,7 @@ async function verifyLayout(page) {
   );
   await window.evaluate((browser) => browser.setContentSize(1280, 850));
 }
-async function verifyControls(page, project) {
+async function verifyControls(page, projects) {
   await page.getByText('On-device highlights', { exact: true }).click();
   await expect(
     page.getByLabel('Highlight mode', { exact: true }).locator('option[value="flash"]'),
@@ -254,7 +273,7 @@ async function verifyControls(page, project) {
   );
   clients[0].commit(4);
   await expect(page.getByRole('table', { name: 'Component re-renders' })).toContainText('Counter');
-  await selectRuntime(page, project, clients[1]);
+  await selectRuntime(page, projects[1], clients[1]);
   await expect
     .poll(
       async () =>

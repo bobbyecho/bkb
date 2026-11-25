@@ -41,10 +41,12 @@ try {
   const snapshot = await page.evaluate(() => window.bkb.snapshot());
   const config = {
     enabled: true,
-    projectId: snapshot.projects[0].id,
-    token: snapshot.projects[0].token,
-    connection: { endpoint: snapshot.endpoint },
-    app: { id: 'test.refresh', name: 'Refresh runtime' },
+    config: {
+      projectId: snapshot.projects[0].id,
+      token: snapshot.projects[0].token,
+      connection: { endpoint: snapshot.endpoint },
+      app: { id: 'test.refresh', name: 'Refresh runtime' },
+    },
     reload: () => {
       calls++;
     },

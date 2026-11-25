@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AgentSnapshot, Project } from '@bkb/protocol';
+import type { Project } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { Field, TextField } from './ui/Fields';
 import { ActionGroup, PanelSection } from './ui/Layout';
@@ -8,14 +8,11 @@ import { ActionGroup, PanelSection } from './ui/Layout';
 // endpoints stay in the list when that Metro is offline.
 export function AttachMetroForm({
   project,
-  run,
-  scan,
+  attach,
   done,
 }: {
   project: Project;
-  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-  // Looks at the ports again, so the new row shows whether that Metro answers.
-  scan: () => Promise<void>;
+  attach: (workspaceId: string, endpoint: string) => Promise<void>;
   done: () => void;
 }): React.JSX.Element {
   const [endpoint, setEndpoint] = useState('http://127.0.0.1:8081');
@@ -24,9 +21,7 @@ export function AttachMetroForm({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          void run(() => window.bkb.addMetro(project.workspaceId, endpoint))
-            .then(scan)
-            .then(done);
+          void attach(project.workspaceId, endpoint).then(done);
         }}
       >
         <Field>
