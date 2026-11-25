@@ -63,6 +63,17 @@ export async function forgetRegisteredMetro(
   connections.closeEndpoint(workspaceId, endpoint);
 }
 
+// A Metro that answers on 127.0.0.1 or, failing that, on ::1 only.
+async function listeningOnLoopback(
+  endpoint: string,
+  listening: (endpoint: string) => Promise<boolean>,
+): Promise<boolean> {
+  if (await listening(endpoint)) return true;
+  const twin = new URL(endpoint);
+  twin.hostname = '[::1]';
+  return twin.hostname !== new URL(endpoint).hostname && listening(twin.origin);
+}
+
 // Registered endpoints nothing listens on any more (Metros from earlier sessions) are
 // forgotten at startup; Connect registers the project's own Metro again when it runs.
 export async function pruneIdleMetros(
@@ -75,7 +86,7 @@ export async function pruneIdleMetros(
     const checks = await Promise.all(
       project.metroEndpoints.map(async (endpoint) => ({
         endpoint,
-        live: await listening(endpoint),
+        live: await listeningOnLoopback(endpoint, listening),
       })),
     );
     const live = checks.filter((check) => check.live).map((check) => check.endpoint);

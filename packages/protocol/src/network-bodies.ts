@@ -1,8 +1,9 @@
 import { z } from 'zod';
 export { NETWORK_BODY_FRAME_BYTES, NETWORK_PREVIEW_BYTES } from './network-provider';
 
-// The agent keeps the full bodies the SDK sends (see network-provider.ts) in memory, up to a
-// desktop preference, and the desktop reads them back in parts.
+// The agent keeps the full bodies the SDK sends (see network-provider.ts) and the full values of
+// long console arguments (see log-values.ts) in memory, up to one desktop preference, and the
+// desktop reads them back in parts.
 
 // Characters per read reply to the desktop: at most 3 bytes each, so well under a frame.
 export const NETWORK_BODY_READ_CHARACTERS = 64 * 1024;
@@ -19,6 +20,8 @@ const identifier = z.string().min(1).max(256);
 // SDK to agent: one part of a full body, in order from index 0; `last` closes it.
 export const networkBodyChunkSchema = z.strictObject({
   type: z.literal('network-body'),
+  // What the text belongs to: a Network body (the default) or a long console argument.
+  kind: z.enum(['network', 'log']).optional(),
   bodyId,
   index: z.number().int().nonnegative(),
   last: z.boolean(),

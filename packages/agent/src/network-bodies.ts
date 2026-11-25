@@ -6,7 +6,10 @@ import {
 } from '@bkb/protocol';
 import type { NetworkBodyChunk, NetworkBodyReply, NetworkBodyRequest, Target } from '@bkb/protocol';
 
+type BodyKind = NetworkBodyChunk['kind'] & string;
+
 interface KeptBody {
+  kind: BodyKind;
   workspaceId: string;
   targetId: string;
   parts: string[];
@@ -16,7 +19,7 @@ interface KeptBody {
 
 const MEGABYTE = 1024 * 1024;
 
-// Full network bodies the apps sent, kept in memory for Copy. One cap for all of them (a desktop
+// Full network bodies and long console values the apps sent, kept in memory for the detail and Copy. One cap for all of them (a desktop
 // preference, 100 MB by default), oldest evicted first; no cap per body, so the body still
 // arriving is never evicted to make room for itself. A body belongs to the runtime that sent it.
 export class NetworkBodyStore {
@@ -39,6 +42,7 @@ export class NetworkBodyStore {
     if (chunk.index === 0) {
       this.remove(key);
       body = {
+        kind: chunk.kind ?? 'network',
         workspaceId: target.workspaceId,
         targetId: target.id,
         parts: [],
@@ -81,12 +85,15 @@ export class NetworkBodyStore {
       if (body.targetId === targetId && body.text === undefined) this.remove(key);
   }
 
-  removeTarget(targetId: string): void {
-    for (const [key, body] of this.bodies) if (body.targetId === targetId) this.remove(key);
+  // `kind` limits the removal to Network bodies or to long console values.
+  removeTarget(targetId: string, kind?: BodyKind): void {
+    for (const [key, body] of this.bodies)
+      if (body.targetId === targetId && (!kind || body.kind === kind)) this.remove(key);
   }
 
-  removeWorkspace(workspaceId: string): void {
-    for (const [key, body] of this.bodies) if (body.workspaceId === workspaceId) this.remove(key);
+  removeWorkspace(workspaceId: string, kind?: BodyKind): void {
+    for (const [key, body] of this.bodies)
+      if (body.workspaceId === workspaceId && (!kind || body.kind === kind)) this.remove(key);
   }
 
   private evict(keep: string | undefined): void {

@@ -87,6 +87,7 @@
      most of the window height) and a body box is never shorter than a readable block. */
   --kv-list-max-height: 30dvh;
   --body-box-min-height: 240px;
+  --content-box-max-height: 40dvh;
   --body-box-inline-max-height: 50dvh;
 }
 :root[data-theme='dark'],

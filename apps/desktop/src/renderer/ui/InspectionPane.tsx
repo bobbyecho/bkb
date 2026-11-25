@@ -41,7 +41,7 @@ export function InspectionPane({
       style={
         pane.wide && selectedId
           ? {
-              gridTemplateColumns: `minmax(0, ${pane.ratio}fr) var(--splitter-hit) minmax(var(--detail-min-width), ${100 - pane.ratio}fr)`,
+              gridTemplateColumns: `minmax(0, ${pane.ratio}fr) 0 minmax(var(--detail-min-width), ${100 - pane.ratio}fr)`,
             }
           : undefined
       }

@@ -9,7 +9,9 @@ export const workspaceContextSchema = z.strictObject({
 });
 export const consolePreferencesSchema = z.strictObject({
   query: z.string().max(512),
-  level: z.string().refine((value) => ['all', 'debug', 'info', 'warn', 'error'].includes(value)),
+  level: z
+    .string()
+    .refine((value) => ['all', 'debug', 'log', 'info', 'warn', 'error'].includes(value)),
   sourceKind: z
     .string()
     .refine((value) => ['all', 'sdk', 'runtime', 'metro', 'native'].includes(value)),

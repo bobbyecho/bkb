@@ -61,7 +61,8 @@ export class LogSourceService {
       this.sameProject(project, await this.snapshot(), request);
       try {
         const basis = /^https?:/.test(hint.file) ? 'live-metro' : 'local';
-        const mapped = basis === 'live-metro' ? await symbolicateFrame(project, hint) : hint;
+        const mapped =
+          basis === 'live-metro' ? await symbolicateFrame(project, hint, snapshot.projects) : hint;
         const path = await realpath(
           resolve(
             project.root,

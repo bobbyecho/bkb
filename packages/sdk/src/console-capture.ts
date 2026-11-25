@@ -1,4 +1,6 @@
 import { loggingEnabled } from './environment';
+import { prepareConsoleCall } from './console-values';
+import { loggerInternals } from './logger-internals';
 import type { Logger, LogLevel } from './types';
 export interface ConsoleCapture {
   readonly status: 'installed' | 'disabled' | 'unavailable';
@@ -48,8 +50,16 @@ export function installConsoleCapture(options: {
       const wrapper = wrapConsole(
         original,
         (args) => {
-          const level: LogLevel = method === 'log' ? 'info' : method;
-          channel.log(typeof args[0] === 'string' ? args[0] : 'console.' + method, args, { level });
+          const level: LogLevel = method;
+          const name = typeof args[0] === 'string' ? args[0] : 'console.' + method;
+          const internals = loggerInternals(options.logger);
+          if (!internals) {
+            channel.log(name, args, { level });
+            return;
+          }
+          const call = prepareConsoleCall(args);
+          internals.logConsole({ name, level, payload: call.payload });
+          for (const body of call.bodies) internals.sendBody(body.bodyId, body.text, 'log');
         },
         () => active,
         () => busy,

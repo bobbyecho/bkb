@@ -10,13 +10,13 @@ import { SelectableRow } from './ui/SelectableRow';
 import { Button } from './ui/Button';
 import {
   LOG_LEVEL_LABEL,
-  formatGap,
   formatLogTime,
   groupLogItems,
   parseAnsi,
   payloadPreview,
 } from './log-stream';
 import type { LogItem } from './log-stream';
+import { consoleRowText, isConsoleCall, sourceLabel } from './console-call';
 
 function useAccordion(
   viewport: RefObject<HTMLDivElement | null>,
@@ -175,11 +175,6 @@ export function EventList({
                 className="event-item"
                 style={{ transform: `translateY(${row.start}px)` }}
               >
-                {item.gapMs > 0 && (
-                  <div className="log-gap" aria-hidden="true">
-                    {formatGap(item.gapMs)}
-                  </div>
-                )}
                 {renderRow(item)}
               </div>
             );
@@ -193,6 +188,13 @@ export function EventList({
       )}
     </div>
   );
+}
+
+// A console call shows its first line, then its other arguments; other logs their name and
+// a summary of the payload.
+function rowText(event: LogEvent): { message: string; preview: string } {
+  if (isConsoleCall(event)) return consoleRowText(event.payload);
+  return { message: event.name, preview: payloadPreview(event.payload) };
 }
 
 function LogRow({
@@ -209,7 +211,8 @@ function LogRow({
     event.kind === 'span-end' && event.durationMs !== undefined
       ? `${Math.round(event.durationMs)} ms `
       : '';
-  const preview = duration + payloadPreview(event.payload);
+  const { message, preview: rest } = rowText(event);
+  const preview = duration + rest;
   return (
     <SelectableRow
       variant="log"
@@ -222,10 +225,9 @@ function LogRow({
       <time dateTime={new Date(event.timestamp).toISOString()}>
         {formatLogTime(event.timestamp)}
       </time>
-      <span className="log-source">{event.source}</span>
-      <span className="log-channel">{event.channel}</span>
+      <span className="log-source">{sourceLabel(event)}</span>
       <span className="event-message">
-        {parseAnsi(event.name).map((segment, index) => (
+        {parseAnsi(message).map((segment, index) => (
           <span
             key={index}
             className={segment.tone ? 'ansi-' + segment.tone : undefined}

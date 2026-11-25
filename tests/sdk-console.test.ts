@@ -42,7 +42,7 @@ it('keeps a single console owner, preserves original calls and contains recursiv
   const result: unknown = console.log('message', { safe: true });
   expect(result).toBe('original-result');
   expect(emit).toHaveBeenCalledTimes(1);
-  expect(emit).toHaveBeenCalledWith('message', ['message', { safe: true }], { level: 'info' });
+  expect(emit).toHaveBeenCalledWith('message', ['message', { safe: true }], { level: 'log' });
   expect(original).toHaveBeenCalledTimes(2);
   handle.dispose();
   expect(console.log).toBe(original);

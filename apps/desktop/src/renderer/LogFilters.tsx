@@ -2,7 +2,8 @@ import type { LogEvent } from '@bkb/protocol';
 import { SelectField } from './ui/Fields';
 import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
 import type { CapturePause } from './use-capture-pause';
-import { matchesLogQuery, parseLogQuery } from './log-stream';
+import { channelLabel, SOURCE_KIND_LABEL } from './console-call';
+import { LOG_LEVEL_LABEL, matchesLogQuery, parseLogQuery } from './log-stream';
 export interface LogFilterState {
   query: string;
   level: string;
@@ -73,7 +74,7 @@ function LevelSelect({
       onChange={(event) => change({ level: event.target.value })}
     >
       <option value="all">All levels</option>
-      {['debug', 'info', 'warn', 'error'].map((level) => (
+      {Object.keys(LOG_LEVEL_LABEL).map((level) => (
         <option key={level} value={level}>
           {level}
         </option>
@@ -96,11 +97,7 @@ function SourceSelect({
       <option value="all">All sources</option>
       {sources.map((source) => (
         <option key={source} value={source}>
-          {source === 'sdk'
-            ? 'Custom SDK'
-            : source === 'runtime'
-              ? 'JS runtime'
-              : 'Metro build output'}
+          {SOURCE_KIND_LABEL[source] ?? source}
         </option>
       ))}
     </SelectField>
@@ -124,7 +121,7 @@ function ChannelSelect({
       )}
       {channels.map((channel) => (
         <option key={channel} value={channel}>
-          {channel}
+          {channelLabel(channel)}
         </option>
       ))}
     </SelectField>

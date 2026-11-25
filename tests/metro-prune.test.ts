@@ -30,4 +30,15 @@ describe('idle Metro cleanup', () => {
     );
     expect(entry.metroEndpoints).toEqual(['http://127.0.0.1:8081']);
   });
+
+  it('keeps an endpoint whose Metro listens only on ::1', async () => {
+    const store = new SessionStore();
+    const entry = project(['http://127.0.0.1:8084']);
+    store.projects.set('w', entry);
+    const directory = await mkdtemp(join(tmpdir(), 'bkb-prune-'));
+    await pruneIdleMetros(directory, store, (endpoint) =>
+      Promise.resolve(endpoint === 'http://[::1]:8084'),
+    );
+    expect(entry.metroEndpoints).toEqual(['http://127.0.0.1:8084']);
+  });
 });

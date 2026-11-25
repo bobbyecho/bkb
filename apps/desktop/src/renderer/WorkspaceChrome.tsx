@@ -252,11 +252,11 @@ function NetworkBodySetting(): React.JSX.Element {
   const [megabytes, setMegabytes] = useNetworkBodyLimit();
   return (
     <PanelSection>
-      <h2>Network</h2>
+      <h2>Captured values</h2>
       <Field>
-        Network bodies kept in memory
+        Network bodies and long log values kept in memory
         <SelectField
-          aria-label="Network bodies kept in memory"
+          aria-label="Network bodies and long log values kept in memory"
           value={String(megabytes)}
           onChange={(event) => setMegabytes(Number(event.target.value))}
         >
@@ -268,8 +268,9 @@ function NetworkBodySetting(): React.JSX.Element {
         </SelectField>
       </Field>
       <p>
-        Copy reads full request and response bodies from this memory. When it is full, the oldest
-        bodies go first and Copy falls back to the 32 KB preview.
+        Copy reads full request and response bodies, and the Console detail reads long log
+        arguments, from this memory. When it is full, the oldest go first and Copy falls back to the
+        preview.
       </p>
     </PanelSection>
   );

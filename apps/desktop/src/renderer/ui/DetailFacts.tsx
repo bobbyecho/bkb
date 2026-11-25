@@ -14,12 +14,18 @@ export interface DetailFact {
 export function DetailFacts({
   facts,
   label,
+  flush = false,
 }: {
   facts: DetailFact[];
   label?: string;
+  // Separators across the whole pane, ignoring the pane's own padding (see --detail-inset).
+  flush?: boolean;
 }): React.JSX.Element {
   return (
-    <dl className="ui-detail-facts" aria-label={label}>
+    <dl
+      className={flush ? 'ui-detail-facts ui-detail-facts--flush' : 'ui-detail-facts'}
+      aria-label={label}
+    >
       {facts.map((fact) => (
         <div key={fact.label} className="ui-detail-facts__row">
           <dt>{fact.label}</dt>

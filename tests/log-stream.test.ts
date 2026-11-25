@@ -64,11 +64,11 @@ describe('log grouping', () => {
     ]);
   });
 
-  it('marks long gaps between events', () => {
+  it('does not mark time gaps between events', () => {
     const items = groupLogItems([event(1), event(2, { timestamp: 20_000, name: 'Later' })]);
-    expect(items.map((item) => [item.count, item.gapMs])).toEqual([
-      [1, 0],
-      [1, 18_900],
+    expect(items.map((item) => Object.keys(item).sort())).toEqual([
+      ['count', 'event'],
+      ['count', 'event'],
     ]);
   });
 });

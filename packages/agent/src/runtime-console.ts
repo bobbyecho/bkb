@@ -52,7 +52,9 @@ export function runtimeConsoleEvent(
         ? 'warn'
         : type === 'debug'
           ? 'debug'
-          : 'info';
+          : type === 'log'
+            ? 'log'
+            : 'info';
   const name = payload
     .map((value) => (typeof value === 'string' ? value : JSON.stringify(value)))
     .join(' ')

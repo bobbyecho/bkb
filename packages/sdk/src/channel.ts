@@ -32,7 +32,10 @@ export function createChannel(
         name: name.slice(0, 512) || 'event',
         kind,
         level:
-          options.level === 'debug' || options.level === 'warn' || options.level === 'error'
+          options.level === 'debug' ||
+          options.level === 'log' ||
+          options.level === 'warn' ||
+          options.level === 'error'
             ? options.level
             : 'info',
         payload: serialize(data),

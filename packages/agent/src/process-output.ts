@@ -1,6 +1,6 @@
 import type { ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import type { Project, Target } from '@bkb/protocol';
+import type { LogLevel, Project, Target } from '@bkb/protocol';
 import type { SessionStore } from './store';
 
 const ANSI_COLOR = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g');
@@ -42,7 +42,7 @@ function addOutputEvent(store: SessionStore, project: Project, target: Target, l
     channel: target.appId,
     name: line.slice(0, 512),
     kind: 'log',
-    level: /\berror\b|failed/i.test(plain) ? 'error' : /\bwarn/i.test(plain) ? 'warn' : 'info',
+    level: outputLevel(plain),
     payload: null,
     tags: {},
     projectId: project.id,
@@ -51,6 +51,13 @@ function addOutputEvent(store: SessionStore, project: Project, target: Target, l
     runtimeInstanceId: target.runtimeInstanceId,
     source: 'metro',
   });
+}
+
+// Metro prints the app's own console calls as " LOG  text"; those keep their `log` level.
+export function outputLevel(plain: string): LogLevel {
+  if (/\berror\b|failed/i.test(plain)) return 'error';
+  if (/\bwarn/i.test(plain)) return 'warn';
+  return /^\s?LOG\s{2,}\S/.test(plain) ? 'log' : 'info';
 }
 
 export function processTarget(project: Project, name: string, metroEndpoint: string): Target {

@@ -9,7 +9,9 @@ import { PLUGIN_CHANNELS } from '../../protocol/src/plugin-channels';
 import { LoggerTransport } from './transport';
 import { attachLoggerInternals } from './logger-internals';
 import { createId } from './types';
-import type { Logger, LoggerConfig, LoggerOptions, LogChannel } from './types';
+import { callsiteTag } from './callsite';
+import { CONSOLE_CAPTURE_CHANNEL } from '../../protocol/src/metro-client-log';
+import type { JsonValue, Logger, LoggerConfig, LoggerOptions, LogChannel, LogLevel } from './types';
 
 export type {
   Logger,
@@ -138,9 +140,24 @@ export function createLogger(options: LoggerOptions = {}): Logger {
       if (transport.acceptsEvents())
         emit({ channel, name, kind: 'log', level: 'info', payload, tags: {}, correlationId });
     },
-    sendBody: (bodyId, text) => transport.enqueueBody(bodyId, text),
+    sendBody: (bodyId, text, kind) => transport.enqueueBody(bodyId, text, kind),
+    logConsole: (call) => {
+      if (transport.acceptsEvents()) emit(consoleEvent(call));
+    },
   });
   if (config.inspector?.enabled) withInspector.add(logger);
   instances.set(key, logger);
   return logger;
+}
+
+// The event of one console call; its tags carry the call site of the app's own code.
+function consoleEvent(call: { name: string; level: LogLevel; payload: JsonValue[] }) {
+  return {
+    channel: CONSOLE_CAPTURE_CHANNEL,
+    name: call.name.slice(0, 512) || 'event',
+    kind: 'log' as const,
+    level: call.level,
+    payload: call.payload,
+    tags: safeTags(callsiteTag()),
+  };
 }

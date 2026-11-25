@@ -1,5 +1,6 @@
 import { utf8Bytes } from './environment';
 import { BodyQueue } from './body-queue';
+import type { BodyKind } from './body-queue';
 import { RuntimeReload } from './runtime-reload';
 import { nativeBindingAvailable, handleNativeBinding } from './native-binding';
 import type { SdkEvent } from '../../protocol/src/wire';
@@ -95,9 +96,9 @@ export class LoggerTransport {
   }
 
   // A full network body, sent to the agent apart from the events (see BodyQueue).
-  enqueueBody(bodyId: string, text: string): void {
+  enqueueBody(bodyId: string, text: string, kind?: BodyKind): void {
     if (this.stopped) return;
-    this.bodies.add(bodyId, text);
+    this.bodies.add(bodyId, text, kind);
     this.scheduleBodies(0);
   }
 

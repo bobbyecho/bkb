@@ -74,7 +74,7 @@ export const sdkEventSchema = z.object({
   channel: z.string().min(1).max(128),
   name: z.string().min(1).max(512),
   kind: z.enum(['log', 'table', 'span-start', 'span-end']),
-  level: z.enum(['debug', 'info', 'warn', 'error']),
+  level: z.enum(['debug', 'log', 'info', 'warn', 'error']),
   payload,
   tags: z.record(z.string().max(128), z.string().max(512)),
   correlationId: identifier.optional(),
@@ -373,3 +373,4 @@ export { CONSOLE_CAPTURE_CHANNEL, isForwardedClientLog } from './metro-client-lo
 export type * from './network-provider';
 export * from './network';
 export * from './network-bodies';
+export * from './log-values';

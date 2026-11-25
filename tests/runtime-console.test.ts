@@ -6,7 +6,8 @@ it('preserves JS console severity and primitive arguments and captures uncaught 
     ['warning', 'warn'],
     ['error', 'error'],
     ['assert', 'error'],
-    ['log', 'info'],
+    ['log', 'log'],
+    ['info', 'info'],
   ])
     expect(
       runtimeConsoleEvent({

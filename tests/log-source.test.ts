@@ -91,6 +91,8 @@ it('uses only the registered workspace Metro and converts its zero-based source 
   const test = await harness();
   const requests: string[] = [];
   const server = createServer((request, response) => {
+    // BKB checks that the port is a running Metro before it posts the frame.
+    if (request.url === '/status') return void response.end('packager-status:running');
     requests.push(request.url ?? '');
     response.setHeader('content-type', 'application/json');
     response.end(JSON.stringify({ stack: [{ file: test.file, lineNumber: 2, column: 2 }] }));
@@ -114,8 +116,10 @@ it('uses only the registered workspace Metro and converts its zero-based source 
   test.project.metroEndpoints = [];
   if (!result.frames[0]) throw new Error('No frame');
   await expect(test.service.open(result.frames[0].id)).rejects.toThrow('registration changed');
-  expect((await test.service.inspect(test.request)).unavailable.join(' ')).toContain('Register');
-  expect(requests).toHaveLength(1);
+  // Without a saved endpoint the frame's own loopback Metro still symbolicates it.
+  const unsaved = await test.service.inspect(test.request);
+  expect(unsaved.frames[0]).toMatchObject({ file: test.file, line: 2, basis: 'live-metro' });
+  expect(requests).toHaveLength(2);
 });
 it('allows declared monorepo libraries but rejects another registered workspace ', async () => {
   const test = await harness();

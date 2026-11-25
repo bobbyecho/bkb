@@ -72,7 +72,7 @@ Preview limits apply before SDK transport:
   raw text (not parsed), its UTF-8 size and whether it is cut. A longer text is sent
   once to the agent on its own `network-body` wire message in frames of at most
   192 KiB, from its own bounded SDK queue, never as log events. The agent keeps full
-  bodies in memory up to the "Network bodies kept in memory" preference (100 MB by
+  bodies in memory up to the "Network bodies and long log values kept in memory" preference (100 MB by
   default, oldest first out) and drops them with their workspace, runtime or a reload.
 - Binary, Blob, FormData, unknown bodies and response streams are explicitly omitted.
   The collector never clones, reads, locks or cancels application response streams.

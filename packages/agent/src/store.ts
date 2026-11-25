@@ -32,6 +32,7 @@ import type {
   EventScope,
 } from '@bkb/protocol';
 import {
+  CONSOLE_CAPTURE_CHANNEL,
   NETWORK_CHANNEL,
   PLUGIN_CHANNELS,
   PROTOCOL_VERSION,
@@ -249,9 +250,13 @@ export class SessionStore {
 
   clearEvents(scope: EventScope): void {
     this.buffer.clear(scope);
-    if (scope.channel !== NETWORK_CHANNEL) return;
-    if (scope.targetId === 'all') this.networkBodies.removeWorkspace(scope.workspaceId);
-    else this.networkBodies.removeTarget(scope.targetId);
+    if (scope.layer !== 'console') return;
+    // A whole Console clear (no channel) drops both kinds; one channel drops its own.
+    const kinds = bodyKindsOf(scope.channel);
+    for (const kind of kinds) {
+      if (scope.targetId === 'all') this.networkBodies.removeWorkspace(scope.workspaceId, kind);
+      else this.networkBodies.removeTarget(scope.targetId, kind);
+    }
   }
 
   // The app reloaded (a new app runtime replaced the older one): nothing the workspace captured
@@ -290,4 +295,11 @@ export class SessionStore {
       source: 'runtime',
     });
   }
+}
+
+// The kinds of full text the agent keeps for the events of one channel (all channels: both).
+function bodyKindsOf(channel: string | undefined): Array<'network' | 'log'> {
+  if (channel === undefined) return ['network', 'log'];
+  if (channel === NETWORK_CHANNEL) return ['network'];
+  return channel === CONSOLE_CAPTURE_CHANNEL ? ['log'] : [];
 }

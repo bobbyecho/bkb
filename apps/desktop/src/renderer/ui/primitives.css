@@ -434,7 +434,18 @@
   background: var(--focus);
 }
 
+.ui-inspection > .ui-splitter--vertical {
+  /* The splitter takes no column of its own: its line sits on the edge between list and detail,
+     so the separators of both panes reach it. Its grab area lies over the detail's padding, away
+     from the list's scrollbar. */
+  z-index: 1;
+  margin-inline-end: calc(-1 * var(--splitter-hit));
+}
+.ui-inspection > .ui-splitter--vertical::before {
+  inset-inline-start: 0;
+}
 .ui-inspection-detail > .event-detail {
+  --detail-inset: var(--gutter);
   padding: var(--gutter);
 }
 
@@ -634,7 +645,7 @@
 }
 
 .ui-row--log {
-  grid-template-columns: 7ch 12ch 7ch 12ch minmax(0, 1fr);
+  grid-template-columns: 7ch 12ch 14ch minmax(0, 1fr);
   column-gap: var(--space-3);
   align-items: baseline;
   min-block-size: 36px;
@@ -1134,4 +1145,61 @@
   .detail-bar .ui-button__label {
     display: none;
   }
+}
+
+/* A box of selectable monospace text (log argument, Network body) that scrolls on its own. */
+.ui-content-box {
+  max-block-size: var(--content-box-max-height);
+  overflow: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--code-surface);
+}
+.ui-content-box--fill {
+  flex: 1 1 0;
+  min-block-size: var(--body-box-min-height);
+  max-block-size: none;
+}
+/* The Copy button sits over the box's top-right corner and does not scroll with the text. */
+.ui-content-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.ui-content-frame--fill {
+  flex: 1 1 0;
+  min-block-size: 0;
+}
+.ui-content-frame__copy {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  background: var(--code-surface);
+}
+.ui-content-box[data-copy] .ui-content-box__text {
+  padding-inline-end: var(--control-min);
+}
+/* In the narrow accordion the pane has no fixed height: the box stops at a height that keeps
+   the rows below it reachable. */
+.event-inline .ui-content-box--fill {
+  flex: none;
+  max-block-size: var(--body-box-inline-max-height);
+}
+.ui-content-box:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.ui-content-box__text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--line-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.ui-content-box__notice {
+  margin: var(--space-3) 0 0;
+  color: var(--secondary);
 }

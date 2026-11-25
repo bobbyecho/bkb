@@ -1,5 +1,6 @@
 import type { NetworkBody } from '@bkb/protocol';
 import { CopyButton } from './ui/DetailPanel';
+import { ContentBox } from './ui/ContentBox';
 import { bodyDisplayText, bodySize, formatBytes, isJsonBody, utf8Size } from './network-body';
 
 function missingBodyText(body: NetworkBody | undefined): string | undefined {
@@ -47,15 +48,14 @@ export function NetworkBodyView({
           />
         </span>
       </div>
-      <div className="network-body__box" tabIndex={0} aria-label={'The ' + label + ' body text'}>
-        <pre className="network-body__text">{bodyDisplayText(body)}</pre>
+      <ContentBox fill label={'The ' + label + ' body text'} text={bodyDisplayText(body)}>
         {body.truncated && (
           <p className="network-body__notice">
             Showing the first {formatBytes(utf8Size(preview))} of {size}.{' '}
             {json ? 'Copy JSON' : 'Copy text'} copies all.
           </p>
         )}
-      </div>
+      </ContentBox>
     </section>
   );
 }

@@ -437,6 +437,9 @@ nav {
   font-weight: 600;
   color: var(--muted);
 }
+.log-level.log {
+  color: var(--secondary);
+}
 .log-level.info {
   color: var(--info);
 }
@@ -456,26 +459,19 @@ nav {
 .log-row--error {
   background: color-mix(in srgb, var(--danger) 6%, var(--surface));
 }
-.ui-row--log :is(time, .log-source, .log-channel, .log-preview) {
+.ui-row--log :is(time, .log-source, .log-preview) {
   color: var(--log-meta, var(--muted));
 }
 .ui-row--log.selected {
   /* The selected row matches the content block of the detail pane. */
   background: var(--code-surface);
 }
-.ui-row--log.selected :is(time, .log-source, .log-channel, .log-preview) {
+.ui-row--log.selected :is(time, .log-source, .log-preview) {
   color: var(--selected-secondary);
 }
 .log-count {
   font-weight: 600;
   color: var(--secondary);
-}
-.log-gap {
-  padding: var(--space-2) var(--log-inset);
-  border-block-end: var(--border-thin) solid var(--divider);
-  color: var(--muted);
-  font-size: var(--text-small);
-  line-height: var(--line-small);
 }
 .log-jump {
   position: absolute;
@@ -593,6 +589,10 @@ nav {
   margin: 0;
   padding-block: var(--space-3);
   border-block: var(--border-thin) solid var(--divider);
+}
+.ui-detail-facts--flush {
+  margin-inline: calc(-1 * var(--detail-inset, 0px));
+  padding-inline: var(--detail-inset, 0px);
 }
 .ui-detail-facts__row {
   display: contents;
@@ -1646,6 +1646,7 @@ html[data-platform='darwin'] .device-bar :is(button, select, input, a) {
 
 /* A log's detail open inside the list (narrow panes). */
 .event-inline {
+  --detail-inset: var(--log-inset);
   padding: var(--space-3) var(--log-inset) var(--space-4);
   background: var(--surface);
   border-block: var(--border-thin) solid var(--divider);
@@ -1804,34 +1805,30 @@ html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
 .network-body__copy {
   margin-inline-start: auto;
 }
-.network-body__box {
-  flex: 1 1 0;
-  min-block-size: var(--body-box-min-height);
-  overflow: auto;
-  padding: var(--space-3);
-  border-radius: var(--radius-control);
-  background: var(--code-surface);
-}
-/* In the narrow accordion the pane has no fixed height: the box stops at a height that keeps
-   the rows below it reachable. */
-.event-inline .network-body__box {
-  flex: none;
-  max-block-size: var(--body-box-inline-max-height);
-}
-.network-body__box:focus-visible {
-  outline: var(--focus-width) solid var(--focus);
-  outline-offset: calc(-1 * var(--focus-width));
-}
-.network-body__text {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  line-height: var(--line-code);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  user-select: text;
-}
 .network-body__notice {
   margin: var(--space-3) 0 0;
   color: var(--secondary);
+}
+
+/* A console call: each argument in its own box, the later ones named above it. */
+.console-arguments {
+  display: grid;
+  gap: var(--space-4);
+}
+.console-argument {
+  display: grid;
+  gap: var(--space-2);
+}
+.console-argument__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-weight: 600;
+}
+.console-argument__meta {
+  color: var(--secondary);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }

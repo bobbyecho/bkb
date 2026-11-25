@@ -4,7 +4,7 @@ export const MAX_BATCH_EVENTS = 100;
 
 export type JsonValue =
   null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+export type LogLevel = 'debug' | 'log' | 'info' | 'warn' | 'error';
 export type EventKind = 'log' | 'table' | 'span-start' | 'span-end';
 
 export interface SdkEvent {

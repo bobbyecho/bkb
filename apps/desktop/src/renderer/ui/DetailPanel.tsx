@@ -18,6 +18,7 @@ export function DetailPanel({
   actions,
   facts,
   factsAt = 'top',
+  flush = false,
   controls,
   tone = 'code',
   title,
@@ -31,6 +32,8 @@ export function DetailPanel({
   actions?: ReactNode;
   facts?: DetailFact[];
   factsAt?: 'top' | 'footer';
+  // The facts' separators run from one edge of the pane to the other.
+  flush?: boolean;
   // `wide` is false in a narrow pane that replaces the list: the close control becomes Back.
   controls: PanelControls;
   // `plain` for sections of facts, tables and trees; `code` for a monospace payload.
@@ -42,7 +45,9 @@ export function DetailPanel({
   fill?: boolean;
 }): React.JSX.Element {
   const { close, wide = true, label: paneLabel } = controls;
-  const factList = facts?.length ? <DetailFacts facts={facts} label={label + ' facts'} /> : null;
+  const factList = facts?.length ? (
+    <DetailFacts facts={facts} label={label + ' facts'} flush={flush} />
+  ) : null;
   return (
     <aside className={fill ? 'event-detail event-detail--fill' : 'event-detail'} aria-label={label}>
       <header className="detail-bar">

@@ -33,6 +33,7 @@ export function matchesLogQuery(event: LogEvent, query: LogQuery): boolean {
 // Spelled out wherever a level is shown, in the list and in the detail.
 export const LOG_LEVEL_LABEL = {
   debug: 'DEBUG',
+  log: 'LOG',
   info: 'INFO',
   warn: 'WARNING',
   error: 'ERROR',
@@ -41,10 +42,7 @@ export const LOG_LEVEL_LABEL = {
 export interface LogItem {
   event: LogEvent;
   count: number;
-  gapMs: number;
 }
-
-const GAP_MS = 5000;
 
 // Collapses consecutive events with identical level, source, channel, name and payload.
 // Grouping is presentation only; the newest event of a run represents it.
@@ -57,8 +55,7 @@ export function groupLogItems(events: LogEvent[]): LogItem[] {
       last.event = event;
       last.count += 1;
     } else {
-      const gapMs = previous ? event.timestamp - previous.timestamp : 0;
-      items.push({ event, count: 1, gapMs: gapMs > GAP_MS ? gapMs : 0 });
+      items.push({ event, count: 1 });
     }
     previous = event;
   }
@@ -103,11 +100,6 @@ export function formatLogTime(timestamp: number): string {
   const date = new Date(timestamp);
   const pad = (value: number, size = 2): string => String(value).padStart(size, '0');
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
-}
-
-export function formatGap(milliseconds: number): string {
-  const seconds = Math.round(milliseconds / 1000);
-  return seconds < 60 ? `${seconds} s later` : `${Math.round(seconds / 60)} min later`;
 }
 
 export interface AnsiSegment {
