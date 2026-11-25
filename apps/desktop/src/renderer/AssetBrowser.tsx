@@ -1,6 +1,7 @@
 import { getAssetComparisonProblem } from '@bkb/protocol/assets-workbench';
 import { bytesLabel } from './AssetSummary';
 import { InspectionPane } from './ui/InspectionPane';
+import { DetailUnavailable } from './ui/DetailPanel';
 import { createViewState } from './use-view-state';
 import { useMemo, useState } from 'react';
 import type { AssetQuery, AssetRow, AssetSnapshot } from '@bkb/protocol/assets-workbench';
@@ -139,11 +140,11 @@ export function AssetBrowser({
                 select={(row) => setFilters((previous) => ({ ...previous, selectedId: row.id }))}
               />
             }
-            detail={
+            detail={(controls) =>
               detail ? (
                 <AssetDetail
                   row={detail}
-                  close={close}
+                  controls={controls}
                   openSource={() => {
                     void operate(() =>
                       window.bkb.assets.openSource(workspaceId, snapshot.id, detail.id),
@@ -151,11 +152,15 @@ export function AssetBrowser({
                   }}
                 />
               ) : (
-                <p className="ui-inspection-unavailable" role="status">
-                  {rows
-                    ? 'This entry is no longer available in the current page.'
-                    : 'Loading selected entry…'}
-                </p>
+                <DetailUnavailable
+                  label="Selected asset entry"
+                  message={
+                    rows
+                      ? 'This entry is no longer available in the current page.'
+                      : 'Loading selected entry…'
+                  }
+                  controls={controls}
+                />
               )
             }
           />

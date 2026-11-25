@@ -8,6 +8,11 @@ import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+import {
+  captureDetailThemes,
+  verifyDetailHeader,
+  verifyNarrowBack,
+} from './detail-header-checks.mjs';
 import { verifyRowSelection } from './table-row-checks.mjs';
 import { verifyToolbarInset } from './tool-toolbar-checks.mjs';
 
@@ -136,7 +141,19 @@ async function verifyDetail(page) {
   const table = page.getByRole('table', { name: 'Store updates' });
   await table.getByRole('button', { name: /cart/ }).nth(1).click();
   const detail = page.getByRole('region', { name: 'Zustand details', exact: true });
-  await expect(detail).toContainText('cart · addItem');
+  await verifyDetailHeader(detail, {
+    identity: 'addItem',
+    facts: ['Store', 'Time', 'Created in'],
+    jump: true,
+  });
+  await captureDetailThemes(application, page, evidence, 'zustand');
+  await verifyNarrowBack(application, page, {
+    pane: 'Zustand',
+    directory: evidence,
+    name: 'zustand',
+  });
+  await navigateTo(page, 'Zustand');
+  await table.getByRole('button', { name: /cart/ }).nth(1).click();
   await expect(detail).toContainText('src/cart-store.ts:7:22');
   const changes = detail.getByRole('table', { name: 'Store value changes' });
   await expect(changes).toContainText('items[0]');
@@ -265,7 +282,7 @@ async function standInEditor(page) {
 
 async function verifyOpenInEditor(page, detail) {
   const output = await standInEditor(page);
-  await detail.getByRole('button', { name: 'Open in editor', exact: true }).click();
+  await detail.getByRole('button', { name: 'Jump to code', exact: true }).click();
   await expect.poll(() => readFile(output, 'utf8').catch(() => '')).toContain('cart-store.ts');
   const [file, line, column] = (await readFile(output, 'utf8')).trim().split('\n');
   expect(file.endsWith('/project/src/cart-store.ts')).toBe(true);

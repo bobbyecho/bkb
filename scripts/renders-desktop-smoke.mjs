@@ -186,7 +186,7 @@ async function verifySource(page) {
       ),
     executable,
   );
-  await page.getByRole('button', { name: 'Open component source', exact: true }).click();
+  await page.getByRole('button', { name: 'Jump to code', exact: true }).click();
   await expect
     .poll(async () => readFile(output, 'utf8').catch(() => ''))
     .toContain('App.tsx\n2\n1');

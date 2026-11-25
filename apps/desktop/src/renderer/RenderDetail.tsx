@@ -2,6 +2,9 @@ import { useState } from 'react';
 import type { RenderRow, RenderCommit, Target } from '@bkb/protocol';
 import { renderCauseLabel } from '@bkb/protocol';
 import { PanelSection } from './ui/Layout';
+import { DetailPanel } from './ui/DetailPanel';
+import type { DetailControls } from './ui/InspectionPane';
+import { StatusBadge } from './ui/StatusBadge';
 import { Field, SelectField } from './ui/Fields';
 import { ValueDiff } from './ui/ValueDiff';
 import { renderChangeRows } from './render-change-rows';
@@ -9,22 +12,39 @@ import { RenderSource } from './RenderSource';
 export function RenderDetail({
   row,
   target,
+  controls,
 }: {
   row: RenderRow;
   target: Target;
+  controls: DetailControls;
 }): React.JSX.Element {
   const [eventId, setEventId] = useState('');
   const selected = row.history.find((entry) => entry.eventId === eventId) ?? row.history.at(-1);
   const commit = selected?.commit ?? row.latest;
   return (
-    <>
+    <DetailPanel
+      label="Component"
+      lead={row.latest.displayName}
+      {...(row.unmounted ? { badge: <StatusBadge>Unmounted</StatusBadge> } : {})}
+      actions={<RenderSource row={row} target={target} />}
+      facts={[
+        { label: 'Re-renders', value: String(row.latest.renderCount), mono: true },
+        { label: 'Mounts', value: String(row.latest.mountCount), mono: true },
+        { label: 'Backend', value: commit.backend ?? 'Not reported' },
+        { label: 'Renderer', value: commit.rendererId ?? 'Not reported' },
+        row.source
+          ? {
+              label: 'Defined in',
+              value: '',
+              pathStart: `${row.source.file}:${row.source.line}:${row.source.column}`,
+            }
+          : { label: 'Defined in', value: 'Unknown' },
+        { label: 'Instance', value: row.id, mono: true },
+      ]}
+      controls={controls}
+      tone="plain"
+    >
       <PanelSection>
-        <h2>{row.latest.displayName}</h2>
-        <p className="code path">{row.id}</p>
-        <p>
-          {row.latest.renderCount} re-renders · {row.latest.mountCount} mounts ·{' '}
-          {row.unmounted ? 'Unmounted' : 'No unmount retained'}
-        </p>
         <Field>
           Retained commit
           <SelectField
@@ -44,11 +64,6 @@ export function RenderDetail({
           Only the latest 20 retained commits are available. Missing events do not imply that a
           component skipped rendering.
         </p>
-        <p>
-          Backend: {commit.backend ?? 'Not reported'} · Renderer:{' '}
-          {commit.rendererId ?? 'Not reported'}
-        </p>
-        <RenderSource row={row} target={target} />
       </PanelSection>
       <PanelSection>
         <h3>Why it re-rendered</h3>
@@ -71,7 +86,7 @@ export function RenderDetail({
         <h3>Before / after</h3>
         <RenderChanges commit={commit} />
       </PanelSection>
-    </>
+    </DetailPanel>
   );
 }
 function RenderChanges({ commit }: { commit: RenderCommit }): React.JSX.Element {

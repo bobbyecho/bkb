@@ -1,4 +1,9 @@
 import { InspectionPane } from './ui/InspectionPane';
+import type { DetailControls } from './ui/InspectionPane';
+import { DetailPanel, DetailUnavailable } from './ui/DetailPanel';
+import type { DetailFact } from './ui/DetailFacts';
+import { JumpToCode } from './ui/JumpToCode';
+import { StatusBadge } from './ui/StatusBadge';
 import { createViewState } from './use-view-state';
 import { useMemo } from 'react';
 import type { ImageLoad, ImageSession } from '@bkb/protocol/images-workbench';
@@ -93,15 +98,7 @@ export function ImageBrowser({
               <FollowTail count={filtered.length} active={chronological} />
             </>
           }
-          detail={
-            selected ? (
-              <ImageDetail load={selected} session={session} report={report} />
-            ) : (
-              <p className="ui-inspection-unavailable" role="status">
-                This load is no longer retained in this provider.
-              </p>
-            )
-          }
+          detail={(controls) => imagePaneDetail(selected, session, report, controls)}
         />
       )}
     </>
@@ -192,10 +189,12 @@ function ImageDetail({
   load,
   session,
   report,
+  controls,
 }: {
   load: ImageLoad;
   session: ImageSession;
   report: (error: string) => void;
+  controls: DetailControls;
 }): React.JSX.Element {
   const openSource = async (): Promise<void> => {
     try {
@@ -209,93 +208,87 @@ function ImageDetail({
     }
   };
   return (
-    <PanelSection>
-      <h2>Image load details</h2>
-      <ImageMeasurementFacts load={load} />
-      <dl className="image-details">
-        <dt>Source</dt>
-        <dd>{load.source}</dd>
-        <dt>Outcome</dt>
-        <dd>
-          {load.outcome}
-          {load.reason ? ': ' + load.reason : ''}
-        </dd>
-        <dt>Natural dimensions</dt>
-        <dd>
-          {load.naturalSize
-            ? `${load.naturalSize.width} × ${load.naturalSize.height}`
-            : 'Unavailable'}
-        </dd>
-        <dt>Transferred bytes</dt>
-        <dd>
-          {load.loadedBytes === undefined
-            ? 'Unavailable'
-            : `${load.loadedBytes} / ${load.totalBytes ?? 'unknown'} bytes (provider progress)`}
-        </dd>
-        <dt>Cache</dt>
-        <dd>{load.cache ?? 'Unavailable'}</dd>
-        <dt>Thumbnail</dt>
-        <dd>
-          {load.thumbnail ? (
-            <img
-              className="image-thumbnail"
-              src={load.thumbnail}
-              width={128}
-              height={128}
-              alt="Captured image thumbnail"
-            />
-          ) : (
-            'Unavailable. BKB does not fetch another image for a preview.'
-          )}
-        </dd>
-        <dt>Instance / revision / load</dt>
-        <dd>
-          {load.instanceId} / {load.sourceRevision} / {load.id}
-        </dd>
-      </dl>
-      <Button
-        disabled={!load.sourceLocation}
-        onClick={() => {
-          void openSource();
-        }}
-      >
-        Open image source
-      </Button>
-    </PanelSection>
+    <DetailPanel
+      label="Image load details"
+      lead={load.source}
+      badge={<StatusBadge>{load.outcome}</StatusBadge>}
+      actions={
+        <JumpToCode
+          disabledReason={load.sourceLocation ? undefined : 'No source location for this image.'}
+          onClick={() => {
+            void openSource();
+          }}
+        />
+      }
+      facts={imageFacts(load)}
+      controls={controls}
+      tone="plain"
+    >
+      <PanelSection>
+        {load.thumbnail ? (
+          <img
+            className="image-thumbnail"
+            src={load.thumbnail}
+            width={128}
+            height={128}
+            alt="Captured image thumbnail"
+          />
+        ) : (
+          <p>Thumbnail unavailable. BKB does not fetch another image for a preview.</p>
+        )}
+      </PanelSection>
+    </DetailPanel>
   );
 }
 
-function ImageMeasurementFacts({ load }: { load: ImageLoad }): React.JSX.Element {
+function imageFacts(load: ImageLoad): DetailFact[] {
   const display = load.displaySize;
   const natural = load.naturalSize;
   const ratio = load.pixelRatio;
   const known = display && natural && ratio && display.width > 0 && display.height > 0;
-  return (
-    <dl className="image-details">
-      <dt>Observed duration</dt>
-      <dd>
-        {load.durationMs === undefined
+  const coverage = known
+    ? natural.width < display.width * ratio || natural.height < display.height * ratio
+      ? 'Natural dimensions are smaller than display × device scale.'
+      : 'Natural dimensions cover display × device scale.'
+    : 'Unavailable without natural dimensions, display layout and device scale.';
+  return [
+    ...(load.reason ? [{ label: 'Reason', value: load.reason }] : []),
+    {
+      label: 'Duration',
+      value: load.durationMs === undefined ? 'Unavailable' : load.durationMs.toFixed(1) + ' ms',
+      mono: true,
+    },
+    {
+      label: 'Natural size',
+      value: natural ? `${natural.width} × ${natural.height}` : 'Unavailable',
+      mono: true,
+    },
+    {
+      label: 'Display size',
+      value: display
+        ? `${display.width} × ${display.height} logical pixels`
+        : 'Unavailable before load completion',
+      mono: true,
+    },
+    {
+      label: 'Pixel ratio',
+      value: ratio === undefined ? 'Unavailable' : String(ratio),
+      mono: true,
+    },
+    { label: 'Resolution', value: coverage },
+    {
+      label: 'Transferred',
+      value:
+        load.loadedBytes === undefined
           ? 'Unavailable'
-          : load.durationMs.toFixed(1) + ' ms / provider callback interval'}
-      </dd>
-      <dt>Display dimensions</dt>
-      <dd>
-        {display
-          ? display.width + ' × ' + display.height + ' logical pixels / layout callback'
-          : 'Unavailable before load completion'}
-      </dd>
-      <dt>Device pixel ratio</dt>
-      <dd>{ratio === undefined ? 'Unavailable' : ratio + ' / app-reported'}</dd>
-      <dt>Resolution coverage</dt>
-      <dd>
-        {known
-          ? natural.width < display.width * ratio || natural.height < display.height * ratio
-            ? 'Natural dimensions are smaller than display × device scale.'
-            : 'Natural dimensions cover display × device scale.'
-          : 'Unavailable without natural dimensions, display layout and device scale.'}
-      </dd>
-    </dl>
-  );
+          : `${load.loadedBytes} / ${load.totalBytes ?? 'unknown'} bytes`,
+      mono: true,
+    },
+    { label: 'Cache', value: load.cache ?? 'Unavailable' },
+    { label: 'Instance', value: load.instanceId, mono: true },
+    { label: 'Revision', value: String(load.sourceRevision), mono: true },
+    { label: 'Load', value: load.id, mono: true },
+  ];
 }
 
 function ImageRows({
@@ -379,4 +372,21 @@ function compareImageLoads(
       right.startedAtUnixMs - left.startedAtUnixMs
     );
   return left.startedAtUnixMs - right.startedAtUnixMs;
+}
+
+function imagePaneDetail(
+  selected: ImageLoad | undefined,
+  session: ImageSession,
+  report: (error: string) => void,
+  controls: DetailControls,
+): React.JSX.Element {
+  if (!selected)
+    return (
+      <DetailUnavailable
+        label="Image load details"
+        message="This load is no longer retained in this provider."
+        controls={controls}
+      />
+    );
+  return <ImageDetail load={selected} session={session} report={report} controls={controls} />;
 }

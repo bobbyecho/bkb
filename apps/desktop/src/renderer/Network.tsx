@@ -5,6 +5,7 @@ import { NetworkDetail } from './NetworkDetail';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
+import { DetailUnavailable } from './ui/DetailPanel';
 import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
 import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
@@ -87,7 +88,17 @@ export function Network({
               <FollowTail count={rows.length} active={filter.sort === 'chronological'} />
             </>
           }
-          detail={selected ? <NetworkDetail row={selected} /> : null}
+          detail={(controls) =>
+            selected ? (
+              <NetworkDetail row={selected} controls={controls} />
+            ) : (
+              <DetailUnavailable
+                label="Request details"
+                message="This request is no longer retained."
+                controls={controls}
+              />
+            )
+          }
         />
       )}
     </section>

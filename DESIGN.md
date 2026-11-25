@@ -180,7 +180,7 @@ Implemented primitives: ValueDiff (changed values as path, before and after; Re-
 Zustand) and ValueTree (a folding JSON tree on native `<details>`; React Query data),
 Button/IconButton, Field (stacked or inline), TextField,
 SelectField (default or compact), Stack, ActionGroup, PanelHeader, PanelSection,
-StatusBadge, SelectableRow, DataTable (with DataTableGroup, visually hidden column names and SelectableTableRow: the whole row selects, only the row draws hover and the one selected marker), TableAction, ActionMenu, ConfirmDialog, InspectionPane, StatusNote, Logo,
+StatusBadge, SelectableRow, DataTable (with DataTableGroup, visually hidden column names and SelectableTableRow: the whole row selects, only the row draws hover and the one selected marker), TableAction, ActionMenu, ConfirmDialog, InspectionPane, DetailPanel, DetailFacts, JumpToCode, StatusNote, Logo,
 Splitter (shared by InspectionPane, drawer and dock), CommandPalette and InfoPopover
 (secondary details such as retention limits). The drawer and dock live in
 `Workbench.tsx` as shell composition. Planned, each with its first real consumer:
@@ -220,6 +220,17 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
 - **Main**: ToolHeader plus tool content, list/detail via the existing InspectionPane
   rules (35-65% split, 12px divider hit area, keyboard resizing, narrow Back with
   focus and scroll restoration).
+- **Detail header** (`ui/DetailPanel`, the only owner; InspectionPane draws none): the primary
+  identity on the left in mono semibold like the same column of the list (a StatusBadge beside
+  it for a state, never joined text), the actions on the right (one Jump to code, `ui/JumpToCode`,
+  disabled with the reason in a tooltip when the location is unknown), the close control last (Back
+  in a narrow pane that replaces the list). Facts (`ui/DetailFacts`) are label and value rows in two
+  aligned columns, label secondary, value mono for technical data and regular for names, all
+  selectable; no " · " between facts; a long path is cut from its start so the file name and line
+  stay visible, with the full path in the tooltip. Facts sit right under the bar in plugin, Metro,
+  Network, Images, Re-renders and Assets details and in the footer of a Console log. Used by
+  Console, AsyncStorage, Zustand, React Query, Network, Images, Re-renders, Assets, Asset
+  Explorer and Metro.
 - **Device panel**: a full-height column at the right edge of the window, beside the header,
   the workbench and the status bar (the header and status bar span only the remaining
   width; the header's toggle sits at its right end, next to the panel) (320-720px, default 420px),
@@ -292,12 +303,11 @@ menus fit the viewport, handle Escape and return focus.
 - **Zustand**: one row per store update (time, store, action, the change in one line), oldest
   first and following the newest, identical updates folded into one `×N` row. The detail is the
   changed paths as ValueDiff (Added, Removed or Changed in words, None for a side that does not
-  exist) and where the store is created (Open in editor). "State now" is a ValueTree of what the
+  exist), with the store, the time and where it is created (Created in) as facts under the header and Jump to code in the header. "State now" is a ValueTree of what the
   store holds, read from the app. See [PLUGINS.md](docs/PLUGINS.md).
 - **React Query**: a Queries | Timeline control in the toolbar. Queries are rows of key as written
   in code, status in words, observers and last update; the detail has Refetch and Invalidate
-  (disabled with the reason in a tooltip), the data as a ValueTree, recent events and Open in editor
-  (where the client is created). Timeline is
+  (disabled with the reason in a tooltip), the data as a ValueTree and recent events; the header has the query key with its status badge and Jump to code, and the facts are Client, Observers, Fetched, Updated and Created in. Timeline is
   the `timeline` DataTable layout. The empty states of both plugin tools reuse the storage icon:
   state and cache are data stores, and the icon set has five names that this redesign does not
   extend.

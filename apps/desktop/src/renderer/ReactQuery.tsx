@@ -5,7 +5,9 @@ import { ReactQueryDetail } from './ReactQueryDetail';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
+import { DetailUnavailable } from './ui/DetailPanel';
 import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
+import type { DetailControls } from './ui/InspectionPane';
 import { InspectionPane } from './ui/InspectionPane';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { StatusBadge } from './ui/StatusBadge';
@@ -102,11 +104,7 @@ export function ReactQuery({
               select={select}
             />
           }
-          detail={
-            selected && model ? (
-              <ReactQueryDetail entry={selected} target={target} timeline={model.timeline} />
-            ) : null
-          }
+          detail={(controls) => queryPaneDetail(selected, model, target, controls)}
         />
       )}
     </section>
@@ -389,5 +387,29 @@ function TimelineTable({
         );
       })}
     </DataTable>
+  );
+}
+
+function queryPaneDetail(
+  selected: QueryEntry | undefined,
+  model: ReturnType<typeof queryCacheView> | undefined,
+  target: Target,
+  controls: DetailControls,
+): React.JSX.Element {
+  if (!selected || !model)
+    return (
+      <DetailUnavailable
+        label="Query"
+        message="This query is no longer in the cache."
+        controls={controls}
+      />
+    );
+  return (
+    <ReactQueryDetail
+      entry={selected}
+      target={target}
+      timeline={model.timeline}
+      controls={controls}
+    />
   );
 }

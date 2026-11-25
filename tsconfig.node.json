@@ -10,6 +10,7 @@
       "@bkb/core/plugin": ["./packages/sdk/src/plugin.ts"],
       "@bkb/core/register": ["./packages/sdk/src/register.ts"]
     },
+    "jsx": "react-jsx",
     "skipLibCheck": true
   },
   "include": [

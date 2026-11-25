@@ -1,7 +1,9 @@
 import type { StoreUpdateRow, Target } from '@bkb/protocol';
 import { useCallback } from 'react';
 import { PanelSection } from './ui/Layout';
-import { PluginSource } from './PluginSource';
+import { DetailPanel } from './ui/DetailPanel';
+import type { DetailControls } from './ui/InspectionPane';
+import { PluginJump, createdInFact } from './PluginSource';
 import { ValueDiff } from './ui/ValueDiff';
 import { formatUpdateTime, storeUpdateRows } from './store-update-rows';
 import { sendStateCommand } from './plugin-requests';
@@ -12,9 +14,11 @@ import { useRemoteValue } from './use-remote-value';
 export function ZustandDetail({
   row,
   target,
+  controls,
 }: {
   row: StoreUpdateRow;
   target: Target;
+  controls: DetailControls;
 }): React.JSX.Element {
   const update = row.update;
   const connected = target.status === 'connected';
@@ -25,28 +29,29 @@ export function ZustandDetail({
   );
   const { state, refresh } = useRemoteValue(load, connected, row.id);
   return (
-    <>
-      <PanelSection>
-        <h2>
-          {update.store} · {update.action}
-        </h2>
-        <p>
-          {formatUpdateTime(row.timestamp)}
-          {row.count > 1 ? ' · latest of ' + row.count + ' identical updates' : ''}
+    <DetailPanel
+      label="Store update"
+      lead={
+        <>
+          {update.action}
+          {row.count > 1 && <span className="muted">×{row.count}</span>}
+        </>
+      }
+      actions={<PluginJump target={target} eventId={row.id} source={update.source} />}
+      facts={[
+        { label: 'Store', value: update.store },
+        { label: 'Time', value: formatUpdateTime(row.timestamp), mono: true },
+        createdInFact(update.source),
+      ]}
+      controls={controls}
+      tone="plain"
+    >
+      {update.duringAsyncAction && (
+        <p role="note">
+          Made while the async action {update.action} was running. It most likely comes from that
+          action, but another part of the app may have set it in the same window.
         </p>
-        <PluginSource
-          target={target}
-          eventId={row.id}
-          source={update.source}
-          meaning="where the store is created"
-        />
-        {update.duringAsyncAction && (
-          <p role="note">
-            Made while the async action {update.action} was running. It most likely comes from that
-            action, but another part of the app may have set it in the same window.
-          </p>
-        )}
-      </PanelSection>
+      )}
       <PanelSection>
         <h3>What changed</h3>
         {update.changes.length ? (
@@ -67,6 +72,6 @@ export function ZustandDetail({
         </p>
         <RemoteValueView state={state} refresh={refresh} label={'State of ' + update.store} />
       </PanelSection>
-    </>
+    </DetailPanel>
   );
 }

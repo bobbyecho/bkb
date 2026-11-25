@@ -1,8 +1,8 @@
-import { Fragment } from 'react';
 import { OpenSnippet } from './LogSource';
 import { LOG_LEVEL_LABEL } from './log-stream';
 import type { Device, LogEvent } from '@bkb/protocol';
 import { CopyButton, DetailPanel } from './ui/DetailPanel';
+import type { DetailFact } from './ui/DetailFacts';
 
 export function LogEventDetail({
   event,
@@ -28,11 +28,7 @@ export function LogEventDetail({
   return (
     <DetailPanel
       label="Selected event"
-      lead={
-        <span className={`detail-level log-level ${event.level}`}>
-          {LOG_LEVEL_LABEL[event.level]}
-        </span>
-      }
+      lead={<span className={`log-level ${event.level}`}>{LOG_LEVEL_LABEL[event.level]}</span>}
       actions={
         <>
           <CopyButton
@@ -45,9 +41,10 @@ export function LogEventDetail({
           <OpenSnippet event={event} />
         </>
       }
-      close={close}
+      controls={{ close }}
       title={event.name}
-      footer={<EventMeta event={event} device={device} />}
+      factsAt="footer"
+      facts={eventFacts(event, device)}
     >
       <pre>
         {typeof event.payload === 'string' ? event.payload : JSON.stringify(event.payload, null, 2)}
@@ -56,34 +53,18 @@ export function LogEventDetail({
   );
 }
 
-function EventMeta({
-  event,
-  device,
-}: {
-  event: LogEvent;
-  device: Device | undefined;
-}): React.JSX.Element {
-  const rows: Array<[string, string]> = [
-    ['Channel', event.channel],
-    ['Source', event.source],
+function eventFacts(event: LogEvent, device: Device | undefined): DetailFact[] {
+  return [
+    { label: 'Channel', value: event.channel },
+    { label: 'Source', value: event.source },
     ...(device
       ? [
-          ['Device', device.name + (device.osVersion ? ' · ' + device.osVersion : '')] as [
-            string,
-            string,
-          ],
+          {
+            label: 'Device',
+            value: device.name + (device.osVersion ? ' · ' + device.osVersion : ''),
+          },
         ]
       : []),
-    ...(event.processId ? [['Process', 'PID ' + event.processId] as [string, string]] : []),
+    ...(event.processId ? [{ label: 'Process', value: 'PID ' + event.processId, mono: true }] : []),
   ];
-  return (
-    <dl className="detail-meta">
-      {rows.map(([name, value]) => (
-        <Fragment key={name}>
-          <dt>{name}</dt>
-          <dd>{value}</dd>
-        </Fragment>
-      ))}
-    </dl>
-  );
 }

@@ -4,7 +4,9 @@ import type { AgentSnapshot, RenderSession, RenderRow, Target } from '@bkb/proto
 import { RenderControls } from './RenderControls';
 import { RenderDetail } from './RenderDetail';
 import { useRenders } from './use-renders';
+import type { DetailControls } from './ui/InspectionPane';
 import { InspectionPane } from './ui/InspectionPane';
+import { DetailUnavailable } from './ui/DetailPanel';
 import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { Field, TextField, SelectField } from './ui/Fields';
 import { Button } from './ui/Button';
@@ -75,11 +77,7 @@ export function ReRenders({
                 <RenderPages page={currentPage} lastPage={lastPage} change={setPage} />
               </>
             }
-            detail={
-              selected && target ? (
-                <RenderDetail key={selected.id} row={selected} target={target} />
-              ) : null
-            }
+            detail={(controls) => renderPaneDetail(selected, target, controls)}
           />
         </>
       )}
@@ -192,4 +190,20 @@ function RenderTable({
       )}
     </DataTable>
   );
+}
+
+function renderPaneDetail(
+  selected: RenderRow | undefined,
+  target: Target | undefined,
+  controls: DetailControls,
+): React.JSX.Element {
+  if (!selected || !target)
+    return (
+      <DetailUnavailable
+        label="Component"
+        message="This component is no longer retained."
+        controls={controls}
+      />
+    );
+  return <RenderDetail key={selected.id} row={selected} target={target} controls={controls} />;
 }

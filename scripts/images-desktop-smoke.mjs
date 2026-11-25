@@ -123,7 +123,7 @@ async function checkDetails(page) {
     },
     { editorScript, executable: process.execPath },
   );
-  await page.getByRole('button', { name: 'Open image source', exact: true }).click();
+  await page.getByRole('button', { name: 'Jump to code', exact: true }).click();
   await expect
     .poll(async () => JSON.parse(await readFile(editorResult, 'utf8').catch(() => '[]')))
     .toEqual([join(root, 'App.js'), '1', '1']);

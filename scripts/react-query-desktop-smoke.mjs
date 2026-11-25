@@ -8,6 +8,11 @@ import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
+import {
+  captureDetailThemes,
+  verifyDetailHeader,
+  verifyNarrowBack,
+} from './detail-header-checks.mjs';
 import { verifyRowSelection } from './table-row-checks.mjs';
 import { verifyToolbarInset } from './tool-toolbar-checks.mjs';
 
@@ -49,6 +54,19 @@ try {
   await verifyQueries(page);
   await verifyDetail(page);
   await verifyRowSelection(queriesTable(page));
+  await queryButton(page, "['user', 'me']").click();
+  await verifyDetailHeader(detail(page), {
+    identity: "['user', 'me']",
+    facts: ['Client', 'Observers', 'Fetched', 'Updated', 'Created in'],
+    jump: true,
+  });
+  await captureDetailThemes(application, page, evidence, 'react-query');
+  await verifyNarrowBack(application, page, {
+    pane: 'React Query',
+    directory: evidence,
+    name: 'react-query',
+  });
+  await navigateTo(page, 'React Query');
   await queryButton(page, "['user', 'me']").click();
   await verifyActions(page);
   await verifyDisabled(page);
@@ -307,7 +325,7 @@ async function standInEditor(page) {
 
 async function verifyOpenInEditor(page) {
   const output = await standInEditor(page);
-  await detail(page).getByRole('button', { name: 'Open in editor', exact: true }).click();
+  await detail(page).getByRole('button', { name: 'Jump to code', exact: true }).click();
   await expect.poll(() => readFile(output, 'utf8').catch(() => '')).toContain('client.ts');
   const [file, line, column] = (await readFile(output, 'utf8')).trim().split('\n');
   expect(file.endsWith('/project/src/client.ts')).toBe(true);

@@ -5,6 +5,7 @@ import { ZustandDetail } from './ZustandDetail';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
+import { DetailUnavailable } from './ui/DetailPanel';
 import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { DroppedNote } from './DroppedNote';
 import { InspectionPane } from './ui/InspectionPane';
@@ -69,7 +70,17 @@ export function Zustand({
               <FollowTail count={rows.length} />
             </>
           }
-          detail={selected ? <ZustandDetail row={selected} target={target} /> : null}
+          detail={(controls) =>
+            selected ? (
+              <ZustandDetail row={selected} target={target} controls={controls} />
+            ) : (
+              <DetailUnavailable
+                label="Store update"
+                message="This update is no longer retained."
+                controls={controls}
+              />
+            )
+          }
         />
       )}
     </section>

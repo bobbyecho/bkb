@@ -503,6 +503,7 @@ nav {
 .error-banner {
   color: var(--danger);
 }
+/* The detail of a selected row: one header (identity, actions, close), facts, then content. */
 .event-detail {
   display: grid;
   gap: var(--space-4);
@@ -514,19 +515,36 @@ nav {
   align-items: center;
   gap: var(--space-3);
 }
-.detail-level {
-  flex: 1 1 auto;
-  /* The same type as the level column of the list. */
+.detail-bar__identity {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  /* The same type as the first column of the list it belongs to. */
   font-family: var(--font-mono);
   font-size: var(--text-small);
   line-height: var(--line-code);
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.detail-bar__identity .ui-badge {
+  font-family: var(--font-body, inherit);
+  font-weight: 500;
 }
 .detail-content {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
+}
+.detail-content--code {
   background: var(--code-surface);
+}
+.detail-content--plain {
+  padding: 0;
+}
+.detail-content .ui-section {
+  margin-inline: 0;
 }
 .detail-content h3 {
   margin: 0;
@@ -547,10 +565,30 @@ nav {
   margin: 0;
   color: var(--danger);
 }
-.detail-meta {
-  grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
+.ui-detail-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
   gap: var(--space-2) var(--space-4);
-  padding-inline: var(--space-4);
+  margin: 0;
+  padding-block: var(--space-3);
+  border-block: var(--border-thin) solid var(--divider);
+}
+.ui-detail-facts__row {
+  display: contents;
+}
+.ui-detail-facts dt {
+  color: var(--secondary);
+}
+.ui-detail-facts dd {
+  margin: 0;
+  user-select: text;
+}
+.ui-detail-facts__path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
 }
 dl {
   display: grid;
@@ -624,69 +662,6 @@ dd {
 }
 .error-banner {
   color: var(--danger);
-}
-.event-detail {
-  display: grid;
-  gap: var(--space-4);
-  padding-block-end: var(--space-4);
-}
-.detail-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-.detail-level {
-  flex: 1 1 auto;
-  /* The same type as the level column of the list. */
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  line-height: var(--line-code);
-  font-weight: 600;
-}
-.detail-content {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--code-surface);
-}
-.detail-content h3 {
-  margin: 0;
-}
-.detail-bar__actions {
-  margin-inline-start: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.detail-bar .ui-button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.detail-note {
-  flex: 1 0 100%;
-  margin: 0;
-  color: var(--danger);
-}
-.detail-meta {
-  grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
-  gap: var(--space-2) var(--space-4);
-  padding-inline: var(--space-4);
-}
-dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--space-2) var(--space-4);
-  font-size: var(--text-small);
-  line-height: var(--line-small);
-}
-dt {
-  color: var(--muted);
-}
-dd {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
 }
 .empty-state {
   display: flex;
@@ -933,16 +908,6 @@ dd {
 }
 .assets-view > .ui-section {
   max-inline-size: none;
-}
-
-.image-details {
-  display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr);
-  gap: var(--space-3) var(--gutter);
-}
-.image-details dd {
-  margin: 0;
-  overflow-wrap: anywhere;
 }
 
 .image-thumbnail {
@@ -1725,35 +1690,4 @@ html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
 }
 .metro-this-project {
   margin-inline-start: var(--space-2);
-}
-.metro-detail {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--gutter);
-}
-.metro-detail header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.metro-detail h2 {
-  margin: 0;
-}
-.metro-facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: var(--space-2) var(--space-4);
-  margin: 0;
-}
-.metro-facts dt {
-  color: var(--secondary);
-}
-.metro-facts dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  min-inline-size: 0;
 }

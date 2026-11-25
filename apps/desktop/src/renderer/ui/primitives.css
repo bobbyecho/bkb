@@ -390,9 +390,6 @@
 .ui-inspection-detail {
   border-block-start: var(--border-thin) solid var(--divider);
 }
-.ui-inspection-back {
-  padding: var(--space-3) var(--gutter);
-}
 .ui-inspection[data-wide='true'] .ui-inspection-detail {
   border-block-start: 0;
 }
@@ -433,9 +430,6 @@
   background: var(--focus);
 }
 
-.ui-inspection-unavailable {
-  padding: var(--gutter);
-}
 .ui-inspection-detail > .event-detail {
   padding: var(--gutter);
 }
@@ -494,6 +488,21 @@
   line-height: 1.5;
 }
 
+.ui-table--diff {
+  min-inline-size: 0;
+}
+.ui-table--diff th:first-child {
+  inline-size: 34%;
+}
+.ui-table--diff pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ui-diff-note {
+  color: var(--secondary);
+  font-weight: 400;
+}
 .ui-table--equal th:first-child {
   inline-size: auto;
 }

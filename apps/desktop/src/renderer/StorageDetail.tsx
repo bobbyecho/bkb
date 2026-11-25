@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import type { StorageKey, StorageRead } from '@bkb/protocol/storage-provider';
 import { CopyButton, DetailPanel } from './ui/DetailPanel';
+import type { DetailControls } from './ui/InspectionPane';
 import { operationError } from './use-agent';
 
 export function StorageDetail({
   selected,
   read,
-  close,
+  controls,
 }: {
   selected: StorageKey;
   read: StorageRead | undefined;
-  close: () => void;
+  controls: DetailControls;
 }): React.JSX.Element {
   const [message, setMessage] = useState('');
   const preview = read?.status === 'found' ? read.preview : undefined;
@@ -37,8 +38,8 @@ export function StorageDetail({
   return (
     <DetailPanel
       label="Value details"
-      close={close}
-      title={selected.label}
+      lead={selected.label}
+      controls={controls}
       actions={
         <CopyButton
           title="Copy the value"

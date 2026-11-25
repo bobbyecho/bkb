@@ -8,6 +8,7 @@ import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { navigateTo } from './desktop-navigation.mjs';
 import { captureWindow } from './theme-desktop-checks.mjs';
+import { captureDetailThemes, verifyDetailHeader } from './detail-header-checks.mjs';
 import { verifyRowSelection } from './table-row-checks.mjs';
 import { verifyRenderedContrast } from './theme-control-checks.mjs';
 
@@ -160,6 +161,12 @@ async function verifyDetail(page) {
   await table.getByRole('button', { name: String(METRO_PORT), exact: true }).click();
   const detail = page.getByRole('region', { name: 'Metro servers details' });
   await expect(detail).toContainText(`http://127.0.0.1:${METRO_PORT}`);
+  await verifyDetailHeader(detail, {
+    identity: `Port ${METRO_PORT}`,
+    facts: ['Project', 'Endpoint', 'Process', 'Devices'],
+    jump: false,
+  });
+  await captureDetailThemes(application, page, evidence, 'metro');
   await expect(detail).toContainText('fixtures/rn-070');
   await expect(detail).toContainText('cli.js');
   await expect(detail.getByText('Devices', { exact: true })).toBeVisible();

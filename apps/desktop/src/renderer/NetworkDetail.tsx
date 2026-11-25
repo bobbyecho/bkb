@@ -1,46 +1,67 @@
 import type { NetworkRow, NetworkBody, NetworkData } from '@bkb/protocol';
 import { PanelSection } from './ui/Layout';
 import { DataTable } from './ui/DataTable';
-export function NetworkDetail({ row }: { row: NetworkRow }): React.JSX.Element {
+import { DetailPanel } from './ui/DetailPanel';
+import type { DetailControls } from './ui/InspectionPane';
+import { StatusBadge } from './ui/StatusBadge';
+export function NetworkDetail({
+  row,
+  controls,
+}: {
+  row: NetworkRow;
+  controls: DetailControls;
+}): React.JSX.Element {
   const event = row.start ?? row.latest;
   const response = row.end?.response;
+  const failed = /^[45]|error|fail|abort|timeout/i.test(row.status);
   return (
-    <>
-      <PanelSection>
-        <h2>Request details</h2>
-        <p className="code path">
-          {event.method} {event.url}
-        </p>
-        <p>
-          Status: {row.status} · Transport: {event.transport}
-        </p>
-        <p>
-          Started: {new Date(event.timestamp).toLocaleTimeString()} · Duration:{' '}
-          {row.end?.durationMs === undefined
-            ? 'Unavailable'
-            : row.end.durationMs.toFixed(1) + ' ms'}
-        </p>
-        <p>Completion boundary: {row.end?.boundary ?? 'Waiting for a response'}</p>
-        {row.end?.responseUrl && (
-          <p className="code path">
-            Final URL: {row.end.responseUrl}
-            {row.end.redirected ? ' (redirected)' : ''}
-          </p>
-        )}
-        {!row.start && (
-          <p role="status">Start event is no longer retained. Details may be incomplete.</p>
-        )}
-        {!row.end && (
-          <p role="status">
-            {row.status === 'Disconnected'
-              ? 'Runtime disconnected before completion was recorded.'
-              : 'No terminal event retained yet.'}
-          </p>
-        )}
-      </PanelSection>
+    <DetailPanel
+      label="Request details"
+      lead={event.method}
+      badge={<StatusBadge tone={failed ? 'danger' : 'neutral'}>{row.status}</StatusBadge>}
+      facts={[
+        { label: 'URL', value: event.url, mono: true },
+        {
+          label: 'Duration',
+          value:
+            row.end?.durationMs === undefined
+              ? 'Unavailable'
+              : row.end.durationMs.toFixed(1) + ' ms',
+          mono: true,
+        },
+        { label: 'Time', value: new Date(event.timestamp).toLocaleTimeString(), mono: true },
+        { label: 'Transport', value: event.transport },
+        { label: 'Completion', value: row.end?.boundary ?? 'Waiting for a response' },
+        ...(row.end?.responseUrl
+          ? [
+              {
+                label: 'Final URL',
+                value: row.end.responseUrl + (row.end.redirected ? ' (redirected)' : ''),
+                mono: true,
+              },
+            ]
+          : []),
+      ]}
+      controls={controls}
+      tone="plain"
+    >
+      {(!row.start || !row.end) && (
+        <PanelSection>
+          {!row.start && (
+            <p role="status">Start event is no longer retained. Details may be incomplete.</p>
+          )}
+          {!row.end && (
+            <p role="status">
+              {row.status === 'Disconnected'
+                ? 'Runtime disconnected before completion was recorded.'
+                : 'No terminal event retained yet.'}
+            </p>
+          )}
+        </PanelSection>
+      )}
       <NetworkDataSection label="Request" data={event.request} />
       <NetworkDataSection label="Response" data={response} />
-    </>
+    </DetailPanel>
   );
 }
 function NetworkDataSection({

@@ -1,8 +1,10 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
-import { Button } from './Button';
+import type { DetailControls } from './detail-controls';
 import { Splitter } from './Splitter';
 import { useInspectionLayout } from './use-inspection-layout';
+
+export type { DetailControls };
 
 export function InspectionPane({
   scope,
@@ -22,8 +24,9 @@ export function InspectionPane({
   // and the list shows the detail itself (an accordion) instead of swapping to a detail view.
   list: ReactNode | ((context: { wide: boolean }) => ReactNode);
   inline?: boolean;
-  // A function lets the detail draw its own close control (the pane then adds no back row).
-  detail: ReactNode | ((controls: { close: () => void; wide: boolean }) => ReactNode);
+  // The detail draws its own header (DetailPanel) with the close control; `wide` is false in a
+  // narrow pane that replaces the list, where the control reads Back to `label`.
+  detail: (controls: DetailControls) => ReactNode;
   close: () => void;
 }): React.JSX.Element {
   const pane = useInspectionLayout(scope, selectedId, listReady);
@@ -73,7 +76,7 @@ export function InspectionPane({
             aria-label={label + ' details'}
             onScroll={pane.rememberDetail}
           >
-            <DetailContent detail={detail} close={close} wide={pane.wide} label={label} />
+            {detail({ close, wide: pane.wide, label })}
           </div>
         </>
       )}
@@ -105,27 +108,5 @@ function InspectionSplitter({
       }}
       change={pane.resize}
     />
-  );
-}
-
-function DetailContent({
-  detail,
-  close,
-  wide,
-  label,
-}: {
-  detail: ReactNode | ((controls: { close: () => void; wide: boolean }) => ReactNode);
-  close: () => void;
-  wide: boolean;
-  label: string;
-}): React.JSX.Element {
-  if (typeof detail === 'function') return <>{detail({ close, wide })}</>;
-  return (
-    <>
-      <div className="ui-inspection-back">
-        <Button onClick={close}>{wide ? 'Close details' : 'Back to ' + label}</Button>
-      </div>
-      {detail}
-    </>
   );
 }

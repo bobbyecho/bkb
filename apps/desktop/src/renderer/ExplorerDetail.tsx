@@ -8,17 +8,23 @@ import { AssetPreview } from './AssetPreview';
 import { Field, SelectField } from './ui/Fields';
 import { PanelSection } from './ui/Layout';
 import { Button } from './ui/Button';
+import { DetailPanel } from './ui/DetailPanel';
+import type { DetailFact } from './ui/DetailFacts';
+import type { DetailControls } from './ui/InspectionPane';
 import { bytesLabel } from './AssetSummary';
+import { StatusBadge } from './ui/StatusBadge';
 import { operationError } from './use-agent';
 
 export function ExplorerDetail({
   entry,
   inventory,
   workspaceId,
+  controls,
 }: {
   entry: ExplorerEntry;
   inventory: ExplorerSummary;
   workspaceId: string;
+  controls: DetailControls;
 }): React.JSX.Element {
   const [variant, setVariant] = useState(0);
   const [message, setMessage] = useState('');
@@ -40,104 +46,124 @@ export function ExplorerDetail({
     }
   };
   return (
-    <PanelSection>
-      <h2>{entry.name}</h2>
-      {measurement?.status === 'available' ? (
-        <AssetPreview request={request} name={entry.name} kind={entry.kind} />
-      ) : (
-        <p role="status">
-          Preview is unavailable while this file is being checked, or its format/path is
-          unsupported.
-        </p>
-      )}
-      <Field>
-        Asset variant
-        <SelectField
-          aria-label="Asset variant"
-          value={variant}
-          onChange={(event) => {
-            setVariant(Number(event.target.value));
-            setMessage('');
+    <DetailPanel
+      label="Asset details"
+      lead={entry.name}
+      badge={<StatusBadge>{entry.kind}</StatusBadge>}
+      actions={
+        <Button
+          size="compact"
+          disabled={measurement?.status !== 'available'}
+          title="Opens this asset file, not a guessed component usage line."
+          onClick={() => {
+            void open();
           }}
         >
-          {entry.variants.map((item, index) => (
-            <option key={index} value={index}>
-              {item.scale}x / {item.pathHint?.split(/[\\/]/).at(-1) ?? 'Registered metadata'}
-            </option>
-          ))}
-        </SelectField>
-      </Field>
-      <VariantFacts entry={entry} inventory={inventory} variant={variant} />
-      {measurement?.reason && <p role="status">{measurement.reason}</p>}
-      <Button
-        disabled={measurement?.status !== 'available'}
-        onClick={() => {
-          void open();
-        }}
-      >
-        Open asset file
-      </Button>
-      <p className="muted">
-        Opens this asset file, not a guessed component usage line. Source-file bytes are separate
-        from Bundle Analysis and shipped artifact bytes.
-      </p>
-      {message && <p role="status">{message}</p>}
-    </PanelSection>
+          Open asset file
+        </Button>
+      }
+      facts={variantFacts(entry, inventory, variant)}
+      controls={controls}
+      tone="plain"
+    >
+      <PanelSection>
+        {measurement?.status === 'available' ? (
+          <AssetPreview request={request} name={entry.name} kind={entry.kind} />
+        ) : (
+          <p role="status">
+            Preview is unavailable while this file is being checked, or its format/path is
+            unsupported.
+          </p>
+        )}
+        <VariantField
+          entry={entry}
+          variant={variant}
+          choose={(next) => {
+            setVariant(next);
+            setMessage('');
+          }}
+        />
+        {measurement?.reason && <p role="status">{measurement.reason}</p>}
+        <p className="muted">
+          Source-file bytes are separate from Bundle Analysis and shipped artifact bytes.
+        </p>
+        {message && <p role="status">{message}</p>}
+      </PanelSection>
+    </DetailPanel>
   );
 }
-function VariantFacts({
+function VariantField({
   entry,
-  inventory,
   variant,
+  choose,
 }: {
   entry: ExplorerEntry;
-  inventory: ExplorerSummary;
   variant: number;
+  choose: (variant: number) => void;
 }): React.JSX.Element {
+  return (
+    <Field>
+      Asset variant
+      <SelectField
+        aria-label="Asset variant"
+        value={variant}
+        onChange={(event) => choose(Number(event.target.value))}
+      >
+        {entry.variants.map((item, index) => (
+          <option key={index} value={index}>
+            {item.scale}x / {item.pathHint?.split(/[\\/]/).at(-1) ?? 'Registered metadata'}
+          </option>
+        ))}
+      </SelectField>
+    </Field>
+  );
+}
+
+function variantFacts(
+  entry: ExplorerEntry,
+  inventory: ExplorerSummary,
+  variant: number,
+): DetailFact[] {
   const selected = entry.variants[variant];
   const measurement = selected?.measurement;
-  return (
-    <dl>
-      <dt>Source</dt>
-      <dd>{inventory.source}</dd>
-      <dt>Coverage</dt>
-      <dd>{inventory.coverage}</dd>
-      <dt>Path</dt>
-      <dd className="code path">{selected?.pathHint ?? 'No authorized host path'}</dd>
-      <dt>Size</dt>
-      <dd className="code">
-        {measurement?.bytes === undefined
+  const dimensions =
+    measurement?.width && measurement.height
+      ? `${measurement.width} × ${measurement.height} / file header`
+      : entry.width !== undefined && entry.height !== undefined
+        ? `${entry.width} × ${entry.height} / reported, not measured`
+        : 'Unavailable';
+  return [
+    { label: 'Source', value: inventory.source },
+    { label: 'Coverage', value: inventory.coverage },
+    selected?.pathHint
+      ? { label: 'Path', value: '', pathStart: selected.pathHint }
+      : { label: 'Path', value: 'No authorized host path' },
+    {
+      label: 'Size',
+      value:
+        measurement?.bytes === undefined
           ? 'Unavailable'
-          : bytesLabel(measurement.bytes) + ' / development file bytes'}
-      </dd>
-      <dt>Dimensions</dt>
-      <dd>
-        {measurement?.width && measurement.height
-          ? `${measurement.width} × ${measurement.height} / file header`
-          : entry.width !== undefined && entry.height !== undefined
-            ? `${entry.width} × ${entry.height} / reported, not measured`
-            : 'Unavailable'}
-      </dd>
-      <dt>Format</dt>
-      <dd>{measurement?.font?.format ?? entry.extension}</dd>
-      {measurement?.font && (
-        <>
-          <dt>Font family</dt>
-          <dd>{measurement.font.family ?? 'Unavailable'}</dd>
-          <dt>Font style</dt>
-          <dd>{measurement.font.subfamily ?? 'Unavailable'}</dd>
-        </>
-      )}
-      <dt>SHA-256</dt>
-      <dd className="code path">{measurement?.sha256 ?? 'Unavailable'}</dd>
-      <dt>Duplicate content</dt>
-      <dd>
-        {measurement?.duplicateFiles
-          ? `${measurement.duplicateFiles} distinct measured files share this content.`
-          : 'Not established beyond the measured subset.'}
-      </dd>
-      <dt>Runtime visibility</dt>
-      <dd>Unknown. Registration or graph membership does not prove display or use.</dd>
-    </dl>
-  );
+          : bytesLabel(measurement.bytes) + ' / development file bytes',
+      mono: true,
+    },
+    { label: 'Dimensions', value: dimensions, mono: true },
+    { label: 'Format', value: measurement?.font?.format ?? entry.extension },
+    ...(measurement?.font
+      ? [
+          { label: 'Font family', value: measurement.font.family ?? 'Unavailable' },
+          { label: 'Font style', value: measurement.font.subfamily ?? 'Unavailable' },
+        ]
+      : []),
+    { label: 'SHA-256', value: measurement?.sha256 ?? 'Unavailable', mono: true },
+    {
+      label: 'Duplicates',
+      value: measurement?.duplicateFiles
+        ? `${measurement.duplicateFiles} distinct measured files share this content.`
+        : 'Not established beyond the measured subset.',
+    },
+    {
+      label: 'Visibility',
+      value: 'Unknown. Registration or graph membership does not prove display or use.',
+    },
+  ];
 }

@@ -56,7 +56,7 @@ action) and the change in a line: `count 2 → 3`, `items[0] added`. Identical u
 fold into one row with `×3`. The detail shows the changed paths as before and after, with
 Added, Removed or Changed in words. "State now" reads what the store holds at this moment from
 the app (data only, without its actions, credentials hidden); it is not the state at that update.
-Open in editor opens the line where the store is created. Search by store, action or path;
+The detail shows the store, the time and where the store is created (Created in); Jump to code opens that line. Search by store, action or path;
 filter by store; Clear history removes the plugin's history for the selected app. There is
 no Pause: the plugins are not verbose enough to need it.
 
@@ -69,7 +69,7 @@ Fresh), observers and last update. Timeline lists fetches with their duration, f
 error, invalidations, removals, mutations with their variables, the window regaining focus and
 the network returning (the moments React Query refetches on), and every request you make from
 BKB. The detail of a query has Refetch, Invalidate, its data as a folding tree, its recent
-events and Open in editor, which opens the line where the query client is created (where a
+events; Created in names the line where the query client is created and Jump to code opens it (where a
 query is used is not captured). Clear history asks the app to send the cache again, so the
 Queries view stays complete.
 

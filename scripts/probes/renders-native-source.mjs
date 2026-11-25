@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect } from '@playwright/test';
 export async function verifyNativeRenderSource(agent, directory) {
-  const button = agent.page.getByRole('button', { name: 'Open component source', exact: true });
+  const button = agent.page.getByRole('button', { name: 'Jump to code', exact: true });
   if (!(await button.count())) {
     await expect(
       agent.page.getByText(/Source unavailable. Enable the development inspector/),

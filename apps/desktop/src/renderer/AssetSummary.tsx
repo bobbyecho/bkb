@@ -1,6 +1,9 @@
 import type { AssetRow, AssetSnapshot } from '@bkb/protocol/assets-workbench';
-import { PanelSection, ActionGroup } from './ui/Layout';
-import { Button } from './ui/Button';
+import { PanelSection } from './ui/Layout';
+import { DetailPanel } from './ui/DetailPanel';
+import type { DetailControls } from './ui/InspectionPane';
+import { JumpToCode } from './ui/JumpToCode';
+import { StatusBadge } from './ui/StatusBadge';
 
 export function bytesLabel(bytes: number | undefined): string {
   return bytes === undefined ? 'Unavailable' : `${bytes.toLocaleString('en-US')} B`;
@@ -68,41 +71,42 @@ export function AssetSummary({ snapshot }: { snapshot: AssetSnapshot }): React.J
 export function AssetDetail({
   row,
   openSource,
-  close,
+  controls,
 }: {
   row: AssetRow;
   openSource: () => void;
-  close: () => void;
+  controls: DetailControls;
 }): React.JSX.Element {
   return (
-    <PanelSection aria-label="Selected asset entry">
-      <h2>{row.name}</h2>
-      <dl>
-        <dt>Category</dt>
-        <dd>{row.category}</dd>
-        <dt>Bytes</dt>
-        <dd>{bytesLabel(row.bytes)}</dd>
-        <dt>Package</dt>
-        <dd>{row.packageName || 'Not applicable'}</dd>
-        <dt>Content SHA-256</dt>
-        <dd className="code">{row.sha256 ?? 'Unavailable'}</dd>
-        <dt>File extension</dt>
-        <dd>{row.extension ?? 'Unavailable'}</dd>
-        <dt>Logical asset</dt>
-        <dd>{row.logicalName ?? 'Not applicable'}</dd>
-        <dt>Scale / platform</dt>
-        <dd>
-          {row.scale ?? 'Unavailable'} / {row.platform ?? 'Unavailable'}
-        </dd>
-        <dt>Duplicate content group</dt>
-        <dd className="code">{row.duplicateGroup ?? 'None observed'}</dd>
-      </dl>
-      <ActionGroup>
-        <Button disabled={!row.source || row.change === 'removed'} onClick={openSource}>
-          Open module source
-        </Button>
-        <Button onClick={close}>Close entry details</Button>
-      </ActionGroup>
-    </PanelSection>
+    <DetailPanel
+      label="Selected asset entry"
+      lead={row.name}
+      badge={<StatusBadge>{row.category}</StatusBadge>}
+      actions={
+        <JumpToCode
+          disabledReason={
+            !row.source || row.change === 'removed'
+              ? 'No module source for this entry in this snapshot.'
+              : undefined
+          }
+          onClick={openSource}
+        />
+      }
+      facts={[
+        { label: 'Size', value: bytesLabel(row.bytes), mono: true },
+        { label: 'Package', value: row.packageName || 'Not applicable' },
+        { label: 'SHA-256', value: row.sha256 ?? 'Unavailable', mono: true },
+        { label: 'Extension', value: row.extension ?? 'Unavailable', mono: true },
+        { label: 'Logical asset', value: row.logicalName ?? 'Not applicable' },
+        {
+          label: 'Scale',
+          value: `${row.scale ?? 'Unavailable'} / ${row.platform ?? 'Unavailable'}`,
+          mono: true,
+        },
+        { label: 'Duplicates', value: row.duplicateGroup ?? 'None observed', mono: true },
+      ]}
+      controls={controls}
+      tone="plain"
+    />
   );
 }

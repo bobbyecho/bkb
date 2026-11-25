@@ -14,6 +14,12 @@ export function statusLabel(server: MetroServer): string {
   return server.reservedBy ? 'Port reserved' : 'Saved endpoint';
 }
 
+export function badgeTone(server: MetroServer): 'neutral' | 'success' | 'warning' | 'danger' {
+  if (server.status === 'error') return 'danger';
+  if (server.origin === 'unregistered' || server.status === 'occupied') return 'warning';
+  return server.status === 'running' ? 'success' : 'neutral';
+}
+
 export function isRunning(server: MetroServer): boolean {
   return server.status === 'running' || server.status === 'starting';
 }

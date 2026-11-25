@@ -4,8 +4,8 @@ import type { ExplorerPresentation } from './use-asset-explorer';
 import { createViewState } from './use-view-state';
 import { ExplorerDetail } from './ExplorerDetail';
 import { ExplorerFilters, ExplorerList } from './ExplorerList';
-import { PanelSection } from './ui/Layout';
 import { InspectionPane } from './ui/InspectionPane';
+import { DetailUnavailable } from './ui/DetailPanel';
 
 const useExplorerPresentation = createViewState<ExplorerPresentation>(() => ({
   search: '',
@@ -62,18 +62,21 @@ export function ExplorerBrowser({
             loading={loading}
           />
         }
-        detail={
+        detail={(controls) =>
           selected ? (
             <ExplorerDetail
               key={selected.id + inventory.generation}
               entry={selected}
               inventory={inventory}
               workspaceId={workspaceId}
+              controls={controls}
             />
           ) : (
-            <PanelSection>
-              <p role="status">This asset is unavailable in the current inventory generation.</p>
-            </PanelSection>
+            <DetailUnavailable
+              label="Asset details"
+              message="This asset is unavailable in the current inventory generation."
+              controls={controls}
+            />
           )
         }
       />

@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import type { NavigationPreferences, RenderRow, Target } from '@bkb/protocol';
 import { sourceMouseMatches, sourceKeyMatches } from './source-input';
 import { operationError } from './use-agent';
-import { Button } from './ui/Button';
-import { Stack } from './ui/Layout';
+import { JumpToCode } from './ui/JumpToCode';
 export function RenderSource({
   row,
   target,
@@ -46,40 +45,36 @@ export function RenderSource({
     }
   }
   return (
-    <Stack aria-label="Component source">
-      {row.source ? (
-        <>
-          <p className="code path">
-            {row.source.file}:{row.source.line}:{row.source.column} · {row.source.basis}
-          </p>
-          <Button
-            disabled={busy}
-            onClick={() => {
-              void open();
-            }}
-            onAuxClick={(event) => {
-              if (sourceMouseMatches(preferences, event)) {
-                event.preventDefault();
-                void open();
-              }
-            }}
-            onKeyDown={(event) => {
-              if (sourceKeyMatches(preferences, event)) {
-                event.preventDefault();
-                void open();
-              }
-            }}
-          >
-            {busy ? 'Opening…' : 'Open component source'}
-          </Button>
-        </>
-      ) : (
-        <p>
-          Source unavailable. Enable the development inspector Babel metadata plugin for application
-          JSX.
+    <>
+      <JumpToCode
+        busy={busy}
+        disabledReason={
+          row.source
+            ? undefined
+            : 'Source unavailable. Enable the development inspector Babel metadata plugin for application JSX.'
+        }
+        title={row.source ? `Open ${row.source.file}:${row.source.line} (${row.source.basis})` : ''}
+        onClick={() => {
+          void open();
+        }}
+        onAuxClick={(event) => {
+          if (sourceMouseMatches(preferences, event)) {
+            event.preventDefault();
+            void open();
+          }
+        }}
+        onKeyDown={(event) => {
+          if (sourceKeyMatches(preferences, event)) {
+            event.preventDefault();
+            void open();
+          }
+        }}
+      />
+      {error && (
+        <p className="detail-note" role="alert">
+          {error}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
-    </Stack>
+    </>
   );
 }

@@ -13,6 +13,8 @@ import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { EmptyState } from './ui/EmptyState';
 import { InlineDetailRow } from './ui/InlineDetail';
 import { InspectionPane } from './ui/InspectionPane';
+import type { DetailControls } from './ui/InspectionPane';
+import { DetailUnavailable } from './ui/DetailPanel';
 import { StatusNote } from './ui/StatusNote';
 
 const PAGE = 100;
@@ -63,18 +65,20 @@ function StorageBrowser({ session }: { session: StorageSession }): React.JSX.Ele
       </EmptyState>
     );
   const close = (): void => select('');
-  const detail = (onClose: () => void): React.JSX.Element =>
+  const detail = (controls: DetailControls): React.JSX.Element =>
     selected ? (
       <StorageDetail
         key={selected.id}
         selected={selected}
         read={values.get(selected.id)}
-        close={onClose}
+        controls={controls}
       />
     ) : (
-      <p className="ui-inspection-unavailable" role="status">
-        This key no longer exists.
-      </p>
+      <DetailUnavailable
+        label="Value details"
+        message="This key no longer exists."
+        controls={controls}
+      />
     );
   return (
     <InspectionPane
@@ -93,10 +97,10 @@ function StorageBrowser({ session }: { session: StorageSession }): React.JSX.Ele
           selectedId={selectedId}
           // A narrow pane opens the detail in place; choosing the open row closes it again.
           choose={(id) => select(!wide && id === selectedId ? '' : id)}
-          detail={wide ? undefined : () => detail(close)}
+          detail={wide ? undefined : () => detail({ close, wide: true, label: 'AsyncStorage' })}
         />
       )}
-      detail={({ close: onClose }) => detail(onClose)}
+      detail={detail}
     />
   );
 }

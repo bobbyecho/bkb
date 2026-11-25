@@ -73,7 +73,7 @@ async function verifySource(page, directory, fixture) {
     });
   }, editor);
   await page.getByRole('button', { name: /modules\/module-0.js/ }).click();
-  await page.getByRole('button', { name: 'Open module source', exact: true }).click();
+  await page.getByRole('button', { name: 'Jump to code', exact: true }).click();
   await expect.poll(() => readFile(proof, 'utf8').catch(() => '')).not.toBe('');
   expect(JSON.parse(await readFile(proof, 'utf8'))).toEqual([
     join(fixture.root, 'modules/module-0.js'),

@@ -3,13 +3,15 @@ import type { AgentSnapshot, MetroServer, Project } from '@bkb/protocol';
 import { AttachMetroForm } from './AttachMetroForm';
 import { MetroActions } from './MetroActions';
 import { MetroDetail } from './MetroDetail';
-import { groupServers, projectLabel, shortPath, statusLabel } from './metro-rows';
+import { badgeTone, groupServers, projectLabel, shortPath, statusLabel } from './metro-rows';
 import type { AgentMetroAction } from './metro-rows';
 import { SCAN_RANGE_TEXT } from './metro-rows';
 import type { MetroController } from './use-metro-actions';
 import { Button } from './ui/Button';
 import { DataTable, DataTableGroup, SelectableTableRow, TableAction } from './ui/DataTable';
+import { DetailUnavailable } from './ui/DetailPanel';
 import { EmptyState } from './ui/EmptyState';
+import type { DetailControls } from './ui/InspectionPane';
 import { InspectionPane } from './ui/InspectionPane';
 import { ActionGroup, PanelHeader } from './ui/Layout';
 import { StatusBadge } from './ui/StatusBadge';
@@ -19,12 +21,6 @@ type Run = (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 type Choose = (server: MetroServer, action: AgentMetroAction) => void;
 const ACTIONS_COLUMN = 'Actions';
 const COLUMNS = ['Port', 'Project', 'Status', ACTIONS_COLUMN];
-
-function badgeTone(server: MetroServer): 'neutral' | 'success' | 'warning' | 'danger' {
-  if (server.status === 'error') return 'danger';
-  if (server.origin === 'unregistered' || server.status === 'occupied') return 'warning';
-  return server.status === 'running' ? 'success' : 'neutral';
-}
 
 function ProjectCell({
   server,
@@ -183,17 +179,8 @@ export function MetroPage({
               choose={choose}
             />
           }
-          detail={({ close }) =>
-            selected && (
-              <MetroDetail
-                server={selected}
-                snapshot={snapshot}
-                run={run}
-                busy={scanning}
-                choose={choose}
-                close={close}
-              />
-            )
+          detail={(controls) =>
+            metroPaneDetail(selected, { snapshot, run, busy: scanning, choose }, controls)
           }
           close={() => setSelectedPort(0)}
         />
@@ -233,4 +220,25 @@ function MetroHeader({
       </ActionGroup>
     </PanelHeader>
   );
+}
+
+function metroPaneDetail(
+  selected: MetroServer | undefined,
+  context: {
+    snapshot: AgentSnapshot;
+    run: Run;
+    busy: boolean;
+    choose: Choose;
+  },
+  controls: DetailControls,
+): React.JSX.Element {
+  if (!selected)
+    return (
+      <DetailUnavailable
+        label="Metro details"
+        message="This Metro is no longer listed."
+        controls={controls}
+      />
+    );
+  return <MetroDetail server={selected} {...context} controls={controls} />;
 }

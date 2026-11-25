@@ -11,8 +11,9 @@ export function DataTable({
   caption: string;
   headers: string[];
   children: ReactNode;
+  // `diff`: Field, Before and After that fit a narrow detail pane without scrolling sideways.
   // `timeline`: short leading columns (time, source, kind) and one wide last column.
-  layout?: 'source' | 'equal' | 'details' | 'timeline';
+  layout?: 'source' | 'equal' | 'details' | 'timeline' | 'diff';
   // Column names kept for screen readers but not drawn (an actions column of icon buttons).
   hiddenHeaders?: string[];
 }): React.JSX.Element {

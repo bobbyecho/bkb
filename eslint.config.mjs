@@ -51,6 +51,7 @@ export default tseslint.config(
       'scripts/theme-desktop-checks.mjs',
       'scripts/theme-control-checks.mjs',
       'scripts/tool-toolbar-checks.mjs',
+      'scripts/detail-header-checks.mjs',
       'scripts/table-row-checks.mjs',
       'scripts/asset-explorer-desktop-checks.mjs',
       'scripts/element-inspector-checks.mjs',

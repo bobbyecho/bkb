@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LogEvent } from '@bkb/protocol';
 import { logEventKey } from './EventList';
-import { Button } from './ui/Button';
-import { Icon } from './ui/Icon';
+import { JumpToCode } from './ui/JumpToCode';
 import { operationError } from './use-agent';
 
 type Resolution =
@@ -75,25 +74,22 @@ export function OpenSnippet({ event }: { event: LogEvent }): React.JSX.Element {
       setOpening(false);
     }
   };
-  const title =
+  const reason =
     resolution.kind === 'checking'
       ? 'Finding where this log was written…'
       : resolution.kind === 'unavailable'
         ? resolution.reason
-        : 'Open the line that wrote this log in your editor';
+        : undefined;
   return (
     <>
-      <Button
-        size="compact"
-        disabled={resolution.kind !== 'ready' || opening}
-        title={title}
+      <JumpToCode
+        disabledReason={reason}
+        busy={opening}
+        title="Open the line that wrote this log in your editor"
         onClick={() => {
           void open();
         }}
-      >
-        <Icon name="code" size={16} />
-        Jump to code
-      </Button>
+      />
       {error && (
         <p className="detail-note" role="alert">
           {error}

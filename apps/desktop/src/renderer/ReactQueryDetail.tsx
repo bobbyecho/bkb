@@ -4,7 +4,10 @@ import { describeCacheEvent } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { ActionGroup, PanelSection } from './ui/Layout';
 import { StatusBadge } from './ui/StatusBadge';
-import { PluginSource } from './PluginSource';
+import { PluginJump, createdInFact } from './PluginSource';
+import { DetailPanel } from './ui/DetailPanel';
+import type { DetailFact } from './ui/DetailFacts';
+import type { DetailControls } from './ui/InspectionPane';
 import { formatUpdateTime } from './store-update-rows';
 import { actionNote, refetchBlocker, STATUS_LABEL } from './query-actions';
 import { sendQueryCommand } from './plugin-requests';
@@ -18,10 +21,12 @@ export function ReactQueryDetail({
   entry,
   target,
   timeline,
+  controls,
 }: {
   entry: QueryEntry;
   target: Target;
   timeline: TimelineEntry[];
+  controls: DetailControls;
 }): React.JSX.Element {
   const row = entry.row;
   const connected = target.status === 'connected';
@@ -49,22 +54,20 @@ export function ReactQueryDetail({
   };
   const blocker = refetchBlocker(row, connected);
   return (
-    <>
+    <DetailPanel
+      label="Query"
+      lead={row.key}
+      badge={
+        <StatusBadge tone={row.status === 'error' ? 'danger' : 'neutral'}>
+          {STATUS_LABEL[row.status]}
+        </StatusBadge>
+      }
+      actions={<PluginJump target={target} eventId={entry.eventId} source={row.source} />}
+      facts={queryFacts(row)}
+      controls={controls}
+      tone="plain"
+    >
       <PanelSection>
-        <h2 className="code">{row.key}</h2>
-        <p>
-          <StatusBadge tone={row.status === 'error' ? 'danger' : 'neutral'}>
-            {STATUS_LABEL[row.status]}
-          </StatusBadge>{' '}
-          {row.observers} {row.observers === 1 ? 'observer' : 'observers'} · fetched{' '}
-          {row.fetchCount} {row.fetchCount === 1 ? 'time' : 'times'} · client {row.clientId}
-        </p>
-        <PluginSource
-          target={target}
-          eventId={entry.eventId}
-          source={row.source}
-          meaning="where the query client is created"
-        />
         <ActionGroup>
           <Button disabled={busy || !!blocker} title={blocker} onClick={() => void run('refetch')}>
             Refetch
@@ -87,8 +90,22 @@ export function ReactQueryDetail({
         <h3>Recent events</h3>
         <RecentEvents queryId={row.queryId} timeline={timeline} />
       </PanelSection>
-    </>
+    </DetailPanel>
   );
+}
+
+function queryFacts(row: QueryEntry['row']): DetailFact[] {
+  return [
+    { label: 'Client', value: row.clientId, mono: true },
+    { label: 'Observers', value: String(row.observers), mono: true },
+    { label: 'Fetched', value: row.fetchCount + (row.fetchCount === 1 ? ' time' : ' times') },
+    {
+      label: 'Updated',
+      value: row.updatedAt === null ? 'Never' : formatUpdateTime(row.updatedAt),
+      mono: row.updatedAt !== null,
+    },
+    createdInFact(row.source),
+  ];
 }
 
 function RecentEvents({

@@ -27,14 +27,12 @@ export function ValueDiff({
   rows: DiffRow[];
 }): React.JSX.Element {
   return (
-    <DataTable caption={caption} headers={['Field', 'Before', 'After']} layout="equal">
+    <DataTable caption={caption} headers={['Field', 'Before', 'After']} layout="diff">
       {rows.map((row) => (
         <tr key={row.id}>
           <th scope="row">
-            <Stack>
-              <span className="code path">{row.path}</span>
-              {row.note && <span>{row.note}</span>}
-            </Stack>
+            <span className="code path">{row.path}</span>
+            {row.note && <span className="ui-diff-note"> {row.note}</span>}
           </th>
           <td>
             <DiffValue preview={row.before} />
