@@ -161,8 +161,7 @@ can grow at 200% zoom.
 | Info      | Open setup guide, explain a limitation (outlined)                   |
 | Toggle    | Pause/Resume, Inspect on/off; `aria-pressed`                        |
 
-Implemented in `ui/Button.tsx`: primary, secondary, success, danger, info, ghost, ghost-danger
-(transparent; filled red on hover, red on focus; for an icon action that stops something),
+Implemented in `ui/Button.tsx`: primary, secondary, success, danger, info, ghost,
 navigation and image, plus the `aria-pressed` toggle state. Info is used by the
 Setup guide links in empty states. One primary per view. Disabled is one treatment
 for every variant: 45% opacity; border style does not change; a tooltip states the
@@ -313,9 +312,10 @@ menus fit the viewport, handle Escape and return focus.
   its last two folders, Status in words, and a narrow right-aligned actions
   column whose "Actions" name is for screen readers only) beside an InspectionPane detail (endpoint with Copy, project
   folder, PID and command, Node version, reservation, Devices (the devices whose app loaded its bundle from this Metro, by the origin the SDK reports, not a count), build output, Open in
-  Console). A row shows one primary action as a 32px ghost icon button with a tooltip and
-  aria-label (Stop while running, Reconnect for a saved endpoint, none for a reserved port)
-  and an ActionMenu (⋯) with the rest: Restart, Reconnect, Open in Console, Copy URL, Use
+  Console). A row shows one primary action as a compact 32px labelled button with an icon, a tooltip
+  and an aria-label with the port (Stop: outlined danger with a solid square; Reconnect: outlined
+  secondary with the refresh icon; none for a reserved port) and an ActionMenu (⋯, a bordered
+  32px square) with the rest: Restart, Reconnect, Open in Console, Copy URL, Use
   another port, then a separator and Forget in the danger colour; unavailable items are
   disabled with the reason. Force stop is a labelled red button in the row only while a stop
   has not finished. The detail pane keeps every action as a labelled button. Stop asks first for a Metro BKB did not start (ConfirmDialog), only for a PID that

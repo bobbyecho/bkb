@@ -26,6 +26,13 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+.ui-button:has(> .ui-icon):not(.ui-icon-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
 .ui-button:hover:enabled {
   background: var(--hover);
 }
@@ -101,17 +108,6 @@
 .ui-button--navigation {
   background: transparent;
   border-color: transparent;
-}
-.ui-button--ghost-danger {
-  background: transparent;
-  border-color: transparent;
-}
-.ui-button--ghost-danger:hover:enabled {
-  background: var(--danger-fill);
-  color: var(--on-fill);
-}
-.ui-button--ghost-danger:focus-visible {
-  color: var(--danger);
 }
 .ui-button--navigation {
   inline-size: 100%;

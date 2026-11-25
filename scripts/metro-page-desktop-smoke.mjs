@@ -287,6 +287,7 @@ async function verifyRowMenu(page, row) {
     );
   expect(Math.max(...heights), 'row heights ' + heights).toBeLessThanOrEqual(40);
   expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+  await verifyRowButtons(row);
   const { more, menu } = await openMenuByKeyboard(page, row);
   const items = menu.getByRole('menuitem');
   await expect(items.first()).toBeFocused();
@@ -302,6 +303,42 @@ async function verifyRowMenu(page, row) {
   await openMenuByKeyboard(page, row);
   await menu.getByRole('menuitem', { name: 'Reconnect' }).click();
   await expect(row).toContainText('Started outside BKB');
+}
+
+// Stop is a compact outlined danger button with a solid square and its label, Reconnect the same
+// shape in the secondary style, and the menu button a bordered 32px square; none overflows.
+// (Measured only: this row's Metro is the smoke's own process, never stopped.)
+async function verifyRowButtons(row) {
+  for (const theme of ['dark', 'light']) {
+    await row.page().evaluate((value) => {
+      document.documentElement.dataset.theme = value;
+    }, theme);
+    await captureWindow(application, row.page(), join(evidence, `row-buttons-${theme}.png`));
+  }
+  const stop = row.getByRole('button', { name: 'Stop Metro on port 8117' });
+  await expect(stop).toHaveText('Stop');
+  const shape = await stop.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    const cell = button.closest('td');
+    return {
+      height: Math.round(box.height),
+      border: getComputedStyle(button).borderTopWidth,
+      fill: getComputedStyle(button.querySelector('path')).fill,
+      fits: cell.scrollWidth <= cell.clientWidth,
+    };
+  });
+  expect(shape).toMatchObject({ height: 32, border: '1px', fits: true });
+  expect(shape.fill).not.toBe('none');
+  const more = row.getByRole('button', { name: MENU_BUTTON });
+  const square = await more.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    return {
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+      border: getComputedStyle(button).borderTopWidth,
+    };
+  });
+  expect(square).toEqual({ width: 32, height: 32, border: '1px' });
 }
 
 // Forget is the last menu item, after a separator, and runs from the keyboard.

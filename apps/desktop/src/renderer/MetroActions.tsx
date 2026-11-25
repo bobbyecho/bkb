@@ -5,7 +5,7 @@ import type { AgentMetroAction, MetroAction } from './metro-rows';
 import { ShowLogsContext } from './navigation';
 import { ActionMenu } from './ui/ActionMenu';
 import type { ActionMenuItem } from './ui/ActionMenu';
-import { Button, IconButton } from './ui/Button';
+import { Button } from './ui/Button';
 import { Icon } from './ui/Icon';
 import { ActionGroup } from './ui/Layout';
 
@@ -49,21 +49,19 @@ function RowActions({
         </Button>
       )}
       {primary && (
-        <IconButton
-          label={`${primary.label} Metro on port ${server.port}`}
-          variant={primary.danger ? 'ghost-danger' : 'ghost'}
+        <Button
           size="compact"
+          variant={primary.danger ? 'danger' : 'secondary'}
           disabled={busy}
+          title={`${primary.label} the Metro on port ${server.port}`}
+          aria-label={`${primary.label} Metro on port ${server.port}`}
           onClick={() => run(primary)}
         >
-          <Icon name={primary.id === 'stop' ? 'stop' : 'refresh'} size={20} />
-        </IconButton>
+          <Icon name={primary.id === 'stop' ? 'stop' : 'refresh'} size={16} />
+          {primary.label}
+        </Button>
       )}
-      <ActionMenu
-        label={`More actions for the Metro on port ${server.port}`}
-        variant="ghost"
-        items={items}
-      />
+      <ActionMenu label={`More actions for the Metro on port ${server.port}`} items={items} />
     </ActionGroup>
   );
 }

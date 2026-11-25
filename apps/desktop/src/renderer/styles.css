@@ -1705,7 +1705,7 @@ html[data-platform='darwin'] .device-bar:has(.device-menu:popover-open) {
   min-block-size: 0;
 }
 .metro-view .ui-table :is(th, td):last-child {
-  inline-size: 10rem;
+  inline-size: 11rem;
   padding-inline-end: var(--space-2);
   white-space: nowrap;
 }

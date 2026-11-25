@@ -13,7 +13,7 @@ const PATHS = {
   code: 'M6 5 3 8l3 3M10 5l3 3-3 3',
   close: 'M4 4l8 8M12 4 4 12',
   more: 'M8 5h.01M8 8h.01M8 11h.01',
-  stop: 'M4.5 4.5h7v7h-7z',
+  stop: 'M5.5 4h5A1.5 1.5 0 0 1 12 5.5v5a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 4 10.5v-5A1.5 1.5 0 0 1 5.5 4z',
   pause: 'M5.5 3.5v9M10.5 3.5v9',
   play: 'M5 3.5v9l7-4.5z',
   info: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM8 7.5V11M8 5h.01',
@@ -29,6 +29,9 @@ const PATHS = {
     'M5.5 4h5A1.5 1.5 0 0 1 12 5.5v5a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 4 10.5v-5A1.5 1.5 0 0 1 5.5 4z',
   drawer: 'M4 4h.01M8 4h.01M12 4h.01M4 8h.01M8 8h.01M12 8h.01M4 12h.01M8 12h.01M12 12h.01',
 } as const;
+
+// Glyphs drawn as a solid shape instead of a line.
+const SOLID = new Set<keyof typeof PATHS>(['stop']);
 
 export function Icon({
   name,
@@ -48,7 +51,7 @@ export function Icon({
     >
       <path
         d={PATHS[name]}
-        fill="none"
+        fill={SOLID.has(name) ? 'currentColor' : 'none'}
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
