@@ -24,8 +24,11 @@ it('captures immutable previews and reference-only changes without invoking gett
   expect(diff.find((change) => change.field === 'data')).toMatchObject({
     comparison: 'reference-only',
   });
-  expect(before.fields.get('props:password')?.value.preview.status).toBe('redacted');
-  expect(before.fields.get('props:password')?.value.identity).not.toBe('must-not-retain');
+  expect(before.fields.get('props:password')?.value.preview).toMatchObject({
+    status: 'available',
+    text: '"must-not-retain"',
+  });
+  expect(before.fields.get('props:password')?.value.identity).toBe('must-not-retain');
   props.data.name = 'mutated';
   expect(before.fields.get('props:data')?.value.preview).toMatchObject({
     text: '{"name":"before"}',

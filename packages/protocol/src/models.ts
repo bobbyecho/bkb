@@ -196,8 +196,9 @@ export interface DesktopApi {
   pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<AgentSnapshot>;
   metroProcess(projectId: string, action: 'start' | 'stop' | 'restart'): Promise<AgentSnapshot>;
   scanMetro(): Promise<AgentSnapshot>;
-  stopMetro(port: number, force: boolean): Promise<AgentSnapshot>;
+  stopMetro(port: number, force: boolean, pid?: number): Promise<AgentSnapshot>;
   moveMetroPort(projectId: string): Promise<AgentSnapshot>;
+  releaseMetroPort(projectId: string): Promise<AgentSnapshot>;
   launchApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   resetMetro(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   buildApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;

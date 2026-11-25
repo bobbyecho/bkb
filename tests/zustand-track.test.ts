@@ -113,15 +113,15 @@ describe.each(versions)('%s', (_name, make) => {
     ]);
   });
 
-  it('withholds a credential-like key', () => {
+  it('shows the values of a credential-like key', () => {
     const store = trackStore(make(cartInitializer), meta);
     store.setState({ token: { value: 'b' } } as never);
     expect(updates[0]?.changes).toEqual([
       {
-        path: 'token',
+        path: 'token.value',
         kind: 'changed',
-        before: { status: 'redacted' },
-        after: { status: 'redacted' },
+        before: { status: 'available', format: 'javascript-preview', text: '"a"' },
+        after: { status: 'available', format: 'javascript-preview', text: '"b"' },
       },
     ]);
   });

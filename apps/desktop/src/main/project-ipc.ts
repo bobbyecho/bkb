@@ -41,18 +41,22 @@ export function registerProjectIpc(
   handle('bkb:scan-metro', () => agent.request({ type: 'scan-metro' }));
   handle('bkb:stop-metro', (input) => {
     const fields = z
-      .object({ port: z.number().int().min(1).max(65535), force: z.boolean() })
+      .object({
+        port: z.number().int().min(1).max(65535),
+        force: z.boolean(),
+        pid: z.number().int().positive().optional(),
+      })
       .strict()
       .parse(input);
     return agent.request({ type: 'stop-metro', ...fields });
   });
-  handle('bkb:move-metro-port', (input) => {
-    const fields = z
-      .object({ projectId: z.string().min(1).max(256) })
-      .strict()
-      .parse(input);
-    return agent.request({ type: 'move-metro-port', ...fields });
-  });
+  const project = z.object({ projectId: z.string().min(1).max(256) }).strict();
+  handle('bkb:move-metro-port', (input) =>
+    agent.request({ type: 'move-metro-port', ...project.parse(input) }),
+  );
+  handle('bkb:release-metro-port', (input) =>
+    agent.request({ type: 'release-metro-port', ...project.parse(input) }),
+  );
   handle('bkb:pairing-file', (input) => {
     const fields = z
       .object({ projectId: z.string().min(1).max(256), action: z.enum(['write', 'ignore']) })

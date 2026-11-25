@@ -94,7 +94,7 @@ it('leaves production diagnostics disabled without accessing WebSocket or provid
     instanceId: 'i',
     sourceRevision: 0,
     loadId: 'l',
-    source: { status: 'redacted' },
+    source: { status: 'unavailable', reason: 'No public source URI' },
   });
   expect(client.getDroppedEventCount()).toBe(0);
   client.disconnect();

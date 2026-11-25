@@ -131,19 +131,18 @@ cleanup still require collector/dispatcher state.
   Parent attribution is possible, not a proven cause; unknown remains explicit.
   Outlines require binding references. No React/CPU/heap timing fields are accepted.
 
-## Preview and redaction semantics
+## Preview semantics
 
-Values distinguish `available`, `truncated`, `redacted`, `unavailable` and `omitted`.
+Values distinguish `available`, `truncated`, `unavailable` and `omitted` (the `redacted`
+state was removed by decision 0009; values are shown as captured).
 Captured previews are bounded text with a text/JSON/JavaScript-preview format;
 JavaScript previews must preserve type distinctions, including undefined versus null.
 Reference equality comes from the observer, not comparison of serialized strings.
 Truncated JSON may be incomplete and must not be presented as a full JSON value.
 
-Redacted/omitted/unavailable variants cannot carry hidden text. A provider/bridge must
-snapshot at observation time, avoid getters/functions, redact before transport and
-exclude redacted values from copy. The schema is not a secret detector and does not
-authorize copying raw provider data. Keep errors bounded and redact them as well;
-never echo untrusted frames or Zod input objects into ordinary logs.
+Omitted/unavailable variants carry a reason, not hidden text. A provider/bridge must
+snapshot at observation time and avoid getters/functions. Keep errors bounded; never echo
+untrusted frames or Zod input objects into ordinary logs.
 
 ## Verification and remaining work
 

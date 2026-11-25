@@ -1,4 +1,4 @@
-import { redactImageLabel } from '../../../protocol/src/image-source';
+import { imageSourceLabel } from '../../../protocol/src/image-source';
 import type { ImageEvent, ImageLoad } from '@bkb/protocol/images-workbench';
 
 export function acceptImageObservation(
@@ -10,11 +10,7 @@ export function acceptImageObservation(
   if (event.kind === 'images.started') {
     if (existing) return false;
     const source =
-      'text' in event.source
-        ? safeImageLabel(event.source.text)
-        : event.source.status === 'redacted'
-          ? '[redacted]'
-          : 'Unavailable source';
+      'text' in event.source ? imageSourceLabel(event.source.text) : 'Unavailable source';
     for (const load of loads) {
       if (load.instanceId === event.instanceId && load.outcome === 'loading') {
         load.outcome = 'incomplete';
@@ -48,8 +44,7 @@ export function acceptImageObservation(
     return true;
   }
   existing.outcome = event.outcome;
-  // Native error strings may contain signed URLs or request details.
-  if (event.reason) existing.reason = safeImageLabel(event.reason);
+  if (event.reason) existing.reason = imageSourceLabel(event.reason);
   if (event.durationMs !== undefined) existing.durationMs = event.durationMs;
   if (event.naturalSize) existing.naturalSize = event.naturalSize;
   if (event.displaySize) existing.displaySize = event.displaySize;
@@ -57,7 +52,6 @@ export function acceptImageObservation(
   if (event.cache) existing.cache = event.cache;
   return true;
 }
-export const safeImageLabel = redactImageLabel;
 export function finishOpenImageLoads(loads: ImageLoad[], reason: string): void {
   for (const load of loads)
     if (load.outcome === 'loading') {

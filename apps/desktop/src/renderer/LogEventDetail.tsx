@@ -1,4 +1,5 @@
 import { OpenSnippet } from './LogSource';
+import { useCopyText } from './use-copy-text';
 import { LOG_LEVEL_LABEL } from './log-stream';
 import type { Device, LogEvent } from '@bkb/protocol';
 import { CopyButton, DetailPanel } from './ui/DetailPanel';
@@ -7,24 +8,19 @@ import type { DetailFact } from './ui/DetailFacts';
 export function LogEventDetail({
   event,
   device,
-  report,
   close,
 }: {
   event: LogEvent;
   device: Device | undefined;
-  report: (message: string) => void;
   close: () => void;
 }): React.JSX.Element {
-  const copy = async (): Promise<void> => {
-    try {
-      // Only the log content, as shown below, not the event's metadata.
-      await window.bkb.copyText(
-        typeof event.payload === 'string' ? event.payload : JSON.stringify(event.payload, null, 2),
-      );
-    } catch (error) {
-      report(error instanceof Error ? error.message : 'Copy failed.');
-    }
-  };
+  const copyText = useCopyText();
+  // Only the log content, as shown below, not the event's metadata.
+  const copy = (): void =>
+    copyText(
+      typeof event.payload === 'string' ? event.payload : JSON.stringify(event.payload, null, 2),
+      'the log',
+    );
   return (
     <DetailPanel
       label="Selected event"
@@ -35,7 +31,7 @@ export function LogEventDetail({
             title="Copy the log content"
             label="Copy logs"
             onCopy={() => {
-              void copy();
+              copy();
             }}
           />
           <OpenSnippet event={event} />

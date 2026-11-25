@@ -167,6 +167,6 @@ it('delivers real SDK events and settles a span once', async () => {
   await expect.poll(() => store.snapshot().events.length).toBe(3);
   const rows = store.snapshot().events;
   expect(rows.filter((row) => row.kind === 'span-end')).toHaveLength(1);
-  expect(rows[0]?.payload).toEqual({ statement: 'SELECT 1', token: '[redacted]' });
+  expect(rows[0]?.payload).toEqual({ statement: 'SELECT 1', token: 'secret' });
   expect(rows.every((row) => row.workspaceId === workspace.workspaceId)).toBe(true);
 });

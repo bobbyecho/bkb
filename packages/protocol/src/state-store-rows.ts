@@ -25,7 +25,7 @@ function previewText(preview: Preview): string {
       ? preview.text.slice(0, MAX_SUMMARY_VALUE - 1) + '…'
       : preview.text;
   }
-  return preview.status === 'redacted' ? '(withheld)' : '(unavailable)';
+  return '(unavailable)';
 }
 
 // The change in one line, the way a developer would say it: `count 0 → 1`, `items[2] added`.

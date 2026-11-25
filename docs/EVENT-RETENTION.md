@@ -62,16 +62,11 @@ pin extra history beyond the agent's retention policy. Changing context resets
 Pause. Clear also resets the current selection and Pause state. Active collectors
 continue capturing after Clear.
 
-## Redaction and artifact boundaries
+## Values and artifact boundaries
 
-Redaction runs before buffer accounting and before snapshots/Copy. Nested sensitive
-keys, including API keys and credentials, are replaced; tag names use the same
-sensitive-key pattern. Credential-looking text, Bearer/Basic credentials and JWT-like
-strings are removed. HTTP URL user information is removed and recognized sensitive
-query values are redacted. Event names and channels receive text redaction as well.
-Nesting is bounded. This heuristic is not a general secret detector: arbitrary
-unlabelled strings, source code and identifiers may still contain private data.
-Applications should avoid logging secrets in the first place.
+Events are kept as the app sent them (decision 0009): payloads, tags, names and channels
+are not redacted. Before buffer accounting the agent bounds nesting, drops prototype keys
+and cuts names to 512 and channels to 128 characters.
 
 Existing asset ownership remains enforced by its own registries: workspace token/root,
 Metro inventory generation, artifact snapshot/build identity and authorized file

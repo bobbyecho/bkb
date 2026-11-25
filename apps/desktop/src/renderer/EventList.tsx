@@ -1,4 +1,5 @@
 import { eventIdentity as logEventKey } from '@bkb/protocol';
+import { useCopyText } from './use-copy-text';
 export { logEventKey };
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode, RefObject } from 'react';
@@ -128,6 +129,7 @@ export function EventList({
     (index: number) => (items[index] ? logEventKey(items[index].event) : index),
     [items],
   );
+  const copy = useCopyText();
   const rows = useVirtualizer({
     count: items.length,
     getScrollElement: () => viewport.current,
@@ -158,7 +160,7 @@ export function EventList({
         onScroll={tail.track}
         onKeyDown={(event) => {
           if (event.key === 'Escape' && inlineDetail && selectedId) accordion.closeAndFocus();
-          else moveFocus(event, viewport, rows, items);
+          else moveFocus(event, viewport, rows, items, copy);
         }}
       >
         <div className="event-spacer" style={{ height: rows.getTotalSize() }}>
@@ -301,13 +303,14 @@ function moveFocus(
   viewport: RefObject<HTMLDivElement | null>,
   rows: Virtualizer<HTMLDivElement, Element>,
   items: LogItem[],
+  copy: (text: string, what: string) => void,
 ): void {
   const holder = (event.target as HTMLElement).closest<HTMLElement>('.event-item');
   if (!holder || event.metaKey || event.ctrlKey || event.altKey) return;
   const index = Number(holder.dataset.index);
   if (event.key === 'c') {
     const item = items[index];
-    if (item) void window.bkb.copyText(JSON.stringify(item.event, null, 2)).catch(() => {});
+    if (item) copy(JSON.stringify(item.event, null, 2), 'the event as JSON');
     return;
   }
   const step = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }[event.key];

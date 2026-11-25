@@ -161,6 +161,18 @@ async function selectRuntime(page, project, client) {
   await page.getByLabel('Device', { exact: true }).selectOption('all');
   await chooseRuntime(page, client.runtime.id);
 }
+// Method and status are separate, coloured columns; there is no Transport column.
+async function verifyRequestTones(page, server) {
+  const table = page.getByRole('table', { name: 'Network requests' });
+  await expect(table.getByRole('columnheader')).toHaveText(['Method', 'URL', 'Status', 'Duration']);
+  const row = (path) =>
+    table.getByRole('row').filter({
+      has: page.getByRole('button', { name: 'GET ' + server.endpoint + path, exact: true }),
+    });
+  await expect(row('/error').locator('td').nth(0).locator('.ui-tone--success')).toHaveText('GET');
+  await expect(row('/error').locator('td').nth(2).locator('.ui-tone--danger')).toHaveText('503');
+  await expect(row('/fail').locator('td').nth(2).locator('.ui-tone--danger')).toBeVisible();
+}
 async function inspectRequests(page, server) {
   await expect(
     page.getByRole('button', { name: 'POST ' + server.endpoint + '/json', exact: true }),
@@ -195,6 +207,7 @@ async function inspectRequests(page, server) {
   await expect(
     page.getByRole('button', { name: 'GET ' + server.endpoint + '/fail', exact: true }),
   ).toBeVisible();
+  await verifyRequestTones(page, server);
   await page.getByLabel('Request status', { exact: true }).selectOption('all');
   await page.getByLabel('Sort requests', { exact: true }).selectOption('slowest');
   await page.getByLabel('Search requests', { exact: true }).fill('/redirect');

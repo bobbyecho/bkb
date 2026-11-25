@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import type { StorageKey, StorageRead } from '@bkb/protocol/storage-provider';
 import { CopyButton, DetailPanel } from './ui/DetailPanel';
 import type { DetailControls } from './ui/InspectionPane';
-import { operationError } from './use-agent';
+import { useCopyText } from './use-copy-text';
 
 export function StorageDetail({
   selected,
@@ -13,28 +12,18 @@ export function StorageDetail({
   read: StorageRead | undefined;
   controls: DetailControls;
 }): React.JSX.Element {
-  const [message, setMessage] = useState('');
+  const copy = useCopyText();
   const preview = read?.status === 'found' ? read.preview : undefined;
   const text = preview ? formatStorageValue(preview) : '';
-  const copy = async (): Promise<void> => {
-    try {
-      await window.bkb.copyText(text);
-      setMessage('Value copied.');
-    } catch (error) {
-      setMessage(operationError(error));
-    }
-  };
   const note = !read
     ? 'Reading value…'
     : read.status === 'missing'
       ? 'This key no longer exists.'
       : read.status === 'unavailable'
         ? read.reason
-        : preview?.redacted
-          ? 'Sensitive value redacted.'
-          : preview?.truncated
-            ? 'Value truncated to the preview size.'
-            : message;
+        : preview?.truncated
+          ? 'Value truncated to the preview size.'
+          : '';
   return (
     <DetailPanel
       label="Value details"
@@ -44,10 +33,8 @@ export function StorageDetail({
         <CopyButton
           title="Copy the value"
           label="Copy value"
-          disabled={!preview || preview.redacted || preview.truncated}
-          onCopy={() => {
-            void copy();
-          }}
+          disabled={!preview || preview.truncated}
+          onCopy={() => copy(text, 'the value')}
         />
       }
     >

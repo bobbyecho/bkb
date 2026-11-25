@@ -33,14 +33,14 @@ const versions: Array<[string, () => TrackableStore]> = [
 beforeEach(() => resetStateStoreHub());
 
 describe.each(versions)('%s read-state', (_name, make) => {
-  it('returns the state without its actions, with credentials redacted', () => {
+  it('returns the state without its actions, with credentials shown', () => {
     trackStore(make(), meta);
     const result = handleStateCommand({ operation: 'read-state', storeId: 'cart' });
     expect(result).toMatchObject({ outcome: 'data', truncated: false });
     const text = JSON.stringify((result as { data: unknown }).data);
     expect(text).toContain('milk');
     expect(text).toContain('Ada');
-    expect(text).not.toContain('secret-token');
+    expect(text).toContain('secret-token');
     expect(text).not.toContain('bump');
     expect(text).not.toContain('rename');
   });

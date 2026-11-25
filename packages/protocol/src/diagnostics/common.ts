@@ -46,7 +46,6 @@ export const valuePreviewSchema = z.discriminatedUnion('status', [
     format: z.enum(['text', 'json', 'javascript-preview']),
     text: diagnosticTextSchema,
   }),
-  z.strictObject({ status: z.literal('redacted') }),
   z.strictObject({ status: z.literal('unavailable'), reason: diagnosticReasonSchema }),
   z.strictObject({ status: z.literal('omitted'), reason: diagnosticReasonSchema }),
 ]);

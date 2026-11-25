@@ -16,18 +16,12 @@ function brandedValue(target: object, kind: string, input: unknown, field: strin
     }
   return undefined;
 }
+// The request as the app made it: the full URL (query, fragment and credentials included; this
+// is development data), cut to 2,048 characters.
 export function requestInfo(method: unknown, url: unknown): NetworkRequestInfo {
-  let safeUrl = '[unavailable]';
-  if (typeof url === 'string') {
-    const value = url.slice(0, 4096).split(/[?#]/)[0] ?? '';
-    safeUrl =
-      /^[a-z][a-z\d+.-]*:/i.test(value) && !/^https?:/i.test(value)
-        ? '[unsupported URL]'
-        : value.replace(/^((?:https?:)?\/\/)[^/]*@/i, '$1').slice(0, 2048);
-  }
   return {
     method: typeof method === 'string' ? method.slice(0, 32).toUpperCase() : 'GET',
-    url: safeUrl,
+    url: typeof url === 'string' ? url.slice(0, 2048) : '[unavailable]',
   };
 }
 export function fetchInfo(

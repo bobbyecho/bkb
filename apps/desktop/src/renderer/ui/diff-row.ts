@@ -1,8 +1,7 @@
-// A value as the app reported it: text to show, withheld on purpose, or not available.
+// A value as the app reported it: text to show, or why it is not available.
 export type DiffPreview =
   | { status: 'available'; text: string }
   | { status: 'truncated'; text: string }
-  | { status: 'redacted' }
   | { status: 'unavailable'; reason: string }
   | { status: 'omitted'; reason: string };
 

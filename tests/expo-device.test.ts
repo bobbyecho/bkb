@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCommand } from '../packages/agent/src/app-build';
 import { expoScheme, installedVariant, launchScheme } from '../packages/agent/src/app-launch';
 import { expoDeviceArgument, installedExpoMajor } from '../packages/agent/src/expo-device';
-import { setPairingAppId } from '../packages/agent/src/pairing-file';
+import { releasePairingPort, setPairingAppId } from '../packages/agent/src/pairing-file';
 import { DEFAULT_SDK_ENDPOINT } from '../packages/protocol/src/bkb-config';
 import type { Device, Project } from '../packages/protocol/src/models';
 
@@ -144,5 +144,23 @@ describe('how Connect opens an Expo app', () => {
     await mkdir(join(root, 'node_modules/expo-dev-client'), { recursive: true });
     await writeFile(join(root, 'node_modules/expo-dev-client/package.json'), '{}');
     expect(await expoScheme(project)).toBe('exp+orders');
+  });
+});
+
+describe('forgetting a reserved Metro port', () => {
+  it('drops metro.port and keeps the other fields', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'bkb-release-'));
+    const file = { projectId: 'p', token: 't', app: { id: 'com.app' }, metro: { port: 8083 } };
+    await writeFile(join(root, 'bkb.config.json'), JSON.stringify(file));
+    const state = await releasePairingPort(
+      { id: 'p', workspaceId: 'w', root } as Project,
+      DEFAULT_SDK_ENDPOINT,
+    );
+    expect(state.metroPort).toBeUndefined();
+    expect(JSON.parse(await readFile(join(root, 'bkb.config.json'), 'utf8'))).toEqual({
+      projectId: 'p',
+      token: 't',
+      app: { id: 'com.app' },
+    });
   });
 });

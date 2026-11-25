@@ -38,17 +38,18 @@ describe('Metro row actions', () => {
     expect(row.menu[0]?.disabledReason).toBe('This Metro is not running.');
   });
 
-  it('has no primary action for a reserved port and no Stop for a foreign program', () => {
+  it('lets a free reserved port be forgotten and a foreign program on it be stopped', () => {
     const reserved = rowActions(
       server({ status: 'not-running', reservedBy: 'w1', workspaceId: 'w1' }),
     );
     expect(reserved.primary).toBeUndefined();
-    expect(ids(reserved.menu)).toEqual(['open-console', 'copy-url', 'move-port']);
+    expect(ids(reserved.menu)).toEqual(['open-console', 'copy-url', 'move-port', 'forget']);
     const occupied = rowActions(
-      server({ status: 'occupied', occupant: { name: 'node', pid: 9 }, reservedBy: 'w1' }),
+      server({ status: 'occupied', occupant: { name: 'postgres', pid: 9 }, reservedBy: 'w1' }),
     );
-    expect(occupied.primary).toBeUndefined();
-    expect(ids(occupied.menu)).not.toContain('stop');
+    expect(occupied.primary?.id).toBe('stop');
+    expect(occupied.primary?.label).toBe('Stop process');
+    expect(occupied.primary?.confirm?.body).toContain('postgres (pid 9)');
   });
 
   it('shows Force stop as its own button once a stop stalls, with Forget always last', () => {

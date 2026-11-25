@@ -1,5 +1,5 @@
 import type { ValuePreview } from '../../../protocol/src/value-preview';
-import { serializedPreview, withheldPreview } from '../value-preview';
+import { scalarPreview, serializedPreview } from '../value-preview';
 import { read, object } from './access';
 interface SavedValue {
   identity: unknown;
@@ -24,8 +24,8 @@ export class RenderValues {
         preview: { status: 'unavailable', reason: 'Accessor or missing field' },
       };
     const value: unknown = descriptor.value;
-    const withheld = withheldPreview(key, value);
-    if (withheld) return { identity: unavailable, reference: false, preview: withheld };
+    const scalar = scalarPreview(value);
+    if (scalar) return { identity: unavailable, reference: false, preview: scalar };
     const reference = object(value);
     let identity: unknown = value;
     if (reference) {

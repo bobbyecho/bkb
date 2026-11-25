@@ -76,7 +76,7 @@ it('requires acknowledgement and rejects wrong target/provider/capture/replay an
   ).toBe(false);
   expect(registry.receive(selection.targetId, started(request))).toBe(true);
   expect(registry.receive(selection.targetId, started(request))).toBe(false);
-  expect(registry.snapshot()[0]?.loads[0]?.source).toBe('https://host/a');
+  expect(registry.snapshot()[0]?.loads[0]?.source).toBe('https://host/a?token=secret');
   registry.action({ ...selection, action: 'stop' });
   expect(registry.receive(selection.targetId, started(request, 1))).toBe(false);
   expect(registry.snapshot()[0]?.loads[0]?.outcome).toBe('incomplete');

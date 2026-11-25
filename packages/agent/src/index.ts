@@ -27,7 +27,7 @@ import {
   writePairingFile,
 } from './pairing-file';
 import { startLocalListener } from './local-listener';
-import { moveMetroPort, scanMetro, stopMetro } from './metro-commands';
+import { moveMetroPort, releaseMetroPort, scanMetro, stopMetro } from './metro-commands';
 import type { MetroCommandContext } from './metro-commands';
 import { LanPairing } from './lan-pairing';
 import { MetroConnections } from './metro';
@@ -258,28 +258,29 @@ const metroContext: MetroCommandContext = {
 
 type MetroPageCommand = Extract<
   AgentCommand,
-  { type: 'scan-metro' | 'stop-metro' | 'move-metro-port' }
+  { type: 'scan-metro' | 'stop-metro' | 'move-metro-port' | 'release-metro-port' }
 >;
 
 function isMetroPageCommand(command: AgentCommand): command is MetroPageCommand {
   return (
     command.type === 'scan-metro' ||
     command.type === 'stop-metro' ||
-    command.type === 'move-metro-port'
+    command.type === 'move-metro-port' ||
+    command.type === 'release-metro-port'
   );
 }
 
-// The Metro page: scan the ports, stop a Metro, move a project's Metro port.
+// The Metro page: scan the ports, stop a Metro (or the program holding a port), move or
+// release a project's Metro port.
 function metroPageCommand(command: MetroPageCommand): Promise<void> {
   if (command.type === 'scan-metro') return scanMetro(metroContext);
-  if (command.type === 'stop-metro') return stopMetro(metroContext, command.port, command.force);
-  return moveProjectMetroPort(command.projectId);
-}
-
-function moveProjectMetroPort(projectId: string): Promise<void> {
-  const project = store.projects.get(projectId);
+  if (command.type === 'stop-metro')
+    return stopMetro(metroContext, command.port, command.force, undefined, command.pid);
+  const project = store.projects.get(command.projectId);
   if (!project) throw new Error('Workspace is unavailable.');
-  return moveMetroPort(metroContext, project);
+  return command.type === 'move-metro-port'
+    ? moveMetroPort(metroContext, project)
+    : releaseMetroPort(metroContext, project);
 }
 
 async function metroProcess(

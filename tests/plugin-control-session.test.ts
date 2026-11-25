@@ -96,7 +96,7 @@ it('serves read-data, refetch and invalidate from the desktop side through the s
     expect(data).toMatchObject({ capability: 'queryCache', result: { outcome: 'data' } });
     const text = JSON.stringify(data);
     expect(text).toContain('Ada');
-    expect(text).not.toContain('hunter2');
+    expect(text).toContain('hunter2');
     expect(await ask('refetch')).toMatchObject({ result: { outcome: 'done', fetchStarted: true } });
     await expect.poll(() => app.fetches(), { timeout: 5000 }).toBe(2);
     expect(await ask('invalidate')).toMatchObject({

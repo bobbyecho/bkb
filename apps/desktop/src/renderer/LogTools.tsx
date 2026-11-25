@@ -10,14 +10,12 @@ export function LogTools({
   snapshot,
   selection,
   run,
-  report,
   logRequest,
 }: {
   view: 'console' | 'native-logs';
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-  report: (message: string) => void;
   logRequest?: LogRequest | undefined;
 }): React.JSX.Element {
   const layer = view === 'native-logs' ? 'native' : 'console';
@@ -48,7 +46,6 @@ export function LogTools({
           !isPluginChannel(event.channel),
       )}
       project={selection.project}
-      report={report}
       layer={layer}
       devices={snapshot.devices}
       logRequest={logRequest}

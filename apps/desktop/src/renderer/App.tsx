@@ -1,4 +1,5 @@
 import { Preview } from './Preview';
+import { NotificationStack } from './ui/Notifications';
 import { PluginSetup } from './PluginSetup';
 import { pluginState } from './plugin-state';
 import type { PluginState } from './plugin-state';
@@ -247,6 +248,7 @@ function AppBody({
         }
         drawer={(tab) => <WorkspaceContent view={tab} {...tools} />}
       />
+      <NotificationStack />
     </div>
   );
 }
@@ -450,7 +452,6 @@ function WorkspaceContent({
   snapshot,
   selection,
   run,
-  report,
   metro,
   logRequest,
 }: {
@@ -458,7 +459,6 @@ function WorkspaceContent({
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-  report: (message: string) => void;
   metro: MetroController;
   logRequest?: LogRequest | undefined;
 }): React.JSX.Element {
@@ -496,7 +496,6 @@ function WorkspaceContent({
           snapshot={snapshot}
           selection={selection}
           run={run}
-          report={report}
           logRequest={view === 'console' ? logRequest : undefined}
         />
       )}
@@ -508,7 +507,6 @@ function WorkspaceContent({
           deviceId={selection.deviceId}
           snapshot={snapshot}
           run={run}
-          report={report}
         />
       )}
       {view === 'metro' && (

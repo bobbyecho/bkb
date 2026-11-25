@@ -5,14 +5,14 @@ import { storageHarness } from './storage-harness';
 import { createStorageDiagnostics, createAsyncStorageProvider } from '../packages/sdk/src/storage';
 import { storageActionSchema } from '../packages/protocol/src/storage-workbench';
 
-it('reads bounded native-style pages and values, redacts before transport and never writes', async () => {
+it('reads bounded native-style pages and values, shows credential-like ones and never writes', async () => {
   const frames = vi.spyOn(WebSocket.prototype, 'send');
   const harness = await storageHarness();
   try {
     const listing = await harness.keys();
     expect(listing.keys).toHaveLength(69);
-    const selected = listing.keys.filter(
-      (key) => ['unicode', 'nested', 'large'].includes(key.label) || key.redacted,
+    const selected = listing.keys.filter((key) =>
+      ['unicode', 'nested', 'large', 'auth.token'].includes(key.label),
     );
     const result = await harness.store.storage.request({
       operation: 'values',
@@ -27,18 +27,19 @@ it('reads bounded native-style pages and values, redacts before transport and ne
         (value) => value.status === 'found' && value.preview.text === '日本語 🌿',
       ),
     ).toBe(true);
-    expect(
-      result.data.values.filter((value) => value.status === 'found' && value.preview.redacted),
-    ).toHaveLength(2);
+    const texts = result.data.values.map((value) =>
+      value.status === 'found' ? value.preview.text : '',
+    );
+    expect(texts).toContain('hidden-token');
+    expect(texts).toContain('{"password":"hidden-nested","safe":1}');
     expect(
       result.data.values.some((value) => value.status === 'found' && value.preview.truncated),
     ).toBe(true);
     const transmitted = frames.mock.calls
       .map(([frame]) => (typeof frame === 'string' ? frame : ''))
       .join('');
-    expect(transmitted).not.toContain('hidden-token');
-    expect(transmitted).not.toContain('hidden-nested');
-    expect(harness.reads.flat()).not.toContain('auth.token');
+    expect(transmitted).toContain('hidden-token');
+    expect(harness.reads.flat()).toContain('auth.token');
     expect(
       storageActionSchema.safeParse({ operation: 'delete', scope: harness.scope }).success,
     ).toBe(false);

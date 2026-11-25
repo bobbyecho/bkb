@@ -3,6 +3,7 @@ import type {
   ComponentType,
   ForwardRefExoticComponent,
   PropsWithoutRef,
+  ReactElement,
   RefAttributes,
 } from 'react';
 import { createId } from '../types';
@@ -19,10 +20,18 @@ export interface TrackedImageMetadata {
 }
 const callbacks = ['onLoadStart', 'onLoad', 'onError', 'onLoadEnd', 'onProgress', 'onLayout'];
 
+// Renders the app's own image component. The Babel plugin passes a function written as JSX in
+// the app file, so the element goes through the app's JSX runtime: NativeWind and other
+// className runtimes (react-native-css-interop) then style it exactly as without BKB.
+export type ImageRender = (type: ComponentType<never>, props: object) => ReactElement;
+const plainRender: ImageRender = (type, props) =>
+  createElement(type as ComponentType<object>, props);
+
 export function createTrackedImage<P extends { source?: unknown }, R = unknown>(
   Component: ComponentType<P>,
   diagnostics: ImageDiagnostics,
   providerId: ImageProvider['providerId'] = 'react-native-image',
+  render: ImageRender = plainRender,
 ): ForwardRefExoticComponent<PropsWithoutRef<P & TrackedImageMetadata> & RefAttributes<R>> {
   if (!diagnostics.enabled)
     return forwardRef<R, P & TrackedImageMetadata>((props, ref) => {
@@ -30,7 +39,7 @@ export function createTrackedImage<P extends { source?: unknown }, R = unknown>(
       delete original.bkbSource;
       delete original.bkbThumbnail;
       delete original.bkbPixelRatio;
-      return createElement(Component, { ...original, ref });
+      return render(Component as ComponentType<never>, { ...original, ref });
     });
   const TrackedImage = forwardRef<R, P & TrackedImageMetadata>((props, ref) => {
     const identity = useRef({ instanceId: createId(), revision: 0 });
@@ -63,7 +72,7 @@ export function createTrackedImage<P extends { source?: unknown }, R = unknown>(
     delete original.bkbThumbnail;
     delete original.bkbPixelRatio;
     const observed = diagnostics.enabled ? wrapCallbacks(original, observer, providerId) : original;
-    return createElement(Component, { ...observed, ref } as P & RefAttributes<R>);
+    return render(Component as ComponentType<never>, { ...observed, ref });
   });
   TrackedImage.displayName = 'BKBTrackedImage';
   return TrackedImage;

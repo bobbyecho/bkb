@@ -1,57 +1,21 @@
 import type { StoragePreview } from './storage-provider';
 import { STORAGE_PREVIEW_CHARACTERS } from './storage-provider';
-import { isSensitiveKey } from './sensitive-key';
 
-export function storagePreview(key: string, value: string): StoragePreview {
-  if (isSensitiveKey(key))
-    return { text: '[redacted]', format: 'text', redacted: true, truncated: false };
+// A stored value as the desktop shows it: the text itself (nothing is redacted; this is
+// development data), marked as JSON when it parses, and cut to the preview size.
+export function storagePreview(value: string): StoragePreview {
   if (value.length > 65536)
-    return {
-      text: '[value exceeds safe preview limit]',
-      format: 'text',
-      redacted: false,
-      truncated: true,
-    };
-  let redacted = false;
-  let text = value;
+    return { text: '[value exceeds safe preview limit]', format: 'text', truncated: true };
   let format: StoragePreview['format'] = 'text';
   try {
-    const parsed: unknown = JSON.parse(value);
-    text = JSON.stringify(parsed, (name, item: unknown): unknown => {
-      if (isSensitiveKey(name)) {
-        redacted = true;
-        return '[redacted]';
-      }
-      if (typeof item === 'string' && credentialText(item)) {
-        redacted = true;
-        return '[redacted]';
-      }
-      return item;
-    });
-    if (!redacted) text = value;
+    JSON.parse(value);
     format = 'json';
   } catch {
-    if (/^\s*[{[]/.test(value))
-      return {
-        text: '[unavailable JSON preview]',
-        format: 'text',
-        redacted: true,
-        truncated: true,
-      };
-    if (credentialText(value)) {
-      text = '[redacted]';
-      redacted = true;
-    }
+    // Plain text stays text.
   }
   return {
-    text: text.slice(0, STORAGE_PREVIEW_CHARACTERS),
+    text: value.slice(0, STORAGE_PREVIEW_CHARACTERS),
     format,
-    redacted,
-    truncated: text.length > STORAGE_PREVIEW_CHARACTERS,
+    truncated: value.length > STORAGE_PREVIEW_CHARACTERS,
   };
-}
-function credentialText(text: string): boolean {
-  return /\bBearer\s+\S+|\beyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.|(?:password|token|secret|api[-_]?key)\s*[=:]/i.test(
-    text,
-  );
 }

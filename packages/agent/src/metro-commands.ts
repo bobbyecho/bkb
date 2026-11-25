@@ -1,6 +1,6 @@
 import type { Project } from '@bkb/protocol';
 import type { PairingFileState } from '@bkb/protocol/models';
-import { writePairingFile } from './pairing-file';
+import { releasePairingPort, writePairingFile } from './pairing-file';
 import { scanMetroPorts } from './metro-scan';
 import type { ScanDependencies } from './metro-scan';
 import { STOP_GRACE_MS, defaultStopDependencies, stopMetroOnPort } from './metro-stop';
@@ -59,6 +59,8 @@ export async function stopMetro(
   port: number,
   force: boolean,
   dependencies?: StopDependencies,
+  // The PID of a program that holds the port without being a Metro (see stopMetroOnPort).
+  pid?: number,
 ): Promise<void> {
   const { store } = context;
   const own = [...store.metroProcesses.values()].find(
@@ -66,7 +68,7 @@ export async function stopMetro(
   );
   const stopped = own
     ? await stopOwn(context, own.workspaceId, port, dependencies)
-    : (await stopMetroOnPort(port, force, dependencies)) !== 'still-running';
+    : (await stopMetroOnPort(port, force, dependencies, pid)) !== 'still-running';
   for (const [workspaceId, process] of store.metroProcesses)
     if (process.port === port && process.status === 'external')
       store.metroProcesses.delete(workspaceId);
@@ -104,4 +106,20 @@ export async function moveMetroPort(context: MetroCommandContext, project: Proje
   context.rememberPairing(project.workspaceId, state);
   if (state.status === 'foreign')
     throw new Error('bkb.config.json belongs to another pairing; its Metro port was not changed.');
+}
+
+// Forgets a project's reserved Metro port: bkb.config.json loses `metro.port`, and the next
+// Connect chooses a free port again. A Metro BKB runs for the project must be stopped first.
+export async function releaseMetroPort(
+  context: MetroCommandContext,
+  project: Project,
+): Promise<void> {
+  const { store } = context;
+  const running = store.metroProcesses.get(project.workspaceId);
+  if (running?.status === 'starting' || running?.status === 'running')
+    throw new Error("Stop this project's Metro before forgetting its port.");
+  const state = await releasePairingPort(project, store.endpoint);
+  context.rememberPairing(project.workspaceId, state);
+  if (state.status === 'foreign')
+    throw new Error('bkb.config.json belongs to another pairing; its Metro port was kept.');
 }

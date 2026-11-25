@@ -308,6 +308,10 @@
 .ui-table .ui-table-action-cell {
   padding: 0;
 }
+/* Outside the first column the row button lines up with its header like any other cell. */
+.ui-table td:not(:first-child) > .ui-table-action {
+  padding-inline: var(--space-3);
+}
 .ui-table-action {
   min-block-size: var(--control-height);
   border-block-end: 0;
@@ -520,6 +524,47 @@
   inline-size: 11rem;
 }
 
+.ui-table--request {
+  min-inline-size: 36rem;
+}
+.ui-table--request th:first-child {
+  inline-size: 7rem;
+}
+.ui-table--request th:nth-child(3) {
+  inline-size: 7rem;
+}
+.ui-table--request th:nth-child(4) {
+  inline-size: 8rem;
+}
+/* A long value stays on one line; its element carries the full text as a title. */
+.ui-truncate {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Text that names its meaning and adds a tone: an HTTP method, a status code. */
+.ui-tone {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.ui-tone--success {
+  color: var(--success-text);
+}
+.ui-tone--info {
+  color: var(--info);
+}
+.ui-tone--warning {
+  color: var(--warning-text);
+}
+.ui-tone--danger {
+  color: var(--danger);
+}
+.ui-tone--neutral {
+  color: var(--secondary);
+}
+
 .ui-table--details th:first-child {
   inline-size: 28%;
 }
@@ -558,8 +603,10 @@
 .ui-action-menu:popover-open {
   gap: var(--space-1);
 }
-.ui-action-menu__item {
+/* Stays a stacked label and description inside bars that lay out their buttons in a row. */
+.ui-action-menu > .ui-button.ui-action-menu__item {
   display: grid;
+  inline-size: 100%;
   justify-items: start;
   gap: var(--space-1);
   padding-block: var(--space-2);
@@ -747,9 +794,6 @@
   color: var(--secondary);
   font-family: var(--font-mono);
 }
-.ui-code__status {
-  color: var(--secondary);
-}
 .ui-code__body {
   margin: 0;
   padding: var(--space-3) 0;
@@ -894,4 +938,69 @@
   background: var(--hover);
   color: var(--secondary);
   font-weight: 600;
+}
+
+/* Notifications: bottom right of the workbench (never over the device panel), newest on top. */
+.ui-notifications {
+  position: absolute;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 3;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  inline-size: min(360px, calc(100% - var(--space-8)));
+  pointer-events: none;
+}
+.ui-notification {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-popover);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text);
+  pointer-events: auto;
+  animation: ui-notification-in 160ms ease-out;
+}
+.ui-notification p {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ui-notification__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+/* The tone shows at a glance in a left border, and again in the icon. */
+.ui-notification--success {
+  border-inline-start: 3px solid var(--success);
+}
+.ui-notification--error {
+  border-inline-start: 3px solid var(--danger);
+}
+.ui-notification--info {
+  border-inline-start: 3px solid var(--info);
+}
+.ui-notification--success .ui-notification__icon {
+  color: var(--success-text);
+}
+.ui-notification--error .ui-notification__icon {
+  color: var(--danger);
+}
+.ui-notification--info .ui-notification__icon {
+  color: var(--info);
+}
+@keyframes ui-notification-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-notification {
+    animation: none;
+  }
 }

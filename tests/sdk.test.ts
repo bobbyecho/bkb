@@ -29,7 +29,7 @@ describe('generic SDK contracts', () => {
     vi.unstubAllGlobals();
   });
 
-  it('serializes cycles, throwing getters and secrets without breaking the app', () => {
+  it('serializes cycles and throwing getters, and shows secret-named fields, without breaking the app', () => {
     const payload: Record<string, unknown> = { token: 'private', answer: 42 };
     payload.self = payload;
     Object.defineProperty(payload, 'broken', {
@@ -39,7 +39,7 @@ describe('generic SDK contracts', () => {
       },
     });
     expect(serialize(payload)).toEqual({
-      token: '[redacted]',
+      token: 'private',
       answer: 42,
       self: '[circular]',
       broken: '[unavailable]',

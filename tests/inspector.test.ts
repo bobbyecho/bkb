@@ -124,7 +124,7 @@ it('summarizes props without invoking accessors or retaining children and uses v
     frame: { left: 0, top: 0, width: 10, height: 10 },
   });
   expect(result.source).toEqual(props.__bkbSource);
-  expect(result.props).toEqual({ token: '[redacted]', value: 0, danger: '[accessor omitted]' });
+  expect(result.props).toEqual({ token: 'secret', value: 0, danger: '[accessor omitted]' });
   expect(reads).toBe(0);
   expect(
     summarizeInspectorSelection({
@@ -166,6 +166,43 @@ it('uses the legacy native view lookup only when the renderer has no point-inspe
     props: { tag: 7 },
     frame: { left: 1, top: 2, width: 3, height: 4 },
   });
+});
+it('inspects through the first renderer when React Native registers Fabric and its legacy renderer', () => {
+  const calls: number[] = [];
+  const renderer = (id: number) => ({
+    rendererConfig: {
+      getInspectorDataForViewAtPoint: (
+        _root: unknown,
+        _x: number,
+        _y: number,
+        receive: (data: unknown) => void,
+      ) => {
+        calls.push(id);
+        receive({ hierarchy: [{ name: 'View' }], selectedIndex: 0 });
+      },
+    },
+  });
+  let selection: unknown;
+  inspectNativeView(
+    {
+      renderers: new Map([
+        [1, renderer(1)],
+        [2, renderer(2)],
+      ]),
+    },
+    {},
+    {},
+    2,
+    3,
+    (result) => {
+      selection = result;
+    },
+  );
+  expect(calls).toEqual([1]);
+  expect(selection).toMatchObject({ selectedIndex: 0 });
+  expect(() => inspectNativeView({ renderers: new Map() }, {}, {}, 0, 0, () => undefined)).toThrow(
+    'Expected one supported inspector renderer.',
+  );
 });
 it('maps frame pixels through measured content origin, density and root offsets and refuses stale dimensions', () => {
   const frame = {

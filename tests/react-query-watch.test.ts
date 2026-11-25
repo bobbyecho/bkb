@@ -181,7 +181,7 @@ describe.each(libraries)('$name mutations', (library) => {
         ? started.variables.text
         : '';
     expect(text).toContain('Buy milk');
-    expect(text).not.toContain('hunter2');
+    expect(text).toContain('hunter2');
   });
 
   it('reports a failed mutation', async () => {

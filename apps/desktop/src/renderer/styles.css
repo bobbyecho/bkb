@@ -184,6 +184,7 @@ kbd {
   color: var(--secondary);
 }
 .app-body {
+  position: relative;
   display: flex;
   flex: 1;
   min-block-size: 0;
@@ -564,6 +565,13 @@ nav {
   flex: 1 0 100%;
   margin: 0;
   color: var(--danger);
+}
+/* A section title with its one action (Copy JSON) at the end of the row. */
+.detail-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 .ui-detail-facts {
   display: grid;

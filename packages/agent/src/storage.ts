@@ -1,4 +1,3 @@
-import { isSensitiveKey } from '@bkb/protocol';
 import type { Project, Target } from '@bkb/protocol';
 import {
   storageActionSchema,
@@ -19,7 +18,7 @@ interface Registration {
   token: string;
   root: string;
   send(message: unknown): void;
-  keys: Map<string, { label: string; redacted: boolean }>;
+  keys: Map<string, { label: string }>;
   listingId: string;
   nextCursor: string | undefined;
   seen: Set<string>;
@@ -175,13 +174,7 @@ export class StorageRegistry {
         throw new Error('Duplicate storage key identity.');
       owner.listingId = data.listingId;
       owner.nextCursor = data.nextCursor;
-      for (const key of data.keys) {
-        if (isSensitiveKey(key.label)) {
-          key.label = '[redacted key]';
-          key.redacted = true;
-        }
-        owner.keys.set(key.id, { label: key.label, redacted: key.redacted });
-      }
+      for (const key of data.keys) owner.keys.set(key.id, { label: key.label });
       return;
     }
     const ids = request.keyIds ?? [];
@@ -194,12 +187,8 @@ export class StorageRegistry {
       throw new Error('Storage value result mismatch.');
     for (const value of data.values)
       if (value.status === 'found') {
-        if (owner.keys.get(value.keyId)?.redacted || value.preview.redacted)
-          value.preview = { text: '[redacted]', format: 'text', redacted: true, truncated: false };
-        else {
-          const safe = storagePreview(owner.keys.get(value.keyId)?.label ?? '', value.preview.text);
-          value.preview = { ...safe, truncated: safe.truncated || value.preview.truncated };
-        }
+        const bounded = storagePreview(value.preview.text);
+        value.preview = { ...bounded, truncated: bounded.truncated || value.preview.truncated };
       }
   }
   dispose(target: Target, instanceId: string): void {

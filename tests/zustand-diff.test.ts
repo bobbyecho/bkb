@@ -53,16 +53,15 @@ it('ignores functions, which are the store actions', () => {
   expect(changes).toEqual([]);
 });
 
-it('withholds a credential-like key and never opens the object it holds', () => {
+it('diffs credential-like keys like any other key and shows their values', () => {
   const { changes } = diffState(
     { token: { value: 'one' }, secret: 'x' },
     { token: { value: 'two' }, secret: 'y' },
   );
-  expect(changes.map((change) => change.path).sort()).toEqual(['secret', 'token']);
-  for (const change of changes) {
-    expect(change.before).toEqual({ status: 'redacted' });
-    expect(change.after).toEqual({ status: 'redacted' });
-  }
+  expect(changes.map((change) => change.path).sort()).toEqual(['secret', 'token.value']);
+  const secret = changes.find((change) => change.path === 'secret');
+  expect(secret?.before).toMatchObject({ status: 'available', text: '"x"' });
+  expect(secret?.after).toMatchObject({ status: 'available', text: '"y"' });
 });
 
 it('caps the changes of one update and counts the rest', () => {

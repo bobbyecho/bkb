@@ -24,7 +24,7 @@ it('captures native fetch headers and cancellation without consuming or duplicat
     expect(response.bodyUsed).toBe(false);
     expect(await response.text()).toBe('application response');
     expect(events).toMatchObject([
-      { phase: 'start', method: 'POST', url: endpoint + '/body' },
+      { phase: 'start', method: 'POST', url: endpoint + '/body?token=secret' },
       { phase: 'end', outcome: 'response', status: 201, boundary: 'headers' },
     ]);
     const controller = new AbortController();

@@ -30,13 +30,11 @@ export interface StorageProviderInfo {
 export interface StoragePreview {
   text: string;
   format: 'text' | 'json';
-  redacted: boolean;
   truncated: boolean;
 }
 export interface StorageKey {
   id: string;
   label: string;
-  redacted: boolean;
 }
 export type StorageRead =
   | { keyId: string; status: 'found'; preview: StoragePreview }

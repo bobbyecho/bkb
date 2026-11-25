@@ -32,7 +32,7 @@ import type {
 } from '@bkb/protocol';
 import { PROTOCOL_VERSION, captureLayer } from '@bkb/protocol';
 import type { CaptureLayer } from '@bkb/protocol';
-import { redactPayload, redactText, redactTags } from './redact';
+import { boundedPayload } from './payload-bounds';
 
 export class SessionStore {
   readonly sdkOwners = new Map<string, WebSocket>();
@@ -132,15 +132,15 @@ export class SessionStore {
         : this.targets.get(event.targetId)?.metroEndpoint
           ? { metroEndpoint: this.targets.get(event.targetId)?.metroEndpoint }
           : {}),
-      name: redactText(event.name).slice(0, 512) || 'Event',
-      channel: redactText(event.channel).slice(0, 128) || 'console',
+      name: event.name.slice(0, 512) || 'Event',
+      channel: event.channel.slice(0, 128) || 'console',
       ...(event.deviceId
         ? {}
         : this.targets.get(event.targetId)?.binding
           ? { deviceId: this.targets.get(event.targetId)?.binding?.deviceId }
           : {}),
-      payload: redactPayload(event.payload),
-      tags: redactTags(event.tags),
+      payload: boundedPayload(event.payload),
+      tags: event.tags,
     };
     if (this.buffer.add(safeEvent)) {
       updateNetworkCapability(safeEvent, target);

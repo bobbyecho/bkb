@@ -112,7 +112,7 @@ function valueText(read: StorageRead | undefined): string {
   if (!read) return '…';
   if (read.status === 'missing') return '—';
   if (read.status === 'unavailable') return 'Unavailable';
-  return read.preview.redacted ? '(redacted)' : read.preview.text;
+  return read.preview.text;
 }
 
 function StorageRows({

@@ -11,6 +11,8 @@ change/count diagnostics must not start profiler recordings. Preserve the generi
 SDK log/table/span API. The core SDK never imports storage or image libraries; the Babel
 plugin detects installed ones and `@bkb/core/register` opens separate Storage and Images
 connections for them (decision 0007).
+Captured app values are shown as they are, never redacted or withheld (decision 0009);
+keep only BKB's own pairing and LAN tokens private.
 
 Before scaffolding or changing application code, read
 [`docs/ENGINEERING.md`](docs/ENGINEERING.md) and the relevant scope in

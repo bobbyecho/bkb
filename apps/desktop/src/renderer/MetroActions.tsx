@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { useCopyText } from './use-copy-text';
 import type { MetroServer } from '@bkb/protocol';
 import { isAgentAction, metroActions, rowActions } from './metro-rows';
 import type { AgentMetroAction, MetroAction } from './metro-rows';
@@ -14,8 +15,9 @@ type Choose = (server: MetroServer, action: AgentMetroAction) => void;
 // Copy URL and Open in Console happen in the window; the rest go to the agent through `choose`.
 function useRunAction(server: MetroServer, choose: Choose): (action: MetroAction) => void {
   const showLogs = useContext(ShowLogsContext);
+  const copy = useCopyText();
   return (action) => {
-    if (action.id === 'copy-url') void window.bkb.copyText(server.endpoint);
+    if (action.id === 'copy-url') copy(server.endpoint, 'the Metro URL');
     else if (action.id === 'open-console') showLogs('source:metro');
     else if (isAgentAction(action)) choose(server, action);
   };

@@ -20,12 +20,14 @@ export function inspectNativeView(
     else if (typeof nativeProperty(renderer, 'getInspectorDataForViewTag') === 'function')
       legacy.push(renderer);
   });
-  if (modern.length === 1) {
+  // React Native 0.79+ in bridgeless mode registers its Fabric and its legacy renderer; both
+  // carry the same getInspectorDataForViewAtPoint, which handles Fabric and Paper roots itself,
+  // so any one of them answers for the root (verified on RN 0.79: identical hierarchies).
+  if (modern.length) {
     nativeMethod(modern[0], 'getInspectorDataForViewAtPoint')(root, x, y, receive);
     return;
   }
-  if (modern.length || legacy.length !== 1)
-    throw new Error('Expected one supported inspector renderer.');
+  if (legacy.length !== 1) throw new Error('Expected one supported inspector renderer.');
   const handle = nativeMethod(native, 'findNodeHandle')(root);
   nativeMethod(nativeProperty(native, 'UIManager'), 'findSubviewIn')(
     handle,

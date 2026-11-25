@@ -89,32 +89,47 @@ function MenuItem({
 }
 
 // A "more actions" button that opens a small popover menu below it. Items are real buttons with
-// `role="menuitem"`; unavailable ones stay visible, disabled, with the reason.
+// `role="menuitem"`; unavailable ones stay visible, disabled, with the reason. With `text` the
+// trigger is a labelled button ("Copy as") instead of the "more" icon.
 export function ActionMenu({
   label,
   items,
   variant = 'secondary',
   popoverClassName = '',
+  text,
 }: {
   label: string;
   items: ActionMenuItem[];
   variant?: ButtonProps['variant'];
   popoverClassName?: string;
+  text?: string;
 }): React.JSX.Element {
   const id = useId();
   const menu = useRef<HTMLDivElement>(null);
   useOutsidePressClose(menu, id);
   return (
     <>
-      <IconButton
-        label={label}
-        variant={variant}
-        size="compact"
-        popoverTarget={id}
-        aria-haspopup="menu"
-      >
-        <Icon name="more" size={20} />
-      </IconButton>
+      {text ? (
+        <Button
+          variant={variant}
+          size="compact"
+          popoverTarget={id}
+          aria-haspopup="menu"
+          aria-label={label}
+        >
+          {text}
+        </Button>
+      ) : (
+        <IconButton
+          label={label}
+          variant={variant}
+          size="compact"
+          popoverTarget={id}
+          aria-haspopup="menu"
+        >
+          <Icon name="more" size={20} />
+        </IconButton>
+      )}
       <div
         ref={menu}
         id={id}

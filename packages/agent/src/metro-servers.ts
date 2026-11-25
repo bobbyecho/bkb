@@ -121,18 +121,13 @@ function buildServer(input: MetroServerInputs, port: number): MetroServer {
     ...(reservedBy ? { reservedBy } : {}),
     ...(saved ? { saved } : {}),
     ...(occupied && listener ? { occupant: { name: listener.name, pid: listener.pid } } : {}),
-    ...(canStop(startedByBkb, running, listener, !!probe) ? { canStop: true } : {}),
-    ...(input.stalledPorts.has(port) && running ? { stopStalled: true } : {}),
+    ...(canStop(startedByBkb, running) ? { canStop: true } : {}),
+    ...(input.stalledPorts.has(port) && (running || occupied) ? { stopStalled: true } : {}),
   };
 }
 
-// BKB may stop what it started, or a Metro whose listening PID is known and which the scan
-// just saw answer as a running packager. Anything else is shown but never stopped.
-function canStop(
-  startedByBkb: boolean,
-  running: boolean,
-  listener: { pid: number } | undefined,
-  scanned: boolean,
-): boolean {
-  return startedByBkb || (running && scanned && !!listener);
+// Every running Metro can be stopped: what BKB started directly, anything else after
+// stopMetroOnPort checks again that the listening PID answers as a running packager.
+function canStop(startedByBkb: boolean, running: boolean): boolean {
+  return startedByBkb || running;
 }

@@ -70,7 +70,7 @@ export function runQueryAction(
 }
 
 // The data a query holds, for the desktop to browse. Nothing is read from the network and the
-// query is not touched; credential-like fields are redacted and a large value is cut.
+// query is not touched; a large value is cut.
 export function readQueryData(client: QueryClientLike, queryId: string): QueryDataReply {
   const query = find(client, queryId);
   if (!query) return refused('The query no longer exists.');

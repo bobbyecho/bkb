@@ -1,6 +1,5 @@
 import { serialize } from '../serialize';
 import { utf8Bytes } from '../environment';
-import { isSensitiveKey } from '../../../protocol/src/sensitive-key';
 import { ownValue, property } from './property';
 import type { NetworkBody } from '../../../protocol/src/network-provider';
 export const bodyLimit = 2048;
@@ -16,19 +15,14 @@ export function bodyPreview(value: unknown): NetworkBody {
     const parsed: unknown = JSON.parse(value);
     return {
       state: 'captured',
-      reason: 'Bounded JSON; sensitive keys redacted',
+      reason: 'Bounded JSON',
       value: serialize(parsed),
     };
   } catch {
     return {
       state: 'captured',
-      reason: 'Bounded text; credential patterns redacted',
-      value:
-        /\b(?:Bearer|Basic)\s+\S+|(?:password|secret|token|cookie|api[-_]?key|authorization)["']?\s*[=:]/i.test(
-          value,
-        )
-          ? '[redacted]'
-          : value,
+      reason: 'Bounded text',
+      value,
     };
   }
 }
@@ -39,7 +33,7 @@ export function headerPreview(input: unknown): Record<string, string> {
     if (typeof key !== 'string' || typeof value !== 'string' || ++count > 16) return;
     const name = key.slice(0, 128).toLowerCase();
     if (['__proto__', 'constructor', 'prototype'].indexOf(name) >= 0) return;
-    result[name] = isSensitiveKey(name) ? '[redacted]' : value.slice(0, 256);
+    result[name] = value.slice(0, 256);
   };
   try {
     if (Array.isArray(input)) {

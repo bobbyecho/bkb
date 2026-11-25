@@ -1,6 +1,6 @@
 import { Button } from './ui/Button';
+import { useCopyText } from './use-copy-text';
 import { PanelSection } from './ui/Layout';
-import { useState } from 'react';
 import { PLACEHOLDER_APP_ID, buildBkbConfig } from '@bkb/protocol';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
 
@@ -8,13 +8,9 @@ type ConnectionAction = (operation: () => Promise<AgentSnapshot | null>) => Prom
 
 // Copies the development pairing file for this project. The app ID is a placeholder
 // until project detection writes it (BKB-103).
-export function useCopySdkSetup(
-  project: Project,
-  snapshot: AgentSnapshot,
-  report: (message: string) => void,
-): { copied: boolean; copy: () => void } {
-  const [copied, setCopied] = useState(false);
-  const copy = (): void => {
+export function useCopySdkSetup(project: Project, snapshot: AgentSnapshot): () => void {
+  const copyText = useCopyText();
+  return (): void => {
     const setup = buildBkbConfig({
       projectId: project.id,
       token: project.token,
@@ -22,14 +18,8 @@ export function useCopySdkSetup(
       appName: project.name,
       endpoint: snapshot.endpoint,
     });
-    window.bkb
-      .copyText(JSON.stringify(setup, null, 2))
-      .then(() => setCopied(true))
-      .catch((error: unknown) =>
-        report(error instanceof Error ? error.message : 'Could not copy setup.'),
-      );
+    copyText(JSON.stringify(setup, null, 2), 'the SDK setup');
   };
-  return { copied, copy };
 }
 
 export function DevicesSection({

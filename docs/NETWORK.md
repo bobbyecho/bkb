@@ -62,15 +62,14 @@ are distinct outcomes on the JavaScript path.
 
 Preview limits apply before SDK transport:
 
-- URLs omit credentials, query and fragment, and are capped at 2,048 characters.
-- Headers use at most 16 names, 128 characters per name and 256 per value. Credential
-  fields such as Authorization, Cookie and API keys are redacted. Header previews
-  are normalized summaries rather than raw wire headers.
+- URLs are kept whole (query, fragment and user information included) and capped at
+  2,048 characters. Nothing is redacted: see decision 0009.
+- Headers use at most 16 names, 128 characters per name and 256 per value, values
+  included as sent (Authorization and Cookie too). Header previews are normalized
+  summaries rather than raw wire headers.
 - Request string bodies and already-materialized response text are limited to
   2 KiB in UTF-8. Larger bodies are omitted, without retaining a partial secret.
-- JSON previews use the shared bounded serializer with sensitive-key redaction;
-  plaintext credential patterns redact the entire preview. These are field/pattern
-  rules, so application-specific sensitive paths or values can still remain.
+- JSON previews use the shared bounded serializer; text previews are kept as sent.
 - Binary, Blob, FormData, unknown bodies and response streams are explicitly omitted.
   The collector never clones, reads, locks or cancels application response streams.
   An RN polyfill's already-materialized string body can be previewed; unsupported

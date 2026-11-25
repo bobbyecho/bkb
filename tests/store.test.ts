@@ -49,7 +49,7 @@ const scope: EventScope = {
   metroEndpoint: 'all',
   layer: 'console',
 };
-it('deduplicates event identities and redacts nested values, text, names and all sensitive tags', () => {
+it('deduplicates event identities and keeps nested values, text, names and tags as sent', () => {
   const session = store();
   const input = event(1);
   expect(eventIdentity({ ...input, targetId: 'a:b', eventId: 'c' })).not.toBe(
@@ -69,10 +69,12 @@ it('deduplicates event identities and redacts nested values, text, names and all
   session.addEvent(input);
   const rows = session.snapshot().events;
   expect(rows).toHaveLength(1);
-  expect(JSON.stringify(rows)).not.toMatch(/private-name|private-tag|hidden|user:pass|"secret"/);
+  expect(rows[0]?.name).toBe('Authorization: Bearer private-name');
+  expect(rows[0]?.tags).toEqual(input.tags);
   expect(rows[0]?.payload).toMatchObject({
-    authorization: '[redacted]',
-    url: 'https://example.com/a',
+    authorization: 'secret',
+    nested: [{ passwd: 'hidden', value: 'Bearer hidden' }],
+    url: 'https://user:pass@example.com/a',
   });
 });
 it('evicts by workspace memory budget without losing another workspace history', () => {

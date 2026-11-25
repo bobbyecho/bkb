@@ -11,11 +11,7 @@ function DiffValue({ preview }: { preview: DiffPreview | null }): React.JSX.Elem
         {preview.status === 'truncated' && <span>Truncated preview</span>}
       </Stack>
     );
-  return (
-    <span>
-      {preview.status === 'redacted' ? 'Redacted' : preview.status + ': ' + preview.reason}
-    </span>
-  );
+  return <span>{preview.status + ': ' + preview.reason}</span>;
 }
 
 // Changed values as rows of path, before and after. The caption is the table's accessible name.

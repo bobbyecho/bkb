@@ -15,7 +15,6 @@ export interface ConnectionProps {
   deviceId: string;
   snapshot: AgentSnapshot;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-  report: (message: string) => void;
 }
 
 function ProjectSummary({ project }: { project: Project }): React.JSX.Element {
@@ -40,7 +39,7 @@ function ProjectSummary({ project }: { project: Project }): React.JSX.Element {
 }
 
 export function Connections(props: ConnectionProps): React.JSX.Element {
-  const { project, run, snapshot, report } = props;
+  const { project, run, snapshot } = props;
   return (
     <section className="connection-view">
       <PanelHeader>
@@ -52,7 +51,6 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
             project={project}
             deviceId={props.deviceId}
             snapshot={snapshot}
-            report={report}
             run={run}
           />
           <Disclosure label="Connected apps">
@@ -76,13 +74,7 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
             />
           </Disclosure>
           <Disclosure label="LAN pairing">
-            <LanPairing
-              key={project.workspaceId}
-              project={project}
-              snapshot={snapshot}
-              run={run}
-              report={report}
-            />
+            <LanPairing key={project.workspaceId} project={project} snapshot={snapshot} run={run} />
           </Disclosure>
           <Disclosure label="Project details">
             <ProjectSummary project={project} />

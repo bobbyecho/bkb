@@ -20,7 +20,7 @@ function setup(fetch?: (...args: unknown[]) => Promise<Response>) {
   captures.push(capture);
   return { target, Xhr, events, onEvent, capture };
 }
-it('preserves fetch arguments, receiver, response and untouched bodies while removing credentials/query metadata', async () => {
+it('preserves fetch arguments, receiver, response and untouched bodies and reports the full URL', async () => {
   const response = new Response('original body', { status: 202 });
   const fetch = vi.fn(function (this: unknown) {
     expect(this).toBe(test.target);
@@ -38,7 +38,7 @@ it('preserves fetch arguments, receiver, response and untouched bodies while rem
   expect(response.bodyUsed).toBe(false);
   expect(await response.text()).toBe('original body');
   expect(test.events).toMatchObject([
-    { phase: 'start', url: 'https://host/path', method: 'POST' },
+    { phase: 'start', url: 'https://user:password@host/path?secret=yes#token', method: 'POST' },
     { phase: 'end', outcome: 'response', status: 202, boundary: 'headers' },
   ]);
   expect(test.events[0]?.requestId).toBe(test.events[1]?.requestId);

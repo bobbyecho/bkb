@@ -1,4 +1,4 @@
-import { redactImageUri } from '../../../protocol/src/image-source';
+import { imageSourceLabel } from '../../../protocol/src/image-source';
 import { createId } from '../types';
 import type { ImagePreview } from '../../../protocol/src/image-provider';
 
@@ -24,14 +24,7 @@ function readSourcePreview(source: unknown): ImagePreview {
       : undefined;
   const uri: unknown = typeof source === 'string' ? source : descriptor && descriptor.value;
   if (typeof uri !== 'string') return { status: 'unavailable', reason: 'No public source URI' };
-  if (/^data:/i.test(uri)) return { status: 'redacted' };
-  if (/^(?:file|content|ph):/i.test(uri))
-    return { status: 'available', format: 'text', text: 'Local device image' };
-  return {
-    status: 'available',
-    format: 'text',
-    text: redactImageUri(uri),
-  };
+  return { status: 'available', format: 'text', text: imageSourceLabel(uri) };
 }
 
 export function imageSourceKey(source: unknown): string {

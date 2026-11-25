@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { NotificationsProvider } from './ui/Notifications';
 import '../../../../assets/fonts/fonts.css';
 import './styles.css';
 import { applyTheme, readThemePreference } from './use-theme';
@@ -14,6 +15,8 @@ applyTheme(readThemePreference());
 if (root)
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <NotificationsProvider>
+        <App />
+      </NotificationsProvider>
     </StrictMode>,
   );

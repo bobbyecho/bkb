@@ -25,13 +25,13 @@ it('explains a reference-only change whose previews look equal', () => {
   expect(row?.note).toBe('Reference changed; equal visible previews');
 });
 
-it('gives every row its own id and passes withheld values through', () => {
+it('gives every row its own id and passes unavailable values through', () => {
   const rows = renderChangeRows([
-    change({ after: { status: 'redacted' } }),
+    change({ after: { status: 'unavailable', reason: 'Accessor or missing field' } }),
     change({ field: 'other', before: { status: 'omitted', reason: 'too large' } }),
   ]);
   expect(rows.map((row) => row.id)).toEqual(['0', '1']);
-  expect(rows[0]?.after).toEqual({ status: 'redacted' });
+  expect(rows[0]?.after).toEqual({ status: 'unavailable', reason: 'Accessor or missing field' });
   expect(rows[1]?.before).toEqual({ status: 'omitted', reason: 'too large' });
 });
 

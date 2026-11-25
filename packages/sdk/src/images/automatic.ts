@@ -3,6 +3,7 @@ import type { ComponentType, Ref } from 'react';
 import type { ImageDiagnostics } from './client';
 import type { ImageProvider } from '../../../protocol/src/image-provider';
 import { createTrackedImage } from './react';
+import type { ImageRender } from './react';
 
 type ImageComponent = ComponentType<{ source?: unknown; ref?: Ref<unknown> }>;
 type Provider = ImageProvider['providerId'];
@@ -30,7 +31,13 @@ export function installAutomaticImages(
   };
 }
 
-export function automaticImage(Component: ImageComponent, provider: Provider): ImageComponent {
+// `render` is the app's own JSX for the image (see ImageRender); without it React's createElement
+// is used, which className runtimes such as NativeWind do not see.
+export function automaticImage(
+  Component: ImageComponent,
+  provider: Provider,
+  render: ImageRender = (type, props) => createElement(type as ImageComponent, props),
+): ImageComponent {
   let providers = wrappers.get(Component);
   if (!providers) {
     providers = new Map();
@@ -45,7 +52,7 @@ export function automaticImage(Component: ImageComponent, provider: Provider): I
     // Keep the mount's integration owner stable: late setup must not remount a native image.
     const { owner, ratio } = useRef({ owner: state.installed, ratio: state.pixelRatio }).current;
     const Tracked = useMemo(
-      () => (owner ? createTrackedImage(Component, owner, provider) : Component),
+      () => (owner ? createTrackedImage(Component, owner, provider, render) : undefined),
       [owner],
     );
     const forwarded = { ...props };
@@ -53,9 +60,11 @@ export function automaticImage(Component: ImageComponent, provider: Provider): I
       delete forwarded.bkbSource;
       delete forwarded.bkbThumbnail;
     }
-    return createElement(Tracked, {
+    if (!Tracked) return render(Component as never, { ...forwarded, ref });
+    // The tracked wrapper takes the same props plus BKB's metadata (bkbSource, bkbPixelRatio).
+    return createElement(Tracked as ImageComponent, {
       ...forwarded,
-      ...(owner && ratio !== undefined ? { bkbPixelRatio: ratio } : {}),
+      ...(ratio !== undefined ? { bkbPixelRatio: ratio } : {}),
       ref,
     });
   });

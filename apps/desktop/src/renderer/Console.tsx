@@ -21,7 +21,6 @@ interface ConsoleProps {
   scope: string;
   events: LogEvent[];
   project: Project | undefined;
-  report: (message: string) => void;
   layer?: 'console' | 'native';
   emptyNote?: string | undefined;
   pause?: CapturePause & { disabled?: boolean };
@@ -31,7 +30,6 @@ interface ConsoleProps {
 export function Console({
   events,
   project,
-  report,
   scope,
   layer = 'console',
   emptyNote,
@@ -55,7 +53,7 @@ export function Console({
   const selected = filtered.find((event) => logEventKey(event) === state.selectedId);
   const title = layer === 'native' ? 'Native Logs' : 'Console';
   const renderDetail = (close: () => void): React.JSX.Element => (
-    <ConsoleDetail selected={selected} devices={devices} report={report} close={close} />
+    <ConsoleDetail selected={selected} devices={devices} close={close} />
   );
   return (
     <section className="ui-tool-view logs-view" aria-label={title}>
@@ -148,19 +146,16 @@ function useLogRequest(
 function ConsoleDetail({
   selected,
   devices,
-  report,
   close,
 }: {
   selected: LogEvent | undefined;
   devices: Device[];
-  report: (message: string) => void;
   close: () => void;
 }): React.JSX.Element {
   return selected ? (
     <LogEventDetail
       event={selected}
       device={devices.find((device) => device.id === selected.deviceId)}
-      report={report}
       close={close}
     />
   ) : (

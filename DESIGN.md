@@ -176,7 +176,11 @@ One shared primitive owns each repeated interaction, inside
 site, and move existing consumers in the same change. Do not scaffold unused
 components.
 
-Implemented primitives: ValueDiff (changed values as path, before and after; Re-renders and
+Implemented primitives: Notifications (`useNotify`, `useCopyText`: the one place for the result of an
+action outside the device panel, such as "Copied the request as cURL."; bottom right of the workbench,
+never over the device panel, newer notifications stacked above older ones, each closing by itself after
+four seconds or with its own close button, at most five; persistent errors stay in the workspace banner
+and field validation stays next to its field), ValueDiff (changed values as path, before and after; Re-renders and
 Zustand) and ValueTree (a folding JSON tree on native `<details>`; React Query data),
 Button/IconButton, Field (stacked or inline), TextField,
 SelectField (default or compact), Stack, ActionGroup, PanelHeader, PanelSection,
@@ -298,6 +302,11 @@ menus fit the viewport, handle Escape and return focus.
   switching modes is instant, and "Inspection cancelled" shows briefly when Inspect is left.
   The screenshot preview keeps the ancestry list with dimmed host views and per-node source, props as key/value rows,
   "Search logs for <file>" and "Re-renders" cross-links. See [ELEMENT-INSPECTOR.md](docs/ELEMENT-INSPECTOR.md).
+- **Network**: Method, URL, Status and Duration columns (the `request` DataTable layout). The method and
+  the status code are `ui-tone` text: GET green, POST orange, PUT and PATCH blue, DELETE red, others
+  secondary; 2xx green, 3xx blue, 4xx orange, 5xx and failed requests red, pending or partial secondary.
+  The word or number always carries the meaning, the colour only adds to it. The URL stays on one
+  line with its full value as the title.
 - **Network, Assets, Images, Storage, Re-renders**: aligned tables, details in the
   shared list/detail pane, existing data and safety rules unchanged.
 - **Zustand**: one row per store update (time, store, action, the change in one line), oldest

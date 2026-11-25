@@ -48,7 +48,7 @@ it('separates the start-request deadline from the lifetime of an active capture'
       instanceId: 'image',
       sourceRevision: 1,
       loadId: 'load',
-      source: { status: 'redacted' },
+      source: { status: 'available', format: 'text', text: 'https://host/image.png' },
     },
   });
   expect(getDiagnosticEventRejection(start, event, 'active')).toBeNull();

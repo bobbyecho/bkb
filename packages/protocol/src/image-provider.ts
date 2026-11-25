@@ -18,9 +18,7 @@ export interface ImageSourceLocation {
   column: number;
 }
 export type ImagePreview =
-  | { status: 'available'; format: 'text'; text: string }
-  | { status: 'redacted' }
-  | { status: 'unavailable'; reason: string };
+  { status: 'available'; format: 'text'; text: string } | { status: 'unavailable'; reason: string };
 export interface ImageIdentity {
   instanceId: string;
   sourceRevision: number;

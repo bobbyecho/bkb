@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { useCopyText } from './use-copy-text';
 import type { AgentSnapshot, MetroServer } from '@bkb/protocol';
 import { MetroActions } from './MetroActions';
 import { badgeTone, projectLabel, statusLabel } from './metro-rows';
@@ -51,6 +52,7 @@ function metroFacts(
   server: MetroServer,
   snapshot: AgentSnapshot,
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>,
+  copy: (text: string, what: string) => void,
 ): DetailFact[] {
   const owner = projectLabel(server, snapshot.projects, undefined);
   const reservedBy = snapshot.projects.find((project) => project.workspaceId === server.reservedBy);
@@ -69,9 +71,7 @@ function metroFacts(
           <Button
             size="compact"
             aria-label={`Copy ${server.endpoint}`}
-            onClick={() => {
-              void window.bkb.copyText(server.endpoint);
-            }}
+            onClick={() => copy(server.endpoint, 'the Metro URL')}
           >
             Copy
           </Button>
@@ -126,12 +126,13 @@ export function MetroDetail({
   controls: DetailControls;
 }): React.JSX.Element {
   const showLogs = useContext(ShowLogsContext);
+  const copy = useCopyText();
   return (
     <DetailPanel
       label={`Metro on port ${server.port}`}
       lead={`Port ${server.port}`}
       badge={<StatusBadge tone={badgeTone(server)}>{statusLabel(server)}</StatusBadge>}
-      facts={metroFacts(server, snapshot, run)}
+      facts={metroFacts(server, snapshot, run, copy)}
       controls={controls}
       tone="plain"
     >

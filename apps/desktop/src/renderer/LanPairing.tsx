@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useCopyText } from './use-copy-text';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { Field, SelectField, TextField } from './ui/Fields';
@@ -7,12 +8,10 @@ export function LanPairing({
   project,
   snapshot,
   run,
-  report,
 }: {
   project: Project;
   snapshot: AgentSnapshot;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
-  report: (message: string) => void;
 }): React.JSX.Element {
   const [appId, setAppId] = useState('');
   const [address, setAddress] = useState('');
@@ -35,13 +34,10 @@ export function LanPairing({
       setPending(false);
     }
   };
-  const copy = async (): Promise<void> => {
+  const copyText = useCopyText();
+  const copy = (): void => {
     if (!session || Date.now() >= session.expiresAt) return;
-    try {
-      await window.bkb.copyText(JSON.stringify(session.setup, null, 2));
-    } catch (error) {
-      report(error instanceof Error ? error.message : 'Could not copy LAN setup.');
-    }
+    copyText(JSON.stringify(session.setup, null, 2), 'the LAN setup');
   };
   return (
     <PanelSection aria-label="LAN pairing">
@@ -93,7 +89,7 @@ function LanControls({
   setAppId: (value: string) => void;
   setAddress: (value: string) => void;
   action: (operation: 'start' | 'stop') => Promise<void>;
-  copy: () => Promise<void>;
+  copy: () => void;
 }): React.JSX.Element {
   return (
     <>
@@ -143,7 +139,7 @@ function LanControls({
         <Button
           disabled={!active}
           onClick={() => {
-            void copy();
+            copy();
           }}
         >
           Copy LAN setup

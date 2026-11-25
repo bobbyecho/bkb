@@ -83,8 +83,9 @@ characters; opaque IDs distinguish keys with the same visible prefix.
 
 Selecting a key reads its value on demand. Raw preserves permitted original text;
 JSON formats valid complete JSON for inspection. Refresh value re-reads only that
-key. Missing, unavailable, failed, redacted and truncated values have explicit states.
-Copy is available only for complete, unredacted previews. Wide layouts resize their
+key. Missing, unavailable, failed and truncated values have explicit states; keys and
+values are shown as stored, credential-like ones included (decision 0009). Copy is
+available only for complete previews. Wide layouts resize their
 list/detail panes; narrow layouts use Back and restore row focus. Both themes retain
 14px minimum text and contained scrolling at 200% zoom.
 

@@ -91,7 +91,27 @@ export function isAgentAction(action: MetroAction): action is AgentMetroAction {
   return action.id !== 'copy-url' && action.id !== 'open-console';
 }
 
+// A program that is not a Metro holds a reserved port: the owner may stop it on purpose, with
+// its name and PID in the question (only that PID is signalled).
+function occupantStop(server: MetroServer, occupant: { name: string; pid: number }): MetroAction {
+  const force = !!server.stopStalled;
+  return {
+    id: force ? 'force-stop' : 'stop',
+    label: force ? 'Force stop' : 'Stop process',
+    danger: true,
+    confirm: {
+      title: `${force ? 'Force stop' : 'Stop'} ${occupant.name} on port ${server.port}?`,
+      body:
+        `${occupant.name} (pid ${occupant.pid}) holds port ${server.port}. It is not a Metro and ` +
+        (force ? 'did not stop within 5 seconds; ' : '') +
+        'it may lose unsaved work when it stops.',
+      confirmLabel: force ? 'Force stop' : 'Stop process',
+    },
+  };
+}
+
 function stopAction(server: MetroServer): MetroAction[] {
+  if (server.occupant && !isRunning(server)) return [occupantStop(server, server.occupant)];
   if (!server.canStop || !isRunning(server)) return [];
   if (server.stopStalled)
     return [
@@ -136,10 +156,10 @@ function consoleAction(server: MetroServer): MetroAction {
   };
 }
 
-// The primary action of a row: Stop while the Metro runs, Reconnect for a saved endpoint that
-// does not. A reserved port has none.
+// The primary action of a row: Stop while the Metro (or another program) holds the port,
+// Reconnect for a saved endpoint nothing answers on. A free reserved port has none.
 function markPrimary(server: MetroServer, actions: MetroAction[]): MetroAction[] {
-  const id = isRunning(server) ? 'stop' : 'reconnect';
+  const id = isRunning(server) || server.occupant ? 'stop' : 'reconnect';
   return actions.map((action) => (action.id === id ? { ...action, primary: true } : action));
 }
 
@@ -169,7 +189,8 @@ export function metroActions(server: MetroServer): MetroAction[] {
         ? { disabledReason: "Stop this project's Metro first." }
         : {}),
     });
-  if (server.saved && server.workspaceId)
+  // Forget drops a saved endpoint and, when nothing BKB runs is on it, the reserved port.
+  if ((server.saved && server.workspaceId) || (server.reservedBy && !isRunning(server)))
     actions.push({ id: 'forget', label: 'Forget', danger: true });
   return markPrimary(server, actions);
 }

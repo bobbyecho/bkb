@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { networkRows } from '@bkb/protocol';
 import type { LogEvent, Target, NetworkRow } from '@bkb/protocol';
 import { NetworkDetail } from './NetworkDetail';
+import { methodTone, statusTone } from './network-tone';
 import { Button } from './ui/Button';
 import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
@@ -198,29 +199,38 @@ function NetworkTable({
   select: (id: string) => void;
 }): React.JSX.Element {
   return (
-    <DataTable caption="Network requests" headers={['Request', 'Status', 'Duration', 'Transport']}>
+    <DataTable
+      caption="Network requests"
+      headers={['Method', 'URL', 'Status', 'Duration']}
+      layout="request"
+    >
       {rows.map((row) => {
         const event = row.start ?? row.latest;
         return (
           <SelectableTableRow key={row.id} selected={selectedId === row.id}>
+            <td>
+              <span className={'ui-tone ui-tone--' + methodTone(event.method)}>{event.method}</span>
+            </td>
             <td className="ui-table-action-cell">
               <TableAction
                 data-inspection-key={row.id}
                 selected={selectedId === row.id}
+                aria-label={event.method + ' ' + event.url}
                 onClick={() => select(row.id)}
               >
-                <span className="code path">
-                  {event.method} {event.url}
+                <span className="code ui-truncate" title={event.url}>
+                  {event.url}
                 </span>
               </TableAction>
             </td>
-            <td>{row.status}</td>
+            <td>
+              <span className={'ui-tone ui-tone--' + statusTone(row)}>{row.status}</span>
+            </td>
             <td>
               {row.end?.durationMs === undefined
                 ? 'Unavailable'
                 : row.end.durationMs.toFixed(1) + ' ms'}
             </td>
-            <td>{event.transport}</td>
           </SelectableTableRow>
         );
       })}

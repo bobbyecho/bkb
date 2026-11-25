@@ -17,7 +17,7 @@ function refused(reason: string): { outcome: 'refused'; reason: string } {
 }
 
 // Serves the one request BKB makes to the plugin: read the state a store holds now, without its
-// actions, redacted and bounded like every other value that leaves the app.
+// actions, bounded like every other value that leaves the app.
 export function handleStateCommand(command: unknown): unknown {
   const operation = field(command, 'operation');
   const storeId = field(command, 'storeId');

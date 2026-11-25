@@ -59,14 +59,14 @@ function useApp(library: Library): {
 describe.each(libraries)('$name reading query data', (library: Library) => {
   const app = useApp(library);
 
-  it('reads a query’s data with credential fields redacted, without touching the query', async () => {
+  it('reads a query’s data with credential fields shown, without touching the query', async () => {
     await sleep(40);
     const result = handleQueryCommand(app.command('read-data', 'user'));
     expect(result).toMatchObject({ outcome: 'data', truncated: false });
     const text = JSON.stringify((result as { data: unknown }).data);
     expect(text).toContain('Ada');
     expect(text).toContain('admin');
-    expect(text).not.toContain('hunter2');
+    expect(text).toContain('hunter2');
     expect(app.fetches()).toBe(1);
   });
 

@@ -85,7 +85,7 @@ it('folds identical updates in a row into one counted row that keeps the latest 
   expect(rows[0]?.update.changes[0]?.after).toMatchObject({ text: '2' });
 });
 
-it('says each change in one line, withholds credentials and counts the rest', () => {
+it('says each change in one line, shows credential values and counts the rest', () => {
   expect(changeSummary(update())).toBe('count 0 → 1');
   const many = update({
     changes: [
@@ -94,15 +94,15 @@ it('says each change in one line, withholds credentials and counts the rest', ()
       {
         path: 'token',
         kind: 'changed',
-        before: { status: 'redacted' },
-        after: { status: 'redacted' },
+        before: preview('"old-token"'),
+        after: preview('"new-token"'),
       },
       { path: 'a', kind: 'changed', before: preview('1'), after: preview('2') },
     ],
     omittedChanges: 5,
   });
   expect(changeSummary(many)).toBe(
-    'items[2] added, gone removed, token (withheld) → (withheld), +6 more',
+    'items[2] added, gone removed, token "old-token" → "new-token", +6 more',
   );
 });
 

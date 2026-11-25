@@ -137,9 +137,9 @@ describe('merging Metro servers: strangers and refusals', () => {
     expect(row?.projectRoot).toBe('/work/legacy');
   });
 
-  it('refuses Stop for a Metro whose listening process is unknown, and marks stalled ports', () => {
+  it('offers Stop for every running Metro (checked again when stopping), and marks stalled ports', () => {
     const [unknown] = mergeMetroServers(inputs({ scan: scan([[8087]]) }));
-    expect(unknown?.canStop).toBeUndefined();
+    expect(unknown?.canStop).toBe(true);
     const [stalled] = mergeMetroServers(
       inputs({ scan: scan([[8087]], [[8087, 'node', 3]]), stalledPorts: new Set([8087]) }),
     );
@@ -170,6 +170,23 @@ describe('stopping a Metro BKB did not start', () => {
       'used by postgres (pid 55), not by a Metro',
     );
     expect(kill).not.toHaveBeenCalled();
+  });
+
+  it('stops a program that is not a Metro only under the PID the page showed', async () => {
+    const kill = vi.fn();
+    let held = true;
+    const dependencies = stopDependencies({
+      kill: (pid, signal) => {
+        kill(pid, signal);
+        held = false;
+      },
+      probe: () => Promise.resolve({ running: false }),
+      listener: () => Promise.resolve(held ? { pid: 55, name: 'postgres' } : undefined),
+    });
+    await expect(stopMetroOnPort(8082, false, dependencies, 56)).rejects.toThrow('not by a Metro');
+    expect(kill).not.toHaveBeenCalled();
+    await expect(stopMetroOnPort(8082, false, dependencies, 55)).resolves.toBe('stopped');
+    expect(kill).toHaveBeenCalledWith(55, 'SIGTERM');
   });
 
   it('refuses when the listening process cannot be identified', async () => {

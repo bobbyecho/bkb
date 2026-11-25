@@ -1,10 +1,9 @@
-// What plugin packages need from the core: describing a value the way BKB shows it (bounded text,
-// credential-like keys withheld) and holding their events until BKB listens. The plugins import
+// What plugin packages need from the core: describing a value the way BKB shows it (bounded text)
+// and holding their events until BKB listens. The plugins import
 // this, never a copy.
 export { previewValue, snapshotValue } from './value-preview';
 export { createEventHub } from './event-hub';
 export type { EventHub } from './event-hub';
-export { isSensitiveKey } from '../../protocol/src/sensitive-key';
 export type { ValuePreview } from '../../protocol/src/value-preview';
 
 // Where the wrapped call is, or null when the Babel plugin gave no location.

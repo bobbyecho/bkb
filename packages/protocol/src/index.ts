@@ -1,7 +1,6 @@
 import { inspectorActionSchema, inspectorDataSchema } from './inspector';
 import { rendersActionSchema, renderSessionSchema } from './renders';
 export * from './renders';
-export { isSensitiveKey } from './sensitive-key';
 export * from './plugin-channels';
 export * from './plugin-control';
 export * from './state-store-rows';
@@ -224,8 +223,11 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
     type: z.literal('stop-metro'),
     port: z.number().int().min(1).max(65535),
     force: z.boolean(),
+    // The program holding the port when it is not a Metro; only that PID is signalled.
+    pid: z.number().int().positive().optional(),
   }),
   z.object({ type: z.literal('move-metro-port'), projectId: identifier }),
+  z.object({ type: z.literal('release-metro-port'), projectId: identifier }),
   z.object({
     type: z.literal('pairing-file'),
     projectId: identifier,

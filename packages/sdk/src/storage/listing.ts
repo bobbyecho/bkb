@@ -1,5 +1,4 @@
 import { createId } from '../types';
-import { isSensitiveKey } from '../../../protocol/src/sensitive-key';
 import { storagePreview } from '../../../protocol/src/storage-privacy';
 import { STORAGE_MAX_KEYS, STORAGE_PAGE_SIZE } from '../../../protocol/src/storage-provider';
 import type {
@@ -23,20 +22,15 @@ export class StorageListing {
       if (key === undefined) throw new Error('Unknown storage key.');
       return { id, key };
     });
-    const readable = requested.filter(({ key }) => !isSensitiveKey(key));
-    const values = readable.length
-      ? await this.integration.provider.readValues(readable.map(({ key }) => key))
-      : [];
+    const values = await this.integration.provider.readValues(requested.map(({ key }) => key));
     if (
-      values.length > readable.length ||
+      values.length > requested.length ||
       new Set(values.map((value) => value.key)).size !== values.length ||
-      values.some((value) => !readable.some(({ key }) => key === value.key))
+      values.some((value) => !requested.some(({ key }) => key === value.key))
     )
       throw new Error('Invalid storage values.');
     const budget = Math.floor(8000 / requested.length);
     const result = requested.map(({ id, key }): StorageRead => {
-      if (isSensitiveKey(key))
-        return { keyId: id, status: 'found', preview: storagePreview(key, '') };
       const value = values.find((value) => value.key === key);
       if (value?.status === 'missing') return { keyId: id, status: 'missing' };
       if (value?.status !== 'found' || typeof value.value !== 'string')
@@ -45,7 +39,7 @@ export class StorageListing {
           status: 'unavailable',
           reason: 'Value is unavailable from this provider.',
         };
-      const preview = storagePreview(key, value.value);
+      const preview = storagePreview(value.value);
       return {
         keyId: id,
         status: 'found',
@@ -91,8 +85,7 @@ export class StorageListing {
       if ([...this.keys.values()].indexOf(key) >= 0) throw new Error('Repeated storage key.');
       const id = createId();
       this.keys.set(id, key);
-      const redacted = isSensitiveKey(key);
-      keys.push({ id, label: redacted ? '[redacted key]' : key.slice(0, 128), redacted });
+      keys.push({ id, label: key.slice(0, 128) });
     }
     let nextCursor: string | undefined;
     if (page.nextCursor !== undefined && this.keys.size < STORAGE_MAX_KEYS) {

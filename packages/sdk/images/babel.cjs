@@ -45,6 +45,7 @@ module.exports = function automaticImagesPlugin({ types }, options) {
               types.callExpression(types.cloneNode(state.bkbImageHelper), [
                 original,
                 types.stringLiteral(origin),
+                appRender(types, program),
               ]),
             ),
           ]),
@@ -70,6 +71,23 @@ module.exports = function automaticImagesPlugin({ types }, options) {
     },
   };
 };
+// `(Type, props) => <Type {...props} />`, written into the app file so the image element is
+// compiled by the app's own JSX runtime: NativeWind (react-native-css-interop) and other
+// className runtimes style the image as they would without BKB.
+function appRender(types, program) {
+  const type = program.scope.generateUidIdentifier('BkbImageType');
+  const props = program.scope.generateUidIdentifier('bkbImageProps');
+  const name = types.jsxIdentifier(type.name);
+  return types.arrowFunctionExpression(
+    [type, props],
+    types.jsxElement(
+      types.jsxOpeningElement(name, [types.jsxSpreadAttribute(types.cloneNode(props))], true),
+      null,
+      [],
+      true,
+    ),
+  );
+}
 function imageOrigin(path, name) {
   let binding;
   let imported;

@@ -50,7 +50,9 @@ it('settles one terminal outcome, reports observed dimensions and omits unavaila
     'images.progress',
     'images.finished',
   ]);
-  expect(events[0]).toMatchObject({ source: { text: 'https://host/image.png' } });
+  expect(events[0]).toMatchObject({
+    source: { text: 'https://user:password@host/image.png?token=private#x' },
+  });
   expect(events[2]).toMatchObject({
     outcome: 'succeeded',
     durationMs: 35,
@@ -58,7 +60,7 @@ it('settles one terminal outcome, reports observed dimensions and omits unavaila
   });
   expect(events[2]).not.toHaveProperty('cache');
   expect(events[2]).not.toHaveProperty('encodedBytes');
-  expect(JSON.stringify(events)).not.toMatch(/private|password|Authorization|secret/);
+  expect(JSON.stringify(events)).not.toMatch(/Authorization|secret/);
 });
 it('distinguishes errors, missing success callbacks and source/unmount interruption without claiming cancellation', () => {
   const { observer, events } = observerHarness();
@@ -83,9 +85,13 @@ it('does not invoke source getters or expose inline/local bytes and tracks heade
   });
   expect(imageSourcePreview(source).status).toBe('unavailable');
   expect(imageSourceKey(source)).toContain('[accessor]');
-  expect(imageSourcePreview('data:image/png;base64,private')).toEqual({ status: 'redacted' });
+  expect(imageSourcePreview('data:image/png;base64,private')).toEqual({
+    status: 'available',
+    format: 'text',
+    text: 'data:image/png;base64,private',
+  });
   expect(imageSourcePreview('file:///private/photo.jpg')).toMatchObject({
-    text: 'Local device image',
+    text: 'file:///private/photo.jpg',
   });
   expect(imageSourceKey({ uri: 'https://host/a', headers: { token: 'a' } })).not.toEqual(
     imageSourceKey({ uri: 'https://host/a', headers: { token: 'b' } }),
@@ -131,7 +137,7 @@ it('rejects orphan/stale/duplicate terminal events and regressive progress', () 
       6,
     ),
   ).toBe(false);
-  expect(loads[0]).toMatchObject({ source: 'https://host/a', outcome: 'succeeded' });
+  expect(loads[0]).toMatchObject({ source: 'https://host/a?token=secret', outcome: 'succeeded' });
 });
 it('keeps Expo cache events separate from RN callbacks without interpreting none as network transfer', () => {
   const { observer, events } = observerHarness();
@@ -170,7 +176,7 @@ it('snapshots source metadata before React Native replaces descriptors during de
   });
   observer.mount();
   observer.start();
-  expect(events[0]).toMatchObject({ source: { text: 'https://host/original.png' } });
+  expect(events[0]).toMatchObject({ source: { text: 'https://host/original.png?token=private' } });
   expect(observer.matchesSource('https://host/stale.png')).toBe(false);
   observer.dispose();
 });

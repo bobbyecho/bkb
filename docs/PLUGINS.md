@@ -86,10 +86,8 @@ Invalidating a query nothing uses only marks it stale; the sentence under the bu
 
 ## What is hidden, and what is bounded
 
-- Values pass through BKB's redaction in the app, before they are sent, and the agent checks
-  again. A key that looks like a credential (`token`, `password`, `secret`, `authorization`,
-  `cookie`, `apiKey`, `credential`) is shown as withheld, and the object under it is never
-  opened. This is one rule, `isSensitiveKey` in the protocol package.
+- Values are shown as the app holds them, credential-like keys included (decision 0009);
+  only the bounds below apply.
 - Values are previews: 256 characters per value in an update, bounded depth and width, and a
   query's data is cut to what fits one frame, with a note when parts were left out.
 - An update carries at most twelve changed paths; the rest are counted ("+4 more"). The limit

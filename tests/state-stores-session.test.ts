@@ -68,8 +68,8 @@ it('carries store updates from the app to the agent, before and after the logger
       {
         path: 'token',
         kind: 'changed',
-        before: { status: 'redacted' },
-        after: { status: 'redacted' },
+        before: { status: 'available', format: 'javascript-preview', text: '"a"' },
+        after: { status: 'available', format: 'javascript-preview', text: '"b"' },
       },
     ]);
     const target = store.snapshot().targets.find((candidate) => candidate.source === 'sdk');
@@ -199,7 +199,7 @@ it('serves the current state of a store to the desktop through the socket', asyn
     expect(reply).toMatchObject({ capability: 'stateStores', result: { outcome: 'data' } });
     const text = JSON.stringify(reply);
     expect(text).toContain('"count":1');
-    expect(text).not.toContain('hunter2');
+    expect(text).toContain('hunter2');
     expect(text).not.toContain('addItem');
   } finally {
     logger.disconnect();

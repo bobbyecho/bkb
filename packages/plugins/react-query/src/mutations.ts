@@ -34,7 +34,7 @@ function nameOf(mutation: MutationLike): string {
 }
 
 // Reports when a mutation starts and how it ends. The variables are shown through the shared
-// preview, so credential-like fields are withheld.
+// preview.
 export class MutationWatcher {
   private readonly seen = new Map<number, Seen>();
   private stopSubscription: (() => void) | undefined;
@@ -89,7 +89,7 @@ export class MutationWatcher {
       mutationId: mutation.mutationId,
       name: nameOf(mutation),
       phase,
-      variables: phase === 'started' ? previewValue('variables', mutation.state.variables) : null,
+      variables: phase === 'started' ? previewValue(mutation.state.variables) : null,
       durationMs,
       error,
       timestamp: this.now(),

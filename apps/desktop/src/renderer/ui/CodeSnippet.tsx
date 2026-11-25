@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { highlightLine } from '../code-highlight';
-import { operationError } from '../use-agent';
+import { useCopyText } from '../use-copy-text';
 
 // A code block that looks like an editor: a title bar with the file name and a Copy button, the
 // code with line numbers, and (for a change to a file) the added lines marked. Commands pass
@@ -25,29 +24,14 @@ export function CodeSnippet({
   added,
   prompt,
 }: CodeSnippetProps): React.JSX.Element {
-  const [message, setMessage] = useState('');
+  const copy = useCopyText();
   const lines = code.split('\n');
-  const copy = async (text: string, done: string): Promise<void> => {
-    try {
-      await window.bkb.copyText(text);
-      setMessage(done);
-    } catch (error) {
-      setMessage(operationError(error));
-    }
-  };
   const addedText = added?.map((number) => lines[number - 1]).join('\n');
   return (
     <figure className="ui-code" aria-label={label}>
       <div className="ui-code__bar">
         <div className="ui-code__title">{header}</div>
-        <span className="ui-code__status" role="status">
-          {message}
-        </span>
-        <Button
-          size="compact"
-          variant="ghost"
-          onClick={() => void copy(addedText ?? code, 'Copied')}
-        >
+        <Button size="compact" variant="ghost" onClick={() => copy(addedText ?? code, 'the code')}>
           <Icon name="copy" /> Copy
         </Button>
       </div>

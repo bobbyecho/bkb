@@ -30,9 +30,7 @@ export const storageDataSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('keys'),
     listingId: id,
-    keys: z
-      .array(z.strictObject({ id, label: z.string().max(256), redacted: z.boolean() }))
-      .max(STORAGE_PAGE_SIZE),
+    keys: z.array(z.strictObject({ id, label: z.string().max(256) })).max(STORAGE_PAGE_SIZE),
     nextCursor: id.optional(),
     truncated: z.boolean(),
   }),
@@ -48,7 +46,6 @@ export const storageDataSchema = z.discriminatedUnion('kind', [
             preview: z.strictObject({
               text: z.string().max(STORAGE_PREVIEW_CHARACTERS),
               format: z.enum(['text', 'json']),
-              redacted: z.boolean(),
               truncated: z.boolean(),
             }),
           }),

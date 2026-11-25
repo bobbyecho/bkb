@@ -73,17 +73,15 @@ export function SetupChecklist({
   project,
   deviceId,
   snapshot,
-  report,
   run,
 }: {
   project: Project;
   deviceId: string;
   snapshot: AgentSnapshot;
-  report: (message: string) => void;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
   const navigate = useContext(NavigationContext);
-  const sdk = useCopySdkSetup(project, snapshot, report);
+  const copySdkSetup = useCopySdkSetup(project, snapshot);
   const metroAction = (action: MetroAction): void => {
     void run(() => window.bkb.metroProcess(project.workspaceId, action));
   };
@@ -103,8 +101,8 @@ export function SetupChecklist({
       </Button>
     ),
     copySetup: (
-      <Button size="compact" onClick={sdk.copy}>
-        {sdk.copied ? 'Setup copied' : 'Copy SDK setup'}
+      <Button size="compact" onClick={copySdkSetup}>
+        Copy SDK setup
       </Button>
     ),
     verifyDevice: (

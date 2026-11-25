@@ -7,7 +7,7 @@ const captures: Array<Pick<NetworkCapture, 'dispose'>> = [];
 afterEach(() => {
   for (const capture of captures.splice(0)) capture.dispose();
 });
-it('bounds and redacts XHR headers and JSON bodies while forwarding original application values', () => {
+it('bounds XHR headers and JSON bodies and shows their values while forwarding original application values', () => {
   class Xhr extends NetworkTestXhr {}
   const events: NetworkEvent[] = [];
   const capture = installNetworkCapture({
@@ -26,15 +26,15 @@ it('bounds and redacts XHR headers and JSON bodies while forwarding original app
   expect(xhr.body).toBe(input);
   expect(xhr.requestHeaders['Authorization']).toBe('Bearer private');
   expect(events[0]?.request).toMatchObject({
-    headers: { authorization: '[redacted]' },
-    body: { value: { name: 'visible', password: '[redacted]' } },
+    headers: { authorization: 'Bearer private' },
+    body: { value: { name: 'visible', password: 'hidden' } },
   });
   expect(events[1]).toMatchObject({
-    response: { headers: { 'set-cookie': '[redacted]' }, body: { value: 'original body' } },
+    response: { headers: { 'set-cookie': 'private=value' }, body: { value: 'original body' } },
   });
   if (events[1]?.phase === 'end') expect(typeof events[1].durationMs).toBe('number');
   expect(bodyPreview('😀'.repeat(600)).state).toBe('omitted');
-  expect(bodyPreview('password=hidden').value).toBe('[redacted]');
+  expect(bodyPreview('password=hidden').value).toBe('password=hidden');
 });
 it('leaves response streams unread and unlocked while capturing headers and timing', async () => {
   const response = new Response('application body', {
@@ -55,7 +55,7 @@ it('leaves response streams unread and unlocked while capturing headers and timi
   expect(events[1]).toMatchObject({
     boundary: 'headers',
     response: {
-      headers: { 'set-cookie': '[redacted]' },
+      headers: { 'set-cookie': 'private' },
       body: { state: 'omitted', reason: 'Stream body is not read' },
     },
   });
@@ -88,7 +88,7 @@ it('contains native events within the optional bridge and disposes pending reque
   capture.dispose();
   capture.dispose();
   expect(events).toMatchObject([
-    { phase: 'start', url: 'https://host/items', transport: 'android-okhttp' },
+    { phase: 'start', url: 'https://u:p@host/items?token=private', transport: 'android-okhttp' },
     { phase: 'end', outcome: 'interrupted' },
   ]);
   expect(bridge.stop).toHaveBeenCalledTimes(1);
