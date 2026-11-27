@@ -1348,6 +1348,20 @@ dd {
   line-height: var(--line-small);
   box-shadow: var(--shadow-popover);
 }
+.device-stats {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline-start: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--canvas);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--line-small);
+  pointer-events: none;
+}
 .device-toast--error {
   background: var(--danger-fill);
   color: var(--on-fill);

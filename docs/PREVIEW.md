@@ -6,7 +6,8 @@
 > and Apple Simulators view-only through sequential `simctl` JPEG screenshots (about
 > 8 fps; no input). Touches and keys reach only the bound device, in order, with
 > ownership re-validated at most once per second. `BKB_LIVE_PREVIEW=0` forces the
-> periodic capture described below. Measurements: [DEVICE-STREAM-SPIKE.md](DEVICE-STREAM-SPIKE.md).
+> periodic capture described below. Preferences > Device can show the mirror's frames per
+> second and an estimate of the delay from an input to the next frame over the picture. Measurements: [DEVICE-STREAM-SPIKE.md](DEVICE-STREAM-SPIKE.md).
 
 BKB Preview displays periodic PNG screen captures inside the desktop application.
 It uses the selected project, app/runtime and device from the shared toolbar. It

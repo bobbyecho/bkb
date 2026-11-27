@@ -6,7 +6,7 @@ import { ConfirmDialog } from './ui/ConfirmDialog';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { SettingRow, SettingsCard } from './ui/SettingRow';
 import { Switch } from './ui/Switch';
-import { useDevicePanel } from './use-device-panel';
+import { useDevicePanel, useMirrorStatsSetting } from './use-device-panel';
 import { useNetworkBodyLimit } from './use-network-body-limit';
 import { applyTheme, readThemePreference } from './use-theme';
 import type { ThemePreference } from './use-theme';
@@ -93,10 +93,18 @@ export function PreferencesGeneral({
 
 export function PreferencesDevice(): React.JSX.Element {
   const panel = useDevicePanel();
+  const [stats, setStats] = useMirrorStatsSetting();
   return (
     <SettingsCard
       title="Device preview"
-      action={<RestoreDefaults onClick={() => panel.setEnabled(true)} />}
+      action={
+        <RestoreDefaults
+          onClick={() => {
+            panel.setEnabled(true);
+            setStats(false);
+          }}
+        />
+      }
     >
       <SettingRow
         label="Show the device panel and live preview"
@@ -107,6 +115,12 @@ export function PreferencesDevice(): React.JSX.Element {
           checked={panel.enabled}
           onChange={panel.setEnabled}
         />
+      </SettingRow>
+      <SettingRow
+        label="Show frame rate and input delay"
+        description="Adds the frames per second and the time from an input to the next frame over the live preview. The delay is an estimate."
+      >
+        <Switch label="Show frame rate and input delay" checked={stats} onChange={setStats} />
       </SettingRow>
     </SettingsCard>
   );

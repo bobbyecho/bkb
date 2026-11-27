@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode, RefObject } from 'react';
 import type { LiveHover, LiveStart, PreviewRequest } from '@bkb/protocol';
+import { MirrorStats } from './live-stats';
+import { useMirrorStatsSetting } from './use-device-panel';
 import { LiveDecoder } from './live-decoder';
 import { DeviceTools } from './DeviceTools';
 import { useLiveInspector } from './use-live-inspector';
@@ -104,6 +106,21 @@ export function LivePreview({
 
 type Mode = 'interact' | 'inspect';
 
+// Frame rate and input delay over the picture, refreshed twice a second.
+function MirrorStatsReadout({ stats }: { stats: MirrorStats }): React.JSX.Element {
+  const [shown, setShown] = useState(() => stats.snapshot(performance.now()));
+  useEffect(() => {
+    const timer = setInterval(() => setShown(stats.snapshot(performance.now())), 500);
+    return () => clearInterval(timer);
+  }, [stats]);
+  const delay = shown.inputToFrameMs === undefined ? 'no input yet' : `${shown.inputToFrameMs} ms`;
+  return (
+    <p className="device-stats" role="status" aria-label="Live preview statistics">
+      {shown.fps} fps · input to frame {delay}
+    </p>
+  );
+}
+
 function LiveScreen({
   request,
   name,
@@ -125,15 +142,21 @@ function LiveScreen({
   const inspector = useLiveInspector(request, inspectable && !!request);
   const bindings = useSourceBindings();
   const [pinned, setPinned] = useState<LiveHover | null>(null);
+  const stats = useRef(new MirrorStats());
+  const [showStats] = useMirrorStatsSetting();
   const pointer = useLivePointer(
     canvas,
     input ? mode : 'view',
     inspector,
     bindings.preferences,
     setPinned,
+    () => stats.current.inputSent(performance.now()),
   );
   const [ready, setReady] = useState(false);
-  useLiveFrames(canvas, () => setReady(true));
+  useLiveFrames(canvas, () => {
+    stats.current.framePainted(performance.now());
+    setReady(true);
+  });
   const cancelled = useCancelledNotice(mode);
   useModeShortcuts(mode, setMode);
   useEffect(() => {
@@ -152,6 +175,7 @@ function LiveScreen({
             <canvas ref={canvas} tabIndex={0} aria-label={`Live screen of ${name}`} {...pointer} />
             {!ready && <DevicePlaceholder label="Waiting for the device screen…" />}
             {progress}
+            {ready && showStats && <MirrorStatsReadout stats={stats.current} />}
             {ready && shown && <InspectBox hover={shown} pinned={!inspector.hover && !!pinned} />}
           </div>
         </div>
@@ -317,9 +341,11 @@ function useLivePointer(
   inspector: Inspector,
   preferences: Parameters<typeof sourceMouseMatches>[0],
   pin: (hover: LiveHover | null) => void,
+  onInput: () => void,
 ) {
   const down = useRef(false);
   const send = (point: { x: number; y: number }, pressure: 0 | 1): void => {
+    onInput();
     void window.bkb.liveInput({ type: 'touch', ...point, pressure }).catch(() => undefined);
   };
   // Moves arrive faster than frames are drawn; only the latest position per frame is sent.

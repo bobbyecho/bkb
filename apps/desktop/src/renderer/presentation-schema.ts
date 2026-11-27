@@ -38,6 +38,8 @@ export const presentationSchema = z.strictObject({
     .array(z.strictObject({ scope: eventScopeSchema, filters: consolePreferencesSchema }))
     .max(32),
   devicePanel: devicePanelSchema.default(defaultDevicePanel),
+  // Shows the live mirror's frame rate and input delay over the picture.
+  mirrorStats: z.boolean().default(false),
   // Memory for full network bodies in the agent, in MB (absent: 100).
   networkBodyLimitMb: networkBodyLimitSchema.optional(),
 });
@@ -50,5 +52,12 @@ export const defaultConsolePreferences: ConsolePreferences = {
   channel: 'all',
 };
 export function defaultPresentation(): PresentationPreferences {
-  return { version: 1, workspaceId: '', contexts: [], logs: [], devicePanel: defaultDevicePanel };
+  return {
+    version: 1,
+    workspaceId: '',
+    contexts: [],
+    logs: [],
+    devicePanel: defaultDevicePanel,
+    mirrorStats: false,
+  };
 }

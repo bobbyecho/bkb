@@ -33,3 +33,12 @@ export function useDevicePanel() {
 }
 
 export type DevicePanel = ReturnType<typeof useDevicePanel>;
+
+// The saved switch for the mirror's frame rate and input delay readout.
+export function useMirrorStatsSetting(): [boolean, (shown: boolean) => void] {
+  const { preferences, update } = usePresentation();
+  return [
+    preferences.mirrorStats,
+    (shown) => update((previous) => ({ ...previous, mirrorStats: shown })),
+  ];
+}
