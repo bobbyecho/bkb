@@ -76,6 +76,15 @@ Preserve the device's JS execution environment and normal Babel/Metro configurat
 
 - Detect Expo dependencies, app configuration files, dev-client presence, and native
   directories. Missing android/ios folders are normal for a generated-native workflow.
+- Decide the run engine (Expo CLI or React Native CLI) automatically; there is no config
+  key for it. The `expo` package alone does not decide it, because bare React Native apps
+  install it for Expo modules. `detectRunEngine` (`packages/agent/src/run-engine.ts`) picks
+  the React Native CLI without the `expo` package, and also when `android/` has a manifest
+  whose launcher intent (`MAIN` + `LAUNCHER`) is only on `<activity-alias>` entries (dynamic
+  app icons), because Expo CLI starts the app through an `<activity>` and fails with "missing
+  a runnable activity element". It picks Expo without `android/` and `ios/` folders (CNG) and
+  for any other project with the package, including an unreadable manifest. One result drives
+  the build, Metro and launch commands; it is re-detected when a saved project loads.
 - Read static metadata without executing arbitrary app.config.js/app.config.ts code.
   If evaluated configuration is needed, use an explicit trusted tooling operation
   and retain only required non-secret metadata.

@@ -126,7 +126,7 @@ it('detects bundle entries without evaluating project configuration', async () =
     expect(await resolveAssetEntry(project)).toBe('src/mobile.tsx');
     await writeFile(join(root, 'index.js'), 'throw new Error("Do not execute this entry");');
     await writeFile(join(root, 'package.json'), JSON.stringify({ main: 'index.js' }));
-    expect(await resolveAssetEntry({ ...project, framework: 'expo' })).toBe('index.js');
+    expect(await resolveAssetEntry({ ...project, expoVersion: '53.0.0' })).toBe('index.js');
     await writeFile(join(root, 'package.json'), JSON.stringify({ main: '../outside.js' }));
     await expect(resolveAssetEntry(project)).rejects.toThrow('relative Metro entry');
   } finally {
@@ -143,7 +143,7 @@ it('takes an Expo entry in a monorepo relative to the monorepo root Metro serves
     await writeFile(join(app, 'package.json'), JSON.stringify({ main: 'index.js' }));
     await writeFile(join(app, 'index.js'), 'throw new Error("Do not execute this entry");');
     const project = { ...imageProject(), root: app };
-    expect(await resolveAssetEntry({ ...project, framework: 'expo' })).toBe(
+    expect(await resolveAssetEntry({ ...project, expoVersion: '53.0.0' })).toBe(
       'apps/cashier/index.js',
     );
     expect(await resolveAssetEntry(project)).toBe('index.js');

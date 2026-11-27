@@ -14,6 +14,8 @@ is renamed, and Setup warns if git tracks the file). Connect then starts Metro, 
 app on the selected device and binds the runtime by itself. The sections below cover
 Metro registration and routing.
 
+Connect builds and starts the project with Expo CLI or the React Native CLI, detected from the project itself ([rules](EXPO.md#3-project-discovery-and-connection-lifecycle)); the Metro page shows which.
+
 `bkb.config.json` holds `projectId`, `token`, `app` (`id`, `name`) and `metro.port`. The
 desktop SDK listener uses the fixed port 8347 (outside Metro's 8081-8120, React DevTools'
 8097 and Expo's 19000-19002); the SDK derives `ws://127.0.0.1:8347` when the file has no

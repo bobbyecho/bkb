@@ -1,4 +1,5 @@
 import { LanPairing } from './LanPairing';
+import { runEngineLabel } from './run-engine-label';
 import { ConnectionCoverage } from './ConnectionCoverage';
 import { NativeControls } from './NativeControls';
 import { IntegrationExamples } from './IntegrationExamples';
@@ -23,10 +24,14 @@ function ProjectSummary({ project }: { project: Project }): React.JSX.Element {
       <h2>{project.name}</h2>
       <p className="code path">{project.root}</p>
       <dl>
-        <dt>Framework</dt>
-        <dd>
-          {project.framework === 'expo' ? `Expo ${project.expoVersion ?? ''}` : 'React Native CLI'}
-        </dd>
+        <dt>Runs with</dt>
+        <dd>{runEngineLabel(project)}</dd>
+        {project.expoVersion && (
+          <>
+            <dt>Expo</dt>
+            <dd>{project.expoVersion}</dd>
+          </>
+        )}
         <dt>React Native</dt>
         <dd>{project.reactNativeVersion}</dd>
       </dl>

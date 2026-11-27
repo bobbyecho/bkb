@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { runEngineLabel } from './run-engine-label';
 import { useCopyText } from './use-copy-text';
 import type { AgentSnapshot, MetroServer } from '@bkb/protocol';
 import { MetroActions } from './MetroActions';
@@ -55,11 +56,13 @@ function metroFacts(
   copy: (text: string, what: string) => void,
 ): DetailFact[] {
   const owner = projectLabel(server, snapshot.projects, undefined);
+  const project = snapshot.projects.find((entry) => entry.workspaceId === server.workspaceId);
   const reservedBy = snapshot.projects.find((project) => project.workspaceId === server.reservedBy);
   const folder = server.projectRoot ?? owner.root;
   return [
     { label: 'Project', value: owner.name ?? 'Not added to BKB' },
     ...(folder ? [{ label: 'Folder', value: '', pathStart: folder }] : []),
+    ...(project ? [{ label: 'Runs with', value: runEngineLabel(project) }] : []),
     ...(server.status === 'running'
       ? [{ label: 'Started by', value: STARTED_BY[server.origin] }]
       : []),

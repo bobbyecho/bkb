@@ -4,6 +4,7 @@ import { basename, join } from 'node:path';
 import { z } from 'zod';
 import type { Project } from '@bkb/protocol';
 import { NOT_REACT_NATIVE_MESSAGE, parseJsonFrame, projectSchema } from '@bkb/protocol';
+import { detectRunEngine } from './run-engine';
 import type { SessionStore } from './store';
 
 const packageSchema = z.object({
@@ -26,7 +27,7 @@ export async function inspectProject(root: string): Promise<Project> {
     workspaceId: randomUUID(),
     name: metadata.name ?? basename(canonicalRoot),
     root: canonicalRoot,
-    framework: dependencies.expo ? 'expo' : 'react-native',
+    framework: await detectRunEngine(canonicalRoot, !!dependencies.expo),
     reactNativeVersion: rn,
     token: identity.token ?? randomBytes(32).toString('hex'),
     metroEndpoints: [],
@@ -65,6 +66,8 @@ export async function loadProjects(directory: string, store: SessionStore): Prom
       const { expoVersion, ...fields } = row;
       const project: Project = { ...fields };
       if (expoVersion !== undefined) project.expoVersion = expoVersion;
+      // Native folders and the manifest may have changed since the project was added.
+      project.framework = await detectRunEngine(project.root, expoVersion !== undefined);
       store.projects.set(project.workspaceId, project);
     }
   } catch (error) {
