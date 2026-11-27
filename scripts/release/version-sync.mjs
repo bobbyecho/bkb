@@ -1,16 +1,9 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isSemver } from './semver.mjs';
 
 // One version for the desktop app and every published package. The root package.json holds it;
 // this module copies it to everything else that has to say the same thing.
-
-const SEMVER =
-  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
-
-/** @param {string} version */
-export function isSemver(version) {
-  return SEMVER.test(version);
-}
 
 const MANIFESTS = [
   'package.json',

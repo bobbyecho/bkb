@@ -33,8 +33,9 @@ every workspace `package.json`, so the app, SDK, CLI and plugins never disagree.
    profile exist; `pnpm check` passes.
 2. **Recommended version** from the commits since the last `v*` tag, read as Conventional
    Commits: `!` or `BREAKING CHANGE` is major, `feat` is minor, `fix`, `perf` and
-   `refactor` are patch. Only `docs`, `test` or `chore` commits warns that nothing needs
-   releasing. The first release has no previous tag and is offered as `1.0.0`.
+   `refactor` are patch, and a commit that is not conventional counts as a patch and is flagged.
+   Only `docs`, `test`, `chore`, `style`, `ci` or `build` commits warns that nothing needs
+   releasing and offers a patch. After a pre-release tag the offer is to release it as it is. The first release has no previous tag and is offered as `1.0.0`.
 3. **Prompt:** shows the last tag, the commits grouped, and the recommendation. Enter accepts
    it; `major`, `minor` or `patch` picks a bump; any semantic version can be typed. A version
    must be valid, greater than the last tag, and not an existing tag. A pre-release
@@ -46,7 +47,7 @@ every workspace `package.json`, so the app, SDK, CLI and plugins never disagree.
 6. **Artifacts** (below) and `SHA256SUMS.txt`, then a summary and a final confirmation.
 7. **Publish** (below).
 
-`pnpm release:next` prints the recommendation and changes nothing. `pnpm release --dry-run`
+`pnpm release:next` prints the recommendation and changes nothing; `--notes` also prints the draft notes and `--choose` runs the version prompt (a terminal is required) and prints what would be released. `pnpm release --dry-run`
 does everything except pushing and publishing. The pure parts (commit parsing, bump
 recommendation, version validation, note rendering) have unit tests.
 
