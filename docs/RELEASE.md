@@ -1,9 +1,11 @@
 # Releasing BKB
 
-Status: plan approved by the owner on 2026-11-27. Tasks BKB-191 to BKB-198 in
-[TODO.md](../TODO.md) track the work; this page becomes the runbook as each part lands.
-Packaging itself (BKB-058) is part of this plan. The owner's S11 hold still applies to
-BKB-053 to BKB-057, BKB-059 and BKB-060.
+Status: the tooling is built and tested; nothing has been released yet. Tasks BKB-191 to
+BKB-198 in [TODO.md](../TODO.md) track the work. Packaging itself (BKB-058) is part of this
+plan; the owner's S11 hold still applies to BKB-053 to BKB-057, BKB-059 and BKB-060.
+
+Start with [the first release](#the-first-release) for the order of things, and
+[when something fails](#when-something-fails) when a release stops halfway.
 
 ## Decisions
 
@@ -57,14 +59,15 @@ change of mind with `pnpm release --discard`.
 9. **Push** `main` and the tag, **draft** a GitHub release with the notes and every artifact
    (`gh release create --draft --verify-tag`), **publish to npm**, then make the release public.
 
-| Flag            | Effect                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--dry-run`     | Everything up to artifacts, `npm publish --dry-run` for each package, then the release commit and tag are undone. Nothing is pushed or published. |
-| `--unsigned`    | Unsigned apps. Implies `--dry-run`: an unsigned release is never published.                                                                       |
-| `--resume`      | Continue the release in progress, skipping what is done (down to each npm package).                                                               |
-| `--discard`     | Abandon it: the local release commit and tag go. Refused once the release was pushed.                                                             |
-| `--skip-checks` | Skip step 2, for rehearsals.                                                                                                                      |
-| `--no-edit`     | Do not open the notes in an editor.                                                                                                               |
+| Flag                    | Effect                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`             | Everything up to artifacts, `npm publish --dry-run` for each package, then the release commit and tag are undone. Nothing is pushed or published. |
+| `--unsigned`            | Unsigned apps. Implies `--dry-run`: an unsigned release is never published.                                                                       |
+| `--resume`              | Continue the release in progress, skipping what is done (down to each npm package).                                                               |
+| `--discard`             | Abandon it: the local release commit and tag go. Refused once the release was pushed.                                                             |
+| `--skip-checks`         | Skip step 2, for rehearsals.                                                                                                                      |
+| `--no-edit`             | Do not open the notes in an editor.                                                                                                               |
+| `--rehearse owner/repo` | Release to a throwaway repository: GitHub steps real, npm only `--dry-run` ([Rehearsal](#rehearsal)). Refuses the real repository.                |
 
 `pnpm release:next` prints the recommendation and changes nothing; `--notes` also prints the draft
 notes and `--choose` runs the version prompt (a terminal is required) and prints what would be
@@ -103,34 +106,94 @@ and the owner has confirmed:
 Nothing secret goes into the repository or into a chat. The script uses what is already on
 the machine:
 
-| Need               | One-time setup                                                                 |
-| ------------------ | ------------------------------------------------------------------------------ |
-| npm                | `npm login`; with 2FA the script passes npm's one-time-password prompt through |
-| GitHub             | `gh auth login`                                                                |
-| Apple signing      | the Developer ID Application certificate in the login Keychain                 |
-| Apple notarization | `xcrun notarytool store-credentials <profile>`                                 |
+| Need               | One-time setup                                                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| npm                | `npm login`; with 2FA the script passes npm's one-time-password prompt through. The account must be allowed to publish under `@bkbdev` (`npm org ls bkbdev`).                      |
+| GitHub             | `gh auth login`                                                                                                                                                                    |
+| Apple signing      | the **Developer ID Application** certificate in the login Keychain (an Apple Development certificate cannot sign for distribution; set `BKB_SIGN_IDENTITY` when there are several) |
+| Apple notarization | `xcrun notarytool store-credentials bkb-notary` (the script reads the profile name from `BKB_NOTARY_PROFILE`)                                                                      |
 
 A future CI release would use a granular npm automation token and Apple API key stored as
 GitHub Secrets.
 
-## Before the first push
+## The first release
 
-- [x] `LICENSE` (MIT) and an end-user README.
-- [x] History scanned for credentials with grep patterns (cloud and VCS tokens, private keys,
-      JWTs, password-like fields): nothing found. `gitleaks` was not installed; run it once
-      before pushing.
-- Evidence files in `compatibility/` and two plan documents contain the author's local
-  `/Users/…` paths. They are captured data and stay as they are.
-- Other repositories the owner works with are the owner's to clean up; BKB does not touch them.
-- `origin/main` already holds GitHub's own first commit (a license-only tree with no shared
-  history). `pnpm release` refuses to start until `origin/main` is part of this branch. The
-  non-destructive way: `git merge --allow-unrelated-histories -s ours origin/main` (keeps this
-  tree exactly, adds one merge commit); the alternative is a one-time `git push --force`.
-- The published CLI manifest still lists the private `@bkb/protocol` under `devDependencies`
-  (consumers never install devDependencies, but the name shows on npm).
+In this order. Each step says how you know it worked.
+
+1. **Reconcile `origin/main`.** GitHub created the repository with its own first commit (a
+   license-only tree with no shared history), and `pnpm release` refuses to start until
+   `origin/main` is part of this branch. Non-destructive: `git merge --allow-unrelated-histories
+-s ours origin/main` keeps this tree exactly and adds one merge commit. The alternative is a
+   one-time `git push --force`. _Done when:_ `git merge-base --is-ancestor origin/main HEAD` exits 0.
+2. **Scan the history once more.** `brew install gitleaks`, then `gitleaks detect`. The grep scan
+   already done found nothing; `gitleaks` is stricter. Evidence files in `compatibility/` and two
+   plan documents contain the author's local `/Users/…` paths; they are captured data and stay.
+3. **Apple.** Create the Developer ID Application certificate (Xcode > Settings > Accounts >
+   Manage Certificates), store the notary profile (`xcrun notarytool store-credentials
+bkb-notary`), then `pnpm package:mac` and open the DMG on a Mac that has never run BKB.
+   _Done when:_ the app opens without a Gatekeeper warning and `spctl --assess` accepts it.
+4. **npm.** `npm login`, then `npm org ls bkbdev` lists you. The names `@bkbdev/core`, `@bkbdev/cli`
+   and the three plugins must be free: `npm view @bkbdev/core` answers `E404`.
+5. **Rehearse** ([below](#rehearsal)) until it ends with "Released".
+6. **Release.** From `main`, clean, in the real repository: `pnpm release`. Take `1.0.0`, edit the
+   notes (what BKB is, install, known limits), type `1.0.0` when asked.
+7. **Check what users get.** Download the DMG from the Releases page and open it; in a React Native
+   app run `npx @bkbdev/cli init`; `npm view @bkbdev/core version` prints `1.0.0`;
+   `shasum -a 256 -c SHA256SUMS.txt` is `OK` for every file.
+
+## Every release
+
+Land the work on `main` with Conventional Commit messages, then `pnpm release:next` shows what the
+next version would be. `pnpm release` does the rest and asks once, at the end, before anything
+leaves your Mac. Nothing else needs doing: the changelog, versions, tag, GitHub release and npm
+packages all come from the script.
 
 ## Rehearsal
 
-Before the first real release, run the whole script against a private throwaway repository
-and `npm publish --dry-run`, install the DMG on a Mac that has never run BKB, and run
-`npx @bkbdev/cli init` from the packed tarballs.
+A rehearsal runs the real script against a throwaway GitHub repository, with the real signing and
+notarization, and rehearses npm with `npm publish --dry-run`. It never touches the real repository
+or the real npm packages. `--rehearse owner/repo` does exactly that: the GitHub steps are real,
+npm only dry-runs.
+
+```sh
+gh repo create bobbyecho/bkb-rehearsal --private
+git clone . ../bkb-rehearsal && cd ../bkb-rehearsal       # from your bkb checkout
+git remote set-url origin https://github.com/bobbyecho/bkb-rehearsal.git
+git push -u origin main
+pnpm install --frozen-lockfile
+pnpm release --rehearse bobbyecho/bkb-rehearsal
+```
+
+Check on GitHub that the private repository has the `chore(release): v1.0.0` commit, the `v1.0.0`
+tag, and a public release with both DMGs, the five tarballs, `SHA256SUMS.txt` and the notes. Install
+the DMG from it. Then `gh repo delete bobbyecho/bkb-rehearsal --yes`. `pnpm release --rehearse`
+refuses the real repository, and a typo in a flag is an error, not a real release.
+`pnpm release --dry-run` is the lighter rehearsal: no GitHub at all, and it undoes itself.
+
+## When something fails
+
+The state of a release is in `.bkb-local/release/state.json`. `pnpm release --resume` carries on
+from the step that failed; nothing that finished is repeated, down to each npm package.
+
+| It stopped at                     | State                                | Do                                                                                     |
+| --------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- |
+| preflight, checks, version, notes | nothing changed                      | fix what it names and run `pnpm release` again                                         |
+| build, signing or notarization    | release commit and tag exist locally | fix it and `--resume`, or `--discard` to remove the commit and tag                     |
+| the confirmation                  | built, not pushed                    | `--resume` asks again                                                                  |
+| push                              | maybe `main` or the tag is on GitHub | fix the cause (for example `origin/main` moved) and `--resume`                         |
+| draft release                     | pushed                               | `--resume` replaces the draft's files; a stuck draft: `gh release delete vX.Y.Z --yes` |
+| npm (some packages done)          | those packages are on npm            | fix the cause (login, 2FA code) and `--resume`; it publishes only the rest             |
+| making the release public         | everything is published              | `--resume`, or `gh release edit vX.Y.Z --draft=false`                                  |
+
+An npm version can never be reused. A bad version stays: `npm deprecate @bkbdev/core@1.0.0
+"use 1.0.1"`, fix it and release the next patch. A wrong tag that was pushed: `git push --delete
+origin vX.Y.Z && git tag -d vX.Y.Z`. `--discard` is refused once the release was pushed, on
+purpose.
+
+## Known gaps
+
+- The published CLI manifest still lists the private `@bkb/protocol` under `devDependencies`
+  (consumers never install devDependencies, but the name shows on npm).
+- Signing, notarization and a real `npm publish` have not been run; the rehearsal is where they
+  are first exercised.
+- No GitHub Actions release workflow, and no auto-update.

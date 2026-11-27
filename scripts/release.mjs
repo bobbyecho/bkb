@@ -6,8 +6,12 @@
 //   --discard      abandon it (the local release commit and tag; nothing already published)
 //   --skip-checks  skip `pnpm check` and the package checks (for rehearsals only)
 //   --no-edit      do not open the release notes in $EDITOR
+//   --rehearse owner/repo
+//                  release to a throwaway GitHub repository instead (run it from a clone whose
+//                  origin is that repository): the GitHub steps are real, npm only rehearses
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { parseReleaseArgs } from './release/args.mjs';
 import { buildArtifacts } from './release/artifacts.mjs';
 import { allTags, commitsSince, releaseTags } from './release/git.mjs';
 import { changelogSection, prependChangelog } from './release/notes.mjs';
@@ -27,11 +31,28 @@ const CHECKS = [
 ];
 
 const root = resolve('.');
-const flags = new Set(process.argv.slice(2));
 const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const repoUrl = manifest.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
-const repository = repoSlug(repoUrl) ?? '';
+const realRepository = repoSlug(repoUrl) ?? '';
 const say = (text) => process.stdout.write(text);
+
+let args;
+try {
+  args = parseReleaseArgs(process.argv.slice(2));
+  if (args.rehearse === realRepository)
+    throw new Error('A rehearsal must use a repository other than the real one.');
+} catch (error) {
+  console.error(`bkb release: ${error.message}`);
+  process.exit(2);
+}
+const repository = args.rehearse ?? realRepository;
+// A rehearsal never publishes to npm: the same call, run as `npm publish --dry-run`.
+const npm = args.rehearse
+  ? {
+      ...npmPort,
+      publish: (tarball, options) => npmPort.publish(tarball, { ...options, dryRun: true }),
+    }
+  : npmPort;
 const prompt = terminalAsk();
 const git = gitPort(root);
 
@@ -48,7 +69,7 @@ const local = {
       write: say,
     }),
   async editNotes(notes) {
-    if (flags.has('--no-edit') || !process.stdin.isTTY) return notes;
+    if (!args.edit || !process.stdin.isTTY) return notes;
     return editNotes(notes, { editor: process.env.VISUAL || process.env.EDITOR || 'vi' });
   },
   async prepare({ version, notes }) {
@@ -76,14 +97,8 @@ try {
   await runRelease({
     root,
     repository,
-    ports: { git, gh: ghPort(repository), npm: npmPort, local },
-    options: {
-      dryRun: flags.has('--dry-run'),
-      unsigned: flags.has('--unsigned'),
-      resume: flags.has('--resume'),
-      discard: flags.has('--discard'),
-      skipChecks: flags.has('--skip-checks'),
-    },
+    ports: { git, gh: ghPort(repository), npm, local },
+    options: args.options,
     say,
     ask: prompt.ask,
     directory: (version) => join(root, '.bkb-local/release', version),
