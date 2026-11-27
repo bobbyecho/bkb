@@ -320,8 +320,11 @@ menus fit the viewport, handle Escape and return focus.
   the `timeline` DataTable layout. The empty states of both plugin tools reuse the storage icon:
   state and cache are data stores, and the icon set has five names that this redesign does not
   extend.
-- **Setup** (sidebar label; view id `connections`): checklist rows for Project, SDK,
-  App, Device and Metro, each with a Done/To do/Optional badge and at most one action.
+- **Setup** (sidebar label; view id `connections`): a progress bar with "N of M required steps
+  done" (optional steps do not count), then checklist rows for Project, Config, Tools, App, Device and
+  Metro, each with a status marker, a Done/To do/Optional badge and its actions. The first step still
+  to do reads "Next" and has the hover fill. Without a project, Setup shows a short welcome with the
+  three steps ahead and the Add project button.
   Connected apps, tool coverage, integration examples, devices, LAN pairing and
   project details sit below in collapsed disclosures. The Metro row links to the Metro page.
 - **Metro** (view id `metro`): a machine-wide list of Metro servers, merged by loopback port from the

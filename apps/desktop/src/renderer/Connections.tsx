@@ -4,11 +4,11 @@ import { ConnectionCoverage } from './ConnectionCoverage';
 import { NativeControls } from './NativeControls';
 import { IntegrationExamples } from './IntegrationExamples';
 import { ConnectionGuide, RuntimeConnections } from './ConnectionGuide';
-import { Button } from './ui/Button';
-import { Disclosure, PanelSection, PanelHeader } from './ui/Layout';
+import { Disclosure, PanelSection } from './ui/Layout';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
 import { DevicesSection } from './ConnectionSections';
 import { SetupChecklist } from './SetupChecklist';
+import { SetupWelcome } from './SetupWelcome';
 
 export interface ConnectionProps {
   project: Project | undefined;
@@ -47,9 +47,7 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
   const { project, run, snapshot } = props;
   return (
     <section className="connection-view">
-      <PanelHeader>
-        <h1>Setup</h1>
-      </PanelHeader>
+      <h1 className="visually-hidden">Setup</h1>
       {project ? (
         <>
           <SetupChecklist
@@ -86,18 +84,11 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
           </Disclosure>
         </>
       ) : (
-        <div className="empty-state">
-          <h2>Choose an application folder</h2>
-          <p>Connect a React Native CLI or Expo development-build project. Expo Go is excluded.</p>
-          <Button
-            variant="success"
-            onClick={() => {
-              void run(() => window.bkb.addProject());
-            }}
-          >
-            Add project
-          </Button>
-        </div>
+        <SetupWelcome
+          onAddProject={() => {
+            void run(() => window.bkb.addProject());
+          }}
+        />
       )}
     </section>
   );

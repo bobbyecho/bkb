@@ -620,24 +620,17 @@ dd {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  flex: 1;
-  min-inline-size: 0;
-  padding: var(--gutter);
-  max-inline-size: var(--field-width);
-}
-.empty-state .ui-button {
-  align-self: start;
-}
 .connection-view,
 .renders-view {
   flex: 1;
   min-block-size: 0;
   overflow: auto;
   padding-block-end: var(--space-8);
+}
+.connection-view {
+  container-type: inline-size;
+  /* Setup sits further from the pane edge than the data views: it is read, not scanned. */
+  --gutter: var(--space-6);
 }
 .ui-section form {
   display: flex;
@@ -673,18 +666,6 @@ dd {
 }
 .error-banner {
   color: var(--danger);
-}
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  flex: 1;
-  min-inline-size: 0;
-  padding: var(--gutter);
-  max-inline-size: var(--field-width);
-}
-.empty-state .ui-button {
-  align-self: start;
 }
 .connection-view,
 .renders-view {
@@ -1383,27 +1364,130 @@ dd {
 }
 
 .setup-checklist {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: var(--settings-width);
+  padding: var(--gutter);
+}
+.setup-checklist ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-end: var(--border-thin) solid var(--divider);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-popover);
+  background: var(--surface);
+  overflow: hidden;
 }
-.setup-checklist li {
-  display: grid;
-  grid-template-columns: 6rem 6rem minmax(0, 1fr) auto;
+.setup-summary {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+.setup-summary p {
+  margin: 0;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.setup-summary progress {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: var(--space-2);
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: var(--selected);
+  overflow: hidden;
+}
+.setup-summary progress::-webkit-progress-bar {
+  background: var(--selected);
+}
+.setup-summary progress::-webkit-progress-value {
+  background: var(--success-fill);
+}
+.setup-row {
+  display: grid;
+  grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
   min-block-size: var(--space-12);
-  padding: var(--space-2) var(--gutter);
+  padding: var(--space-3) var(--gutter);
+}
+.setup-row + .setup-row {
   border-block-start: var(--border-thin) solid var(--divider);
 }
-.setup-checklist .ui-badge {
-  justify-self: start;
+.setup-row[data-next] {
+  background: var(--hover);
+}
+.setup-row__main {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.setup-row__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.setup-row__actions {
+  justify-content: flex-end;
+}
+.setup-marker {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  border: var(--border-marker) solid var(--secondary);
+  border-radius: 50%;
+}
+.setup-marker[data-state='done'] {
+  border-color: var(--success);
+  color: var(--success);
+}
+.setup-marker[data-state='needed'] {
+  border-color: var(--warning);
+}
+.setup-marker[data-state='optional'] {
+  border-style: dashed;
 }
 .setup-detail {
   min-inline-size: 0;
   color: var(--secondary);
   overflow-wrap: anywhere;
+}
+@container (max-width: 640px) {
+  .setup-row {
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+  }
+  .setup-row__actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+.setup-welcome {
+  display: grid;
+  gap: var(--space-8);
+  max-inline-size: var(--field-width);
+  padding: var(--space-8) var(--gutter);
+}
+.setup-welcome__intro {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.setup-welcome__intro :is(h2, p) {
+  margin: 0;
+}
+.setup-welcome__intro h2 {
+  font-size: var(--text-title);
+  line-height: var(--line-title);
+}
+.setup-welcome__intro p {
+  color: var(--secondary);
+}
+.setup-welcome__intro .ui-button {
+  margin-block-start: var(--space-1);
 }
 .connection-view > .ui-disclosure > .ui-section {
   border-block-start: 0;

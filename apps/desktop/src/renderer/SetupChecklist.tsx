@@ -10,7 +10,8 @@ import type {
 } from '@bkb/protocol';
 import { appBuild, buildApp, launchDevice } from './launch-target';
 import { Button } from './ui/Button';
-import { StatusBadge } from './ui/StatusBadge';
+import { SetupRow, SetupSummary } from './SetupRows';
+import type { SetupItem } from './SetupRows';
 import { NavigationContext } from './navigation';
 import { useCopySdkSetup } from './ConnectionSections';
 
@@ -25,19 +26,6 @@ interface SetupActions {
   writeConfig: ReactNode;
   ignoreConfig: ReactNode;
 }
-
-interface SetupItem {
-  name: string;
-  state: 'done' | 'needed' | 'optional';
-  detail: ReactNode;
-  action?: ReactNode;
-}
-
-const badges = {
-  done: { tone: 'success', label: 'Done' },
-  needed: { tone: 'warning', label: 'To do' },
-  optional: { tone: 'neutral', label: 'Optional' },
-} as const;
 
 type MetroAction = 'start' | 'stop' | 'restart';
 
@@ -127,17 +115,16 @@ export function SetupChecklist({
       </Button>
     ),
   });
+  const nextName = items.find((item) => item.state === 'needed')?.name;
   return (
-    <ul className="setup-checklist" aria-label="Setup checklist">
-      {items.map((item) => (
-        <li key={item.name}>
-          <StatusBadge tone={badges[item.state].tone}>{badges[item.state].label}</StatusBadge>
-          <strong>{item.name}</strong>
-          <span className="setup-detail">{item.detail}</span>
-          {item.action}
-        </li>
-      ))}
-    </ul>
+    <div className="setup-checklist">
+      <SetupSummary items={items} />
+      <ul aria-label="Setup checklist">
+        {items.map((item) => (
+          <SetupRow key={item.name} item={item} isNext={item.name === nextName} />
+        ))}
+      </ul>
+    </div>
   );
 }
 
