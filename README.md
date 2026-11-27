@@ -1,61 +1,62 @@
 # BKB
 
-A standalone Electron debugging workspace for React Native and app-specific Expo
-development builds. The implementation is in progress.
+A desktop debugging workspace for React Native and Expo development builds. It shows
+your app's Console, Network, Re-renders, Storage, Images and Assets next to a live view
+of the device, and jumps from a selected element to its source in your editor.
 
-The current application provides a separate local agent, project registration,
-generic SDK log/table/span capture, Metro runtime-console attachment, device
-discovery, searchable log details, an Assets/bundle-size workbench, optional RN/Expo Images capture, read-only Storage, Re-renders diagnostics, and System/Light/Dark themes. Pairing
-currently listens on loopback only. Device discovery alone is not proof of native process binding; verified binding
-coverage is described in the tool-specific documentation.
+BKB runs on your machine and talks to your app over a local connection. Nothing is sent
+to a server, and everything BKB shows is held in memory and cleared when you quit.
 
-Native logs, preview/element inspection, Network and Re-renders have scoped
-implementations; broader platform coverage and release hardening remain tracked work. Diagnostic history is temporary and bounded;
-user-facing export and cross-restart history persistence are excluded. All profiling is excluded for now. Expo Go and
-predefined custom logging adapters remain excluded. See the revised
-[feature inventory](docs/PLAN.md) and [replacement tool plan](docs/DEVELOPMENT-TOOLS.md).
-S7 artifact analysis and S8 explicit-wrapper Images are verified baselines.
-The remaining [desktop alignment plan](docs/DESKTOP-DX.md) covers visual Asset
-Explorer, automatic Images where proven and shared
-list/detail inspection. Shared inspection panes and guided setup are implemented
-with Sticker styling. Console has replaced the Logs label and combines
-JS runtime, Metro and custom SDK events; Native Logs names separate native-app output.
-[Preview](docs/PREVIEW.md) provides periodic Android and Apple Simulator screen capture,
-with verified device/process binding and Start/Pause/Stop controls. Optional [element inspection](docs/ELEMENT-INSPECTOR.md) adds native view selection,
-hierarchy, bounded props and configurable navigation to the selected component’s source.
-Android and iOS Simulator landscape inspection have native verification; iOS automatic
-orientation uses the optional BKBInspector pod. Physical Android capture uses the
-ADB route but has not been verified on a phone.
-Toolbar [Refresh](docs/REFRESH.md) targets one SDK runtime or broadcasts to the selected
-Metro, with a saved shortcut and explicit scope/status.
-Assets automatically discovers the selected Metro bundle’s referenced assets and
-measures authorized files, with visual browsing, image/font previews, filters and
-duplicate/source details. Refresh updates the list; the entry is detected (monorepo
-aware for Expo) and the platform follows the selected device. Bundle Analysis was removed on
-2026-11-26.
-Automatic application-JSX RN/Expo Images capture is implemented with public callback
-wrappers and an optional Babel plugin; dynamic/dependency paths remain explicit
-fallbacks. Console and explicit Metro bundle output are implemented, with verified Android Native Logs;
-Simulator Unified Logging is verified for RN 0.70/iOS 18.5 with explicit limits. See [collector setup](docs/CONSOLE-NATIVE.md).
-S9 [read-only Storage](docs/STORAGE.md) is implemented with optional AsyncStorage and
-project-defined providers, on-demand values and privacy/copy guards. S10
-[Re-renders](docs/RENDERS.md) provides committed counts, before/after changes,
-ranked instances, source navigation and an opt-in native overlay. Its
-[three-fixture Android acceptance](docs/RENDERS-ACCEPTANCE.md) is complete; wider
-platform/version coverage retains explicit gaps. Default native probes no longer
-collect React durations, CPU, heap, native memory or energy. Earlier captures remain
-historical evidence; the generic SDK log/table/span contract is unchanged.
+## Install the app
 
-Internal [diagnostic protocol contracts](docs/DIAGNOSTIC-PROTOCOL.md) now define
-bounded Assets/Images/Storage/Re-renders messages, capability reports and ownership
-checks. Images now has scoped provider negotiation, capture dispatch and a runtime panel. Storage dispatch and verified Android/selected-Simulator binding are implemented; Re-renders uses authenticated exact-runtime controls/events and bounded temporary history.
-See [Assets usage and verification](docs/ASSETS.md) for import, generation and comparison.
+Download the `.dmg` for your Mac from the
+[Releases page](https://github.com/bobbyecho/bkb/releases): `arm64` for Apple Silicon,
+`x64` for Intel. Open it and drag BKB to Applications.
 
-Android feasibility probes now cover RN 0.62/JSC, RN 0.70/Hermes, and an Expo 58
-development client running RN 0.88.1/Fabric. These observations do not establish
-support for every version or feature. See [S2 findings](docs/S2-FEASIBILITY.md).
+- macOS only for now. Windows and Linux are not supported.
+- Android needs `adb` (Android platform-tools). iOS needs Xcode for the Simulator.
+  BKB finds both in the usual locations and says in Setup when one is missing.
+- Physical iOS devices are not supported.
 
-## Run locally
+## Set up your app
+
+In your React Native or Expo app folder:
+
+```sh
+npx @bkbdev/cli init
+```
+
+The command installs `@bkbdev/core` as a devDependency, writes `bkb.config.json` (keep it
+out of version control; the command adds it to `.gitignore`), adds the Babel plugin and the
+`import '@bkbdev/core/register'` line to your entry file, and explains anything it could not
+do for you. Then restart Metro with `--reset-cache` (Expo: `--clear`).
+
+Open BKB, add the project folder, press **Connect**, and the app opens on your device.
+Release builds carry no BKB configuration and do not connect. The [SDK
+guide](packages/sdk/README.md) lists what starts by itself and every option.
+
+Supported: React Native 0.62 and later, and Expo development builds (prebuild, CNG and
+bare). Expo Go cannot load native modules, so it is not supported. The version range is a
+target, and only the fixtures in [compatibility](compatibility/README.md) are verified.
+
+## What it does
+
+- **Console:** JS runtime logs, Metro output and your own SDK logs in one list; native logs
+  are separate.
+- **Network:** requests and responses from `fetch`, XHR and Android native networking.
+- **Re-renders:** committed render counts and what changed, with a native overlay.
+- **Storage:** read-only AsyncStorage and custom providers.
+- **Images and Assets:** image loads, and what your Metro bundle references with sizes.
+- **Plugins:** Zustand and React Query (`@bkbdev/plugin-zustand`,
+  `@bkbdev/plugin-react-query`). See [PLUGINS.md](docs/PLUGINS.md).
+- **Device panel:** a live Android or iOS Simulator screen, element inspection with jump to
+  source (VS Code, Cursor, Windsurf or a custom editor), Reload, and **Rebuild app** for after
+  you add a native library.
+
+Values from your app are shown as they are. BKB does not redact them, so treat a screen
+share of BKB like a screen share of your app.
+
+## Develop BKB
 
 Use Node 22.17.0 and pnpm 10.27.0, as pinned in `.nvmrc` and `package.json`.
 
@@ -64,117 +65,23 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-`pnpm dev` builds once, then keeps running: edits to the UI (React, CSS) appear in the
-open window without a reload (Vite hot module replacement, port 5173, `BKB_DEV_PORT` to
-change it), and edits to the main process, preload or agent restart Electron by
-themselves. Edits to `packages/sdk` or `packages/protocol` code used by the renderer also
-hot-update; SDK output (`packages/sdk/dist`) still needs `pnpm build`. `pnpm start`
-launches an existing build without the dev server.
-Electron downloads its platform binary on initial use if it is not present.
+`pnpm dev` builds once, then keeps running: UI edits appear without a reload, and edits to
+the main process, preload or agent restart Electron. `pnpm start` launches an existing
+build. `pnpm check` runs formatting, lint and boundary checks, type checking, the unit
+tests and the build. Follow [the engineering standards](docs/ENGINEERING.md), and read
+[DESIGN.md](DESIGN.md) before changing the UI.
 
-In Connections, choose an application folder with a `react-native` dependency.
-Use Copy SDK setup and install the packed SDK in that application, or attach an
-already-running Metro endpoint. BKB does not run application scripts on registration.
-Read [the SDK guide](packages/sdk/README.md) for the API and Android reverse-port setup.
+- `apps/desktop`: Electron main, sandboxed preload, and the React renderer.
+- `packages/agent`: the local agent process: projects, devices, Metro and the event store.
+- `packages/protocol`: validated messages shared by the app and the SDK.
+- `packages/sdk`: `@bkbdev/core`, the SDK and Babel plugin.
+- `packages/cli`: `@bkbdev/cli`, the `bkb init` command.
+- `packages/plugins`: the Renders, Zustand and React Query plugins.
+- `fixtures`: isolated React Native and Expo apps used for native verification.
 
-## Source navigation settings
+Engineering status and evidence: [docs/STATUS.md](docs/STATUS.md) and [TODO.md](TODO.md).
+How a release is made: [docs/RELEASE.md](docs/RELEASE.md).
 
-Preferences > Source navigation provides a configurable gesture (default scroll-wheel
-click), keyboard alternative, and editor selection: VS Code, Cursor, Windsurf or custom.
-Save applies settings across projects and restarts. Recording, a binding test area,
-and restore defaults are available. Preview now provides element inspection; editor
-actions in that panel remain pending. A separate Android feasibility probe retains
-its earlier inspector-to-editor execution evidence. See
-[settings behavior](docs/SOURCE-NAVIGATION.md).
+## License
 
-## Checks
-
-```sh
-pnpm format:check
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm test:sdk
-pnpm test:desktop
-```
-
-`pnpm check` runs formatting, lint/boundary checks, type checking, unit/integration
-tests, and the build. Artifact and desktop checks run after building. Desktop checks
-launch a real Electron window with temporary test projects and a real SDK socket;
-they do not establish native RN compatibility. Evidence is saved locally under
-`.bkb-local/evidence`. Tests using sockets require loopback networking permission.
-JDK 17 is required for the Java AST function-length check and its boundary test;
-historical Android fixtures select their own build JDK separately.
-
-The SDK artifact check validates ES2015 syntax, production-disabled behavior, packed
-installation, and a TypeScript 3.8.3 declaration consumer.
-
-Native checks run explicitly after building/installing isolated fixture dependencies:
-
-```sh
-pnpm test:fixture-babel
-BKB_ANDROID_SERIAL=<serial> BKB_FIXTURE_NODE=<absolute-node-path> pnpm test:native rn-062
-BKB_ANDROID_SERIAL=<serial> BKB_FIXTURE_NODE=<absolute-node-path> pnpm test:native rn-070
-BKB_ANDROID_SERIAL=<serial> BKB_FIXTURE_NODE=<absolute-node-path> pnpm test:native expo-058
-```
-
-See [fixture setup](fixtures/README.md) for toolchains, APK builds and Expo prebuild.
-Results are feature-specific in [the verification manifest](compatibility/verification.json).
-
-## Repository
-
-- `apps/desktop`: Electron main, sandboxed preload, and React renderer.
-- `packages/agent`: separate process, project/device discovery, transports, and bounded event store.
-- `packages/protocol`: versioned message validation and SDK-safe wire definitions.
-- `packages/sdk`: independently packaged, generic custom logging SDK.
-- `fixtures`: isolated native compatibility applications with their own installations.
-- `compatibility`: published-version inventory and verification policy.
-
-Adapters begin as modules in their owning package. Add another package only when
-build, distribution, or compatibility evidence warrants it. Follow
-[the engineering standards](docs/ENGINEERING.md) before changing code.
-
-## Planning and evidence
-
-- [Implementation tasks](TODO.md)
-- [Execution stages and gates](docs/IMPLEMENTATION.md)
-- [Custom logging SDK and console capture](docs/SDK-LOGGING.md)
-- [Saved context and presentation preferences](docs/SAVED-CONTEXT.md)
-- [Event routing and temporary retention](docs/EVENT-RETENTION.md)
-- [SDK pairing and LAN sessions](docs/PAIRING.md)
-- [Technical scope](docs/PLAN.md)
-- [Expo support](docs/EXPO.md)
-- [Visual design](DESIGN.md)
-- [Compatibility inventory](compatibility/README.md)
-- [Validation evidence](docs/VALIDATION.md)
-- [Workspace decision](docs/decisions/0001-workspace.md)
-
-The compatibility target spans every minor from RN 0.62 through 0.88, with exact
-published patches recorded in the inventory. These are targets, not verified
-support claims. No native version is declared verified solely from desktop tests.
-
-The [Android inspector feasibility probe](docs/ANDROID-INSPECTOR-PROBE.md) now
-verifies Paper/Fabric native hit-testing, development JSX locations, and actual
-Electron middle-click/remapped input to VS Code. Run `pnpm test:inspector-babel`
-and the explicit device/toolchain `pnpm test:inspector` commands from that report.
-This is captured-frame fixture evidence; the main inspector panel remains planned.
-
-[Project and Metro connections](docs/CONNECTIONS.md) now include offline endpoint
-registration, Reconnect/Forget, independent multi-Metro routing and toolbar filtering.
-Development fixture projects are limited to RN 0.70, the latest pinned Expo/current RN,
-and RN 0.62. Other version combinations remain unverified; no additional fixtures
-are scheduled without a new request.
-
-The views implement the [Graphite](DESIGN.md) theme (light/dark, Geist and Geist Mono,
-semantic button variants) through reusable primitives following DRY/KISS; see the
-[UX redesign plan](docs/UX-REDESIGN.md) for the remaining workbench phases.
-Controls share border-compensated insets; wrapped log rows use measured heights.
-Electron checks cover 960/1280/1440 widths, keyboard focus and 200% zoom.
-
-## Images
-
-Optional public-callback integrations cover RN Image/ImageBackground and Expo Image,
-with explicit per-runtime capture, bounded history, load outcomes/duration/dimensions,
-repeated-load ranking, conditional progress/cache fields, editor navigation and
-opt-in captured thumbnails. See [setup, limits and evidence](docs/IMAGES.md).
+[MIT](LICENSE). The bundled scrcpy server (Apache-2.0) and fonts keep their own licenses.

@@ -249,6 +249,22 @@ All eight tickets below remain unchecked; this S2 reconciliation is not S11 exec
 - [ ] BKB-059: Publish the evidence-backed compatibility manifest and write setup, troubleshooting, SDK API, editor, device, and Expo-native onboarding documentation.
 - [ ] BKB-060: Run final scope/maintainability review and document release readiness, conditional features, and unresolved support gaps without publishing beyond authorization.
 
+## Release 1.0.0
+
+Owner decision, 2026-11-27: release macOS arm64 and x64 as 1.0.0, publish `@bkbdev/*` to
+npm, run it from the owner's Mac with one script, no release CI. Plan and runbook:
+[docs/RELEASE.md](docs/RELEASE.md). BKB-058 is delivered by these tasks; BKB-053 to BKB-057,
+BKB-059 and BKB-060 stay on the S11 hold.
+
+- [x] BKB-191: P0 repository readiness. Delivered: MIT `LICENSE` (Bobby Echo Prasetyo), an end-user `README.md` (the former progress README is now `docs/STATUS.md`), `docs/RELEASE.md`, a grep-pattern secret scan of all history (nothing found; `gitleaks` was not installed and should be run before the first push), and the `origin` remote. Other repositories are the owner's to clean up.
+- [ ] BKB-192: P1 rename the published packages to `@bkbdev/core`, `@bkbdev/cli` and `@bkbdev/plugin-*` (internal `@bkb/*` stay), keep the `bkb` command, and add publish metadata (`private: false`, `publishConfig.access`, `files`, `repository`, `license`). Verify with `pnpm check`, `pnpm test:cli-node14`, `npm pack --dry-run` and `npx` from a local tarball.
+- [ ] BKB-193: P2 one version source (root `package.json`) synced to every workspace package at 1.0.0.
+- [ ] BKB-194: P3 release script core: recommended version from Conventional Commits, interactive prompt with validation, release notes and `CHANGELOG.md`, `pnpm release:next`, unit tests.
+- [ ] BKB-195: P4 macOS packaging: electron-builder, `dev.bkb.desktop`, entitlements, per-architecture `darwin-process`, signing, notarization, staple and verification for arm64 and x64.
+- [ ] BKB-196: P6 publish flow: draft GitHub release, npm publish in order with skip-if-published, push and publish, `--dry-run` and `--resume`.
+- [ ] BKB-197: P7 finish `docs/RELEASE.md` as the runbook and rehearse on a private throwaway repository.
+- [ ] BKB-198: the first real release, `v1.0.0`, run by the owner.
+
 ## Sticker theme and reusable UI migration
 
 Design specification: [DESIGN.md](DESIGN.md). This intentionally replaces the old
