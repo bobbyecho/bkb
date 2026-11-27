@@ -422,7 +422,7 @@ export class AssetExplorer {
 // An Expo Router app's bundle graph reaches its screens (and their assets) only when Metro is
 // told where the routes live, the way Expo's own bundle URL does.
 async function routedInventoryUrl(project: Project, url: URL): Promise<URL> {
-  if (project.framework !== 'expo') return url;
+  if (project.expoVersion === undefined) return url;
   const routerRoot = await expoRouterRoot(project.root);
   if (!routerRoot) return url;
   const routed = new URL(url);

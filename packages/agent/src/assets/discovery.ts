@@ -15,7 +15,7 @@ export async function resolveAssetEntry(project: Project): Promise<string> {
       JSON.parse((await readBounded(join(project.root, 'package.json'), 65536)).toString('utf8')),
     );
   let entry = (metadata.main ?? 'index').replace(/^\.\//, '');
-  if (project.framework === 'expo') {
+  if (project.expoVersion !== undefined) {
     const root = await realpath(project.root);
     const resolveModule = createRequire(join(root, 'package.json')).resolve;
     // Expo's Metro serves files from the monorepo root when there is one, so a bundle path

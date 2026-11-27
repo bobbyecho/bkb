@@ -55,7 +55,7 @@ export function IntegrationExamples({ project }: { project: Project }): React.JS
         inferred.
       </p>
       <SetupExample label="RN Images example" code={imagesExample(false)} />
-      {project.framework === 'expo' && (
+      {project.expoVersion !== undefined && (
         <>
           <p>
             For Expo Image, install the version compatible with your Expo SDK and rebuild the
