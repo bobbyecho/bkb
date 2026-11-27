@@ -264,4 +264,4 @@ Read the [engineering standards](docs/ENGINEERING.md) and [DESIGN.md](DESIGN.md)
 
 ## License
 
-[MIT](LICENSE). The bundled scrcpy server (Apache-2.0) and Geist fonts (SIL Open Font License) keep their own licenses.
+[MIT](LICENSE). The bundled scrcpy server (Apache-2.0) and Geist fonts (SIL Open Font License) keep their own licenses, listed in [NOTICE.md](NOTICE.md).

@@ -129,6 +129,7 @@ export async function stageApp({ root, stage, version }) {
     JSON.stringify(stagePackageJson({ version }), null, 2) + '\n',
   );
   await cp(join(root, 'LICENSE'), join(stage, 'LICENSE'));
+  await cp(join(root, 'NOTICE.md'), join(stage, 'NOTICE.md'));
   buildUniversalDarwinProcess(join(stage, 'darwin-process'), MINIMUM_MACOS);
   await checkBundle(stage);
 }
