@@ -13,7 +13,7 @@ Download the `.dmg` for your Mac from the
 [Releases page](https://github.com/bobbyecho/bkb/releases): `arm64` for Apple Silicon,
 `x64` for Intel. Open it and drag BKB to Applications.
 
-- macOS only for now. Windows and Linux are not supported.
+- macOS 13 or later, for now. Windows and Linux are not supported.
 - Android needs `adb` (Android platform-tools). iOS needs Xcode for the Simulator.
   BKB finds both in the usual locations and says in Setup when one is missing.
 - Physical iOS devices are not supported.

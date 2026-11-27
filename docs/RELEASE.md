@@ -7,17 +7,17 @@ BKB-053 to BKB-057, BKB-059 and BKB-060.
 
 ## Decisions
 
-| Topic         | Decision                                                                                                                     |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Repository    | `https://github.com/bobbyecho/bkb`, public                                                                                   |
-| License       | MIT, `Copyright (c) 2026 Bobby Echo Prasetyo`                                                                                |
-| First version | `1.0.0`; one version for the app and every published package                                                                 |
-| npm scope     | `@bkbdev`: `@bkbdev/core`, `@bkbdev/cli`, `@bkbdev/plugin-renders`, `@bkbdev/plugin-zustand`, `@bkbdev/plugin-react-query`   |
-| CLI command   | stays `bkb` (`bin`), so `npx @bkbdev/cli init` and `bkb init` both work                                                      |
-| Internal      | `@bkb/protocol`, `@bkb/agent`, `@bkb/desktop` keep their names: they are private and never published                         |
-| Platforms     | macOS only: Apple Silicon (`arm64`) and Intel (`x64`). Windows and Linux are not supported, so no artifact is built for them |
-| macOS app ID  | `dev.bkb.desktop`                                                                                                            |
-| Where to run  | the owner's Mac through one script; no GitHub Actions release workflow yet (`check.yml` keeps running the checks)            |
+| Topic         | Decision                                                                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository    | `https://github.com/bobbyecho/bkb`, public                                                                                               |
+| License       | MIT, `Copyright (c) 2026 Bobby Echo Prasetyo`                                                                                            |
+| First version | `1.0.0`; one version for the app and every published package                                                                             |
+| npm scope     | `@bkbdev`: `@bkbdev/core`, `@bkbdev/cli`, `@bkbdev/plugin-renders`, `@bkbdev/plugin-zustand`, `@bkbdev/plugin-react-query`               |
+| CLI command   | stays `bkb` (`bin`), so `npx @bkbdev/cli init` and `bkb init` both work                                                                  |
+| Internal      | `@bkb/protocol`, `@bkb/agent`, `@bkb/desktop` keep their names: they are private and never published                                     |
+| Platforms     | macOS 13 or later only: Apple Silicon (`arm64`) and Intel (`x64`). Windows and Linux are not supported, so no artifact is built for them |
+| macOS app ID  | `dev.bkb.desktop`                                                                                                                        |
+| Where to run  | the owner's Mac through one script; no GitHub Actions release workflow yet (`check.yml` keeps running the checks)                        |
 
 ## Version source
 

@@ -5,5 +5,5 @@ export default defineConfig({
   root: 'apps/desktop',
   base: './',
   plugins: [react()],
-  build: { outDir: 'dist/renderer', emptyOutDir: false },
+  build: { outDir: 'dist/renderer', emptyOutDir: true },
 });
