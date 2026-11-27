@@ -33,29 +33,36 @@ const mouseShortcutSchema = z
       shortcut.button !== 0 || shortcut.alt || shortcut.control || shortcut.meta || shortcut.shift,
     'A left-click shortcut requires a modifier.',
   );
-export const refreshKeyboardShortcutSchema = keyboardShortcutSchema.refine(
-  (shortcut) =>
-    !(
-      (shortcut.control || shortcut.meta) &&
-      [
-        'KeyA',
-        'KeyC',
-        'KeyV',
-        'KeyX',
-        'KeyZ',
-        'KeyY',
-        'KeyF',
-        'KeyH',
-        'KeyM',
-        'KeyN',
-        'KeyO',
-        'KeyP',
-        'KeyS',
-        'KeyI',
-      ].includes(shortcut.code)
-    ) && shortcut.code !== 'F12',
-  'This shortcut conflicts with an application or editing command.',
-);
+export const refreshKeyboardShortcutSchema = keyboardShortcutSchema
+  .refine(
+    (shortcut) =>
+      !(
+        (shortcut.control || shortcut.meta) &&
+        [
+          'KeyA',
+          'KeyC',
+          'KeyV',
+          'KeyX',
+          'KeyZ',
+          'KeyY',
+          'KeyF',
+          'KeyH',
+          'KeyM',
+          'KeyN',
+          'KeyO',
+          'KeyP',
+          'KeyS',
+          'KeyI',
+        ].includes(shortcut.code)
+      ) && shortcut.code !== 'F12',
+    'This shortcut conflicts with an application or editing command.',
+  )
+  .refine(
+    // Connect.
+    (shortcut) =>
+      !((shortcut.control || shortcut.meta) && shortcut.shift && shortcut.code === 'KeyR'),
+    'This shortcut conflicts with an application or editing command.',
+  );
 const sourceKeyboardShortcutSchema = keyboardShortcutSchema.refine(
   (shortcut) =>
     !((shortcut.control || shortcut.meta) && shortcut.code === 'KeyR') && shortcut.code !== 'F5',

@@ -46,6 +46,15 @@ import type { MetroController } from './use-metro-actions';
 import type { Command } from './ui/CommandPalette';
 import { ActionGroup, Disclosure } from './ui/Layout';
 
+// Choosing the Preview destination opens the device panel, or Preferences while it is off.
+function viewSelector(panel: DevicePanel, setView: (view: View) => void): (view: View) => void {
+  return (next) => {
+    if (next !== 'preview') setView(next);
+    else if (panel.enabled) panel.setOpen(true);
+    else setView('preferences');
+  };
+}
+
 export function App(): React.JSX.Element {
   useSystemTheme();
   const agent = useAgent();
@@ -61,11 +70,7 @@ export function App(): React.JSX.Element {
   const panel = useDevicePanel();
   const metro = useMetroActions(agent.run, agent.report);
   const launch = useConnect(agent.snapshot, selection, agent.run);
-  const select = (next: View): void => {
-    if (next !== 'preview') setView(next);
-    else if (panel.enabled) panel.setOpen(true);
-    else setView('preferences');
-  };
+  const select = viewSelector(panel, setView);
   const [logRequest, setLogRequest] = useState<LogRequest>();
   useFirstRunView(agent.snapshot, view, setView);
   const showLogs = (query: string): void => {
@@ -73,7 +78,8 @@ export function App(): React.JSX.Element {
     setLogRequest({ query, nonce: Date.now() });
   };
   const shell = useRef<HTMLDivElement>(null);
-  const commands = useShellCommands({ agent, selection, refresh, panel, select, toggle, metro });
+  const inputs = { agent, selection, refresh, panel, select, toggle, metro, launch };
+  const commands = useShellCommands(inputs);
   if (!agent.snapshot) return <Startup error={agent.error} />;
   const { run, report, error } = agent;
   const snapshot = agent.snapshot;
@@ -136,6 +142,7 @@ function useShellCommands({
   select,
   toggle,
   metro,
+  launch,
 }: {
   agent: ReturnType<typeof useAgent>;
   selection: ReturnType<typeof useSelection>;
@@ -144,6 +151,7 @@ function useShellCommands({
   select: (view: View) => void;
   toggle: (key: 'sidebar' | 'drawer' | 'palette') => void;
   metro: MetroController;
+  launch: Connect;
 }): Command[] {
   const reloadHint = useReloadShortcutHint();
   useAutoBinding(
@@ -156,6 +164,9 @@ function useShellCommands({
   useWorkbenchShortcuts({
     sidebar: () => toggle('sidebar'),
     dock: panel.toggle,
+    connect: () => {
+      if (!launch.disabled) launch.start();
+    },
     tool: (index) => {
       const destination = toolDestinations[index];
       if (destination) select(destination.view);
@@ -163,6 +174,9 @@ function useShellCommands({
   });
   return [
     ...workbenchCommands(select, toggle, panel),
+    ...(launch.disabled
+      ? []
+      : [{ id: 'connect', label: 'Connect', hint: '⌘⇧R', run: launch.start }]),
     ...projectCommands(agent, selection, refresh, reloadHint),
     ...metroCommands(agent.snapshot, metro),
   ];

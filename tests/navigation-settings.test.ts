@@ -6,6 +6,7 @@ import { NavigationSettingsStore } from '../apps/desktop/src/main/navigation-set
 import {
   defaultNavigationPreferences,
   navigationPreferencesSchema,
+  refreshKeyboardShortcutSchema,
   matchesSourceShortcut,
   sourceShortcutSchema,
 } from '../packages/protocol/src/navigation';
@@ -80,6 +81,17 @@ it('rejects bare typing, plain left-click and app quit/reload combinations', () 
   ]) {
     expect(sourceShortcutSchema.safeParse(shortcut).success).toBe(false);
   }
+});
+
+it('keeps Cmd+Shift+R and Cmd+P for the shell instead of the refresh shortcut', () => {
+  const base = { kind: 'keyboard', alt: false, control: false, meta: true, shift: false };
+  for (const shortcut of [
+    { ...base, code: 'KeyR', shift: true },
+    { ...base, code: 'KeyP' },
+  ]) {
+    expect(refreshKeyboardShortcutSchema.safeParse(shortcut).success).toBe(false);
+  }
+  expect(refreshKeyboardShortcutSchema.safeParse({ ...base, code: 'KeyR' }).success).toBe(true);
 });
 
 it('persists ordered changes across store instances with private atomic files', async () => {

@@ -60,7 +60,8 @@ export function registerNavigationIpc(
         shiftKey: input.shift,
       });
     const shellReload =
-      input.code === 'F5' || ((input.meta || input.control) && input.code === 'KeyR');
+      input.code === 'F5' ||
+      ((input.meta || input.control) && !input.shift && input.code === 'KeyR');
     if (!matches && !shellReload) return;
     event.preventDefault();
     if (matches && input.type === 'keyDown' && !input.isAutoRepeat)

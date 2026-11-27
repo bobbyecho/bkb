@@ -259,7 +259,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
 - **Status bar**, 24px single line: agent state, runtime and drop counts, latest
   notice truncated with its full text in a tooltip.
 - **Keyboard**: the command palette opens from its header button (Escape closes, focus
-  returns), Cmd+1..9 tools, Cmd+B sidebar, Cmd+P shows or hides the device panel. Cmd+J selects Interact and
+  returns), Cmd+1..9 tools, Cmd+B sidebar, Cmd+P shows or hides the device panel, Cmd+Shift+R runs Connect (ignored while Connect cannot run; the refresh shortcut cannot be set to it). Cmd+J selects Interact and
   Cmd+K selects Inspect in the device panel; Esc also returns to Interact. Shortcuts are
   ignored while a shortcut recorder is active.
 - **Narrow**: below 1200px the device panel overlays the workbench as a sheet. Drawer

@@ -5,9 +5,11 @@ import type { ShortcutActions } from '../apps/desktop/src/renderer/workbench-sho
 const actions: ShortcutActions = {
   sidebar: () => undefined,
   dock: () => undefined,
+  connect: () => undefined,
   tool: () => undefined,
 };
-const press = (code: string, altKey = false) => shortcutAction({ code, altKey }, actions);
+const press = (code: string, altKey = false, shiftKey = false) =>
+  shortcutAction({ code, altKey, shiftKey }, actions);
 
 it('maps Cmd+P to the device panel toggle and Cmd+B to the sidebar', () => {
   expect(press('KeyP')).toBe(actions.dock);
@@ -24,4 +26,11 @@ it('no longer handles Alt+Cmd+B or the bracket shortcuts', () => {
 it('keeps Cmd+1..9 for the tools', () => {
   expect(press('Digit3')).toBeTypeOf('function');
   expect(press('Digit0')).toBeNull();
+});
+
+it('maps Cmd+Shift+R to Connect and ignores other Shift combinations', () => {
+  expect(press('KeyR', false, true)).toBe(actions.connect);
+  expect(press('KeyR')).toBeNull();
+  expect(press('KeyP', false, true)).toBeNull();
+  expect(press('KeyR', true, true)).toBeNull();
 });

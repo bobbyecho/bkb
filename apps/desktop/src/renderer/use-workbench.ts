@@ -32,13 +32,13 @@ export function useWorkbenchLayout() {
   return { layout, update, toggle };
 }
 
-// Cmd/Ctrl+B sidebar, +P shows or hides the device panel, +1..9 tools. Cmd+J and Cmd+K belong to the device panel.
+// Cmd/Ctrl+B sidebar, +P shows or hides the device panel, +Shift+R Connect, +1..9 tools. Cmd+J and Cmd+K belong to the device panel.
 export function useWorkbenchShortcuts(actions: ShortcutActions): void {
   const latest = useRef(actions);
   latest.current = actions;
   useEffect(() => {
     const handle = (event: KeyboardEvent): void => {
-      if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.shiftKey) return;
+      if (event.defaultPrevented || event.repeat || !(event.metaKey || event.ctrlKey)) return;
       if (
         event.target instanceof Element &&
         event.target.closest('[data-shortcut-recording="true"]')
