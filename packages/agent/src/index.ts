@@ -67,7 +67,7 @@ const metroProcesses = new MetroProcessService(
   new CacheMemory(join(process.argv[2] ?? '', 'metro-cache.json')),
 );
 const appBuilds = new AppBuildService(store, (project, deviceId) =>
-  launchProject(project.workspaceId, deviceId, true),
+  launchProject(project.workspaceId, deviceId, { freshMetro: false, afterBuild: true }),
 );
 const DEVICE_SYNC_MS = 5000;
 const directory = process.argv[2];
@@ -78,6 +78,22 @@ let requests = Promise.resolve();
 function send(message: unknown): void {
   if (port) port.postMessage(message);
   else if (process.send) process.send(message);
+}
+
+type AppCommand = Extract<AgentCommand, { type: 'reset-metro' | 'launch-app' | 'build-app' }>;
+
+function isAppCommand(command: AgentCommand): command is AppCommand {
+  return (
+    command.type === 'reset-metro' || command.type === 'launch-app' || command.type === 'build-app'
+  );
+}
+
+// Connect, Reset & restart Metro, and Build & install / Rebuild app.
+function appCommand(command: AppCommand): Promise<void> {
+  if (command.type === 'reset-metro') return resetMetro(command.projectId, command.deviceId);
+  if (command.type === 'build-app')
+    return buildProject(command.projectId, command.deviceId, command.rebuild);
+  return launchProject(command.projectId, command.deviceId, { freshMetro: true });
 }
 
 async function command(command: AgentCommand): Promise<void> {
@@ -93,9 +109,7 @@ async function command(command: AgentCommand): Promise<void> {
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
   if (command.type === 'metro-process') return metroProcess(command.projectId, command.action);
   if (isMetroPageCommand(command)) return metroPageCommand(command);
-  if (command.type === 'reset-metro') return resetMetro(command.projectId, command.deviceId);
-  if (command.type === 'launch-app') return launchProject(command.projectId, command.deviceId);
-  if (command.type === 'build-app') return buildProject(command.projectId, command.deviceId);
+  if (isAppCommand(command)) return appCommand(command);
   if (command.type === 'attach-metro-output')
     return output.attach(command.workspaceId, command.endpoint, command.file);
   if (command.type === 'detach-metro-output') {
@@ -296,6 +310,7 @@ function metroPageCommand(command: MetroPageCommand): Promise<void> {
 async function metroProcess(
   projectId: string,
   action: 'start' | 'stop' | 'restart',
+  reason?: string,
 ): Promise<void> {
   const project = store.projects.get(projectId);
   if (!project) throw new Error('Workspace is unavailable.');
@@ -323,20 +338,33 @@ async function metroProcess(
     store.notice(`Port busy with a Metro for ${other}. This project's Metro uses ${port}.`);
     if (!port) throw new Error('No free Metro port was found.');
   }
-  if (action === 'restart') await metroProcesses.restart(project, port);
+  if (action === 'restart') await metroProcesses.restart(project, port, reason);
   else await metroProcesses.start(project, port);
 }
 
-// Connect: Metro first (started or attached), then the installed development build on the
-// device, pointed at that Metro.
+// Metro with a cleared cache, so Connect and Rebuild app always start fresh. A Metro BKB did
+// not start cannot be restarted: it is attached as it is and Console says its cache stays.
+async function freshMetro(projectId: string, reason: string): Promise<void> {
+  const external = store.metroProcesses.get(projectId)?.status === 'external';
+  await metroProcess(projectId, external ? 'start' : 'restart', reason);
+  if (external)
+    store.notice(
+      'This Metro was not started by BKB, so its cache was not cleared. Restart it with --reset-cache (Expo: --clear) if needed.',
+    );
+}
+
+// Connect: Metro first (a fresh one, or the one a build just started), then the installed
+// development build on the device, pointed at that Metro.
 async function launchProject(
   projectId: string,
   deviceId: string,
-  afterBuild = false,
+  options: { freshMetro: boolean; afterBuild?: boolean },
 ): Promise<void> {
+  const afterBuild = options.afterBuild ?? false;
   const project = store.projects.get(projectId);
   if (!project) throw new Error('Workspace is unavailable.');
-  await metroProcess(projectId, 'start');
+  if (options.freshMetro) await freshMetro(projectId, 'Metro cache cleared by Connect.');
+  else await metroProcess(projectId, 'start');
   const state = await metroReady(projectId);
   const savedAppId = store.pairingFiles.get(projectId)?.appId;
   if (!savedAppId) throw new Error('Set app.id in bkb.config.json to the native application ID.');
@@ -374,18 +402,20 @@ async function installedAppId(project: Project, device: Device, appId: string): 
 // or the React Native CLI), then the app is relaunched on the device against it.
 async function resetMetro(projectId: string, deviceId: string): Promise<void> {
   await metroProcess(projectId, 'restart');
-  await launchProject(projectId, deviceId);
+  await launchProject(projectId, deviceId, { freshMetro: false });
 }
 
 // Build & install: Metro first so the port is known, then the project's own run command.
-// Connect follows when the build succeeds.
-async function buildProject(projectId: string, deviceId: string): Promise<void> {
+// Connect follows when the build succeeds. Rebuild app clears the Metro cache first and runs
+// the native preparation (regenerate native folders, pod install) before the build.
+async function buildProject(projectId: string, deviceId: string, rebuild: boolean): Promise<void> {
   const project = store.projects.get(projectId);
   if (!project) throw new Error('Workspace is unavailable.');
-  await metroProcess(projectId, 'start');
+  if (rebuild) await freshMetro(projectId, 'Metro cache cleared by Rebuild app.');
+  else await metroProcess(projectId, 'start');
   const port = store.metroProcesses.get(projectId)?.port;
   if (!port) throw new Error('Metro did not start. See Console for its output.');
-  await appBuilds.start(project, await connectedDevice(deviceId), port);
+  await appBuilds.start(project, await connectedDevice(deviceId), port, rebuild);
 }
 
 async function connectedDevice(deviceId: string): Promise<Device> {

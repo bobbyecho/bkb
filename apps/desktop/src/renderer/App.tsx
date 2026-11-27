@@ -421,7 +421,9 @@ function HeaderDeviceActions({
       <DeviceMenu
         canReset={!launch.disabled}
         canRefresh={!!launch.device}
+        canRebuild={!launch.disabled}
         resetMetro={launch.reset}
+        rebuildApp={launch.rebuild}
         refreshDevice={() => {
           void window.bkb.refreshDevices().catch(() => undefined);
         }}

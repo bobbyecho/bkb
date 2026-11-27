@@ -72,14 +72,18 @@ export class MetroProcessService {
   ) {}
 
   // Restarts a Metro BKB started, with a cleared transform cache.
-  async restart(project: Project, port: number): Promise<void> {
+  async restart(
+    project: Project,
+    port: number,
+    reason = 'Metro cache cleared on request.',
+  ): Promise<void> {
     const entry = this.running.get(project.workspaceId);
     if (!entry && this.store.metroProcesses.get(project.workspaceId)?.status === 'external')
       throw new Error(
         'This Metro was not started by BKB, so it cannot be restarted here. Stop it and press Connect, or restart it yourself with --reset-cache (Expo: --clear).',
       );
     if (entry) await this.stopAndWait(project.workspaceId, entry);
-    await this.start(project, port, 'Metro cache cleared on request.');
+    await this.start(project, port, reason);
   }
 
   private async stopAndWait(workspaceId: string, entry: Running): Promise<void> {
@@ -99,6 +103,10 @@ export class MetroProcessService {
     if (reach === 'ipv4') {
       const other = await foreignMetro(project, port);
       if (other) throw new Error(`Port ${port} is used by a Metro for ${other}, not this project.`);
+      if (forced)
+        this.store.notice(
+          'A Metro BKB did not start is already running, so its cache was not cleared. Restart it with --reset-cache (Expo: --clear) if needed.',
+        );
       this.publish(project.workspaceId, {
         workspaceId: project.workspaceId,
         port,

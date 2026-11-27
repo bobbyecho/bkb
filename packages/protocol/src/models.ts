@@ -201,7 +201,7 @@ export interface DesktopApi {
   releaseMetroPort(projectId: string): Promise<AgentSnapshot>;
   launchApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   resetMetro(projectId: string, deviceId: string): Promise<AgentSnapshot>;
-  buildApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
+  buildApp(projectId: string, deviceId: string, rebuild: boolean): Promise<AgentSnapshot>;
   // A part of a full network body the agent keeps; see network-bodies.ts.
   networkBody(request: NetworkBodyRequest): Promise<NetworkBodyReply>;
   setNetworkBodyLimit(megabytes: number): Promise<AgentSnapshot>;

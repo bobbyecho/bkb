@@ -102,8 +102,10 @@ export function Preview({
         menu={{
           canReset: !connect.disabled,
           canRefresh: !!mirror,
+          canRebuild: !connect.disabled,
           resetMetro: connect.reset,
           refreshDevice,
+          rebuildApp: connect.rebuild,
         }}
         refresh={refresh}
         close={close}

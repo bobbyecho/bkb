@@ -4,7 +4,7 @@ import type { useSelection } from './use-selection';
 import { appBuild, launchDevice } from './launch-target';
 import { operationError } from './use-agent';
 
-// Connect runs the project's Metro and launches its development build on the selected
+// Connect runs the project's Metro with a cleared cache and launches its development build on the selected
 // device (or the only connected one) pointed at that Metro. The state is shared by the
 // header button and the device panel's progress card.
 export function useConnect(
@@ -45,6 +45,10 @@ export function useConnect(
   const start = (): void => begin((project, target) => window.bkb.launchApp(project, target));
   // Metro restarts with a cleared cache, then the app opens again.
   const reset = (): void => begin((project, target) => window.bkb.resetMetro(project, target));
+  // Build and install with a cleared Metro cache and prepared native folders, after a native
+  // library was added.
+  const rebuild = (): void =>
+    begin((project, target) => window.bkb.buildApp(project, target, true));
   return {
     connecting,
     failure,
@@ -53,6 +57,7 @@ export function useConnect(
     reason,
     start,
     reset,
+    rebuild,
     disabled: connecting || building || !selection.project || !device,
   };
 }

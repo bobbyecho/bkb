@@ -207,8 +207,8 @@ const api: DesktopApi = {
     snapshot('bkb:reset-metro', { projectId: workspaceId, deviceId }),
   launchApp: (workspaceId, deviceId) =>
     snapshot('bkb:launch-app', { projectId: workspaceId, deviceId }),
-  buildApp: (workspaceId, deviceId) =>
-    snapshot('bkb:build-app', { projectId: workspaceId, deviceId }),
+  buildApp: (workspaceId, deviceId, rebuild) =>
+    snapshot('bkb:build-app', { projectId: workspaceId, deviceId, rebuild }),
   metroProcess: (workspaceId, action) =>
     snapshot('bkb:metro-process', { projectId: workspaceId, action }),
   scanMetro: () => snapshot('bkb:scan-metro'),

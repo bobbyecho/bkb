@@ -207,6 +207,8 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
     type: z.literal('build-app'),
     projectId: identifier,
     deviceId: z.string().min(1).max(256),
+    // Rebuild app: clear the Metro cache and prepare the native folders before the build.
+    rebuild: z.boolean(),
   }),
   z.object({
     type: z.literal('launch-app'),

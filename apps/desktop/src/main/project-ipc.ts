@@ -23,7 +23,11 @@ export function registerProjectIpc(
   });
   handle('bkb:build-app', (input) => {
     const fields = z
-      .object({ projectId: z.string().min(1).max(256), deviceId: z.string().min(1).max(256) })
+      .object({
+        projectId: z.string().min(1).max(256),
+        deviceId: z.string().min(1).max(256),
+        rebuild: z.boolean(),
+      })
       .strict()
       .parse(input);
     return agent.request({ type: 'build-app', ...fields });

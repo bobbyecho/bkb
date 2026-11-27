@@ -1,8 +1,10 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
-import type { AppBuildState, Device, Project } from '@bkb/protocol';
+import type { AppBuildState, Device, Project, Target } from '@bkb/protocol';
 import type { SessionStore } from './store';
+import { gitIgnored } from './gitignore';
+import { nativePreparation } from './app-rebuild';
 import { resolveNode } from './node-runtime';
 import { expoDeviceArgument } from './expo-device';
 import { captureOutput, killGroup, processTarget } from './process-output';
@@ -17,6 +19,8 @@ export interface BuildCommand {
   args: string[];
   cwd: string;
   serial?: string | undefined;
+  // Names the step in a failure message; the build itself has none.
+  label?: string;
 }
 
 // The project's own build-and-install command for one device. Metro runs separately, and
@@ -86,34 +90,80 @@ export class AppBuildService {
     private readonly installed: (project: Project, deviceId: string) => Promise<void>,
   ) {}
 
-  async start(project: Project, device: Device, port: number): Promise<void> {
+  // `rebuild` runs the native preparation first (see app-rebuild.ts).
+  async start(project: Project, device: Device, port: number, rebuild = false): Promise<void> {
     if (this.running.has(project.workspaceId)) throw new Error('A build is already running.');
     const expoDevice =
       project.framework === 'expo' ? await expoDeviceArgument(project.root, device) : undefined;
-    const command = buildCommand(project, device, port, existsSync, expoDevice);
+    const build = buildCommand(project, device, port, existsSync, expoDevice);
+    const steps = [...(rebuild ? await this.preparation(project, device) : []), build];
     const node = await resolveNode(project.root);
     const env = buildEnvironment(process.env, node.path, this.store.tools.adb);
-    const file = command.file === 'node' ? node.path : command.file;
-    const child = spawn(file, command.args, {
-      cwd: command.cwd,
-      detached: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      env: command.serial ? { ...env, ANDROID_SERIAL: command.serial } : env,
-    });
     const target = processTarget(project, 'Build', `http://127.0.0.1:${port}`);
     this.store.targets.set(target.id, target);
-    this.running.set(project.workspaceId, child.pid ?? 0);
+    this.running.set(project.workspaceId, 0);
     this.publish({ ...this.base(project, device), status: 'building' });
-    captureOutput(this.store, project, target, child);
-    child.once('error', (error) => {
-      this.running.delete(project.workspaceId);
-      this.publish({ ...this.base(project, device), status: 'failed', message: error.message });
+    void this.runSteps(project, device, steps, { node: node.path, env, target });
+  }
+
+  private async preparation(project: Project, device: Device): Promise<BuildCommand[]> {
+    const folder = device.platform === 'android' ? 'android' : 'ios';
+    const exists = existsSync(join(project.root, folder));
+    const ignored = exists ? await gitIgnored(project.root, folder) : undefined;
+    return nativePreparation(project, device, { exists, ignored });
+  }
+
+  private async runSteps(
+    project: Project,
+    device: Device,
+    steps: BuildCommand[],
+    context: { node: string; env: NodeJS.ProcessEnv; target: Target },
+  ): Promise<void> {
+    let code: number | null = 0;
+    let failed: BuildCommand | undefined;
+    try {
+      for (const step of steps) {
+        code = await this.runStep(project, step, context);
+        if (code !== 0) {
+          failed = step;
+          break;
+        }
+      }
+    } catch (error) {
+      this.ended(project, context.target);
+      this.publish({
+        ...this.base(project, device),
+        status: 'failed',
+        message: error instanceof Error ? error.message : 'The build could not start.',
+      });
+      return;
+    }
+    this.ended(project, context.target);
+    await this.finish(project, device.id, code, failed?.label);
+  }
+
+  private runStep(
+    project: Project,
+    step: BuildCommand,
+    context: { node: string; env: NodeJS.ProcessEnv; target: Target },
+  ): Promise<number | null> {
+    return new Promise((resolve, reject) => {
+      const child = spawn(step.file === 'node' ? context.node : step.file, step.args, {
+        cwd: step.cwd,
+        detached: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: step.serial ? { ...context.env, ANDROID_SERIAL: step.serial } : context.env,
+      });
+      this.running.set(project.workspaceId, child.pid ?? 0);
+      captureOutput(this.store, project, context.target, child);
+      child.once('error', reject);
+      child.once('exit', resolve);
     });
-    child.once('exit', (code) => {
-      this.running.delete(project.workspaceId);
-      this.store.targets.set(target.id, { ...target, status: 'disconnected' });
-      void this.finish(project, device.id, code);
-    });
+  }
+
+  private ended(project: Project, target: Target): void {
+    this.running.delete(project.workspaceId);
+    this.store.targets.set(target.id, { ...target, status: 'disconnected' });
   }
 
   close(): void {
@@ -121,13 +171,18 @@ export class AppBuildService {
     this.running.clear();
   }
 
-  private async finish(project: Project, deviceId: string, code: number | null): Promise<void> {
+  private async finish(
+    project: Project,
+    deviceId: string,
+    code: number | null,
+    step = 'Build',
+  ): Promise<void> {
     const base = { workspaceId: project.workspaceId, deviceId };
     if (code !== 0) {
       this.publish({
         ...base,
         status: 'failed',
-        message: `Build exited with code ${code ?? 'unknown'}. See Console for its output.`,
+        message: `${step} exited with code ${code ?? 'unknown'}. See Console for its output.`,
       });
       return;
     }
