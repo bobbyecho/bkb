@@ -25,14 +25,15 @@ export function installCore(
   });
 }
 
-// A yes/no question on the terminal. Without a terminal (CI, an agent) the answer is no.
+// A yes/no question on the terminal; Enter means yes. Without a terminal (CI, an agent) the
+// answer is no.
 export function askYesNo(question: string): Promise<boolean> {
   if (!process.stdin.isTTY) return Promise.resolve(false);
   const lines = createInterface({ input: process.stdin, output: process.stderr });
   return new Promise((resolve) => {
-    lines.question(`${question} [y/N] `, (answer) => {
+    lines.question(`\n${question} [Y/n] `, (answer) => {
       lines.close();
-      resolve(/^y(es)?$/i.test(answer.trim()));
+      resolve(!/^n(o)?$/i.test(answer.trim()));
     });
   });
 }

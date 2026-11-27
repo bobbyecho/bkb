@@ -1,4 +1,5 @@
 import type { InitResult, StepResult } from '../result';
+import type { ProjectInfo } from './project';
 import { babelStep } from './babel-step';
 import { configSteps } from './config-step';
 import type { InitContext } from './context';
@@ -14,14 +15,33 @@ function changedFiles(steps: StepResult[]): string[] {
   return [...files];
 }
 
+function engineLabel(info: ProjectInfo): string {
+  if (info.isExpo) return 'Expo';
+  return info.hasExpoPackage
+    ? 'React Native CLI (the expo package is used as a library)'
+    : 'React Native CLI';
+}
+
 // `bkb init`: installs @bkb/core, writes bkb.config.json, adds the Babel plugin and the
 // register import. Every step is idempotent: running it again changes nothing.
 export async function runInit(context: InitContext): Promise<InitResult> {
   const info = await readProjectInfo(context.root);
   const resolved: InitContext = { ...context, root: info.root };
-  const steps: StepResult[] = [await installStep(resolved, info)];
-  steps.push(...(await configSteps(resolved, info)));
-  steps.push(await babelStep(resolved, info), await entryStep(resolved, info));
+  const steps: StepResult[] = [];
+  const record = (...done: StepResult[]): void => {
+    for (const step of done) {
+      steps.push(step);
+      context.progress?.({ kind: 'step', step });
+    }
+  };
+  context.progress?.({
+    kind: 'project',
+    project: { name: info.name, root: info.root, engine: engineLabel(info), manager: info.manager },
+  });
+  record(await installStep(resolved, info));
+  record(...(await configSteps(resolved, info)));
+  record(await babelStep(resolved, info));
+  record(await entryStep(resolved, info));
   return {
     ok: steps.every((step) => step.status !== 'failed'),
     command: 'init',

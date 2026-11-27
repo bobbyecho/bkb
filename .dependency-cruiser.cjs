@@ -22,7 +22,7 @@ module.exports = {
       name: 'cli-stays-portable',
       severity: 'error',
       from: {
-        path: '^packages/(cli/|agent/src/(app-id|gitignore|json-file|metro-port|pairing-file)\\.ts)',
+        path: '^packages/(cli/|agent/src/(app-id|gitignore|json-file|metro-port|pairing-file|run-engine)\\.ts)',
       },
       to: {
         path: '^(apps/|packages/protocol/src/index\\.ts$|@bkb/protocol$)|(^|/)(electron|ws|zod)(/|$)',

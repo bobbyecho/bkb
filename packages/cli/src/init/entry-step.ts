@@ -79,6 +79,29 @@ function withMain(source: string, main: string): string | undefined {
   return appendProperty(source, document, `"main": ${JSON.stringify(main)}`);
 }
 
+const IMPORT_LINE = `import '${REGISTER}';`;
+
+// The same few steps in every manual case, so a developer who has to do it by hand knows what to
+// do next and how to check it.
+function manualEntrySteps(): string[] {
+  return [
+    '1. Find the file your app starts from: the file MainApplication and AppDelegate name',
+    '   (usually index.js) for the React Native CLI, or "main" in package.json for Expo.',
+    `2. Make this the first line of that file: ${IMPORT_LINE}`,
+    '3. Run `bkb init` again to check it, then restart Metro.',
+  ];
+}
+
+function wrapperPlan(target: Extract<EntryTarget, { kind: 'package' }>): string[] {
+  const router = target.specifier.startsWith('expo-router') ? ' (Expo Router)' : '';
+  return [
+    `Your app starts from ${target.specifier}${router}, a file inside a package that BKB cannot`,
+    'edit, so the register import needs a small entry file of your own. BKB will:',
+    `  1. create ${WRAPPER_FILE} containing:  ${IMPORT_LINE}  import '${target.specifier}';`,
+    `  2. set "main": "${WRAPPER_FILE}" in package.json`,
+  ];
+}
+
 async function wrapperStep(
   context: InitContext,
   target: Extract<EntryTarget, { kind: 'package' }>,
@@ -87,20 +110,26 @@ async function wrapperStep(
     return {
       step,
       status: 'manual',
-      message: `${WRAPPER_FILE} already exists but is not the app's entry, so BKB left it alone.`,
+      message: `${WRAPPER_FILE} exists, but the app starts from ${target.specifier}, so BKB left it alone.`,
       instructions: [
-        `Add \`import '${REGISTER}';\` as the first line of the file your app starts from.`,
+        `1. Add ${IMPORT_LINE} as the first line of ${WRAPPER_FILE} and set "main": "${WRAPPER_FILE}" in package.json,`,
+        `   if ${WRAPPER_FILE} is your real entry.`,
+        `2. Otherwise add the same line to the file the app really starts from.`,
+        '3. Run `bkb init` again to check it, then restart Metro.',
       ],
     };
-  const question = `Create ${WRAPPER_FILE} and point package.json "main" at it? The app starts from ${target.specifier} today.`;
+  const question = `${wrapperPlan(target).join('\n')}\nCreate it?`;
   if (!context.dryRun && !(await context.confirm(question)))
     return {
       step,
       status: 'manual',
-      message: 'The entry was not changed (it needs a new index.js and a package.json edit).',
+      message: `The entry was not changed. It needs a new ${WRAPPER_FILE} and a package.json edit.`,
       instructions: [
-        `Create ${WRAPPER_FILE}: import '${REGISTER}'; import '${target.specifier}';`,
-        `Set "main": "${WRAPPER_FILE}" in package.json.`,
+        `1. Create ${WRAPPER_FILE} with these two lines:`,
+        `     ${IMPORT_LINE}`,
+        `     import '${target.specifier}';`,
+        `2. In package.json set "main": "${WRAPPER_FILE}".`,
+        '3. Run `bkb init` again to check it, then restart Metro.',
       ],
     };
   const packagePath = join(context.root, 'package.json');
@@ -129,8 +158,6 @@ export async function entryStep(context: InitContext, info: ProjectInfo): Promis
     step,
     status: 'manual',
     message: target.reason,
-    instructions: [
-      `Add \`import '${REGISTER}';\` as the first line of the file your app starts from.`,
-    ],
+    instructions: manualEntrySteps(),
   };
 }

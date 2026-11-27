@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import type { PackageManager } from '@bkb/protocol/package-manager';
-import type { StepStatus } from '../result';
+import type { InitEvent, StepStatus } from '../result';
 
 export interface InstallOutcome {
   ok: boolean;
@@ -19,6 +19,8 @@ export interface InitContext {
   // Asks a yes/no question; false without a terminal. `--yes` answers true.
   confirm: (question: string) => Promise<boolean>;
   install: (manager: PackageManager) => Promise<InstallOutcome>;
+  // Called as the run goes, for a live terminal; absent for --json.
+  progress?: (event: InitEvent) => void;
 }
 
 // Writes a file unless this is a dry run.

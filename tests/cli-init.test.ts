@@ -7,6 +7,7 @@ import { firstStatementOffset } from '../packages/cli/src/init/entry-step';
 import { runInit } from '../packages/cli/src/init';
 import type { InitContext } from '../packages/cli/src/init/context';
 import { runCli } from '../packages/cli/src/main';
+import { formatStep, formatSummary } from '../packages/cli/src/result';
 
 const cleanup: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -219,6 +220,52 @@ describe('the register import in the entry file', () => {
   });
 });
 
+describe('a bare React Native app that lists the expo package', () => {
+  const MAIN_APPLICATION = 'protected String getJSMainModuleName() { return "index"; }';
+  const bare = (extra: Record<string, string> = {}): Promise<string> =>
+    app({
+      'package.json': packageJson({
+        dependencies: { 'react-native': '0.79.7', expo: '53.0.24', '@bkb/core': '0.1.0' },
+      }),
+      'babel.config.js': BABEL,
+      'index.js': INDEX,
+      'ios/Orders/AppDelegate.m': 'jsBundleURLForBundleRoot:@"index"',
+      'android/app/src/main/java/com/orders/MainApplication.java': MAIN_APPLICATION,
+      ...extra,
+    });
+
+  it('starts from index.js and adds the import without a wrapper or a "main" edit', async () => {
+    const root = await bare({
+      'android/app/src/main/AndroidManifest.xml':
+        '<application><activity-alias><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias></application>',
+    });
+    await runInit(context(root));
+    expect(await read(root, 'index.js')).toBe(
+      INDEX.replace('import {AppRegistry}', "import '@bkb/core/register';\nimport {AppRegistry}"),
+    );
+    expect(JSON.parse(await read(root, 'package.json'))).not.toHaveProperty('main');
+  });
+
+  it('trusts the module the native projects name even when the launcher is a plain activity', async () => {
+    const root = await bare({
+      'android/app/src/main/AndroidManifest.xml':
+        '<application><activity><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application>',
+    });
+    await runInit(context(root));
+    expect(await read(root, 'index.js')).toContain("import '@bkb/core/register';");
+  });
+
+  it('does not take the Expo virtual entry for a module the app owns', async () => {
+    const root = await bare({
+      'android/app/src/main/java/com/orders/MainApplication.java':
+        'protected String getJSMainModuleName() { return ".expo/.virtual-metro-entry"; }',
+      'ios/Orders/AppDelegate.m': 'jsBundleURLForBundleRoot:@".expo/.virtual-metro-entry"',
+    });
+    const result = await runInit(context(root));
+    expect(result.steps.find((item) => item.step === 'entry')?.status).not.toBe('failed');
+  });
+});
+
 describe('Expo projects', () => {
   const expoPackage = (extra: Record<string, unknown> = {}): string =>
     packageJson({
@@ -392,5 +439,55 @@ describe('the command line', () => {
     expect(await runCli(['init', '/definitely/not/here', '--json'], environment)).toBe(1);
     expect((JSON.parse(out.join('')) as { ok: boolean }).ok).toBe(false);
     expect(await runCli(['deploy'], environment)).toBe(2);
+  });
+});
+
+describe('the interactive report', () => {
+  it('streams the project and each step in order while it runs', async () => {
+    const root = await app({
+      'package.json': packageJson({ dependencies: { 'react-native': '0.70.15' } }),
+      'babel.config.js': BABEL,
+      'index.js': INDEX,
+    });
+    const events: string[] = [];
+    await runInit(
+      context(root, {
+        dryRun: true,
+        progress: (event) =>
+          events.push(event.kind === 'project' ? 'project' : `step:${event.step.step}`),
+      }),
+    );
+    expect(events[0]).toBe('project');
+    expect(events.slice(1)).toEqual(
+      expect.arrayContaining(['step:install', 'step:babel', 'step:entry']),
+    );
+    expect(events.indexOf('step:babel')).toBeLessThan(events.indexOf('step:entry'));
+  });
+
+  it('numbers the manual steps and adds colour only when asked', () => {
+    const manual = {
+      step: 'entry',
+      status: 'manual' as const,
+      message: 'The entry was not changed.',
+      instructions: ['1. Create index.js', '2. Set "main"'],
+    };
+    expect(formatStep(manual, false)).toBe(
+      '! entry     The entry was not changed.\n    1. Create index.js\n    2. Set "main"',
+    );
+    expect(formatStep(manual, true)).toContain('\u001b[');
+  });
+
+  it('closes with what is left to do, or says the setup is complete', () => {
+    const result = {
+      ok: true,
+      command: 'init' as const,
+      root: '/app',
+      dryRun: false,
+      steps: [{ step: 'entry', status: 'manual' as const, message: 'm' }],
+      changedFiles: ['babel.config.js'],
+      restart: 'Restart Metro.',
+    };
+    expect(formatSummary(result, false)).toContain('1 to do yourself: entry (see above).');
+    expect(formatSummary({ ...result, steps: [] }, false)).toContain('Setup is complete.');
   });
 });

@@ -23,25 +23,75 @@ export interface InitResult {
   restart: string;
 }
 
+// What `init` tells the terminal while it runs, so each line appears as its step finishes and
+// a question never arrives before the lines that lead up to it.
+export interface ProjectSummary {
+  name: string;
+  root: string;
+  engine: string;
+  manager: string;
+}
+
+export type InitEvent =
+  { kind: 'project'; project: ProjectSummary } | { kind: 'step'; step: StepResult };
+
 const MARKS: Record<StepStatus, string> = {
-  done: '+',
-  unchanged: '=',
+  done: '✔',
+  unchanged: '•',
   planned: '~',
   manual: '!',
   warning: '!',
-  failed: 'x',
+  failed: '✖',
 };
 
-export function formatHuman(result: InitResult): string {
-  const lines = [result.dryRun ? 'bkb init (dry run, nothing was written)' : 'bkb init', ''];
-  for (const step of result.steps) {
-    lines.push(`${MARKS[step.status]} ${step.step}: ${step.message}`);
-    for (const instruction of step.instructions ?? []) lines.push(`    ${instruction}`);
-  }
+// ANSI colours only on a terminal that wants them; NO_COLOR and pipes get plain text.
+const COLORS: Record<StepStatus, string> = {
+  done: '32',
+  unchanged: '90',
+  planned: '36',
+  manual: '33',
+  warning: '33',
+  failed: '31',
+};
+
+function paint(color: boolean, code: string, text: string): string {
+  return color ? `\u001b[${code}m${text}\u001b[0m` : text;
+}
+
+export function formatHeader(project: ProjectSummary, dryRun: boolean, color: boolean): string {
+  const title = paint(color, '1', `bkb init · ${project.name}`) + (dryRun ? ' (dry run)' : '');
+  return [
+    title,
+    paint(color, '90', `  ${project.engine} · ${project.manager} · ${project.root}`),
+    '',
+  ].join('\n');
+}
+
+export function formatStep(step: StepResult, color: boolean): string {
+  const mark = paint(color, COLORS[step.status], MARKS[step.status]);
+  const lines = [`${mark} ${paint(color, '1', step.step.padEnd(9))} ${step.message}`];
+  for (const instruction of step.instructions ?? []) lines.push(`    ${instruction}`);
+  return lines.join('\n');
+}
+
+// The closing block: what changed, what is left for the developer, and the Metro restart.
+export function formatSummary(result: InitResult, color: boolean): string {
+  const lines: string[] = [''];
   if (result.changedFiles.length) {
-    lines.push('', result.dryRun ? 'Files that would change:' : 'Changed files:');
+    lines.push(result.dryRun ? 'Files that would change:' : 'Changed files:');
     for (const file of result.changedFiles) lines.push(`  ${file}`);
+    lines.push('');
   }
-  lines.push('', result.restart);
+  const open = result.steps.filter((step) => step.status === 'manual' || step.status === 'warning');
+  if (open.length)
+    lines.push(
+      paint(
+        color,
+        '33',
+        `${open.length} to do yourself: ${open.map((s) => s.step).join(', ')} (see above).`,
+      ),
+    );
+  else if (result.ok) lines.push(paint(color, '32', 'Setup is complete.'));
+  lines.push(`Next: ${result.restart}`);
   return lines.join('\n');
 }

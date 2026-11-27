@@ -5,6 +5,7 @@ import type { AppBuildState, Device, Project, Target } from '@bkb/protocol';
 import type { SessionStore } from './store';
 import { gitIgnored } from './gitignore';
 import { nativePreparation } from './app-rebuild';
+import type { BuildCommand } from './app-rebuild';
 import { resolveNode } from './node-runtime';
 import { expoDeviceArgument } from './expo-device';
 import { captureOutput, killGroup, processTarget } from './process-output';
@@ -13,15 +14,7 @@ type Exists = (path: string) => boolean;
 
 const STUDIO_JDK = '/Applications/Android Studio.app/Contents/jbr/Contents/Home';
 
-export interface BuildCommand {
-  // `node` runs with the project's Node version; anything else is an executable path.
-  file: string;
-  args: string[];
-  cwd: string;
-  serial?: string | undefined;
-  // Names the step in a failure message; the build itself has none.
-  label?: string;
-}
+export type { BuildCommand };
 
 // The project's own build-and-install command for one device. Metro runs separately, and
 // BKB opens the app afterwards, so the command neither starts a bundler nor launches.

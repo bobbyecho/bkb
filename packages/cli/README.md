@@ -9,9 +9,16 @@ npx @bkb/cli init --dry-run  # show what would change, write nothing
 
 `bkb init` is safe to run again; each step changes nothing when it is already done.
 
-1. Checks the folder has a `react-native` dependency, and detects Expo and the package manager.
-2. Installs `@bkb/core` when it is missing (it asks first; `--yes` skips the question; without
-   a terminal it prints the command instead).
+Each step prints as it finishes, with the project, its tooling and package manager at the top.
+A question shows what BKB will do first; Enter answers yes. Without a terminal (CI, an agent)
+every question is answered no and the steps to do by hand are printed. `NO_COLOR` turns colours off.
+
+1. Checks the folder has a `react-native` dependency, and detects the package manager and whether
+   the Expo CLI or the React Native CLI runs the app. The `expo` package alone does not make it
+   Expo: a bare app (native folders, `index.js` named by `MainApplication` and `AppDelegate`)
+   keeps its `index.js` entry even when it lists `expo` for Expo modules.
+2. Installs `@bkb/core` as a devDependency (`-D`) when it is missing (it asks first; `--yes`
+   skips the question; without a terminal it prints the command instead).
 3. Writes `bkb.config.json` (new project ID and token, the detected native application ID, the
    first free Metro port from 8081 that no other BKB project holds) and adds it to `.gitignore`.
    An existing file keeps its values and only gets missing fields filled; `--force` makes a new
@@ -20,10 +27,12 @@ npx @bkb/cli init --dry-run  # show what would change, write nothing
    formatting. Supports `babel.config.js|cjs|mjs|json`, `.babelrc`, `.babelrc.js` and the
    `package.json` `babel` key. A Babel config that is too dynamic is not edited; the command
    prints the line to add.
-5. Makes `import '@bkb/core/register'` the first statement of the app's entry. When the app
-   starts from a package (`expo-router/entry`, `expo/AppEntry`) it creates an `index.js`
-   wrapper and points `main` at it, after asking. It never guesses when `index.js` exists but
-   is not the entry, or when Android and iOS name different entry modules.
+5. Makes `import '@bkb/core/register'` the first statement of the app's entry. The module the
+   native projects name (`index` by default) is the entry for the React Native CLI. When the app
+   starts from a package (`expo-router/entry`, `expo/AppEntry`) it explains the two changes,
+   asks, then creates an `index.js` wrapper and points `main` at it. If you answer no, or it
+   cannot decide (`index.js` exists but is not the entry, Android and iOS name different entry
+   modules), it prints numbered steps you can follow and re-check with `bkb init`.
 
 Then restart Metro with `--reset-cache` (Expo: `--clear`).
 

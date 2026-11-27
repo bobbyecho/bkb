@@ -1,6 +1,6 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Project } from '@bkb/protocol';
+import type { Project } from '@bkb/protocol/models';
 
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 const MANIFEST = 'android/app/src/main/AndroidManifest.xml';

@@ -70,6 +70,16 @@ async function reactNativeTarget(
     : { kind: 'manual', reason: `The entry module "${name ?? 'index'}" was not found.` };
 }
 
+// Expo's own entry (`.expo/.virtual-metro-entry`) resolves package.json "main"; it is not a
+// module name the app owns.
+function ownModule(name: string | undefined): string | undefined {
+  return name && !name.startsWith('.expo/') ? name : undefined;
+}
+
+// A module the native projects name is the entry, whatever the project's tooling: a bare app
+// that lists the `expo` package still starts from `index` when MainApplication says so. Only
+// without such a name does Expo's `main` decide.
 export function resolveEntry(info: ProjectInfo, native: NativeEntryNames): Promise<EntryTarget> {
-  return info.isExpo ? expoTarget(info) : reactNativeTarget(info, native);
+  const own = { android: ownModule(native.android), ios: ownModule(native.ios) };
+  return info.isExpo && !own.android && !own.ios ? expoTarget(info) : reactNativeTarget(info, own);
 }

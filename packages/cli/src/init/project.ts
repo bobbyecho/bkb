@@ -2,12 +2,16 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { NOT_REACT_NATIVE_MESSAGE } from '@bkb/protocol/bkb-config';
 import type { PackageManager } from '@bkb/protocol/package-manager';
+import { detectRunEngine } from '../../../agent/src/run-engine';
 import { CliError } from '../result';
 
 export interface ProjectInfo {
   root: string;
   name: string;
+  // Which CLI builds and starts the app (the agent's rule): Expo, or the React Native CLI.
+  // A bare React Native app can list the `expo` package for Expo modules and still be the latter.
   isExpo: boolean;
+  hasExpoPackage: boolean;
   hasCore: boolean;
   // The package.json "main" value, as written.
   main: string | undefined;
@@ -68,7 +72,8 @@ export async function readProjectInfo(directory: string): Promise<ProjectInfo> {
   return {
     root,
     name: typeof metadata.name === 'string' && metadata.name ? metadata.name : basename(root),
-    isExpo: !!dependencies.expo,
+    isExpo: (await detectRunEngine(root, !!dependencies.expo)) === 'expo',
+    hasExpoPackage: !!dependencies.expo,
     hasCore: !!dependencies['@bkb/core'],
     main: typeof metadata.main === 'string' ? metadata.main : undefined,
     manager: await detectManager(root, metadata.packageManager),

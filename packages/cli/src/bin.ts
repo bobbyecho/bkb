@@ -7,6 +7,7 @@ runCli(process.argv.slice(2), {
   env: process.env,
   platform: process.platform,
   version: BKB_CLI_VERSION,
+  color: !!process.stdout.isTTY && !process.env.NO_COLOR,
   stdout: (text) => process.stdout.write(text),
   stderr: (text) => process.stderr.write(text),
 }).then(

@@ -4,8 +4,8 @@ import { parseArgs } from './args';
 import type { CliOptions } from './args';
 import { runInit } from './init';
 import type { InitContext } from './init/context';
-import { CliError, formatHuman } from './result';
-import type { InitResult } from './result';
+import { CliError, formatHeader, formatStep, formatSummary } from './result';
+import type { InitEvent, InitResult } from './result';
 import { askYesNo, installCore } from './run-command';
 
 const HELP = `bkb: set up a React Native or Expo project for BKB
@@ -14,8 +14,8 @@ Usage
   bkb init [folder] [--yes] [--dry-run] [--force] [--json]
 
 Commands
-  init        Install @bkb/core, write bkb.config.json, add the Babel plugin
-              and the register import. Safe to run again.
+  init        Install @bkb/core as a devDependency, write bkb.config.json, add the
+              Babel plugin and the register import. Safe to run again.
 
 Options
   --yes, -y   Answer yes to questions (install, entry wrapper)
@@ -30,6 +30,8 @@ export interface CliEnvironment {
   env: NodeJS.ProcessEnv;
   platform: NodeJS.Platform;
   version: string;
+  // Colour the report; false for a pipe or NO_COLOR.
+  color?: boolean;
   stdout: (text: string) => void;
   stderr: (text: string) => void;
 }
@@ -52,11 +54,26 @@ function initContext(options: CliOptions, environment: CliEnvironment): InitCont
           ? Promise.resolve(false)
           : askYesNo(question),
     install: (manager) => installCore(root, manager, options.json),
+    // The text report streams step by step; --json prints one object at the end.
+    ...(options.json ? {} : { progress: (event) => printEvent(event, options, environment) }),
   };
 }
 
+function printEvent(event: InitEvent, options: CliOptions, environment: CliEnvironment): void {
+  const color = environment.color ?? false;
+  environment.stdout(
+    (event.kind === 'project'
+      ? formatHeader(event.project, options.dryRun, color)
+      : formatStep(event.step, color)) + '\n',
+  );
+}
+
 function printResult(result: InitResult, options: CliOptions, environment: CliEnvironment): void {
-  environment.stdout((options.json ? JSON.stringify(result, null, 2) : formatHuman(result)) + '\n');
+  environment.stdout(
+    options.json
+      ? JSON.stringify(result, null, 2) + '\n'
+      : formatSummary(result, environment.color ?? false) + '\n',
+  );
 }
 
 function printError(message: string, options: CliOptions, environment: CliEnvironment): void {

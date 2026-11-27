@@ -1,7 +1,16 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Device, Project } from '@bkb/protocol';
-import type { BuildCommand } from './app-build';
+
+export interface BuildCommand {
+  // `node` runs with the project's Node version; anything else is an executable path.
+  file: string;
+  args: string[];
+  cwd: string;
+  serial?: string | undefined;
+  // Names the step in a failure message; the build itself has none.
+  label?: string;
+}
 
 export interface NativeFolder {
   exists: boolean;

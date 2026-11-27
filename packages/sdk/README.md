@@ -4,9 +4,14 @@ The BKB development SDK: logs, network, console, element inspector, Reload, Stor
 Images for the BKB desktop, started from one import. Development only; release builds
 contain no configuration and do not connect.
 
-Install it in your app with its package manager (until it is published, build the repository
-and use the archive `pnpm test:sdk` writes to `.bkb-local/artifacts`). Do not install the
-desktop workspace into the app.
+Install it in your app as a devDependency: `npm install -D @bkb/core`, `pnpm add -D @bkb/core`
+or `yarn add -D @bkb/core` (`npx @bkb/cli init` does this). Until it is published, build the
+repository and use the archive `pnpm test:sdk` writes to `.bkb-local/artifacts`. Do not install
+the desktop workspace into the app.
+
+Bundling needs the package in every build, release included: Metro loads the Babel plugin and
+resolves `@bkb/core/register`, which is empty in a release bundle. Do not prune devDependencies
+(`--omit=dev`, `NODE_ENV=production` installs) before Metro runs.
 
 ## Quick start
 

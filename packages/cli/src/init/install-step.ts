@@ -5,11 +5,11 @@ import type { ProjectInfo } from './project';
 
 const step = 'install';
 
-// `@bkb/core` is a dependency of the app. Without it the command is printed, or run after
+// `@bkb/core` is installed as a devDependency of the app (`-D`): it only matters while developing. Without it the command is printed, or run after
 // a yes (`--yes` skips the question). A dry run only reports it.
 export async function installStep(context: InitContext, info: ProjectInfo): Promise<StepResult> {
   if (info.hasCore)
-    return { step, status: 'unchanged', message: '@bkb/core is already a dependency.' };
+    return { step, status: 'unchanged', message: '@bkb/core is already installed.' };
   const command = installCommand(info.manager, '@bkb/core');
   if (context.dryRun) return { step, status: 'planned', message: `Would run: ${command}` };
   if (!(await context.confirm(`Install @bkb/core now with "${command}"?`)))
