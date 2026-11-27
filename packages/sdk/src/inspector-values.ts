@@ -30,17 +30,31 @@ function sourceLocation(value: unknown): InspectorSource | undefined {
     return;
   return { file, line, column };
 }
-function inspectorSource(details: unknown): InspectorSource | undefined {
-  const props = nativeProperty(details, 'props');
+// A plain data property, never an accessor, so reading metadata cannot run app code.
+function ownValue(object: unknown, key: string): unknown {
   const descriptor =
-    props && typeof props === 'object'
-      ? Object.getOwnPropertyDescriptor(props, '__bkbSource')
-      : undefined;
+    object && typeof object === 'object' ? Object.getOwnPropertyDescriptor(object, key) : undefined;
+  return descriptor && 'value' in descriptor ? (descriptor.value as unknown) : undefined;
+}
+function inspectorSource(details: unknown): InspectorSource | undefined {
   return (
-    sourceLocation(
-      descriptor && 'value' in descriptor ? (descriptor.value as unknown) : undefined,
-    ) ?? sourceLocation(nativeProperty(details, 'source'))
+    sourceLocation(ownValue(nativeProperty(details, 'props'), '__bkbSource')) ??
+    sourceLocation(nativeProperty(details, 'source'))
   );
+}
+const MAX_OWNER_STEPS = 64;
+// Library UI (a modal, a sheet) has no source metadata of its own, because the Babel plugin
+// skips dependencies. React Native's React 19 builds return the fiber of the nearest component
+// as `closestInstance`; walking its owners reaches the nearest element written in the project,
+// which is where the library component is used.
+function nearestOwnerSource(selection: unknown): InspectorSource | undefined {
+  let fiber = nativeProperty(selection, 'closestInstance');
+  for (let step = 0; fiber && step < MAX_OWNER_STEPS; step++) {
+    const source = sourceLocation(ownValue(nativeProperty(fiber, 'memoizedProps'), '__bkbSource'));
+    if (source) return source;
+    fiber = nativeProperty(fiber, '_debugOwner');
+  }
+  return undefined;
 }
 function inspectorProps(props: unknown) {
   const retained: Record<string, unknown> = {};
@@ -70,7 +84,9 @@ export function summarizeInspectorSelection(
   if (!selected) throw new Error('Selected component unavailable.');
   const details =
     index === undefined ? selection : nativeMethod(selected, 'getInspectorData')(() => undefined);
-  const source = inspectorSource(details);
+  // An explicit index asks for that entry itself; the owner chain belongs to the default one.
+  const source =
+    inspectorSource(details) ?? (index === undefined ? nearestOwnerSource(selection) : undefined);
   const frame = nativeProperty(selection, 'frame');
   const hierarchy = entries.map((entry: unknown) => {
     const information = nativeMethod(entry, 'getInspectorData')(() => undefined);

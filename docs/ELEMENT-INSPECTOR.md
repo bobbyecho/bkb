@@ -65,7 +65,10 @@ plugins: [[require.resolve('@bkb/core/inspector/babel'), { root: __dirname }]];
 Keep the existing RN/Expo preset. The plugin adds `__bkbSource` with project-relative
 file, one-based line and column for JSX opening elements in development only. It
 excludes dependencies and outside-root files, and preserves existing metadata.
-It describes JSX usage rather than a component function's definition. Shared monorepo
+It describes JSX usage rather than a component function's definition. Library UI (a modal,
+a bottom sheet) has no metadata of its own; when React Native returns the fiber of the nearest
+component (`closestInstance`, React Native 0.79 and later), the inspector opens the nearest
+project element up its owner chain, which is where the library component is used. Shared monorepo
 JSX can opt into additional absolute `sourceRoots`; see [acceptance and setup](INSPECTOR-ACCEPTANCE.md). Production Babel
 exclusion does not prove zero bytes in a release binary.
 

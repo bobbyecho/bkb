@@ -3,7 +3,7 @@ import {
   parseInspectorOrigin,
 } from '../apps/desktop/src/main/inspector-geometry';
 import { inspectorFailureReason } from '../packages/sdk/src/inspector-error';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InspectorGeometry, InspectorProvider, NativeBinding } from '../packages/protocol/src';
 import { SessionStore } from '../packages/agent/src/store';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
@@ -141,6 +141,52 @@ it('summarizes props without invoking accessors or retaining children and uses v
   expect(() =>
     summarizeInspectorSelection({ ...details, hierarchy: [], selectedIndex: 0 }),
   ).toThrow('hierarchy');
+});
+describe('source of library UI', () => {
+  const frame = { left: 0, top: 0, width: 10, height: 10 };
+  const owned = { file: 'src/Sheet.tsx', line: 12, column: 7 };
+  const selectionWith = (closestInstance: unknown, extra: object = {}) => ({
+    props: {},
+    source: null,
+    selectedIndex: 0,
+    hierarchy: [{ name: 'Modalize', getInspectorData: () => ({ props: {} }) }],
+    frame,
+    closestInstance,
+    ...extra,
+  });
+
+  it('falls back to the nearest project element up the owner chain', () => {
+    const project = { memoizedProps: { __bkbSource: owned }, _debugOwner: null };
+    const library = { memoizedProps: { title: 'x' }, _debugOwner: project };
+    expect(summarizeInspectorSelection(selectionWith(library)).source).toEqual(owned);
+  });
+
+  it('keeps the selected element source and ignores owners when an index is given', () => {
+    const own = { file: 'src/Own.tsx', line: 1, column: 1 };
+    const project = { memoizedProps: { __bkbSource: owned }, _debugOwner: null };
+    const library = { memoizedProps: {}, _debugOwner: project };
+    const withSource = selectionWith(library, { props: { __bkbSource: own } });
+    expect(summarizeInspectorSelection(withSource).source).toEqual(own);
+    expect(summarizeInspectorSelection(selectionWith(library), 0)).not.toHaveProperty('source');
+  });
+
+  it('stays bounded on an owner cycle and never reads accessors', () => {
+    let reads = 0;
+    const cycle: Record<string, unknown> = { memoizedProps: {} };
+    cycle._debugOwner = cycle;
+    Object.defineProperty(cycle.memoizedProps, '__bkbSource', {
+      get() {
+        reads++;
+        return owned;
+      },
+    });
+    expect(summarizeInspectorSelection(selectionWith(cycle))).not.toHaveProperty('source');
+    expect(reads).toBe(0);
+  });
+
+  it('leaves the source absent without a component fiber', () => {
+    expect(summarizeInspectorSelection(selectionWith(undefined))).not.toHaveProperty('source');
+  });
 });
 it('uses the legacy native view lookup only when the renderer has no point-inspection adapter', () => {
   let selection: unknown;
