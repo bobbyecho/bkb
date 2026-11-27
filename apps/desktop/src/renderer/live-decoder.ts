@@ -61,7 +61,7 @@ export class LiveDecoder {
     if (!packet.key && !this.keySeen) return;
     this.keySeen ||= packet.key;
     const data = packet.key && this.config ? concat(this.config, packet.data) : packet.data;
-    this.timestamp += 33333;
+    this.timestamp += 16667;
     decoder.decode(
       new EncodedVideoChunk({
         type: packet.key ? 'key' : 'delta',

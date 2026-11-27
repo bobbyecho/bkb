@@ -8,7 +8,6 @@ import { useSourceBindings } from './use-inspector';
 import { sourceMouseMatches } from './source-input';
 import { operationError } from './use-agent';
 
-const FRAME_INTERVAL_MS = 33;
 const FORWARDED_KEYS = new Set([
   'Backspace',
   'Enter',
@@ -291,13 +290,12 @@ function useLiveFrames(canvas: RefObject<HTMLCanvasElement | null>, onFrame: () 
     let active = true;
     let sequence = 0;
     let pending = false;
-    let last = 0;
     let handle = 0;
-    const tick = (now: number): void => {
+    // One request per display frame, none while one is in flight: a slow reader skips frames.
+    const tick = (): void => {
       if (!active) return;
-      if (!pending && now - last >= FRAME_INTERVAL_MS) {
+      if (!pending) {
         pending = true;
-        last = now;
         void window.bkb
           .liveFrame(sequence)
           .then((frame) => {

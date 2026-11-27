@@ -64,7 +64,7 @@ export class ScrcpySession {
         'control=true',
         'video_codec=h264',
         `max_size=${maxSize}`,
-        'max_fps=30',
+        'max_fps=60',
         'cleanup=true',
         'power_on=true',
       ],
