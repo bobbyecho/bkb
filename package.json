@@ -74,6 +74,7 @@
     "version:sync": "node scripts/sync-versions.mjs",
     "release:next": "node scripts/release-next.mjs",
     "package:mac": "node scripts/package-mac.mjs",
+    "package:mac:unnotarized": "node scripts/package-mac.mjs --unsigned",
     "release": "node scripts/release.mjs"
   },
   "devDependencies": {
