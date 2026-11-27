@@ -11,7 +11,6 @@ export function useConnect(
   snapshot: AgentSnapshot | undefined,
   selection: ReturnType<typeof useSelection>,
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>,
-  opened: () => void,
 ) {
   const [connecting, setConnecting] = useState(false);
   const [failure, setFailure] = useState('');
@@ -30,7 +29,6 @@ export function useConnect(
     if (!project || !device) return;
     setConnecting(true);
     setFailure('');
-    opened();
     let failed = '';
     void run(async () => {
       try {

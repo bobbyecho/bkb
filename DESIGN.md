@@ -213,7 +213,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   project's own), no separate Refresh button (Reload lives in the device panel, or in the header while the panel is closed) and the App
   select appears only when several live runtimes match. Connect (success variant)
   starts the project's Metro and opens the installed development build on the selected
-  device, then opens the device panel; while a Build & install runs it reads
+  device, and leaves the device panel as the developer set it; while a Build & install runs it reads
   "Building…". Build & install is a command palette and Setup action. Below 1200px the
   actions move to the first row and the selects wrap below.
 - **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Build (Assets) and Plugins (Re-renders, Zustand, React Query; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height), with Setup, Metro, Shortcut (opens the command palette, which lists each command with its shortcut) and
@@ -249,7 +249,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   first frame arrives a phone-shaped placeholder with a spinner and a one-line message stands
   in, so the panel never shows an empty rectangle; the "Inspector is not active in this app"
   block with Copy setup appears when the app reports no inspector. A successful
-  Connect opens it. Cmd+P and the header toggle (a phone icon, shown active while the panel is open) open or close it, and closing it
+  Connect does not open or close it. Cmd+P and the header toggle (a phone icon, shown active while the panel is open) open or close it, and closing it
   stops the live stream. Preferences has a "Device preview" switch (Device page) that removes the
   panel and its toggle; Reload (Cmd+R and the palette) works either way. Open state,
   width and the switch are saved with the view preferences. BKB verifies the selected
