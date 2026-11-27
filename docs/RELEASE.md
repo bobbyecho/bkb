@@ -78,7 +78,7 @@ git, GitHub and npm ports in `tests/release-run.test.ts`.
 
 | File                                                                  | Made by                                                                                                                                           |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BKB-X.Y.Z-arm64.dmg`, `…-x64.dmg`                                    | `pnpm package:mac`: electron-builder, hardened runtime, Developer ID signing, notarization, staple ([DISTRIBUTION.md](DISTRIBUTION.md#packaging)) |
+| `BKB-arm64.dmg`, `BKB-x64.dmg`                                        | `pnpm package:mac`: electron-builder, hardened runtime, Developer ID signing, notarization, staple ([DISTRIBUTION.md](DISTRIBUTION.md#packaging)) |
 | `bkbdev-core-X.Y.Z.tgz`, `bkbdev-cli-X.Y.Z.tgz` and the three plugins | `pnpm pack`; the same files are published to npm                                                                                                  |
 | `SHA256SUMS.txt`                                                      | the script (`shasum -a 256 -c SHA256SUMS.txt`)                                                                                                    |
 
@@ -137,7 +137,7 @@ bkb-notary`), then `pnpm package:mac` and open the DMG on a Mac that has never r
 5. **Rehearse** ([below](#rehearsal)) until it ends with "Released".
 6. **Release.** From `main`, clean, in the real repository: `pnpm release`. Take `1.0.0`, edit the
    notes (what BKB is, install, known limits), type `1.0.0` when asked.
-7. **Check what users get.** Download the DMG from the Releases page and open it; in a React Native
+7. **Check what users get.** Download the DMG from the Releases page (or `https://github.com/bobbyecho/bkb/releases/latest/download/BKB-arm64.dmg`) and open it; in a React Native
    app run `npx @bkbdev/cli init`; `npm view @bkbdev/core version` prints `1.0.0`;
    `shasum -a 256 -c SHA256SUMS.txt` is `OK` for every file.
 

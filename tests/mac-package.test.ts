@@ -56,17 +56,17 @@ describe('the electron-builder configuration', () => {
   const signed = builderConfig({ ...input, identity: 'Developer ID Application: Me (T)' });
   const unsigned = builderConfig({ ...input, identity: undefined });
 
-  it('packages real files for both architectures as DMGs named by version and arch', () => {
+  it('packages real files for both architectures as DMGs named by architecture, without a version', () => {
     expect(signed).toMatchObject({
       appId: APP_ID,
       productName: 'BKB',
       asar: false,
       electronVersion: '45.3.3',
-      artifactName: 'BKB-${version}-${arch}.${ext}',
+      artifactName: 'BKB-${arch}.${ext}',
       directories: { app: '/stage', output: '/out' },
     });
     expect(signed.mac.target).toEqual([{ target: 'dmg', arch: ['arm64', 'x64'] }]);
-    expect(artifactNames('1.2.3')).toEqual(['BKB-1.2.3-arm64.dmg', 'BKB-1.2.3-x64.dmg']);
+    expect(artifactNames()).toEqual(['BKB-arm64.dmg', 'BKB-x64.dmg']);
     expect(APP_ID).toBe('dev.bkb.desktop');
   });
 

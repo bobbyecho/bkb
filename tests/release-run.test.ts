@@ -425,12 +425,12 @@ describe('publishing pieces', () => {
         tag: 'v1.0.0',
         prerelease: false,
         commitSha: 'abcdef123',
-        files: ['/o/BKB-1.0.0-arm64.dmg'],
+        files: ['/o/BKB-arm64.dmg'],
       },
       repository: 'bobbyecho/bkb',
     } as never);
     expect(text).toContain('v1.0.0  at abcdef1');
-    expect(text).toContain('BKB-1.0.0-arm64.dmg');
+    expect(text).toContain('BKB-arm64.dmg');
     expect(text).toContain('push main and v1.0.0 to github.com/bobbyecho/bkb');
     expect(text).toContain('@bkbdev/core@1.0.0');
   });

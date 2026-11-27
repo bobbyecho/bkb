@@ -50,7 +50,9 @@ Nothing from the project is copied into the app bundle.
 ## Packaging
 
 `pnpm package:mac` writes one DMG per architecture to `.bkb-local/release/<version>/`:
-`BKB-<version>-arm64.dmg` and `BKB-<version>-x64.dmg`. It stages a copy of the runtime bundle
+`BKB-arm64.dmg` and `BKB-x64.dmg`. The file names carry no version on purpose, so
+`releases/latest/download/BKB-arm64.dmg` always points at the newest build; the version is the
+release tag, the volume name (`BKB 1.0.0`) and the README badge. It stages a copy of the runtime bundle
 (`.bkb-local/stage`: no source maps, which hold the build machine's paths), adds an app
 `package.json`, the license and a universal `darwin-process`, then runs electron-builder
 ([scripts/release/mac-package.mjs](../scripts/release/mac-package.mjs)).

@@ -39,10 +39,7 @@ export async function buildArtifacts({ root, version, unsigned, say }) {
   );
   for (const { dir } of PUBLISHED)
     must('pnpm', ['--dir', dir, 'pack', '--pack-destination', directory], { cwd: root });
-  const names = [
-    ...artifactNames(version),
-    ...PUBLISHED.map(({ name }) => tarballName(name, version)),
-  ];
+  const names = [...artifactNames(), ...PUBLISHED.map(({ name }) => tarballName(name, version))];
   const entries = [];
   for (const name of names) entries.push({ name, hash: await sha256(join(directory, name)) });
   const sums = join(directory, 'SHA256SUMS.txt');

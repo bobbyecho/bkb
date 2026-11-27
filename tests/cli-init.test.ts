@@ -495,5 +495,8 @@ describe('the interactive report', () => {
     };
     expect(formatSummary(result, false)).toContain('1 to do yourself: entry (see above).');
     expect(formatSummary({ ...result, steps: [] }, false)).toContain('Setup is complete.');
+    expect(formatSummary({ ...result, steps: [], dryRun: true }, false)).toContain(
+      'Dry run finished. Nothing was written.',
+    );
   });
 });

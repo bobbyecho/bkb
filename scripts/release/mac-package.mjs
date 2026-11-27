@@ -85,7 +85,9 @@ export function builderConfig({ stage, output, version, electronVersion, root, i
     asar: false,
     npmRebuild: false,
     publish: null,
-    artifactName: 'BKB-${version}-${arch}.${ext}',
+    // No version in the file name: `releases/latest/download/BKB-arm64.dmg` then always points at the
+    // newest DMG. The version is the release tag, the DMG volume name and the README badge.
+    artifactName: 'BKB-${arch}.${ext}',
     ...(signed ? { afterSign: hook } : {}),
     mac: {
       target: [{ target: 'dmg', arch: [...ARCHITECTURES] }],
@@ -102,8 +104,7 @@ export function builderConfig({ stage, output, version, electronVersion, root, i
   };
 }
 
-/** @param {string} version */
-export const artifactNames = (version) => ARCHITECTURES.map((arch) => `BKB-${version}-${arch}.dmg`);
+export const artifactNames = () => ARCHITECTURES.map((arch) => `BKB-${arch}.dmg`);
 
 /**
  * Whether a file of apps/desktop/dist belongs in the app: source maps hold the build

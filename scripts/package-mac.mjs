@@ -74,7 +74,7 @@ await build({
 const scratch = join(root, '.bkb-local/verify');
 await mkdir(scratch, { recursive: true });
 let failed = false;
-for (const [index, name] of artifactNames(version).entries()) {
+for (const [index, name] of artifactNames().entries()) {
   const file = join(output, name);
   const arch = ARCHITECTURES[index];
   const problems = verifyDmg({ dmg: file, arch, version, signed: !unsigned, scratch });

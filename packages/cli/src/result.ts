@@ -91,6 +91,7 @@ export function formatSummary(result: InitResult, color: boolean): string {
         `${open.length} to do yourself: ${open.map((s) => s.step).join(', ')} (see above).`,
       ),
     );
+  else if (result.ok && result.dryRun) lines.push('Dry run finished. Nothing was written.');
   else if (result.ok) lines.push(paint(color, '32', 'Setup is complete.'));
   lines.push(`Next: ${result.restart}`);
   return lines.join('\n');
