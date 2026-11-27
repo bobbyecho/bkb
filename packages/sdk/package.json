@@ -1,6 +1,6 @@
 {
   "name": "@bkbdev/core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "BKB SDK and Babel plugin: logs, network, inspector and Reload for the BKB desktop app. Development only.",
   "license": "MIT",
   "author": "Bobby Echo Prasetyo",

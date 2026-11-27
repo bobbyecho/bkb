@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import vm from 'node:vm';
+import { readVersion } from './release/version-sync.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -185,7 +186,7 @@ async function checkPackedDeclarations() {
   for (const plugin of ['renders', 'zustand', 'react-query']) packPlugin(plugin, artifacts);
   execFileSync('tar', [
     '-xzf',
-    join(artifacts, 'bkbdev-core-0.1.0.tgz'),
+    join(artifacts, `bkbdev-core-${await readVersion()}.tgz`),
     '--strip-components=1',
     '-C',
     installed,

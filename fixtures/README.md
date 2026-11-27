@@ -36,7 +36,7 @@ pnpm fixtures:sdk
 It builds, packs `@bkbdev/core` and the three plugins into `.bkb-local/artifacts`, updates
 the integrity of those archives in each fixture's lockfile (nothing else in the lockfile
 changes) and runs `npm ci` under the fixture's `.nvmrc` Node, then prints the installed
-version and archive hash. The archive version stays 0.1.0, so a plain `npm install` would
+version and archive hash. The archive version only changes at a release, so a plain `npm install` would
 keep the old copy; run the script after every SDK change. Fixtures keep packed archives
 instead of `workspace:` links: they are npm projects outside the pnpm workspace on Node
 14/16/22, npm 6 has no workspaces, and symlinks break Metro on RN 0.62 and 0.70. The

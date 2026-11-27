@@ -3,11 +3,12 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { readVersion } from './release/version-sync.mjs';
 
 // Refreshes the packed SDK in every fixture. The fixtures are npm projects outside the pnpm
 // workspace (Node 14, 16 and 22; npm 6 has no workspaces and Metro on RN 0.62 and 0.70 does not
-// follow symlinks), so they install packed archives. The archive version stays 0.1.0, which
-// means a plain `npm install` keeps the old copy: this script builds, packs, removes the
+// follow symlinks), so they install packed archives. The archive version only changes at a
+// release, so a plain `npm install` keeps the old copy: this script builds, packs, removes the
 // lockfile integrity of the @bkbdev archives and reinstalls with `npm ci` under each fixture's
 // own Node.
 const artifacts = resolve('.bkb-local/artifacts');
@@ -18,13 +19,14 @@ const fixtures = [
   ['rn-070', ['npm']],
   ['expo-058', ['npm']],
 ];
+const version = await readVersion();
 const packages = [
-  ['packages/sdk', 'bkbdev-core-0.1.0.tgz', '@bkbdev/core'],
-  ['packages/plugins/renders', 'bkbdev-plugin-renders-0.1.0.tgz', '@bkbdev/plugin-renders'],
-  ['packages/plugins/zustand', 'bkbdev-plugin-zustand-0.1.0.tgz', '@bkbdev/plugin-zustand'],
+  ['packages/sdk', `bkbdev-core-${version}.tgz`, '@bkbdev/core'],
+  ['packages/plugins/renders', `bkbdev-plugin-renders-${version}.tgz`, '@bkbdev/plugin-renders'],
+  ['packages/plugins/zustand', `bkbdev-plugin-zustand-${version}.tgz`, '@bkbdev/plugin-zustand'],
   [
     'packages/plugins/react-query',
-    'bkbdev-plugin-react-query-0.1.0.tgz',
+    `bkbdev-plugin-react-query-${version}.tgz`,
     '@bkbdev/plugin-react-query',
   ],
 ];

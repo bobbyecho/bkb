@@ -11,6 +11,7 @@
       "@bkbdev/core/register": ["./packages/sdk/src/register.ts"]
     },
     "jsx": "react-jsx",
+    "allowJs": true,
     "skipLibCheck": true
   },
   "include": [

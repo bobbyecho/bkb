@@ -1,6 +1,6 @@
 {
   "name": "bkb",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.27.0",
@@ -64,7 +64,8 @@
     "test:zustand-desktop": "node scripts/zustand-desktop-smoke.mjs",
     "test:react-query-desktop": "node scripts/react-query-desktop-smoke.mjs",
     "test:native-phone": "node scripts/native-phone-probe.mjs",
-    "test:core-setup": "node scripts/core-setup-check.mjs"
+    "test:core-setup": "node scripts/core-setup-check.mjs",
+    "version:sync": "node scripts/sync-versions.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -16,6 +16,7 @@ import { assertPortAvailable, startProcess, waitFor } from './probes/process.mjs
 import { pairFixture, cleanUpResources, stopOwnedProcess } from './probes/workspace.mjs';
 import { fixtureInputHashes } from './native-logs-setup.mjs';
 import { checksumFile } from './probes/evidence.mjs';
+import { readVersion } from './release/version-sync.mjs';
 import { sdkProbeSource } from './sdk-native-setup.mjs';
 const fixture = selectFixture(process.argv[2]);
 const nativePort = fixture.port;
@@ -125,7 +126,7 @@ try {
     metroPort: fixture.port,
     nativePort,
     sdk: await checksumFile(join(fixture.root, 'node_modules/@bkbdev/core/dist/index.js')),
-    archive: await checksumFile('.bkb-local/artifacts/bkbdev-core-0.1.0.tgz'),
+    archive: await checksumFile(`.bkb-local/artifacts/bkbdev-core-${await readVersion()}.tgz`),
   };
 } catch (error) {
   result = { passed: false, fixture: fixture.name, error: error.message };
