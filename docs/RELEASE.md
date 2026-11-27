@@ -26,53 +26,77 @@ every workspace `package.json`, so the app, SDK, CLI and plugins never disagree.
 
 ## The release script
 
-`pnpm release` is interactive. Each step stops on failure and can be resumed.
+`pnpm release` is interactive. Its state is saved after every step in
+`.bkb-local/release/state.json`, so a failure is continued with `pnpm release --resume` and a
+change of mind with `pnpm release --discard`.
 
-1. **Preflight:** clean working tree, on `main`, equal to `origin/main`; `gh auth status`;
-   `npm whoami` is a member of `bkbdev`; the Developer ID identity and the notarization
-   profile exist; `pnpm check` passes.
-2. **Recommended version** from the commits since the last `v*` tag, read as Conventional
+1. **Preflight:** clean working tree, on `main`, `origin` is `github.com/bobbyecho/bkb`,
+   `origin/main` is an ancestor of `HEAD` (or does not exist), `gh` and `npm` are logged in.
+   Every problem is reported at once.
+2. **Checks:** `pnpm check`, `pnpm test:sdk` and `pnpm test:cli-node14` (the packed SDK and CLI
+   are what goes to npm).
+3. **Recommended version** from the commits since the last `v*` tag, read as Conventional
    Commits: `!` or `BREAKING CHANGE` is major, `feat` is minor, `fix`, `perf` and
    `refactor` are patch, and a commit that is not conventional counts as a patch and is flagged.
    Only `docs`, `test`, `chore`, `style`, `ci` or `build` commits warns that nothing needs
-   releasing and offers a patch. After a pre-release tag the offer is to release it as it is. The first release has no previous tag and is offered as `1.0.0`.
-3. **Prompt:** shows the last tag, the commits grouped, and the recommendation. Enter accepts
+   releasing and offers a patch. After a pre-release tag the offer is to release it as it is. The
+   first release has no previous tag and is offered as `1.0.0`.
+4. **Prompt:** shows the last tag, the commits grouped, and the recommendation. Enter accepts
    it; `major`, `minor` or `patch` picks a bump; any semantic version can be typed. A version
    must be valid, greater than the last tag, and not an existing tag. A pre-release
    (`1.1.0-beta.1`) becomes a GitHub pre-release and is published to npm with `--tag next`.
-4. **Release notes** are generated from the commits (Features, Fixes, Performance, Other, with
-   BKB IDs), added to `CHANGELOG.md`, and opened in `$EDITOR` before anything is committed. The
-   `1.0.0` notes are written by hand: they describe the product, not 160 commits.
-5. **Version commit and tag:** `chore(release): vX.Y.Z` and an annotated `vX.Y.Z` tag.
-6. **Artifacts** (below) and `SHA256SUMS.txt`, then a summary and a final confirmation.
-7. **Publish** (below).
+5. **Release notes** are generated from the commits (Features, Fixes, Performance, Other, with
+   BKB IDs) and opened in `$VISUAL`/`$EDITOR` (`--no-edit` skips it). The `1.0.0` notes are a
+   hand-edited draft: they describe the product, not 160 commits.
+6. **Prepare:** versions synced, `CHANGELOG.md` updated, `chore(release): vX.Y.Z` committed and an
+   annotated `vX.Y.Z` tag made. Nothing has left this Mac yet.
+7. **Artifacts:** `pnpm build`, `pnpm package:mac` (signed and notarized), the five npm tarballs
+   with `pnpm pack`, and `SHA256SUMS.txt`, all in `.bkb-local/release/<version>/`.
+8. **Confirmation:** a summary of what will happen, and the owner types the version back. Anything
+   else stops here with nothing published.
+9. **Push** `main` and the tag, **draft** a GitHub release with the notes and every artifact
+   (`gh release create --draft --verify-tag`), **publish to npm**, then make the release public.
 
-`pnpm release:next` prints the recommendation and changes nothing; `--notes` also prints the draft notes and `--choose` runs the version prompt (a terminal is required) and prints what would be released. `pnpm release --dry-run`
-does everything except pushing and publishing. The pure parts (commit parsing, bump
-recommendation, version validation, note rendering) have unit tests.
+| Flag            | Effect                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`     | Everything up to artifacts, `npm publish --dry-run` for each package, then the release commit and tag are undone. Nothing is pushed or published. |
+| `--unsigned`    | Unsigned apps. Implies `--dry-run`: an unsigned release is never published.                                                                       |
+| `--resume`      | Continue the release in progress, skipping what is done (down to each npm package).                                                               |
+| `--discard`     | Abandon it: the local release commit and tag go. Refused once the release was pushed.                                                             |
+| `--skip-checks` | Skip step 2, for rehearsals.                                                                                                                      |
+| `--no-edit`     | Do not open the notes in an editor.                                                                                                               |
+
+`pnpm release:next` prints the recommendation and changes nothing; `--notes` also prints the draft
+notes and `--choose` runs the version prompt (a terminal is required) and prints what would be
+released. The order of the steps, the skips, the dry run and the resume are tested with fake
+git, GitHub and npm ports in `tests/release-run.test.ts`.
 
 ## Artifacts
 
-| File                                            | Made by                                                                        |
-| ----------------------------------------------- | ------------------------------------------------------------------------------ |
-| `BKB-X.Y.Z-arm64.dmg`, `…-x64.dmg`              | electron-builder, hardened runtime, Developer ID signing, notarization, staple |
-| `bkbdev-core-X.Y.Z.tgz`, `bkbdev-cli-X.Y.Z.tgz` | `pnpm pack`                                                                    |
-| `SHA256SUMS.txt`                                | the script                                                                     |
+| File                                                                  | Made by                                                                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BKB-X.Y.Z-arm64.dmg`, `…-x64.dmg`                                    | `pnpm package:mac`: electron-builder, hardened runtime, Developer ID signing, notarization, staple ([DISTRIBUTION.md](DISTRIBUTION.md#packaging)) |
+| `bkbdev-core-X.Y.Z.tgz`, `bkbdev-cli-X.Y.Z.tgz` and the three plugins | `pnpm pack`; the same files are published to npm                                                                                                  |
+| `SHA256SUMS.txt`                                                      | the script (`shasum -a 256 -c SHA256SUMS.txt`)                                                                                                    |
 
-The `darwin-process` Swift helper is compiled for each architecture and signed with the app.
-App Sandbox stays off because BKB runs `adb`, `xcrun`, Gradle and the user's Node. Each DMG
-is checked with `codesign --verify --deep --strict` and `spctl --assess` before upload.
-Auto-update is out of scope for 1.0.0.
+The `darwin-process` Swift helper is compiled for both architectures and signed with the app.
+App Sandbox stays off because BKB runs `adb`, `xcrun`, Gradle and the user's Node. Each DMG is
+checked with `codesign --verify --deep --strict` and `spctl --assess` before upload. Auto-update
+is out of scope for 1.0.0.
 
 ## Publish order
 
-1. Create a **draft** GitHub release with the notes and artifacts (`gh release create --draft --verify-tag`).
-2. `npm publish --access public` in order: `core`, the plugins, `cli`. A version already on npm
-   is skipped, so a retry after a failure is safe. An npm version can never be reused, so
-   `npm publish --dry-run` and `npm pack` are checked first.
-3. Push the commit and the tag, then publish the draft.
+The steps that reach outside this Mac come last, after everything that can fail locally has passed
+and the owner has confirmed:
 
-The script never publishes without the final confirmation.
+1. Push `main` and the tag. This is reversible by hand (delete the tag).
+2. Create a **draft** GitHub release with the notes and artifacts. A draft is invisible to
+   everyone else, and a retry replaces its files.
+3. `npm publish --access public` in order: `core`, the three plugins, `cli`, from the tarballs that
+   are attached to the release. A version already on npm is skipped, so a retry is safe, and each
+   package done is remembered. **An npm version can never be reused**, which is why the dry run and
+   the confirmation come first.
+4. Make the release public.
 
 ## Credentials
 
@@ -98,6 +122,12 @@ GitHub Secrets.
 - Evidence files in `compatibility/` and two plan documents contain the author's local
   `/Users/…` paths. They are captured data and stay as they are.
 - Other repositories the owner works with are the owner's to clean up; BKB does not touch them.
+- `origin/main` already holds GitHub's own first commit (a license-only tree with no shared
+  history). `pnpm release` refuses to start until `origin/main` is part of this branch. The
+  non-destructive way: `git merge --allow-unrelated-histories -s ours origin/main` (keeps this
+  tree exactly, adds one merge commit); the alternative is a one-time `git push --force`.
+- The published CLI manifest still lists the private `@bkb/protocol` under `devDependencies`
+  (consumers never install devDependencies, but the name shows on npm).
 
 ## Rehearsal
 
