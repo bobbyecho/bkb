@@ -77,7 +77,7 @@ export function appIconSvg() {
   ${DEFS}
   <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
   <rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="url(#rim)" stroke-width="2"/>
-  ${metalMark(640)}
+  ${metalMark(540)}
 </svg>
 `;
 }
