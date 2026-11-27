@@ -32,6 +32,7 @@ function RecordButton({
       type="button"
       aria-label={`Record ${label.toLowerCase()}`}
       aria-pressed={recording.recording}
+      data-shortcut-recording={recording.recording}
       onClick={() => {
         if (skipClick.current) {
           skipClick.current = false;

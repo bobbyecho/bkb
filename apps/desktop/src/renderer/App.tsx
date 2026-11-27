@@ -156,8 +156,6 @@ function useShellCommands({
   useWorkbenchShortcuts({
     sidebar: () => toggle('sidebar'),
     dock: panel.toggle,
-    openDock: () => panel.setOpen(true),
-    closeDock: () => panel.setOpen(false),
     tool: (index) => {
       const destination = toolDestinations[index];
       if (destination) select(destination.view);
@@ -286,21 +284,7 @@ function workbenchCommands(
     { id: 'preferences', label: 'Go to Preferences', run: () => select('preferences') },
     { id: 'drawer', label: 'Toggle drawer', run: () => toggle('drawer') },
     ...(panel.enabled
-      ? [
-          { id: 'dock', label: 'Show or hide device panel', hint: '⌥⌘B', run: panel.toggle },
-          {
-            id: 'open-dock',
-            label: 'Open device panel',
-            hint: '⌘]',
-            run: () => panel.setOpen(true),
-          },
-          {
-            id: 'close-dock',
-            label: 'Close device panel',
-            hint: '⌘[',
-            run: () => panel.setOpen(false),
-          },
-        ]
+      ? [{ id: 'dock', label: 'Show or hide device panel', hint: '⌘P', run: panel.toggle }]
       : []),
     { id: 'sidebar', label: 'Toggle sidebar', hint: '⌘B', run: () => toggle('sidebar') },
   ];
@@ -402,7 +386,7 @@ function AppHeader({
             aria-controls="device-dock"
             onClick={panel.toggle}
           >
-            <Icon name="panel" />
+            <Icon name="phone" />
           </IconButton>
         )}
       </ActionGroup>

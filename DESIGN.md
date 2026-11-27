@@ -249,7 +249,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   first frame arrives a phone-shaped placeholder with a spinner and a one-line message stands
   in, so the panel never shows an empty rectangle; the "Inspector is not active in this app"
   block with Copy setup appears when the app reports no inspector. A successful
-  Connect opens it. Cmd+Alt+B and the header toggle open or close it, and closing it
+  Connect opens it. Cmd+P and the header toggle (a phone icon, shown active while the panel is open) open or close it, and closing it
   stops the live stream. Preferences has a "Device preview" switch (Device page) that removes the
   panel and its toggle; Reload (Cmd+R and the palette) works either way. Open state,
   width and the switch are saved with the view preferences. BKB verifies the selected
@@ -259,7 +259,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
 - **Status bar**, 24px single line: agent state, runtime and drop counts, latest
   notice truncated with its full text in a tooltip.
 - **Keyboard**: the command palette opens from its header button (Escape closes, focus
-  returns), Cmd+1..9 tools, Cmd+B sidebar, Cmd+Alt+B dock, Cmd+] opens and Cmd+[ closes it. Cmd+J selects Interact and
+  returns), Cmd+1..9 tools, Cmd+B sidebar, Cmd+P shows or hides the device panel. Cmd+J selects Interact and
   Cmd+K selects Inspect in the device panel; Esc also returns to Interact. Shortcuts are
   ignored while a shortcut recorder is active.
 - **Narrow**: below 1200px the device panel overlays the workbench as a sheet. Drawer

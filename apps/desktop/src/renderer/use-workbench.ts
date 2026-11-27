@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { shortcutAction } from './workbench-shortcut-map';
+import type { ShortcutActions } from './workbench-shortcut-map';
 
 export type DrawerTab = 'console' | 'network' | 'renders';
 
@@ -30,22 +32,18 @@ export function useWorkbenchLayout() {
   return { layout, update, toggle };
 }
 
-export interface ShortcutActions {
-  sidebar: () => void;
-  dock: () => void;
-  openDock: () => void;
-  closeDock: () => void;
-  tool: (index: number) => void;
-}
-
-// Cmd/Ctrl+B sidebar, +Alt+B dock, +] opens and +[ closes the device dock, +1..9 tools. Cmd+J and Cmd+K belong to the device panel.
+// Cmd/Ctrl+B sidebar, +P shows or hides the device panel, +1..9 tools. Cmd+J and Cmd+K belong to the device panel.
 export function useWorkbenchShortcuts(actions: ShortcutActions): void {
   const latest = useRef(actions);
   latest.current = actions;
   useEffect(() => {
     const handle = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.shiftKey) return;
-      if (event.target instanceof Element && event.target.closest('[aria-pressed="true"]')) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('[data-shortcut-recording="true"]')
+      )
+        return;
       const action = shortcutAction(event, latest.current);
       if (!action) return;
       event.preventDefault();
@@ -54,13 +52,4 @@ export function useWorkbenchShortcuts(actions: ShortcutActions): void {
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
   }, []);
-}
-
-function shortcutAction(event: KeyboardEvent, actions: ShortcutActions): (() => void) | null {
-  if (event.altKey) return event.code === 'KeyB' ? actions.dock : null;
-  if (event.code === 'KeyB') return actions.sidebar;
-  if (event.code === 'BracketRight') return actions.openDock;
-  if (event.code === 'BracketLeft') return actions.closeDock;
-  const digit = /^Digit([1-9])$/.exec(event.code);
-  return digit ? () => actions.tool(Number(digit[1]) - 1) : null;
 }
