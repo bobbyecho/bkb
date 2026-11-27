@@ -120,7 +120,7 @@ try {
     engine: fixture.engine,
     appId: fixture.appId,
     apk: installed.sha256,
-    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/index.js')),
+    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkbdev/core/dist/index.js')),
     agent: await checksumFile('apps/desktop/dist/agent.cjs'),
     lifecycle,
     usb,

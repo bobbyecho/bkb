@@ -1,4 +1,4 @@
-import { snapshotValue } from '@bkb/core/plugin';
+import { snapshotValue } from '@bkbdev/core/plugin';
 import { readableStore } from './hub';
 import { withoutFunctions } from './state-values';
 

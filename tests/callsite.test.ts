@@ -42,7 +42,7 @@ it('reads V8 and JavaScriptCore stack lines into a tag', () => {
 });
 
 it('treats dependency paths as library code', () => {
-  expect(isLibraryPath('/app/node_modules/@bkb/core/dist/index.js')).toBe(true);
-  expect(isLibraryPath('/repo/packages/@bkb/core/dist/index.js')).toBe(true);
+  expect(isLibraryPath('/app/node_modules/@bkbdev/core/dist/index.js')).toBe(true);
+  expect(isLibraryPath('/repo/packages/@bkbdev/core/dist/index.js')).toBe(true);
   expect(isLibraryPath('/app/src/App.js')).toBe(false);
 });

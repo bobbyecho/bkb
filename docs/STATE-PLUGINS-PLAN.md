@@ -18,7 +18,7 @@ and scope limits.
 
 | #   | Proposal                                                                                                                                                                                                                                                          |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1  | Two packages: `@bkb/plugin-zustand` and `@bkb/plugin-react-query`, under `packages/plugins/<name>`, enabled only by listing them in `bkbPlugins` (D13 of the workbench plan).                                                                                     |
+| P1  | Two packages: `@bkbdev/plugin-zustand` and `@bkbdev/plugin-react-query`, under `packages/plugins/<name>`, enabled only by listing them in `bkbPlugins` (D13 of the workbench plan).                                                                               |
 | P2  | Each plugin has its own tool in the Plugins sidebar group, next to Re-renders, with the same three-state marker and setup page.                                                                                                                                   |
 | P3  | Their events do **not** go to Console. Console stays the home of the generic SDK log/table/span API, which is unchanged. Each plugin has a typed provider protocol, like Re-renders.                                                                              |
 | P4  | No developer code beyond the two-touch setup and the `bkbPlugins` entry. The Babel plugin wraps the library's factory calls in project files with a tracker (no import is rewritten), or the plugin patches the library at run time, in development bundles only. |
@@ -91,7 +91,7 @@ introduces it, so there is one diff recipe in the app (DRY rule in AGENTS.md).
 
 ### How it attaches
 
-- The Babel plugin, when `@bkb/plugin-zustand` is listed, wraps the call that creates the
+- The Babel plugin, when `@bkbdev/plugin-zustand` is listed, wraps the call that creates the
   store in project files (never in `node_modules`): `const useCartStore = create()(...)`
   becomes `trackStore(create()(...), { name: 'cart', file, line })`. It recognises `create`
   and `createStore` through the import binding, so aliases, the zustand 3 default import,
@@ -112,7 +112,7 @@ introduces it, so there is one diff recipe in the app (DRY rule in AGENTS.md).
 - Diffing is shallow-to-depth-3 on plain objects and arrays, bounded (section 6). Deeper or
   larger changes report the top changed path and "more changes omitted".
 - Explicit fallback for stores the Babel rewrite cannot see (created in a library, or
-  through a re-export): `trackStore(store, { name })` from `@bkb/plugin-zustand`.
+  through a re-export): `trackStore(store, { name })` from `@bkbdev/plugin-zustand`.
 
 ### Tool layout
 
@@ -162,7 +162,7 @@ introduces it, so there is one diff recipe in the app (DRY rule in AGENTS.md).
 
 ### How it attaches
 
-- The Babel plugin, when `@bkb/plugin-react-query` is listed, wraps `new QueryClient(...)`
+- The Babel plugin, when `@bkbdev/plugin-react-query` is listed, wraps `new QueryClient(...)`
   in development bundles: `const queryClient = new QueryClient()` becomes
   `trackQueryClient(new QueryClient(), { name: 'queryClient', source })`.
 - The wrapper subscribes to `getQueryCache().subscribe`, `getMutationCache().subscribe`,
@@ -172,7 +172,7 @@ introduces it, so there is one diff recipe in the app (DRY rule in AGENTS.md).
 - Call sites: each `useQuery`/`useMutation` call site is captured from the observer's first
   subscription stack (the `bkb.stack` mechanism of BKB-132), so Jump to code opens the
   component that uses the query. Several components using one key list several call sites.
-- Explicit fallback: `trackQueryClient(queryClient)` from `@bkb/plugin-react-query`.
+- Explicit fallback: `trackQueryClient(queryClient)` from `@bkbdev/plugin-react-query`.
 
 ### Tool layout
 
@@ -299,7 +299,7 @@ deadline and bounded replies, modelled on Storage.
 
 ### Babel changes
 
-`@bkb/core/babel` learns two small things, replacing the import redirect of the first draft:
+`@bkbdev/core/babel` learns two small things, replacing the import redirect of the first draft:
 
 1. A listed plugin package may declare call-site rules in its `package.json` under
    `bkb.wrap` (library sources, imported names, `call` or `new`, tracker function). The Babel
@@ -378,9 +378,9 @@ consumer, and React Query reuses them.
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | BKB-136 | Spikes 1–7, written up in `docs/SDK-SPIKE-RESULTS.md`.                                                                                                                                                                                                                                | Go/no-go per library and fixture, with evidence.                                                                                                                                                                             |
 | BKB-137 | ValueDiff primitive; RenderDetail's before/after list migrated to it.                                                                                                                                                                                                                 | Re-renders smoke passes; 14 px, both themes, 200% zoom.                                                                                                                                                                      |
-| BKB-138 | Zustand, SDK side: `@bkb/plugin-zustand` (diff, action labels, `trackStore`, event hub), Babel `bkb.wrap` rules, `@bkb/core/plugin`, one owner each for the sensitive-key rule and the value preview. No wire, no UI.                                                                 | Unit tests across zustand 3, 4 and 5 (immer, persist), wrap rules through the real Babel plugin, packed install, nothing wrapped in release.                                                                                 |
+| BKB-138 | Zustand, SDK side: `@bkbdev/plugin-zustand` (diff, action labels, `trackStore`, event hub), Babel `bkb.wrap` rules, `@bkbdev/core/plugin`, one owner each for the sensitive-key rule and the value preview. No wire, no UI.                                                           | Unit tests across zustand 3, 4 and 5 (immer, persist), wrap rules through the real Babel plugin, packed install, nothing wrapped in release.                                                                                 |
 | BKB-139 | Zustand end to end, events only: protocol (channel constant, payload schema, `stateStores` capability, hello field), `LoggerExtras.pluginProviders` and the logger channel, agent validation and capability, the Zustand tool (rows, detail with ValueDiff), data-driven PluginSetup. | An SDK-to-agent session test with a real store; Console never shows the channel; the desktop lists stores and updates.                                                                                                       |
-| BKB-140 | `@bkb/plugin-react-query` end to end: events as for Zustand, plus the control channel (requests and replies, agent registry, IPC), on-demand data reads, ValueTree, Queries and Timeline views, Refetch and Invalidate.                                                               | Expo fixture with v5, RN 0.70 with v4: cache list, statuses, focus/online rows, mutations, call sites, on-demand data; Refetch and Invalidate touch only the selected key on the reporting runtime and show in the timeline. |
+| BKB-140 | `@bkbdev/plugin-react-query` end to end: events as for Zustand, plus the control channel (requests and replies, agent registry, IPC), on-demand data reads, ValueTree, Queries and Timeline views, Refetch and Invalidate.                                                            | Expo fixture with v5, RN 0.70 with v4: cache list, statuses, focus/online rows, mutations, call sites, on-demand data; Refetch and Invalidate touch only the selected key on the reporting runtime and show in the timeline. |
 | BKB-141 | Documentation: plugin READMEs, `docs/PLUGINS.md`, DESIGN.md Plugins group and the two tools, decision 0008 updated.                                                                                                                                                                   | Docs match the shipped behaviour.                                                                                                                                                                                            |
 
 Each tool task ends with the antislop Delivery Gate and real Electron screenshots in both

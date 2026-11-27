@@ -1,7 +1,7 @@
-import type { BkbPlugin } from '@bkb/core/register';
-import type { TrackMeta } from '@bkb/core/plugin';
+import type { BkbPlugin } from '@bkbdev/core/register';
+import type { TrackMeta } from '@bkbdev/core/plugin';
 
-export type { TrackMeta } from '@bkb/core/plugin';
+export type { TrackMeta } from '@bkbdev/core/plugin';
 
 // The part of a QueryClient the plugin uses; the clients of react-query 3 and
 // @tanstack/react-query 4 and 5 all satisfy it.

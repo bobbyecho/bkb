@@ -39,13 +39,13 @@ export function sdkCapabilities(
       status: plugins.stateStores ? 'available' : 'unavailable',
       reason: plugins.stateStores
         ? 'Zustand plugin registered; store updates arrive on a reserved channel.'
-        : 'Install @bkb/plugin-zustand and list it in the Babel plugin options.',
+        : 'Install @bkbdev/plugin-zustand and list it in the Babel plugin options.',
     },
     queryCache: {
       status: plugins.queryCache ? 'available' : 'unavailable',
       reason: plugins.queryCache
         ? 'React Query plugin registered; cache events arrive on a reserved channel.'
-        : 'Install @bkb/plugin-react-query and list it in the Babel plugin options.',
+        : 'Install @bkbdev/plugin-react-query and list it in the Babel plugin options.',
     },
   };
 }

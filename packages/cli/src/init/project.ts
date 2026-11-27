@@ -74,7 +74,7 @@ export async function readProjectInfo(directory: string): Promise<ProjectInfo> {
     name: typeof metadata.name === 'string' && metadata.name ? metadata.name : basename(root),
     isExpo: (await detectRunEngine(root, !!dependencies.expo)) === 'expo',
     hasExpoPackage: !!dependencies.expo,
-    hasCore: !!dependencies['@bkb/core'],
+    hasCore: !!dependencies['@bkbdev/core'],
     main: typeof metadata.main === 'string' ? metadata.main : undefined,
     manager: await detectManager(root, metadata.packageManager),
   };

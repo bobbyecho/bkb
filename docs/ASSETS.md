@@ -80,7 +80,7 @@ Every inventory exposes source, coverage, adapter version, capture time and an o
 generation. Graph captures are snapshots of a selected entry/platform, with the
 workspace's registered endpoint association. A capture generation does not prove
 Metro process identity or detect an external server restart. Refresh explicitly to
-replace a capture. Optional `@bkb/core/assets` registration uses authenticated pairing
+replace a capture. Optional `@bkbdev/core/assets` registration uses authenticated pairing
 and the actual SDK runtime/registry identities; it does not infer a device or Metro
 association from an app name. Registration covers an app-defined subset and is not
 evidence of rendering, visibility, use or non-use.

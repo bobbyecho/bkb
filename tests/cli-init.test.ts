@@ -30,7 +30,7 @@ const packageJson = (extra: Record<string, unknown> = {}): string =>
   JSON.stringify(
     {
       name: 'orders',
-      dependencies: { 'react-native': '0.70.15', '@bkb/core': '0.1.0' },
+      dependencies: { 'react-native': '0.70.15', '@bkbdev/core': '0.1.0' },
       ...extra,
     },
     null,
@@ -70,9 +70,12 @@ describe('bkb init in a React Native CLI project', () => {
       expect.arrayContaining(['bkb.config.json', 'babel.config.js', 'index.js']),
     );
     expect(await read(root, 'index.js')).toBe(
-      INDEX.replace('import {AppRegistry}', "import '@bkb/core/register';\nimport {AppRegistry}"),
+      INDEX.replace(
+        'import {AppRegistry}',
+        "import '@bkbdev/core/register';\nimport {AppRegistry}",
+      ),
     );
-    expect(await read(root, 'babel.config.js')).toContain("plugins: ['@bkb/core/babel']");
+    expect(await read(root, 'babel.config.js')).toContain("plugins: ['@bkbdev/core/babel']");
     const config = JSON.parse(await read(root, 'bkb.config.json')) as Record<string, unknown>;
     expect(config).toMatchObject({ app: { id: 'com.orders', name: 'orders' } });
     expect(Object.keys(config).sort()).toEqual(['app', 'metro', 'projectId', 'token']);
@@ -155,12 +158,12 @@ describe('the register import in the entry file', () => {
     [
       'after a shebang, comments and use strict',
       `#!/usr/bin/env node\n'use strict';\n// c\nrequire('x');\n`,
-      `#!/usr/bin/env node\n'use strict';\n// c\nrequire('@bkb/core/register');\nrequire('x');\n`,
+      `#!/usr/bin/env node\n'use strict';\n// c\nrequire('@bkbdev/core/register');\nrequire('x');\n`,
     ],
     [
       'as require in a CommonJS file',
       `const a = require('a');\n`,
-      `require('@bkb/core/register');\nconst a = require('a');\n`,
+      `require('@bkbdev/core/register');\nconst a = require('a');\n`,
     ],
   ];
   it.each(entryCases)('goes first %s', async (_name, before, after) => {
@@ -174,7 +177,7 @@ describe('the register import in the entry file', () => {
   });
 
   it('warns when the import exists but is not first, and does not duplicate it', async () => {
-    const late = `import 'a';\nimport '@bkb/core/register';\n`;
+    const late = `import 'a';\nimport '@bkbdev/core/register';\n`;
     const root = await app({
       'package.json': packageJson(),
       'babel.config.js': BABEL,
@@ -201,7 +204,7 @@ describe('the register import in the entry file', () => {
         '[[RCTBundleURLProvider sharedSettings] jsBundleURLForBundleRoot:@"src/main"];',
     });
     await runInit(context(root));
-    expect(await read(root, 'src/main.js')).toBe(`import '@bkb/core/register';\nimport 'a';\n`);
+    expect(await read(root, 'src/main.js')).toBe(`import '@bkbdev/core/register';\nimport 'a';\n`);
   });
 
   it('prints instructions instead of guessing when Android and iOS disagree', async () => {
@@ -225,7 +228,7 @@ describe('a bare React Native app that lists the expo package', () => {
   const bare = (extra: Record<string, string> = {}): Promise<string> =>
     app({
       'package.json': packageJson({
-        dependencies: { 'react-native': '0.79.7', expo: '53.0.24', '@bkb/core': '0.1.0' },
+        dependencies: { 'react-native': '0.79.7', expo: '53.0.24', '@bkbdev/core': '0.1.0' },
       }),
       'babel.config.js': BABEL,
       'index.js': INDEX,
@@ -241,7 +244,10 @@ describe('a bare React Native app that lists the expo package', () => {
     });
     await runInit(context(root));
     expect(await read(root, 'index.js')).toBe(
-      INDEX.replace('import {AppRegistry}', "import '@bkb/core/register';\nimport {AppRegistry}"),
+      INDEX.replace(
+        'import {AppRegistry}',
+        "import '@bkbdev/core/register';\nimport {AppRegistry}",
+      ),
     );
     expect(JSON.parse(await read(root, 'package.json'))).not.toHaveProperty('main');
   });
@@ -252,7 +258,7 @@ describe('a bare React Native app that lists the expo package', () => {
         '<application><activity><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application>',
     });
     await runInit(context(root));
-    expect(await read(root, 'index.js')).toContain("import '@bkb/core/register';");
+    expect(await read(root, 'index.js')).toContain("import '@bkbdev/core/register';");
   });
 
   it('does not take the Expo virtual entry for a module the app owns', async () => {
@@ -269,7 +275,7 @@ describe('a bare React Native app that lists the expo package', () => {
 describe('Expo projects', () => {
   const expoPackage = (extra: Record<string, unknown> = {}): string =>
     packageJson({
-      dependencies: { 'react-native': '0.88.1', expo: '58.0.26', '@bkb/core': '0.1.0' },
+      dependencies: { 'react-native': '0.88.1', expo: '58.0.26', '@bkbdev/core': '0.1.0' },
       ...extra,
     });
 
@@ -284,7 +290,7 @@ describe('Expo projects', () => {
   ])('creates an index.js wrapper for %s', async (_name, extra, original) => {
     const root = await app({ 'package.json': expoPackage(extra), 'babel.config.js': BABEL });
     const result = await runInit(context(root));
-    expect(await read(root, 'index.js')).toBe(`import '@bkb/core/register';\n${original}\n`);
+    expect(await read(root, 'index.js')).toBe(`import '@bkbdev/core/register';\n${original}\n`);
     expect((JSON.parse(await read(root, 'package.json')) as { main: string }).main).toBe(
       'index.js',
     );
@@ -341,7 +347,7 @@ describe('Expo projects', () => {
     });
     await runInit(context(root));
     expect(await read(root, 'babel.config.js')).toContain("presets: ['babel-preset-expo']");
-    expect(await read(root, 'babel.config.js')).toContain("plugins: ['@bkb/core/babel']");
+    expect(await read(root, 'babel.config.js')).toContain("plugins: ['@bkbdev/core/babel']");
   });
 });
 
@@ -356,7 +362,7 @@ describe('the install step', () => {
     const install = vi.fn(() => Promise.resolve({ ok: true }));
     const result = await runInit(context(root, { confirm: () => Promise.resolve(false), install }));
     const step = result.steps.find((item) => item.step === 'install');
-    expect(step?.instructions).toEqual(['Run: pnpm add -D @bkb/core']);
+    expect(step?.instructions).toEqual(['Run: pnpm add -D @bkbdev/core']);
     expect(install).not.toHaveBeenCalled();
   });
 
@@ -385,7 +391,7 @@ describe('the install step', () => {
     await writeFile(join(root, 'babel.config.js'), BABEL);
     await writeFile(join(root, 'index.js'), INDEX);
     const result = await runInit(context(root, { confirm: () => Promise.resolve(false) }));
-    expect(result.steps[0]?.instructions).toEqual(['Run: yarn add -D @bkb/core']);
+    expect(result.steps[0]?.instructions).toEqual(['Run: yarn add -D @bkbdev/core']);
     await symlink(root, join(parent, 'link')).catch(() => undefined);
   });
 });

@@ -14,7 +14,7 @@ Usage
   bkb init [folder] [--yes] [--dry-run] [--force] [--json]
 
 Commands
-  init        Install @bkb/core as a devDependency, write bkb.config.json, add the
+  init        Install @bkbdev/core as a devDependency, write bkb.config.json, add the
               Babel plugin and the register import. Safe to run again.
 
 Options

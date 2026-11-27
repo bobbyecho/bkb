@@ -32,7 +32,7 @@ try {
   await writeFile(
     setupFile,
     `import {DevSettings} from 'react-native';
-import {createLogger} from '@bkb/core';
+import {createLogger} from '@bkbdev/core';
 import configuration from './bkb.config.json';
 createLogger({...configuration, enabled: __DEV__ && configuration.enabled, reload: () => DevSettings.reload()});
 `,
@@ -94,7 +94,7 @@ createLogger({...configuration, enabled: __DEV__ && configuration.enabled, reloa
     metroBroadcastSent: true,
     broadcastClientCompletion: 'unconfirmed',
     agent: await checksumFile('apps/desktop/dist/agent.cjs'),
-    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/index.js')),
+    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkbdev/core/dist/index.js')),
   };
 } catch (error) {
   result = { passed: false, fixture: fixture.name, error: error.message };

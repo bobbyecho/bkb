@@ -9,11 +9,11 @@ an observer does not enable tracking or draw anything on the device.
 ## SDK setup
 
 Add the plugin package and list it in the Babel plugin options; the registration code
-already in your entry (`import '@bkb/core/register'`) does the rest:
+already in your entry (`import '@bkbdev/core/register'`) does the rest:
 
 ```js
 // babel.config.js
-['@bkb/core/babel', { bkbPlugins: ['@bkb/plugin-renders'] }];
+['@bkbdev/core/babel', { bkbPlugins: ['@bkbdev/plugin-renders'] }];
 ```
 
 BKB shows Re-renders under Plugins with a check once the running app reports the
@@ -26,8 +26,8 @@ clears the cache).
 For hosts without the Babel plugin, create the observer yourself:
 
 ```ts
-import { createLogger } from '@bkb/core';
-import { createRenderObserver } from '@bkb/core/renders';
+import { createLogger } from '@bkbdev/core';
+import { createRenderObserver } from '@bkbdev/core/renders';
 
 const renders = createRenderObserver();
 const logger = createLogger({ renders });
@@ -106,8 +106,8 @@ Install one controller per observer and one overlay host in the selected native 
 ```tsx
 import React from 'react';
 import { View, UIManager, AccessibilityInfo, Dimensions, AppState } from 'react-native';
-import { createRenderObserver, createRenderOverlay } from '@bkb/core/renders';
-import { createRenderOverlayHost } from '@bkb/core/renders/react';
+import { createRenderObserver, createRenderOverlay } from '@bkbdev/core/renders';
+import { createRenderOverlayHost } from '@bkbdev/core/renders/react';
 
 const renders = createRenderObserver();
 const overlay = createRenderOverlay({

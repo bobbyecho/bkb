@@ -23,7 +23,7 @@ const BUNDLE_MARKERS = [
   'bkbNetwork',
   'BKBNetwork',
   'bkb.config.json',
-  '@bkb/core/register',
+  '@bkbdev/core/register',
 ];
 
 function run(command, args, options = {}) {

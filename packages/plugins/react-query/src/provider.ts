@@ -1,4 +1,4 @@
-import type { PluginProvider } from '@bkb/core/register';
+import type { PluginProvider } from '@bkbdev/core/register';
 import { handleQueryCommand } from './commands';
 import { droppedCacheEvents, onCacheEvent } from './hub';
 

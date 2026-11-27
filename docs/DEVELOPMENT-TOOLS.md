@@ -23,7 +23,7 @@ The existing generic SDK log/table/span API remains available.
 Preserve the Electron monorepo and existing project/Metro/device/runtime ownership.
 Add optional development integrations only when their implementation needs them;
 do not create empty packages. The core SDK never imports a storage or image library:
-the Babel plugin detects installed ones in the project and hands them to `@bkb/core/register`
+the Babel plugin detects installed ones in the project and hands them to `@bkbdev/core/register`
 (decision 0007).
 Use one owned debugger connection with logical consumers where a runtime supports
 only one client. An SDK command/event bridge is required where no suitable debugger
@@ -56,7 +56,7 @@ Analysis sidebar destination, retained for later product review. Inventory, prev
 [DESKTOP-DX.md](DESKTOP-DX.md).
 
 BKB-091 now implements bounded Metro graph inventory and optional authenticated
-`@bkb/core/assets` metadata registration through the Electron bridge. Preview/file
+`@bkbdev/core/assets` metadata registration through the Electron bridge. Preview/file
 authorization and the visual explorer remain BKB-092/BKB-093. See the implemented
 inventory contract and its limits in [ASSETS.md](ASSETS.md).
 
@@ -180,7 +180,7 @@ inspection, value edits, delete/clear operations, and time travel are deferred.
 The internal [read-only provider interface](../packages/protocol/src/diagnostics/storage-provider.ts)
 defines `listKeys` and `readValues`, with explicit found/missing/unavailable values.
 It compiles for a TypeScript 3.8 / ES2015 consumer and requires no browser-only
-cancellation API. S9 now ships registration through `@bkb/core/storage`; see
+cancellation API. S9 now ships registration through `@bkbdev/core/storage`; see
 [Storage delivery](STORAGE.md) for the canonical product wire schema and limits. Wire payloads use
 bounded previews and opaque key IDs instead of transmitting raw keys for commands.
 See [diagnostic contracts](DIAGNOSTIC-PROTOCOL.md) for paging, privacy and lifecycle.

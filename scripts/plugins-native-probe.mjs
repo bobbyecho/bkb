@@ -200,23 +200,27 @@ async function checkReload(first) {
   return { replacedRuntime: true };
 }
 
-const ALL_PLUGINS = ['@bkb/plugin-renders', '@bkb/plugin-zustand', '@bkb/plugin-react-query'];
-const QUERY_PLUGINS = ['@bkb/plugin-react-query'];
-const STORE_PLUGINS = ['@bkb/plugin-zustand'];
+const ALL_PLUGINS = [
+  '@bkbdev/plugin-renders',
+  '@bkbdev/plugin-zustand',
+  '@bkbdev/plugin-react-query',
+];
+const QUERY_PLUGINS = ['@bkbdev/plugin-react-query'];
+const STORE_PLUGINS = ['@bkbdev/plugin-zustand'];
 
 // The fixture's Babel configuration with the listed BKB plugins, whichever shape it has.
 function withPlugins(source, plugins) {
   const list = plugins.map((name) => "'" + name + "'").join(', ');
-  const listed = "bkbPlugins: ['@bkb/plugin-renders']";
-  const bare = "plugins: ['@bkb/core/babel']";
-  const withoutSource = "['@bkb/core/babel', {source: false}]";
+  const listed = "bkbPlugins: ['@bkbdev/plugin-renders']";
+  const bare = "plugins: ['@bkbdev/core/babel']";
+  const withoutSource = "['@bkbdev/core/babel', {source: false}]";
   if (source.includes(listed)) return source.replace(listed, 'bkbPlugins: [' + list + ']');
   if (source.includes(bare))
-    return source.replace(bare, "plugins: [['@bkb/core/babel', {bkbPlugins: [" + list + ']}]]');
+    return source.replace(bare, "plugins: [['@bkbdev/core/babel', {bkbPlugins: [" + list + ']}]]');
   if (source.includes(withoutSource))
     return source.replace(
       withoutSource,
-      "['@bkb/core/babel', {source: false, bkbPlugins: [" + list + ']}]',
+      "['@bkbdev/core/babel', {source: false, bkbPlugins: [" + list + ']}]',
     );
   throw new Error('The fixture Babel configuration has an unexpected shape.');
 }

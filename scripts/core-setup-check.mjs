@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 // Proves the two-touch setup on each fixture's own bundler: a development bundle carries the
 // project's BKB configuration (read through BKB_CONFIG here), and neither a release bundle
 // nor a Jest-style transform does. Run `pnpm test:sdk` and reinstall the fixtures first so
-// they hold the current @bkb/core archive.
+// they hold the current @bkbdev/core archive.
 const TOKEN = 'CORE-CHECK-TOKEN-7f3a';
 const fixtures = [
   { name: 'rn-062', expo: false },
@@ -53,14 +53,14 @@ function bundle(fixture, root, entry, output, dev, env) {
 
 function checkJest(root) {
   const babel = createRequire(join(root, 'package.json'))('@babel/core');
-  const file = join(root, 'node_modules/@bkb/core/dist/register.cjs');
+  const file = join(root, 'node_modules/@bkbdev/core/dist/register.cjs');
   const result = babel.transformSync(readFileSync(file, 'utf8'), {
     filename: file,
     configFile: false,
     babelrc: false,
     caller: { name: 'babel-jest' },
     envName: 'test',
-    plugins: [[resolve(root, 'node_modules/@bkb/core/babel.cjs'), { projectRoot: root }]],
+    plugins: [[resolve(root, 'node_modules/@bkbdev/core/babel.cjs'), { projectRoot: root }]],
   });
   assert(!result.code.includes('__BKB_REGISTRATION__ ='), 'Jest transform kept a registration');
   assert(!result.code.includes(TOKEN));
@@ -73,7 +73,7 @@ async function checkFixture(fixture, directory) {
   const config = join(root, 'bkb-core-check.config.json');
   const entry = join(root, 'bkb-core-check-entry.js');
   await writeFile(config, JSON.stringify({ enabled: true, token: TOKEN }));
-  await writeFile(entry, "import '@bkb/core/register';\nexport default 1;\n");
+  await writeFile(entry, "import '@bkbdev/core/register';\nexport default 1;\n");
   try {
     const out = (name) => join(directory, `${fixture.name}-${name}.js`);
     const dev = bundle(fixture, root, 'bkb-core-check-entry.js', out('dev'), true, {

@@ -26,7 +26,7 @@ module.exports = function automaticImagesPlugin({ types }, options) {
             'body',
             types.importDeclaration(
               [types.importSpecifier(state.bkbImageHelper, types.identifier('automaticImage'))],
-              types.stringLiteral('@bkb/core/images/automatic'),
+              types.stringLiteral('@bkbdev/core/images/automatic'),
             ),
           );
         }

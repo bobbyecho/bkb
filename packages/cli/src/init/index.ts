@@ -22,7 +22,7 @@ function engineLabel(info: ProjectInfo): string {
     : 'React Native CLI';
 }
 
-// `bkb init`: installs @bkb/core, writes bkb.config.json, adds the Babel plugin and the
+// `bkb init`: installs @bkbdev/core, writes bkb.config.json, adds the Babel plugin and the
 // register import. Every step is idempotent: running it again changes nothing.
 export async function runInit(context: InitContext): Promise<InitResult> {
   const info = await readProjectInfo(context.root);

@@ -64,14 +64,14 @@ function disabledLogger(state: 'disabled' | 'disconnected' = 'disabled'): Logger
   };
 }
 
-// The logger `@bkb/core/register` started, or an inert one when none exists (release builds,
+// The logger `@bkbdev/core/register` started, or an inert one when none exists (release builds,
 // an unpaired machine). Use it to log without importing the configuration file.
 export function getLogger(): Logger {
   return registry().values().next().value ?? disabledLogger();
 }
 
 // Connects the app to BKB. With no arguments it uses the project's bkb.config.json that
-// `@bkb/core/register` reads; pass `config` only when the Babel plugin cannot find that file.
+// `@bkbdev/core/register` reads; pass `config` only when the Babel plugin cannot find that file.
 export function createLogger(options: LoggerOptions = {}): Logger {
   // Release builds and an explicit `enabled: false` return before anything is read.
   if (!loggingEnabled(options.enabled ?? true)) return disabledLogger();

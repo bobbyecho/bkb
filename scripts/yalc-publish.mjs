@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
-// Builds, then publishes @bkb/core, the CLI and the plugins to the local yalc store and updates
-// every project that already ran `yalc add` for them. In a project: `yalc add @bkb/core` once.
+// Builds, then publishes @bkbdev/core, the CLI and the plugins to the local yalc store and updates
+// every project that already ran `yalc add` for them. In a project: `yalc add @bkbdev/core` once.
 // Flags: --no-build skips the build; names after the flags limit the packages (core, cli,
 // renders, zustand, react-query), for example `pnpm yalc:publish core zustand`.
 const PACKAGES = {

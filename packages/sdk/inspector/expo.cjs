@@ -21,7 +21,7 @@ function configurePodfile(contents, podPath) {
 module.exports = function withBkbInspector(config) {
   return withPodfile(config, (context) => {
     const sdk = dirname(
-      require.resolve('@bkb/core/package.json', { paths: [context.modRequest.projectRoot] }),
+      require.resolve('@bkbdev/core/package.json', { paths: [context.modRequest.projectRoot] }),
     );
     const podPath = relative(context.modRequest.platformProjectRoot, join(sdk, 'inspector'));
     context.modResults.contents = configurePodfile(context.modResults.contents, podPath);

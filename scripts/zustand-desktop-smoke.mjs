@@ -24,7 +24,7 @@ const require = createRequire(import.meta.url);
 const { createLogger } = require('../packages/sdk/dist/index.cjs');
 const { createStore } = require('zustand5/vanilla');
 const directory = await realpath(await mkdtemp(join(tmpdir(), 'bkb-zustand-ui-')));
-// The plugin loads the installed @bkb/core at run time; here it is bundled from source with
+// The plugin loads the installed @bkbdev/core at run time; here it is bundled from source with
 // the core's preview module pointed at the SDK build.
 const pluginBundle = join(directory, 'zustand-plugin.cjs');
 await build({
@@ -33,7 +33,7 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'cjs',
-  alias: { '@bkb/core/plugin': resolve('packages/sdk/dist/plugin.cjs') },
+  alias: { '@bkbdev/core/plugin': resolve('packages/sdk/dist/plugin.cjs') },
 });
 const { default: plugin, trackStore } = require(pluginBundle);
 const evidence = resolve('.bkb-local/evidence/zustand-desktop');
@@ -217,17 +217,17 @@ async function verifySetupPage(page, theme) {
   await expect(setup).toContainText('Waiting for the app');
   await setup.getByRole('button', { name: 'npm', exact: true }).click();
   await expect(setup.locator('.ui-code').first()).toContainText(
-    'npm install -D @bkb/plugin-renders',
+    'npm install -D @bkbdev/plugin-renders',
   );
   await setup.locator('.ui-code').first().getByRole('button', { name: 'Copy' }).click();
   await expect
     .poll(() => application.evaluate(({ clipboard }) => clipboard.readText()))
-    .toBe('npm install -D @bkb/plugin-renders');
+    .toBe('npm install -D @bkbdev/plugin-renders');
   await expect(setup.getByRole('button', { name: 'Copy file' })).toHaveCount(0);
   await setup.locator('.ui-code').nth(1).getByRole('button', { name: 'Copy' }).click();
   await expect
     .poll(() => application.evaluate(({ clipboard }) => clipboard.readText()))
-    .toBe("    ['@bkb/core/babel', { bkbPlugins: ['@bkb/plugin-renders'] }],");
+    .toBe("    ['@bkbdev/core/babel', { bkbPlugins: ['@bkbdev/plugin-renders'] }],");
   await setup.getByRole('button', { name: 'pnpm', exact: true }).click();
   const samples = await verifyRenderedContrast(page);
   expect(samples.length).toBeGreaterThan(0);

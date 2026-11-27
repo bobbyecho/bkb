@@ -37,14 +37,14 @@ async function checkFixture(name) {
   assert.deepEqual(second.changedFiles, [], `${name}: a second run changed ${second.changedFiles}`);
   assert.deepEqual(init(root, '--yes', '--dry-run').changedFiles, []);
   // Without the BKB lines, init puts back what the fixture itself has.
-  await writeFile(join(root, 'index.js'), entry.replace(/^.*@bkb\/core\/register.*\n/m, ''));
-  await writeFile(join(root, 'babel.config.js'), babel.replace(/\s*'@bkb\/core\/babel',?/, ''));
+  await writeFile(join(root, 'index.js'), entry.replace(/^.*@bkbdev\/core\/register.*\n/m, ''));
+  await writeFile(join(root, 'babel.config.js'), babel.replace(/\s*'@bkbdev\/core\/babel',?/, ''));
   const dry = init(root, '--yes', '--dry-run');
   assert(dry.changedFiles.length, `${name}: a dry run did not see the missing lines`);
   assert.notEqual(await readFile(join(root, 'index.js'), 'utf8'), entry);
   init(root, '--yes');
   assert.equal(await readFile(join(root, 'index.js'), 'utf8'), entry, `${name}: entry differs`);
-  assert((await readFile(join(root, 'babel.config.js'), 'utf8')).includes('@bkb/core/babel'));
+  assert((await readFile(join(root, 'babel.config.js'), 'utf8')).includes('@bkbdev/core/babel'));
   console.log(`${name}: init, repeat, dry run and restore passed.`);
 }
 

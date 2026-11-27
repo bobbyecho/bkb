@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { TrackMeta } from '@bkb/core/plugin';
+import type { TrackMeta } from '@bkbdev/core/plugin';
 import { trackQueryClient } from '../packages/plugins/react-query/src/track';
 import { onCacheEvent, trackedClients } from '../packages/plugins/react-query/src/hub';
 import type { CacheEvent } from '../packages/protocol/src/query-cache-provider';

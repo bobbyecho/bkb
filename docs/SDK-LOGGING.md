@@ -2,7 +2,7 @@
 
 BKB-027 through BKB-030 finalize the generic development SDK and its current
 transport/console paths. The canonical public API, usage examples and limits are in
-[the SDK README](../packages/sdk/README.md); types are exported from `@bkb/core`.
+[the SDK README](../packages/sdk/README.md); types are exported from `@bkbdev/core`.
 No predefined Redux/SQLite/AsyncStorage custom-log adapter is provided.
 
 ## Ownership and lifecycle

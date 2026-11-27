@@ -9,8 +9,8 @@ export async function prepareInspectorFixture(fixture, cleanup) {
   await writeFile(
     setup,
     `import * as ReactNative from 'react-native';
-import {createReactNativeInspector} from '@bkb/core/inspector';
-import {createLogger} from '@bkb/core';
+import {createReactNativeInspector} from '@bkbdev/core/inspector';
+import {createLogger} from '@bkbdev/core';
 import configuration from './bkb.config.json';
 let root;
 let suspended = false;
@@ -50,7 +50,7 @@ export function setInspectorSuspended(value) { suspended = value; }
       .toString()
       .replace(
         'module.exports = {',
-        "module.exports = {plugins: [[require.resolve('@bkb/core/inspector/babel'), {root: __dirname}]],",
+        "module.exports = {plugins: [[require.resolve('@bkbdev/core/inspector/babel'), {root: __dirname}]],",
       );
     cleanup.push(() => writeFile(babel, previous));
     await writeFile(babel, next);

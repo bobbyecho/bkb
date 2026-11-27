@@ -63,5 +63,5 @@ export function callsiteFrames(tags: Record<string, string> | undefined): StackF
 // Frames inside a dependency (the SDK, React Native, other packages) are not where the app
 // defined the log.
 export function isLibraryPath(path: string): boolean {
-  return /[\\/]node_modules[\\/]|[\\/]@bkb[\\/]core[\\/]/.test(path);
+  return /[\\/]node_modules[\\/]|[\\/]@bkbdev[\\/]core[\\/]/.test(path);
 }

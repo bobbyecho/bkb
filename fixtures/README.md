@@ -33,7 +33,7 @@ Then refresh every fixture's packed SDK with one command from the repository roo
 pnpm fixtures:sdk
 ```
 
-It builds, packs `@bkb/core` and the three plugins into `.bkb-local/artifacts`, updates
+It builds, packs `@bkbdev/core` and the three plugins into `.bkb-local/artifacts`, updates
 the integrity of those archives in each fixture's lockfile (nothing else in the lockfile
 changes) and runs `npm ci` under the fixture's `.nvmrc` Node, then prints the installed
 version and archive hash. The archive version stays 0.1.0, so a plain `npm install` would

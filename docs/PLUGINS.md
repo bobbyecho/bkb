@@ -6,19 +6,19 @@ This page is for developers using the plugins and for anyone adding one. The dec
 it is [0008](decisions/0008-state-plugins.md); the plan, with what changed along the way, is
 [STATE-PLUGINS-PLAN.md](STATE-PLUGINS-PLAN.md).
 
-| Plugin                                                       | Tool in the sidebar | Shows                                                         |
-| ------------------------------------------------------------ | ------------------- | ------------------------------------------------------------- |
-| [`@bkb/plugin-renders`](../packages/plugins/renders)         | Re-renders          | Committed renders per component and what caused them          |
-| [`@bkb/plugin-zustand`](../packages/plugins/zustand)         | Zustand             | Every store update, the action behind it and the values moved |
-| [`@bkb/plugin-react-query`](../packages/plugins/react-query) | React Query         | The query cache now, a timeline, and Refetch and Invalidate   |
+| Plugin                                                          | Tool in the sidebar | Shows                                                         |
+| --------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| [`@bkbdev/plugin-renders`](../packages/plugins/renders)         | Re-renders          | Committed renders per component and what caused them          |
+| [`@bkbdev/plugin-zustand`](../packages/plugins/zustand)         | Zustand             | Every store update, the action behind it and the values moved |
+| [`@bkbdev/plugin-react-query`](../packages/plugins/react-query) | React Query         | The query cache now, a timeline, and Refetch and Invalidate   |
 
 ## Turn one on
 
-1. `pnpm add -D @bkb/plugin-zustand` (or the package of the plugin you want).
+1. `pnpm add -D @bkbdev/plugin-zustand` (or the package of the plugin you want).
 2. List it in `babel.config.js`:
 
    ```js
-   plugins: [['@bkb/core/babel', { bkbPlugins: ['@bkb/plugin-zustand'] }]],
+   plugins: [['@bkbdev/core/babel', { bkbPlugins: ['@bkbdev/plugin-zustand'] }]],
    ```
 
 3. Restart Metro and reload the app. BKB clears Metro's cache for its own Metro; Setup has a
@@ -30,7 +30,7 @@ plugin that needs setup opens these steps with the exact snippets.
 
 ## How the code gets in
 
-`@bkb/core/babel` runs only for a Metro development bundle. Release builds, Jest and other
+`@bkbdev/core/babel` runs only for a Metro development bundle. Release builds, Jest and other
 tools get nothing: no wrapper, no token, no plugin code.
 
 - **Zustand.** Your `create(...)` and `createStore(...)` calls in project files are wrapped:
@@ -125,7 +125,7 @@ A plugin has three parts and each has one owner.
    (`tracker`, `from`, `imports`, `form: call | new`). The default export is a `BkbPlugin`
    whose `extend()` returns `pluginProviders: [provider]`.
 2. **The provider.** `{ capability, instanceId, subscribe(listener), handleCommand? }`. Events
-   the plugin publishes through `createEventHub` (from `@bkb/core/plugin`, which also holds
+   the plugin publishes through `createEventHub` (from `@bkbdev/core/plugin`, which also holds
    early events until BKB listens) are sent by the logger on the plugin's reserved channel.
    `handleCommand` is optional: it answers requests from the desktop with a result that fits
    one frame, and whatever it throws is reported as a refusal.

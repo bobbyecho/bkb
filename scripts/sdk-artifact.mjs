@@ -175,7 +175,7 @@ function packPlugin(name, artifacts) {
 async function checkPackedDeclarations() {
   const artifacts = resolve('.bkb-local/artifacts');
   const consumer = resolve('.bkb-local/sdk-consumer');
-  const installed = join(consumer, 'node_modules/@bkb/core');
+  const installed = join(consumer, 'node_modules/@bkbdev/core');
   await mkdir(artifacts, { recursive: true });
   await mkdir(installed, { recursive: true });
   execFileSync('pnpm', ['--dir', 'packages/sdk', 'pack', '--pack-destination', artifacts], {
@@ -185,7 +185,7 @@ async function checkPackedDeclarations() {
   for (const plugin of ['renders', 'zustand', 'react-query']) packPlugin(plugin, artifacts);
   execFileSync('tar', [
     '-xzf',
-    join(artifacts, 'bkb-core-0.1.0.tgz'),
+    join(artifacts, 'bkbdev-core-0.1.0.tgz'),
     '--strip-components=1',
     '-C',
     installed,
@@ -198,18 +198,18 @@ async function checkPackedDeclarations() {
   });
   await writeFile(
     join(consumer, 'index.ts'),
-    `import {createRenderObserver,createRenderOverlay} from '@bkb/core/renders';
+    `import {createRenderObserver,createRenderOverlay} from '@bkbdev/core/renders';
 const renders = createRenderObserver({enabled:false});
 const overlay = createRenderOverlay({enabled:false,observer:renders,measure:(tag,receive)=>receive(0,0,100,100)}); overlay.configure({mode:'off',holdMs:500,intensity:1}); overlay.invalidate(); overlay.dispose(); renders.start('baseline'); renders.reset('next'); renders.stop(); renders.dispose();
-import { installNetworkCapture, installAndroidNetworkCapture, createNetworkReporter } from '@bkb/core/network';
+import { installNetworkCapture, installAndroidNetworkCapture, createNetworkReporter } from '@bkbdev/core/network';
 const network = installNetworkCapture({enabled: false, onEvent: event => { const id: string = event.requestId; void id; }}); network.dispose();
 installAndroidNetworkCapture({enabled: false, bridge: undefined, subscribe: callback => () => {}, onEvent: event => {const id: string = event.requestId; void id;}}).dispose();
 void createNetworkReporter;
-import {createReactNativeInspector} from '@bkb/core/inspector';
-import { createLogger, installConsoleCapture } from '@bkb/core';
-import { createImageDiagnostics, ImageLoadObserver } from '@bkb/core/images';
-import { createAssetRegistry } from '@bkb/core/assets';
-import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/core/storage';
+import {createReactNativeInspector} from '@bkbdev/core/inspector';
+import { createLogger, installConsoleCapture } from '@bkbdev/core';
+import { createImageDiagnostics, ImageLoadObserver } from '@bkbdev/core/images';
+import { createAssetRegistry } from '@bkbdev/core/assets';
+import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkbdev/core/storage';
 const connection = {enabled: false, config: {projectId: '', token: '', app: {id: ''}}};
 const storage = createStorageDiagnostics([{provider: createAsyncStorageProvider({getAllKeys: async () => [], multiGet: async () => []}), version: 'test', enumeration: 'native-all-keys'}], connection); storage.disconnect();
 const registry = createAssetRegistry(connection);

@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppRegistry, DevSettings, Text, View } from 'react-native';
-import { createLogger } from '@bkb/core';
+import { createLogger } from '@bkbdev/core';
 import configuration from './bkb.config.json';
 const logger = createLogger({
   ...configuration,

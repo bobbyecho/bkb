@@ -1,9 +1,9 @@
 import ImageScenario from './ImageScenario';
 import React, {useEffect, useState} from 'react';
 import {Button, SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import {createLogger} from '@bkb/core';
+import {createLogger} from '@bkbdev/core';
 
-// bkb.config.json is read by '@bkb/core/register' (the first import in index.js).
+// bkb.config.json is read by '@bkbdev/core/register' (the first import in index.js).
 const logger = createLogger();
 const fixture = 'rn-062';
 

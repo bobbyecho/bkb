@@ -1,10 +1,10 @@
-# @bkb/cli
+# @bkbdev/cli
 
 Sets up a React Native or Expo project for BKB. Runs on Node 14 and later.
 
 ```sh
-npx @bkb/cli init            # in your app folder
-npx @bkb/cli init --dry-run  # show what would change, write nothing
+npx @bkbdev/cli init            # in your app folder
+npx @bkbdev/cli init --dry-run  # show what would change, write nothing
 ```
 
 `bkb init` is safe to run again; each step changes nothing when it is already done.
@@ -17,17 +17,17 @@ every question is answered no and the steps to do by hand are printed. `NO_COLOR
    the Expo CLI or the React Native CLI runs the app. The `expo` package alone does not make it
    Expo: a bare app (native folders, `index.js` named by `MainApplication` and `AppDelegate`)
    keeps its `index.js` entry even when it lists `expo` for Expo modules.
-2. Installs `@bkb/core` as a devDependency (`-D`) when it is missing (it asks first; `--yes`
+2. Installs `@bkbdev/core` as a devDependency (`-D`) when it is missing (it asks first; `--yes`
    skips the question; without a terminal it prints the command instead).
 3. Writes `bkb.config.json` (new project ID and token, the detected native application ID, the
    first free Metro port from 8081 that no other BKB project holds) and adds it to `.gitignore`.
    An existing file keeps its values and only gets missing fields filled; `--force` makes a new
    project ID and token.
-4. Adds `'@bkb/core/babel'` to the Babel `plugins` with a text splice, so the file keeps its
+4. Adds `'@bkbdev/core/babel'` to the Babel `plugins` with a text splice, so the file keeps its
    formatting. Supports `babel.config.js|cjs|mjs|json`, `.babelrc`, `.babelrc.js` and the
    `package.json` `babel` key. A Babel config that is too dynamic is not edited; the command
    prints the line to add.
-5. Makes `import '@bkb/core/register'` the first statement of the app's entry. The module the
+5. Makes `import '@bkbdev/core/register'` the first statement of the app's entry. The module the
    native projects name (`index` by default) is the entry for the React Native CLI. When the app
    starts from a package (`expo-router/entry`, `expo/AppEntry`) it explains the two changes,
    asks, then creates an `index.js` wrapper and points `main` at it. If you answer no, or it

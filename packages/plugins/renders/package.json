@@ -1,6 +1,26 @@
 {
-  "name": "@bkb/plugin-renders",
+  "name": "@bkbdev/plugin-renders",
   "version": "0.1.0",
+  "description": "BKB Re-renders plugin: committed render counts and changes for @bkbdev/core.",
+  "license": "MIT",
+  "author": "Bobby Echo Prasetyo",
+  "homepage": "https://github.com/bobbyecho/bkb#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bobbyecho/bkb.git",
+    "directory": "packages/plugins/renders"
+  },
+  "bugs": {
+    "url": "https://github.com/bobbyecho/bkb/issues"
+  },
+  "keywords": [
+    "react-native",
+    "re-renders",
+    "debugging"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "private": false,
   "type": "module",
   "main": "./dist/index.cjs",
@@ -23,6 +43,6 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@bkb/core": ">=0.1.0"
+    "@bkbdev/core": ">=0.1.0"
   }
 }

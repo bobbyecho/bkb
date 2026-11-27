@@ -1,11 +1,11 @@
 import ImageScenario from './ImageScenario';
 import React, {useEffect, useRef, useState} from 'react';
 import {Button, StyleSheet, Text, View} from 'react-native';
-import {createLogger} from '@bkb/core';
+import {createLogger} from '@bkbdev/core';
 import InspectorTarget from './InspectorTarget';
 import {installInspectorProbe} from './inspector-probe';
 
-// bkb.config.json is read by '@bkb/core/register' (the first import in index.js).
+// bkb.config.json is read by '@bkbdev/core/register' (the first import in index.js).
 const logger = createLogger();
 const fixture = 'rn-070';
 

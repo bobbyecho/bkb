@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 // workspace (Node 14, 16 and 22; npm 6 has no workspaces and Metro on RN 0.62 and 0.70 does not
 // follow symlinks), so they install packed archives. The archive version stays 0.1.0, which
 // means a plain `npm install` keeps the old copy: this script builds, packs, removes the
-// lockfile integrity of the @bkb archives and reinstalls with `npm ci` under each fixture's
+// lockfile integrity of the @bkbdev archives and reinstalls with `npm ci` under each fixture's
 // own Node.
 const artifacts = resolve('.bkb-local/artifacts');
 // Each fixture's lockfile is version 3, which npm 6 (Node 14's own) cannot read; RN 0.62's
@@ -19,10 +19,14 @@ const fixtures = [
   ['expo-058', ['npm']],
 ];
 const packages = [
-  ['packages/sdk', 'bkb-core-0.1.0.tgz', '@bkb/core'],
-  ['packages/plugins/renders', 'bkb-plugin-renders-0.1.0.tgz', '@bkb/plugin-renders'],
-  ['packages/plugins/zustand', 'bkb-plugin-zustand-0.1.0.tgz', '@bkb/plugin-zustand'],
-  ['packages/plugins/react-query', 'bkb-plugin-react-query-0.1.0.tgz', '@bkb/plugin-react-query'],
+  ['packages/sdk', 'bkbdev-core-0.1.0.tgz', '@bkbdev/core'],
+  ['packages/plugins/renders', 'bkbdev-plugin-renders-0.1.0.tgz', '@bkbdev/plugin-renders'],
+  ['packages/plugins/zustand', 'bkbdev-plugin-zustand-0.1.0.tgz', '@bkbdev/plugin-zustand'],
+  [
+    'packages/plugins/react-query',
+    'bkbdev-plugin-react-query-0.1.0.tgz',
+    '@bkbdev/plugin-react-query',
+  ],
 ];
 
 function run(command, args, options = {}) {
@@ -43,7 +47,7 @@ async function digest(file) {
     .slice(0, 12);
 }
 
-// Points the lockfile at the new archive: only the integrity of the @bkb entries changes. (npm 6
+// Points the lockfile at the new archive: only the integrity of the @bkbdev entries changes. (npm 6
 // cannot read lockfileVersion 3 and would rewrite the whole file, so it never writes the lock.)
 async function updateLock(root, wanted) {
   const path = join(root, 'package-lock.json');

@@ -8,8 +8,8 @@
     "types": [],
     "baseUrl": ".",
     "paths": {
-      "@bkb/core/register": ["../../sdk/src/register.ts"],
-      "@bkb/core/plugin": ["../../sdk/src/plugin.ts"]
+      "@bkbdev/core/register": ["../../sdk/src/register.ts"],
+      "@bkbdev/core/plugin": ["../../sdk/src/plugin.ts"]
     }
   },
   "include": ["src", "index.d.ts"]

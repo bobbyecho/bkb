@@ -1,4 +1,4 @@
-import type { PluginProvider } from '@bkb/core/register';
+import type { PluginProvider } from '@bkbdev/core/register';
 import { handleStateCommand } from './commands';
 import { droppedUpdateCount, onStoreUpdate } from './hub';
 

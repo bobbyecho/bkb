@@ -5,7 +5,7 @@ platform :ios, '12.4'
 install! 'cocoapods', :deterministic_uuids => false
 
 target 'BkbHermes' do
-  pod 'BKBInspector', :path => '../node_modules/@bkb/core/inspector', :configurations => ['Debug']
+  pod 'BKBInspector', :path => '../node_modules/@bkbdev/core/inspector', :configurations => ['Debug']
   config = use_native_modules!
 
   # Flags change depending on the env values.

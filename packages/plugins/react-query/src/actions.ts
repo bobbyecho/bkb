@@ -1,4 +1,4 @@
-import { snapshotValue } from '@bkb/core/plugin';
+import { snapshotValue } from '@bkbdev/core/plugin';
 import { formatQueryKey } from './key';
 import { isFetching, isRefetchable } from './snapshot';
 import type { JsonValue } from '../../../protocol/src/wire';

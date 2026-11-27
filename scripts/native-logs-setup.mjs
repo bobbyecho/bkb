@@ -18,7 +18,7 @@ export async function prepareCollectors(fixture, directory, marker) {
     metro,
     base +
       `
-const reporter = require('@bkb/core/metro-reporter')({
+const reporter = require('@bkbdev/core/metro-reporter')({
   root: __dirname, endpoint: 'http://127.0.0.1:${fixture.port}',
   file: ${JSON.stringify(join(directory, 'metro.jsonl'))}
 });

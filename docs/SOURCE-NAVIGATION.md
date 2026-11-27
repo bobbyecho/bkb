@@ -84,7 +84,7 @@ are normalized before mapping. Resolution happens on that click, is bounded to t
 unsupported stacks and missing sources have visible reasons. The SDK records the call site of every log it captures (`console.*` calls and
 `logger.log`, `table` and `startSpan`, but not its own network and render events) as the
 `bkb.stack` tag, a few frames in one short string. **Jump to code** resolves the first
-frame that is not inside a dependency (`node_modules` or `@bkb/core`) through the live
+frame that is not inside a dependency (`node_modules` or `@bkbdev/core`) through the live
 Metro source map and opens it, so a log written in your code opens the line that wrote it
 and a log written by the SDK, Metro or a library says so instead. An error's own stack
 in the payload takes precedence over the call site.

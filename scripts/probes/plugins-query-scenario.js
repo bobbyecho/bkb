@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from 'react-query';
-import { createLogger } from '@bkb/core';
+import { createLogger } from '@bkbdev/core';
 
 // React Query alone, for the oldest React Native the SDK supports (0.62, React 16, JavaScriptCore).
 // The client is created with plain code; the Babel plugin wraps it.

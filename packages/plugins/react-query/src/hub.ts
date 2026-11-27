@@ -1,4 +1,4 @@
-import { createEventHub } from '@bkb/core/plugin';
+import { createEventHub } from '@bkbdev/core/plugin';
 import type { QueryClientLike } from './types';
 import type { QueryWatcher } from './watcher';
 import type { CacheEvent } from '../../../protocol/src/query-cache-provider';

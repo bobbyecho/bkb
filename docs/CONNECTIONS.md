@@ -7,8 +7,8 @@ See [Console and Native Logs](CONSOLE-NATIVE.md) for setup and platform limits.
 
 ## Project setup
 
-Connecting an app takes two edits: add `['@bkb/core/babel']` to the Babel plugins and
-`import '@bkb/core/register'` at the top of the entry file. BKB writes the pairing file
+Connecting an app takes two edits: add `['@bkbdev/core/babel']` to the Babel plugins and
+`import '@bkbdev/core/register'` at the top of the entry file. BKB writes the pairing file
 `bkb.config.json` in the project root when you add the project (an older `bkb.local.json`
 is renamed, and Setup warns if git tracks the file). Connect then starts Metro, opens the
 app on the selected device and binds the runtime by itself. The sections below cover
@@ -25,7 +25,7 @@ creates the file first generates the token; adding a project adopts the file's `
 and `token`. A file in the earlier shape (`enabled`, `connection.token`) is rewritten when
 you connect the project.
 
-`npx @bkb/cli init` (package `@bkb/cli`, Node 14 and later) does the project side from the
+`npx @bkbdev/cli init` (package `@bkbdev/cli`, Node 14 and later) does the project side from the
 terminal: it writes the same file with the same shape, adds the Babel plugin and the register
 import, and avoids Metro ports that other BKB projects hold. See
 [METRO-CLI-CONFIG-PLAN](METRO-CLI-CONFIG-PLAN.md).

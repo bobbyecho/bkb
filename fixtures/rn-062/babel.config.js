@@ -6,5 +6,5 @@ module.exports = {
       {unstable_disableES6Transforms: true},
     ],
   ],
-  plugins: ['@bkb/core/babel'],
+  plugins: ['@bkbdev/core/babel'],
 };

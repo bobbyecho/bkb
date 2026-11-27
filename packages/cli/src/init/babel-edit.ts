@@ -9,7 +9,7 @@ import {
 } from './ast-edit';
 import type { Quote } from './ast-edit';
 
-export const BABEL_PLUGIN = '@bkb/core/babel';
+export const BABEL_PLUGIN = '@bkbdev/core/babel';
 
 export type PluginEdit =
   | { kind: 'edited'; text: string }

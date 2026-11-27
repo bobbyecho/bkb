@@ -8,9 +8,9 @@ fixtures only. All other RN minors, iOS and other Expo Image versions remain unv
 
 ## Automatic setup
 
-There is nothing to set up. `@bkb/core/babel` (the Babel plugin from the two-step setup)
+There is nothing to set up. `@bkbdev/core/babel` (the Babel plugin from the two-step setup)
 routes named or aliased RN `Image`, `ImageBackground` and `expo-image` JSX through
-automatic wrappers in development, and `@bkb/core/register` opens an Images connection
+automatic wrappers in development, and `@bkbdev/core/register` opens an Images connection
 named `<app> Images` for the providers it finds installed. Switch it off with
 `images: false` in the Babel options.
 
@@ -25,13 +25,13 @@ and static APIs on the original Image stay untouched.
 ### Explicit registration (advanced)
 
 Projects that do not use the Babel plugin can still register the wrappers by hand. Add
-`[require.resolve('@bkb/core/images/babel'), { root: __dirname }]` to the Babel plugins
+`[require.resolve('@bkbdev/core/images/babel'), { root: __dirname }]` to the Babel plugins
 and register once before the first render:
 
 ```tsx
 import { PixelRatio, Platform } from 'react-native';
-import { createImageDiagnostics } from '@bkb/core/images';
-import { installAutomaticImages } from '@bkb/core/images/automatic';
+import { createImageDiagnostics } from '@bkbdev/core/images';
+import { installAutomaticImages } from '@bkbdev/core/images/automatic';
 
 const images = createImageDiagnostics([
   {
@@ -70,9 +70,9 @@ compatibility promise is made. Existing wrapper setup remains supported.
 
 ## Explicit wrappers (advanced fallback)
 
-Install the packed `@bkb/core` in the application. The generic logging entry remains
-independent of React and native modules. `@bkb/core/images` supplies the connection
-and lifecycle observer; `@bkb/core/images/react` supplies the optional React wrapper.
+Install the packed `@bkbdev/core` in the application. The generic logging entry remains
+independent of React and native modules. `@bkbdev/core/images` supplies the connection
+and lifecycle observer; `@bkbdev/core/images/react` supplies the optional React wrapper.
 Physical package entries also support Metro versions that predate package exports.
 React is an optional peer supplied by the app; BKB does not bundle a second React.
 
@@ -81,8 +81,8 @@ Create the integration once in development setup, outside component rendering:
 ```tsx
 import { Image, ImageBackground, Platform } from 'react-native';
 import type { ImageProps, ImageBackgroundProps } from 'react-native';
-import { createImageDiagnostics } from '@bkb/core/images';
-import { createTrackedImage } from '@bkb/core/images/react';
+import { createImageDiagnostics } from '@bkbdev/core/images';
+import { createTrackedImage } from '@bkbdev/core/images/react';
 
 export const images = createImageDiagnostics([
   {

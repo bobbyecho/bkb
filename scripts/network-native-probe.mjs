@@ -110,7 +110,7 @@ try {
     mode: 'javascript',
     hits,
     workspaceId: pairing.workspaceId,
-    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/network.js')),
+    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkbdev/core/dist/network.js')),
   };
 } catch (error) {
   result.error = error.message;

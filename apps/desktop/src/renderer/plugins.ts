@@ -15,7 +15,7 @@ export const pluginEntries: PluginEntry[] = [
     view: 'renders',
     capability: 'reRenders',
     label: 'Re-renders',
-    packageName: '@bkb/plugin-renders',
+    packageName: '@bkbdev/plugin-renders',
     summary:
       'Counts committed renders per component, with the changes that caused them. Tracking starts here, never on its own.',
   },
@@ -23,7 +23,7 @@ export const pluginEntries: PluginEntry[] = [
     view: 'zustand',
     capability: 'stateStores',
     label: 'Zustand',
-    packageName: '@bkb/plugin-zustand',
+    packageName: '@bkbdev/plugin-zustand',
     summary:
       'Shows every Zustand store update with the action that made it and the values that changed. Your stores need no changes.',
   },
@@ -31,7 +31,7 @@ export const pluginEntries: PluginEntry[] = [
     view: 'react-query',
     capability: 'queryCache',
     label: 'React Query',
-    packageName: '@bkb/plugin-react-query',
+    packageName: '@bkbdev/plugin-react-query',
     summary:
       'Shows the query cache as it is now and a timeline of fetches, invalidations and mutations, and lets you refetch or invalidate a query. Your query client needs no changes.',
   },

@@ -43,7 +43,7 @@ try {
   await writeFile(
     setupFile,
     `import {DevSettings} from 'react-native';
-import {createLogger} from '@bkb/core';
+import {createLogger} from '@bkbdev/core';
 import configuration from './bkb.config.json';
 createLogger({...configuration, enabled: __DEV__ && configuration.enabled, reload: () => DevSettings.reload()});
 `,

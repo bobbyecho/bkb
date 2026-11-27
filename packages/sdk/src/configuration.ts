@@ -4,7 +4,7 @@ import { DEFAULT_SDK_ENDPOINT } from '../../protocol/src/bkb-config';
 declare const global: { __BKB_CONFIG_V1__?: { value: BkbConfig | null } };
 declare const __DEV__: boolean | undefined;
 
-// `@bkb/core/register` publishes the project's configuration here (null when this machine is
+// `@bkbdev/core/register` publishes the project's configuration here (null when this machine is
 // not paired), so entry points can run without being handed it. Absent means register never ran.
 let localHolder: { value: BkbConfig | null } | undefined;
 export function publishConfig(config: BkbConfig | null): void {
@@ -28,7 +28,7 @@ function warnMissing(): void {
   if (warned || typeof __DEV__ === 'undefined' || !__DEV__) return;
   warned = true;
   console.warn(
-    '[BKB] No configuration found. Import "@bkb/core/register" first in your entry file (it ' +
+    '[BKB] No configuration found. Import "@bkbdev/core/register" first in your entry file (it ' +
       'reads bkb.config.json from the project root), or pass { config } yourself.',
   );
 }

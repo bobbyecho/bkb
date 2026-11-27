@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { create } from 'zustand';
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query';
-import { createLogger } from '@bkb/core';
+import { createLogger } from '@bkbdev/core';
 
 // The state plugins in a real app: a zustand store and a React Query client that this file
 // creates with plain code. The Babel plugin wraps both; nothing here mentions BKB's plugins.

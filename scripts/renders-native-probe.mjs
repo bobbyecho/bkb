@@ -172,7 +172,7 @@ try {
       passed: true,
       reactNative: fixture.version,
       engine: fixture.engine,
-      sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/renders.js')),
+      sdk: await checksumFile(join(fixture.root, 'node_modules/@bkbdev/core/dist/renders.js')),
     };
   } else {
     const started = await action('start', 'first');
@@ -198,7 +198,7 @@ try {
         passed: true,
         reactNative: fixture.version,
         engine: fixture.engine,
-        sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/renders.js')),
+        sdk: await checksumFile(join(fixture.root, 'node_modules/@bkbdev/core/dist/renders.js')),
       };
     } else {
       const steps = [];
@@ -270,7 +270,7 @@ try {
         hookInvocationDelta: steps[1].invocations.hook - steps[0].invocations.hook,
         stop: true,
         legacySdkCommandEventGate: fixture.name === 'rn-062',
-        sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/renders.js')),
+        sdk: await checksumFile(join(fixture.root, 'node_modules/@bkbdev/core/dist/renders.js')),
       };
     }
   }

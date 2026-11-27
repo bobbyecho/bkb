@@ -1,8 +1,28 @@
 {
-  "name": "@bkb/cli",
+  "name": "@bkbdev/cli",
   "version": "0.1.0",
+  "license": "MIT",
+  "author": "Bobby Echo Prasetyo",
+  "homepage": "https://github.com/bobbyecho/bkb#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bobbyecho/bkb.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/bobbyecho/bkb/issues"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "cli",
+    "debugging"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "private": false,
-  "description": "Sets up a React Native or Expo project for BKB: npx @bkb/cli init",
+  "description": "Sets up a React Native or Expo project for BKB: npx @bkbdev/cli init",
   "bin": {
     "bkb": "./dist/bkb.cjs"
   },

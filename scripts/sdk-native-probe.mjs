@@ -124,8 +124,8 @@ try {
     cdp,
     metroPort: fixture.port,
     nativePort,
-    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkb/core/dist/index.js')),
-    archive: await checksumFile('.bkb-local/artifacts/bkb-core-0.1.0.tgz'),
+    sdk: await checksumFile(join(fixture.root, 'node_modules/@bkbdev/core/dist/index.js')),
+    archive: await checksumFile('.bkb-local/artifacts/bkbdev-core-0.1.0.tgz'),
   };
 } catch (error) {
   result = { passed: false, fixture: fixture.name, error: error.message };

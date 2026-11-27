@@ -7,7 +7,7 @@ import type { ImageRender } from './react';
 
 type ImageComponent = ComponentType<{ source?: unknown; ref?: Ref<unknown> }>;
 type Provider = ImageProvider['providerId'];
-// `@bkb/core/register` and the Babel-injected wrappers load this module through different
+// `@bkbdev/core/register` and the Babel-injected wrappers load this module through different
 // bundles, so the installed integration lives on the global object, not in module state.
 interface AutomaticState {
   installed?: ImageDiagnostics | undefined;

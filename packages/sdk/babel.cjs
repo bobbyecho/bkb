@@ -7,7 +7,7 @@ const createWrapper = require('./wrap.cjs');
 const { pluginRules } = createWrapper;
 
 const MARKER = '__BKB_REGISTRATION__';
-const REGISTER_FILE = /[\\/]@bkb[\\/]core[\\/]dist[\\/]register\.c?js$/;
+const REGISTER_FILE = /[\\/]@bkbdev[\\/]core[\\/]dist[\\/]register\.c?js$/;
 const DEFAULT_CONFIG = 'bkb.config.json';
 const ASYNC_STORAGE = '@react-native-async-storage/async-storage';
 const EXPO_IMAGE = 'expo-image';
@@ -65,7 +65,7 @@ function quoted(value) {
 }
 
 // Absolute paths, resolved from the project root: a package manager with an isolated layout
-// (pnpm) does not let `@bkb/core` see the app's react-native or the BKB plugin packages.
+// (pnpm) does not let `@bkbdev/core` see the app's react-native or the BKB plugin packages.
 function registrationSource(root, options) {
   const configPath = resolve(root, process.env.BKB_CONFIG || options.config || DEFAULT_CONFIG);
   const native = require.resolve('react-native', { paths: [root] });
@@ -135,7 +135,8 @@ module.exports = function bkbBabelPlugin(api, options = {}) {
       Program: {
         enter(path, state) {
           const root = options.projectRoot || callerRoot || state.file.opts.cwd;
-          if (!isAbsolute(root)) throw new Error('@bkb/core/babel needs an absolute project root.');
+          if (!isAbsolute(root))
+            throw new Error('@bkbdev/core/babel needs an absolute project root.');
           if (REGISTER_FILE.test(state.filename || ''))
             replaceMarker(api, path, active, root, options);
           else {

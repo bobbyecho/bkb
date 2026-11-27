@@ -10,13 +10,13 @@ import { findModuleFile } from './entry-resolve';
 import { readNativeEntryNames } from './native-entry';
 import type { ProjectInfo } from './project';
 
-const REGISTER = '@bkb/core/register';
+const REGISTER = '@bkbdev/core/register';
 const WRAPPER_FILE = 'index.js';
 const step = 'entry';
 
-const REGISTER_MENTION = /['"]@bkb\/core\/register['"]/;
+const REGISTER_MENTION = /['"]@bkbdev\/core\/register['"]/;
 const REGISTER_FIRST =
-  /^(?:import\s+['"]@bkb\/core\/register['"]|require\(\s*['"]@bkb\/core\/register['"]\s*\))/;
+  /^(?:import\s+['"]@bkbdev\/core\/register['"]|require\(\s*['"]@bkbdev\/core\/register['"]\s*\))/;
 
 // Offset of the first statement: after a shebang, comments and "use strict" directives, so a
 // `/** @flow */` or `@format` pragma stays first in the file.
@@ -149,7 +149,7 @@ async function wrapperStep(
   };
 }
 
-// Makes `import '@bkb/core/register'` the first statement the app runs.
+// Makes `import '@bkbdev/core/register'` the first statement the app runs.
 export async function entryStep(context: InitContext, info: ProjectInfo): Promise<StepResult> {
   const target = await resolveEntry(info, await readNativeEntryNames(info.root));
   if (target.kind === 'file') return fileEntryStep(context, target.file);

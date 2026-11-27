@@ -48,7 +48,7 @@ source directories when shared JSX lives elsewhere in the monorepo:
 ```js
 plugins: [
   [
-    require.resolve('@bkb/core/inspector/babel'),
+    require.resolve('@bkbdev/core/inspector/babel'),
     {
       root: __dirname,
       sourceRoots: [require('path').resolve(__dirname, '../../packages/ui/src')],

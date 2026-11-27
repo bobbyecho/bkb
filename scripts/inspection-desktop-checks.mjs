@@ -111,7 +111,7 @@ export async function checkGuidedSetup(application, page) {
   for (const label of ['Setup', 'Logging example']) {
     await page.locator('summary').filter({ hasText: label }).click();
     const copied = await copyExample(label);
-    expect(copied).toContain(label === 'Setup' ? "import '@bkb/core/register'" : 'getLogger()');
+    expect(copied).toContain(label === 'Setup' ? "import '@bkbdev/core/register'" : 'getLogger()');
     expect(copied).not.toContain('bkb.config.json');
     await page.locator('summary').filter({ hasText: label }).click();
   }

@@ -54,8 +54,8 @@ for (const format of ['esm', 'cjs']) {
     entryPoints: { index: 'packages/plugins/renders/src/index.ts' },
     outdir: 'packages/plugins/renders/dist',
     outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
-    // The plugin loads the installed @bkb/core at run time.
-    external: ['react', 'react-native', '@bkb/core', '@bkb/core/*'],
+    // The plugin loads the installed @bkbdev/core at run time.
+    external: ['react', 'react-native', '@bkbdev/core', '@bkbdev/core/*'],
     bundle: true,
     platform: 'neutral',
     format,
@@ -68,8 +68,8 @@ for (const format of ['esm', 'cjs']) {
     entryPoints: { index: 'packages/plugins/zustand/src/index.ts' },
     outdir: 'packages/plugins/zustand/dist',
     outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
-    // The plugin loads the installed @bkb/core at run time.
-    external: ['react', 'react-native', '@bkb/core', '@bkb/core/*'],
+    // The plugin loads the installed @bkbdev/core at run time.
+    external: ['react', 'react-native', '@bkbdev/core', '@bkbdev/core/*'],
     bundle: true,
     platform: 'neutral',
     format,
@@ -82,8 +82,8 @@ for (const format of ['esm', 'cjs']) {
     entryPoints: { index: 'packages/plugins/react-query/src/index.ts' },
     outdir: 'packages/plugins/react-query/dist',
     outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
-    // The plugin loads the installed @bkb/core at run time.
-    external: ['react', 'react-native', '@bkb/core', '@bkb/core/*'],
+    // The plugin loads the installed @bkbdev/core at run time.
+    external: ['react', 'react-native', '@bkbdev/core', '@bkbdev/core/*'],
     bundle: true,
     platform: 'neutral',
     format,

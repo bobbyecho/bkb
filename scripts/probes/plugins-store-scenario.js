@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { create } from 'zustand';
-import { createLogger } from '@bkb/core';
+import { createLogger } from '@bkbdev/core';
 
 // Zustand alone, for React Native 0.70 with zustand 4. The store is created with plain code;
 // the Babel plugin wraps it.

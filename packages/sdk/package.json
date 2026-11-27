@@ -1,6 +1,27 @@
 {
-  "name": "@bkb/core",
+  "name": "@bkbdev/core",
   "version": "0.1.0",
+  "description": "BKB SDK and Babel plugin: logs, network, inspector and Reload for the BKB desktop app. Development only.",
+  "license": "MIT",
+  "author": "Bobby Echo Prasetyo",
+  "homepage": "https://github.com/bobbyecho/bkb#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bobbyecho/bkb.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/bobbyecho/bkb/issues"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "debugging",
+    "devtools"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "private": false,
   "type": "module",
   "dependencies": {},

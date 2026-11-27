@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { createLogger } from '@bkb/core';
-import { createRenderObserver } from '@bkb/core/renders';
+import { createLogger } from '@bkbdev/core';
+import { createRenderObserver } from '@bkbdev/core/renders';
 import configuration from './bkb.config.json';
 
 const names = [

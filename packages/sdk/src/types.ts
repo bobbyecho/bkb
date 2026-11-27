@@ -43,7 +43,7 @@ export interface LoggerExtras {
 }
 
 // Every SDK entry point that connects takes these: nothing is needed when the project's
-// bkb.config.json is injected by `@bkb/core/register`. `enabled` defaults to true.
+// bkb.config.json is injected by `@bkbdev/core/register`. `enabled` defaults to true.
 export interface ConnectionOptions {
   config?: BkbConfig;
   enabled?: boolean;

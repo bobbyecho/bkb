@@ -16,7 +16,7 @@ const BABEL_CONFIG = (packageName: string): string =>
     'module.exports = {',
     '  // …your existing config',
     '  plugins: [',
-    "    ['@bkb/core/babel', { bkbPlugins: ['" + packageName + "'] }],",
+    "    ['@bkbdev/core/babel', { bkbPlugins: ['" + packageName + "'] }],",
     '  ],',
     '};',
   ].join('\n');
@@ -72,7 +72,7 @@ export function PluginSetup({
             code={BABEL_CONFIG(entry.packageName)}
             added={[4]}
           />
-          <p>Already listing @bkb/core/babel? Add the package to its bkbPlugins list instead.</p>
+          <p>Already listing @bkbdev/core/babel? Add the package to its bkbPlugins list instead.</p>
         </Step>
         <Step title="Restart Metro, then reload the app">
           <p>BKB clears Metro&rsquo;s cache for you.</p>

@@ -34,7 +34,7 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'cjs',
-  alias: { '@bkb/core/plugin': resolve('packages/sdk/dist/plugin.cjs') },
+  alias: { '@bkbdev/core/plugin': resolve('packages/sdk/dist/plugin.cjs') },
 });
 const { default: plugin, trackQueryClient } = require(pluginBundle);
 const application = await electron.launch({

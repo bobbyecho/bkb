@@ -8,7 +8,7 @@ import { createStore as create4 } from 'zustand4/vanilla';
 import { createStore as create5 } from 'zustand5/vanilla';
 import { resetStateStoreHub } from './zustand-harness';
 import { trackStore } from '../packages/plugins/zustand/src/track';
-import type { TrackMeta } from '@bkb/core/plugin';
+import type { TrackMeta } from '@bkbdev/core/plugin';
 import type { TrackableStore } from '../packages/plugins/zustand/src/track';
 import { droppedUpdateCount, listStores, onStoreUpdate } from '../packages/plugins/zustand/src/hub';
 import type { StoreUpdate } from '../packages/protocol/src/state-store-provider';

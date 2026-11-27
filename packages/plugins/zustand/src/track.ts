@@ -1,5 +1,5 @@
-import { trackSource } from '@bkb/core/plugin';
-import type { TrackMeta } from '@bkb/core/plugin';
+import { trackSource } from '@bkbdev/core/plugin';
+import type { TrackMeta } from '@bkbdev/core/plugin';
 import { createActionTracker } from './actions';
 import { clip } from './text';
 import { diffState } from './diff';

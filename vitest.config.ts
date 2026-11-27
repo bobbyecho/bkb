@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@bkb/core/plugin': resolve('packages/sdk/src/plugin.ts'),
+      '@bkbdev/core/plugin': resolve('packages/sdk/src/plugin.ts'),
       react: resolve('apps/desktop/node_modules/react'),
       'react-dom': resolve('apps/desktop/node_modules/react-dom'),
     },

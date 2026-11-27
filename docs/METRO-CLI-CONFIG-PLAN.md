@@ -34,14 +34,14 @@ Target shape:
   the file's token when rewriting.
 - `app.name`: KEEP (owner decision: developers may prefer their own naming).
 - `metro.port`: keep (desktop-only consumer).
-- @bkb/core is unpublished, so no backward compatibility in the SDK. The desktop rewrites old
+- @bkbdev/core is unpublished, so no backward compatibility in the SDK. The desktop rewrites old
   files on Connect (precedent: `migrateLegacyFile`). Update SDK types, `snapshotConfig`
   validation, `resolveConnection`, Babel plugin, desktop writer/reader, SetupChecklist copy,
   LAN setup, fixtures' files, `packages/sdk/README.md`, docs mentioning the old keys.
 
-## BKB-147: `@bkb/cli` with `bkb init`
+## BKB-147: `@bkbdev/cli` with `bkb init`
 
-- New package `packages/cli`, name `@bkb/cli`, bin `bkb` (`npx @bkb/cli init`).
+- New package `packages/cli`, name `@bkbdev/cli`, bin `bkb` (`npx @bkbdev/cli init`).
 - **Must run on Node 14** (RN 0.62 fixture uses Node 14 and npm 6): no `util.parseArgs`, no
   `fetch`, no `node:` specifier assumptions that break on 14, CJS output. Verify on Node 14.
 - Reuse agent logic by bundling (detect app ID, `chooseMetroPort`, gitignore, config writer);
@@ -53,7 +53,7 @@ Target shape:
   1. Validate a `react-native` dependency (same rule as `inspectProject`); detect Expo and
      package manager (owner of detection today: `apps/desktop/src/renderer/package-manager.ts`;
      move it to a shared place if reused, do not copy).
-  2. If `@bkb/core` is missing, print the install command for the package manager, or run it
+  2. If `@bkbdev/core` is missing, print the install command for the package manager, or run it
      after confirmation (`--yes` skips the question).
   3. Write `bkb.config.json` (BKB-146 shape): new projectId and token, detected `app.id`,
      `app.name` from package.json, `metro.port` = first free port from 8081 not reserved by
@@ -61,16 +61,16 @@ Target shape:
      data **read-only** (never write the desktop's files) and each project's `metro.port`; if
      the app data is missing, only scan listening ports. Add the file to `.gitignore`.
      An existing valid file is not overwritten: fill missing fields; `--force` regenerates.
-  4. Babel plugin: insert `'@bkb/core/babel'` into `plugins` using AST positions and a text
+  4. Babel plugin: insert `'@bkbdev/core/babel'` into `plugins` using AST positions and a text
      splice (no reformatting). Support babel.config.js, .babelrc, babel.config.json and the
      package.json `babel` key. Expo without a Babel config: create babel.config.js with
      `babel-preset-expo`, only after `require.resolve('babel-preset-expo', { paths: [root] })`
      succeeds (pnpm may not hoist it); otherwise print instructions. Too dynamic: no edit,
      print manual instructions.
-  5. `import '@bkb/core/register'` as the first statement of the entry:
+  5. `import '@bkbdev/core/register'` as the first statement of the entry:
      - package.json `main` is a file in the project: prepend the import (`require` for CJS).
      - `main` is a package (`expo-router/entry`, `node_modules/expo/AppEntry.js`): create an
-       `index.js` wrapper `import '@bkb/core/register'; import '<original main>';` and point
+       `index.js` wrapper `import '@bkbdev/core/register'; import '<original main>';` and point
        `main` at it. Ask first (changes package.json) unless `--yes`.
      - No `main` and no `index.*` (Expo falls back to `expo/AppEntry`): create the same
        wrapper `index.js`.
@@ -198,7 +198,7 @@ Code:
 
 Finding: `connectedApps` (`apps/desktop/src/renderer/metro-rows.ts:52`) counts connected
 **Metro debugger targets** (pages Metro lists, attached in `packages/agent/src/metro.ts:145`)
-whose endpoint port matches. SDK runtimes (`@bkb/core`) carry no `metroEndpoint`, so they are not
+whose endpoint port matches. SDK runtimes (`@bkbdev/core`) carry no `metroEndpoint`, so they are not
 counted: the owner saw 0 with the app running through the SDK. It can also over-count when a
 React Native version lists more than one debugger page for one app. One Metro serving several
 devices legitimately gives more than one.
@@ -237,7 +237,7 @@ Found by the owner on the Pixel 9 Pro emulator with fixtures/rn-070:
 - BKB-146's TODO note says an earlier-shape file is rewritten on Connect. It is not: the Connect
   path (`metroProcess` in `packages/agent/src/index.ts` around line 280) only writes the file
   when no Metro port is known, and rn-070 already has `metro.port: 8082`.
-- The fixtures' installed `@bkb/core` is the old tarball, which requires `connection.endpoint`,
+- The fixtures' installed `@bkbdev/core` is the old tarball, which requires `connection.endpoint`,
   so even a rewritten file without endpoint would still not connect.
 
 Fix:
@@ -250,7 +250,7 @@ Fix:
   are npm projects outside the pnpm workspace on Node 14/16/22, npm 6 has no workspaces, and
   symlinks break Metro on RN 0.62/0.70; fixtures/README.md already says to install a packed SDK).
   The real problem is staleness: the version stays 0.1.0, so a plain `npm install` keeps the old
-  copy. Add one root script, e.g. `pnpm fixtures:sdk`, that builds and packs every `@bkb/*`
+  copy. Add one root script, e.g. `pnpm fixtures:sdk`, that builds and packs every `@bkbdev/*`
   package, then in each fixture runs `npm install <tgz>` (core and the plugins it lists) under the
   fixture's `.nvmrc` Node so the lockfile integrity updates, and prints the installed version.
   Document it in fixtures/README.md. Run it.

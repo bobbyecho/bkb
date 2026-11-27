@@ -3,15 +3,15 @@ import { Disclosure, PanelSection } from './ui/Layout';
 import { CodeSnippet } from './ui/CodeSnippet';
 
 const setupExample = `// babel.config.js
-plugins: ['@bkb/core/babel'],
+plugins: ['@bkbdev/core/babel'],
 
 // index.js (the first import)
-import '@bkb/core/register';`;
-const loggingExample = `import { getLogger } from '@bkb/core';
+import '@bkbdev/core/register';`;
+const loggingExample = `import { getLogger } from '@bkbdev/core';
 
 getLogger().channel('app').log('connected', { ready: true });`;
 const storageExample = `import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkb/core/storage';
+import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkbdev/core/storage';
 
 export const storage = createStorageDiagnostics([{
   provider: createAsyncStorageProvider(AsyncStorage, 'Application'),
@@ -20,8 +20,8 @@ export const storage = createStorageDiagnostics([{
 }]);`;
 function imagesExample(expo: boolean): string {
   return `import { Image, ImageBackground, Platform } from 'react-native';
-${expo ? "import { Image as ExpoImage } from 'expo-image';\n" : ''}import { createImageDiagnostics } from '@bkb/core/images';
-import { createTrackedImage } from '@bkb/core/images/react';
+${expo ? "import { Image as ExpoImage } from 'expo-image';\n" : ''}import { createImageDiagnostics } from '@bkbdev/core/images';
+import { createTrackedImage } from '@bkbdev/core/images/react';
 
 export const images = createImageDiagnostics([
   { providerId: 'react-native-image', version: require('react-native/package.json').version, platform: Platform.OS },
@@ -35,9 +35,9 @@ export function IntegrationExamples({ project }: { project: Project }): React.JS
     <PanelSection aria-label="Development integration examples">
       <h2>Initialize the development integration</h2>
       <p>
-        Install the packed @bkb/core package in your app, add the Babel plugin and the first import
-        below, then connect the project in BKB: it writes bkb.config.json (keep it out of version
-        control). Restart Metro with --reset-cache once.
+        Install the packed @bkbdev/core package in your app, add the Babel plugin and the first
+        import below, then connect the project in BKB: it writes bkb.config.json (keep it out of
+        version control). Restart Metro with --reset-cache once.
       </p>
       <SetupExample label="Setup" code={setupExample} />
       <SetupExample label="Logging example" code={loggingExample} />

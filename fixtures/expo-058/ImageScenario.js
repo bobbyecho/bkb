@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Image, ImageBackground, Text, View} from 'react-native';
-import {createLogger} from '@bkb/core';
-import {createImageDiagnostics} from '@bkb/core/images';
-import {createTrackedImage} from '@bkb/core/images/react';
+import {createLogger} from '@bkbdev/core';
+import {createImageDiagnostics} from '@bkbdev/core/images';
+import {createTrackedImage} from '@bkbdev/core/images/react';
 // Only the scenario's own endpoint comes from the file; the connection itself is automatic.
 import configuration from './bkb.config.json';
 import {Image as ExpoImage} from 'expo-image';

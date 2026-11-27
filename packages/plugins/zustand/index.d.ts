@@ -1,5 +1,5 @@
-import type { BkbPlugin } from '@bkb/core/register';
-import type { TrackMeta, ValuePreview } from '@bkb/core/plugin';
+import type { BkbPlugin } from '@bkbdev/core/register';
+import type { TrackMeta, ValuePreview } from '@bkbdev/core/plugin';
 
 export interface TrackableStore {
   getState: () => unknown;
@@ -7,7 +7,7 @@ export interface TrackableStore {
   subscribe: (listener: (state: unknown, previous: unknown) => void) => () => void;
 }
 
-export type { TrackMeta } from '@bkb/core/plugin';
+export type { TrackMeta } from '@bkbdev/core/plugin';
 
 export interface StateChange {
   path: string;

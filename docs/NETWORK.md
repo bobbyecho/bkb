@@ -7,19 +7,19 @@ origin of an incoming request.
 
 ## Setup
 
-JavaScript `fetch` and XMLHttpRequest capture start with `@bkb/core/register` in
+JavaScript `fetch` and XMLHttpRequest capture start with `@bkbdev/core/register` in
 development; `network: false` in the Babel options switches it off. On Android debug
 builds the native layer (below) starts too. Nothing else is needed.
 
 ## Explicit JavaScript setup (advanced)
 
 ```ts
-import { createLogger } from '@bkb/core';
+import { createLogger } from '@bkbdev/core';
 import {
   installNetworkCapture,
   createNetworkReporter,
   javascriptCoverage,
-} from '@bkb/core/network';
+} from '@bkbdev/core/network';
 
 const logger = createLogger();
 const reporter = createNetworkReporter(logger);
@@ -95,13 +95,13 @@ constraints and exceptions are preserved.
 
 ## Android native HTTP (automatic in debug builds)
 
-`@bkb/core` ships an Android library (`android/`) that React Native autolinking links with
+`@bkbdev/core` ships an Android library (`android/`) that React Native autolinking links with
 no developer code. Its `BKBNetworkPackage` is registered in every build type, but what it
 does depends on the build type:
 
 - `debug`: wraps React Native's shared `OkHttpClientFactory` so one application interceptor
   sees every request made through that client, including Fresco image loads, and starts the
-  `BKBNetwork` bridge module. `@bkb/core/register` subscribes to it.
+  `BKBNetwork` bridge module. `@bkbdev/core/register` subscribes to it.
 - `release`, `debugOptimized` and every other build type that falls back to them: an empty
   stub. No interceptor class, no provider or initializer in the merged manifest, and the
   bridge module does not exist.

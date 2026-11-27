@@ -1,4 +1,4 @@
-import { createEventHub } from '@bkb/core/plugin';
+import { createEventHub } from '@bkbdev/core/plugin';
 import { clip } from './text';
 import type {
   StateSource,

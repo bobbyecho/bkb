@@ -18,7 +18,7 @@ import type { AutoNative } from './auto';
 import type { BkbConfig, LoggerExtras } from './types';
 import type { NetworkEvent } from '../../protocol/src/network-provider';
 
-// What the Babel plugin (`@bkb/core/babel`) puts in place of __BKB_REGISTRATION__ while it
+// What the Babel plugin (`@bkbdev/core/babel`) puts in place of __BKB_REGISTRATION__ while it
 // compiles a development bundle: the project's configuration, the app's react-native
 // module, the listed BKB plugins and the built-in feature switches. In any other build it
 // puts `null`, and without the plugin the identifier stays undefined.
@@ -138,7 +138,7 @@ function register(): void {
     if (typeof __DEV__ !== 'undefined' && __DEV__)
       say(
         'warn',
-        'BKB configuration was not injected. Add the "@bkb/core/babel" plugin to babel.config.js and restart Metro with --reset-cache.',
+        'BKB configuration was not injected. Add the "@bkbdev/core/babel" plugin to babel.config.js and restart Metro with --reset-cache.',
       );
     return;
   }

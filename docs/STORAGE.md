@@ -8,8 +8,8 @@ prioritized S9 on 2026-11-19; that does not complete the earlier alignment ticke
 ## Setup
 
 With `@react-native-async-storage/async-storage` installed, there is nothing to set up.
-The Babel plugin (`@bkb/core/babel`) detects the installed package by resolving it from
-the project root, and `@bkb/core/register` opens a read-only Storage connection named
+The Babel plugin (`@bkbdev/core/babel`) detects the installed package by resolving it from
+the project root, and `@bkbdev/core/register` opens a read-only Storage connection named
 `<app> Storage` in development. Switch it off with `storage: false` in the Babel options.
 Rebuild the app-specific native binary when installing AsyncStorage. Expo Go remains
 unsupported.
@@ -21,9 +21,9 @@ render; the SDK stays inert outside development builds:
 
 ```ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkb/core/storage';
+import { createAsyncStorageProvider, createStorageDiagnostics } from '@bkbdev/core/storage';
 
-// The configuration comes from bkb.config.json through '@bkb/core/register'. Pass
+// The configuration comes from bkb.config.json through '@bkbdev/core/register'. Pass
 // { config } as a second argument only when the Babel plugin cannot find that file.
 export const storage = createStorageDiagnostics([
   {
@@ -48,11 +48,11 @@ See the official [v2 API](https://react-native-async-storage.github.io/2.0/API/)
 ## Project-defined providers
 
 Pass a `StorageIntegration` with a `ReadOnlyStorageProvider`, version and enumeration
-mode. The public types are exported from `@bkb/core/storage`. Each provider has a
+mode. The public types are exported from `@bkbdev/core/storage`. Each provider has a
 unique `(id, namespace)` within that connection:
 
 ```ts
-import type { ReadOnlyStorageProvider } from '@bkb/core/storage';
+import type { ReadOnlyStorageProvider } from '@bkbdev/core/storage';
 
 const provider: ReadOnlyStorageProvider = {
   id: 'application-settings',

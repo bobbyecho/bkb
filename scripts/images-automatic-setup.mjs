@@ -3,12 +3,12 @@ import { join } from 'node:path';
 
 // The fixtures keep an explicit-API image scenario. The probe swaps in this one, which uses
 // plain `Image`, `ImageBackground` and `expo-image` JSX only: everything BKB records comes
-// from `@bkb/core/register` and the Babel plugin, with no developer setup.
+// from `@bkbdev/core/register` and the Babel plugin, with no developer setup.
 function scenarioSource(withExpo) {
   const tag = (name) => (withExpo ? name : '');
   return `import React, {useEffect, useRef, useState} from 'react';
 import {Image, ImageBackground, Text, View} from 'react-native';
-import {getLogger} from '@bkb/core';
+import {getLogger} from '@bkbdev/core';
 import configuration from './bkb.config.json';
 ${tag("import {Image as ExpoImage} from 'expo-image';")}
 const enabled = __DEV__ && configuration.enabled && Boolean(configuration.imageScenario);

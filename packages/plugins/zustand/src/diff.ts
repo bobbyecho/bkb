@@ -1,4 +1,4 @@
-import { previewValue } from '@bkb/core/plugin';
+import { previewValue } from '@bkbdev/core/plugin';
 import { clip } from './text';
 import type { StateChange } from '../../../protocol/src/state-store-provider';
 

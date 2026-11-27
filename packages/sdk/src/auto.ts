@@ -46,7 +46,7 @@ export interface StartOptions extends ConnectionOptions {
 }
 
 // One-call development setup: logger, element inspector with an automatic root view,
-// and Reload through DevSettings. `@bkb/core/register` calls it; call it yourself only when
+// and Reload through DevSettings. `@bkbdev/core/register` calls it; call it yourself only when
 // you manage the setup explicitly (pass `config` when the Babel plugin cannot find the file).
 // Production builds stay inert through the same __DEV__ guard as createLogger. The root
 // wrapper replaces any AppRegistry wrapper provider the app set before this call.

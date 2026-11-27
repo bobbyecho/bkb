@@ -11,7 +11,7 @@ export function installCore(
   manager: PackageManager,
   quiet: boolean,
 ): Promise<InstallOutcome> {
-  const [program = manager, ...args] = installCommand(manager, '@bkb/core').split(' ');
+  const [program = manager, ...args] = installCommand(manager, '@bkbdev/core').split(' ');
   return new Promise((resolve) => {
     const child = spawn(program, args, {
       cwd: root,

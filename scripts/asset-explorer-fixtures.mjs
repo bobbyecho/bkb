@@ -40,14 +40,14 @@ async function prepareEntry(root, folder) {
   await mkdir(join(root, folder));
   for (const file of ['logo.png', 'logo@2x.png', 'unreferenced.png'])
     await copyFile(resolve('fixtures/expo-058/assets/favicon.png'), join(root, folder, file));
-  const sdk = join(root, folder, 'node_modules/@bkb/core');
+  const sdk = join(root, folder, 'node_modules/@bkbdev/core');
   await mkdir(join(sdk, 'assets'), { recursive: true });
   await mkdir(join(sdk, 'dist'));
   for (const file of ['package.json', 'assets/package.json', 'dist/assets.js', 'dist/assets.cjs'])
     await copyFile(resolve('packages/sdk', file), join(sdk, file));
   await writeFile(
     join(root, folder, 'entry.js'),
-    "import { createAssetRegistry } from '@bkb/core/assets';\ncreateAssetRegistry({enabled: false});\nconsole.info(require('./logo.png'));\n",
+    "import { createAssetRegistry } from '@bkbdev/core/assets';\ncreateAssetRegistry({enabled: false});\nconsole.info(require('./logo.png'));\n",
   );
 }
 async function verifyInventory(explorer, name, endpoint, folder) {

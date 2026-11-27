@@ -319,7 +319,7 @@ async function recordResult(result) {
         sourceRestored: true,
         configurationHashes: await configurationHashes(),
         sdkStorageSha256: await checksumFile(
-          join(fixture.root, 'node_modules/@bkb/core/dist/storage.js'),
+          join(fixture.root, 'node_modules/@bkbdev/core/dist/storage.js'),
         ),
         scenarioSha256: await checksumFile('scripts/probes/storage-scenario.js'),
         reactNative: fixture.version,

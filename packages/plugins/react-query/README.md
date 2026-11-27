@@ -1,13 +1,13 @@
-# @bkb/plugin-react-query
+# @bkbdev/plugin-react-query
 
 React Query for the BKB desktop: the query cache as it is now (status, observers, last update), a
 timeline of fetches, invalidations, mutations, window focus and network returns, and Refetch and
-Invalidate for one query. Install it next to `@bkb/core`, then list it in the Babel plugin options
+Invalidate for one query. Install it next to `@bkbdev/core`, then list it in the Babel plugin options
 and restart Metro with `--reset-cache`:
 
 ```js
 // babel.config.js
-plugins: [['@bkb/core/babel', { bkbPlugins: ['@bkb/plugin-react-query'] }]],
+plugins: [['@bkbdev/core/babel', { bkbPlugins: ['@bkbdev/plugin-react-query'] }]],
 ```
 
 The Babel plugin wraps your `new QueryClient(...)` calls in development builds, so nothing in

@@ -275,7 +275,7 @@ with identity carried automatically instead of by hand.
 1. **Connect project** registers the folder and detects app identifiers (Android
    `applicationId`, iOS bundle ID, Expo `app.json`). It writes `bkb.local.json` with
    the real app ID and offers to add it to `.gitignore` when it is not ignored.
-2. **One SDK entry.** `import '@bkb/core/auto'` as the first line of `index.js` creates
+2. **One SDK entry.** `import '@bkbdev/core/auto'` as the first line of `index.js` creates
    the logger, inspector (root found automatically through the renderer), reload
    callback and opt-in console capture from `bkb.local.json`. The manual APIs stay for
    apps that want control.
@@ -293,14 +293,14 @@ with identity carried automatically instead of by hand.
 6. **Setup view** (replaces Connections). A checklist, one line per item, one action
    per item, details collapsed:
 
-   | Item    | Done when                                   | Action when not done            |
-   | ------- | ------------------------------------------- | ------------------------------- |
-   | Project | folder registered                           | Choose folder                   |
-   | SDK     | `@bkb/core` found in the app's dependencies | Copy install command            |
-   | Config  | `bkb.local.json` valid for this project     | Write config                    |
-   | App     | runtime connected                           | Show the one-line entry snippet |
-   | Device  | bound to the runtime                        | Verify                          |
-   | Metro   | endpoint known                              | Attach                          |
+   | Item    | Done when                                      | Action when not done            |
+   | ------- | ---------------------------------------------- | ------------------------------- |
+   | Project | folder registered                              | Choose folder                   |
+   | SDK     | `@bkbdev/core` found in the app's dependencies | Copy install command            |
+   | Config  | `bkb.local.json` valid for this project        | Write config                    |
+   | App     | runtime connected                              | Show the one-line entry snippet |
+   | Device  | bound to the runtime                           | Verify                          |
+   | Metro   | endpoint known                                 | Attach                          |
 
    Optional integrations (Network, Images, Storage, Re-renders) are listed below with
    a status and a copyable snippet. LAN pairing moves under Advanced.
@@ -375,8 +375,8 @@ bundled because the Android SDK licence restricts redistribution.
 
 ### App side
 
-- `npm install --save-dev @bkb/core` (the package needs publishing; today it is a
-  local `.tgz`) and `import '@bkb/core/auto'` as the first line of `index.js`.
+- `npm install --save-dev @bkbdev/core` (the package needs publishing; today it is a
+  local `.tgz`) and `import '@bkbdev/core/auto'` as the first line of `index.js`.
 - Apps that need the native inspector module (iOS) rebuild their development client
   once after installing. Expo uses the existing config plugin path; Expo Go stays
   unsupported.
@@ -393,18 +393,18 @@ the whole onboarding. Each missing tool shows one line with the fix (for example
 Each phase ends with Electron screenshots at 1440 x 900, 1280 x 800 and 960 x 640,
 both themes, 200% zoom, keyboard pass and the antislop Delivery Gate.
 
-| Phase | Scope                                                                                                                  | Depends on |
-| ----- | ---------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 0     | Owner decisions recorded; DESIGN.md, DESKTOP-DX.md, ELEMENT-INSPECTOR.md, PREVIEW.md revised                           | none       |
-| 1     | Graphite tokens, Geist Sans, Button variants, dense control and row recipes, migrate existing primitives               | 0          |
-| 2     | Shell: context switcher, grouped icon rail, status bar, drawer, dock container, command palette                        | 1          |
-| 3     | Copy budget pass across all views; Setup checklist replaces Connections                                                | 2          |
-| 4     | Log stream: dense rows, inline structure, token filter, tail follow, keyboard; Console and Native Logs migrated        | 1          |
-| 5     | Connection automation: config writing, `@bkb/core/auto`, adb reverse ownership, auto selection, runtime de-duplication | 0          |
-| 6     | Device stream spike: Emulator gRPC frames and input, hover hit-test latency on the three fixtures                      | 0          |
-| 7     | Live inspector in the dock on the Emulator, tree/props panel, cross-links to Console and Re-renders                    | 2, 6       |
-| 8     | Physical Android backend (bundled scrcpy server), then iOS Simulator backend after its spike                           | 7          |
-| 9     | Distribution: signed and notarized `.dmg`, tool discovery, bundled helpers, first-run Setup                            | 0          |
+| Phase | Scope                                                                                                                     | Depends on |
+| ----- | ------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 0     | Owner decisions recorded; DESIGN.md, DESKTOP-DX.md, ELEMENT-INSPECTOR.md, PREVIEW.md revised                              | none       |
+| 1     | Graphite tokens, Geist Sans, Button variants, dense control and row recipes, migrate existing primitives                  | 0          |
+| 2     | Shell: context switcher, grouped icon rail, status bar, drawer, dock container, command palette                           | 1          |
+| 3     | Copy budget pass across all views; Setup checklist replaces Connections                                                   | 2          |
+| 4     | Log stream: dense rows, inline structure, token filter, tail follow, keyboard; Console and Native Logs migrated           | 1          |
+| 5     | Connection automation: config writing, `@bkbdev/core/auto`, adb reverse ownership, auto selection, runtime de-duplication | 0          |
+| 6     | Device stream spike: Emulator gRPC frames and input, hover hit-test latency on the three fixtures                         | 0          |
+| 7     | Live inspector in the dock on the Emulator, tree/props panel, cross-links to Console and Re-renders                       | 2, 6       |
+| 8     | Physical Android backend (bundled scrcpy server), then iOS Simulator backend after its spike                              | 7          |
+| 9     | Distribution: signed and notarized `.dmg`, tool discovery, bundled helpers, first-run Setup                               | 0          |
 
 Phases 5, 6 and 9 can run in parallel with 1 to 4.
 

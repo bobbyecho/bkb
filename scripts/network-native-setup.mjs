@@ -1,5 +1,5 @@
 export function networkProbeSource(fixture, port) {
-  return `import {getLogger} from '@bkb/core';
+  return `import {getLogger} from '@bkbdev/core';
 const endpoint = 'http://127.0.0.1:${port}';
 function xhrRequest(xhr, path, cancel) {
   return new Promise((resolve, reject) => {
@@ -30,7 +30,7 @@ async function run() {
     logger.log('BKB network ready ${fixture.name}', {error: String(error)});
   }
 }
-// The SDK's own network capture (started by @bkb/core/register) reports these requests.
+// The SDK's own network capture (started by @bkbdev/core/register) reports these requests.
 setTimeout(() => void run(), 4000);
 `;
 }

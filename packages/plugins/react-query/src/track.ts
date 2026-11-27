@@ -1,5 +1,5 @@
-import { trackSource } from '@bkb/core/plugin';
-import type { TrackMeta } from '@bkb/core/plugin';
+import { trackSource } from '@bkbdev/core/plugin';
+import type { TrackMeta } from '@bkbdev/core/plugin';
 import { clientLabel, publishCacheEvent, rememberClient, reserveClientId } from './hub';
 import { MutationWatcher } from './mutations';
 import type { QueryCacheLike, QueryClientLike } from './types';

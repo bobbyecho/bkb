@@ -35,7 +35,7 @@ reuses the same logger configuration:
 
 ```js
 import { DevSettings } from 'react-native';
-import { createLogger } from '@bkb/core';
+import { createLogger } from '@bkbdev/core';
 
 const logger = createLogger({ reload: () => DevSettings.reload() });
 ```
