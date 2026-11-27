@@ -59,15 +59,16 @@ change of mind with `pnpm release --discard`.
 9. **Push** `main` and the tag, **draft** a GitHub release with the notes and every artifact
    (`gh release create --draft --verify-tag`), **publish to npm**, then make the release public.
 
-| Flag                    | Effect                                                                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--dry-run`             | Everything up to artifacts, `npm publish --dry-run` for each package, then the release commit and tag are undone. Nothing is pushed or published. |
-| `--unsigned`            | Unsigned apps. Implies `--dry-run`: an unsigned release is never published.                                                                       |
-| `--resume`              | Continue the release in progress, skipping what is done (down to each npm package).                                                               |
-| `--discard`             | Abandon it: the local release commit and tag go. Refused once the release was pushed.                                                             |
-| `--skip-checks`         | Skip step 2, for rehearsals.                                                                                                                      |
-| `--no-edit`             | Do not open the notes in an editor.                                                                                                               |
-| `--rehearse owner/repo` | Release to a throwaway repository: GitHub steps real, npm only `--dry-run` ([Rehearsal](#rehearsal)). Refuses the real repository.                |
+| Flag                    | Effect                                                                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`             | Everything up to artifacts, `npm publish --dry-run` for each package, then the release commit and tag are undone. Nothing is pushed or published.                                                                                     |
+| `--unsigned`            | Unsigned apps. Implies `--dry-run`: an unsigned release is never published.                                                                                                                                                           |
+| `--unnotarized`         | Unsigned apps that are published. For a release before the Developer ID certificate exists: the notes gain an "Opening BKB on macOS" section and the confirmation says the apps are not signed. Cannot be combined with `--unsigned`. |
+| `--resume`              | Continue the release in progress, skipping what is done (down to each npm package).                                                                                                                                                   |
+| `--discard`             | Abandon it: the local release commit and tag go. Refused once the release was pushed.                                                                                                                                                 |
+| `--skip-checks`         | Skip step 2, for rehearsals.                                                                                                                                                                                                          |
+| `--no-edit`             | Do not open the notes in an editor.                                                                                                                                                                                                   |
+| `--rehearse owner/repo` | Release to a throwaway repository: GitHub steps real, npm only `--dry-run` ([Rehearsal](#rehearsal)). Refuses the real repository.                                                                                                    |
 
 `pnpm release:next` prints the recommendation and changes nothing; `--notes` also prints the draft
 notes and `--choose` runs the version prompt (a terminal is required) and prints what would be
@@ -128,7 +129,7 @@ In this order. Each step says how you know it worked.
 2. **Scan the history once more.** `brew install gitleaks`, then `gitleaks detect`. The grep scan
    already done found nothing; `gitleaks` is stricter. Evidence files in `compatibility/` and two
    plan documents contain the author's local `/Users/…` paths; they are captured data and stay.
-3. **Apple.** Create the Developer ID Application certificate (Xcode > Settings > Accounts >
+3. **Apple** (skip it with `pnpm release --unnotarized`, which publishes unsigned apps; users then confirm the first open in System Settings > Privacy & Security). Create the Developer ID Application certificate (Xcode > Settings > Accounts >
    Manage Certificates), store the notary profile (`xcrun notarytool store-credentials
 bkb-notary`), then `pnpm package:mac` and open the DMG on a Mac that has never run BKB.
    _Done when:_ the app opens without a Gatekeeper warning and `spctl --assess` accepts it.

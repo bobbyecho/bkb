@@ -4,7 +4,14 @@ import { parseReleaseArgs } from '../scripts/release/args.mjs';
 describe('the release command line', () => {
   it('has nothing switched on by default, and edits the notes', () => {
     expect(parseReleaseArgs([])).toEqual({
-      options: { dryRun: false, unsigned: false, resume: false, discard: false, skipChecks: false },
+      options: {
+        dryRun: false,
+        unsigned: false,
+        unnotarized: false,
+        resume: false,
+        discard: false,
+        skipChecks: false,
+      },
       edit: true,
       rehearse: undefined,
     });
@@ -16,6 +23,11 @@ describe('the release command line', () => {
     expect(parsed.edit).toBe(false);
     expect(parseReleaseArgs(['--resume']).options.resume).toBe(true);
     expect(parseReleaseArgs(['--discard']).options.discard).toBe(true);
+  });
+
+  it('reads --unnotarized, and refuses it together with the rehearsal --unsigned', () => {
+    expect(parseReleaseArgs(['--unnotarized']).options.unnotarized).toBe(true);
+    expect(() => parseReleaseArgs(['--unsigned', '--unnotarized'])).toThrow('choose one');
   });
 
   it('refuses a flag it does not know, so a typo cannot start a real release', () => {

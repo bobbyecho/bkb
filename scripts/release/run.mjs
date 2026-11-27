@@ -1,5 +1,6 @@
 import { PUBLISHED, ensureDraftRelease, npmTag, publishPackages } from './publish.mjs';
 import { preflightProblems } from './preflight.mjs';
+import { UNNOTARIZED_NOTES } from './notes.mjs';
 import { clearState, loadState, newState, saveState } from './state.mjs';
 
 // The release, step by step. State is saved after every step, so a failure at any point is
@@ -36,6 +37,7 @@ import { clearState, loadState, newState, saveState } from './state.mjs';
  * @typedef {object} Options
  * @property {boolean} dryRun
  * @property {boolean} unsigned   builds unsigned apps; implies a dry run: it is never published
+ * @property {boolean} unnotarized  builds unsigned apps and publishes them, with how to open them in the notes
  * @property {boolean} resume
  * @property {boolean} discard
  * @property {boolean} skipChecks
@@ -104,6 +106,9 @@ export function describeRelease({ state, repository }) {
   return [
     `Release     ${state.tag}${state.prerelease ? ' (pre-release)' : ''}  at ${state.commitSha?.slice(0, 7) ?? '?'}`,
     `Artifacts   ${state.files.map((file) => file.split('/').pop()).join(', ')}`,
+    ...(state.unsigned
+      ? ['Apps        NOT signed or notarized: macOS asks to confirm the first time they open']
+      : []),
     `Will        push main and ${state.tag} to github.com/${repository}`,
     `            create a draft release with the notes and artifacts`,
     `            publish to npm (tag ${npmTag(state.version)}): ${packages}`,
@@ -132,7 +137,8 @@ async function stepPush({ ports, state, say }) {
 
 /** @param {Context} context */
 async function stepDraft({ ports, state, say }) {
-  const notesFile = await ports.local.writeNotes(state.version, state.notes);
+  const notes = state.unsigned ? `${state.notes}\n${UNNOTARIZED_NOTES}` : state.notes;
+  const notesFile = await ports.local.writeNotes(state.version, notes);
   await ensureDraftRelease({
     gh: ports.gh,
     tag: state.tag,
@@ -253,7 +259,7 @@ async function begin({ ports, options, say }) {
     tag: plan.tag,
     prerelease: plan.prerelease,
     dryRun,
-    unsigned: options.unsigned,
+    unsigned: options.unsigned || options.unnotarized,
     startSha: ports.git.head(),
     notes,
   });

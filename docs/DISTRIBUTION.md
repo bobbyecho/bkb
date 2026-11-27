@@ -74,7 +74,7 @@ release tag, the volume name (`BKB 1.0.0`) and the README badge. It stages a cop
 - **Checks:** each DMG is mounted and the app must have the right bundle ID and version, the right
   architecture, a universal helper with a compatible deployment target and, when signed, a valid
   deep signature, the hardened runtime, Gatekeeper approval and a stapled ticket.
-- `--unsigned` skips signing and notarization to test the packaging; its output is never published.
+- `--unsigned` skips signing and notarization to test the packaging. `pnpm release --unsigned` never publishes it; `pnpm release --unnotarized` does, for the owner's team, with the first-open steps in the notes. `pnpm package:mac:unnotarized` builds the same DMGs without a release.
   `--skip-build` reuses the existing `apps/desktop/dist`.
 
 ## Not covered here

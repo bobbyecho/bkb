@@ -2,7 +2,8 @@
 // DMG per architecture (arm64 and x64) in .bkb-local/release/<version>, signed with the
 // Developer ID certificate in the keychain, notarized with the notarytool profile named by
 // BKB_NOTARY_PROFILE (default `bkb-notary`) and verified. --unsigned skips signing and
-// notarization, which is enough to test the packaging and never fit to publish.
+// notarization: enough to test the packaging, or to hand the app to people who accept
+// macOS's first-open confirmation (`pnpm release --unnotarized` publishes it that way).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm } from 'node:fs/promises';
@@ -82,5 +83,8 @@ for (const [index, name] of artifactNames().entries()) {
   for (const problem of problems) console.log(`    ${problem}`);
   failed ||= problems.length > 0;
 }
-if (unsigned) console.log('\nUNSIGNED build: for local testing only. Do not publish it.');
+if (unsigned)
+  console.log(
+    '\nUNSIGNED build: macOS asks to confirm the first time it is opened (System Settings > Privacy & Security > Open Anyway).',
+  );
 process.exit(failed ? 1 : 0);

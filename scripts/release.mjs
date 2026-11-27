@@ -2,6 +2,7 @@
 // step is remembered so a failure is continued with --resume.
 //   --dry-run      build and check everything, rehearse npm, then undo the release commit and tag
 //   --unsigned     build unsigned apps (implies --dry-run: an unsigned release is never published)
+//   --unnotarized  build unsigned apps and publish them, with how to open them in the notes
 //   --resume       continue the release in progress
 //   --discard      abandon it (the local release commit and tag; nothing already published)
 //   --skip-checks  skip `pnpm check` and the package checks (for rehearsals only)

@@ -100,7 +100,14 @@ describe('a release against real git', () => {
     await runRelease({
       root: work,
       repository: 'bobbyecho/bkb',
-      options: { dryRun, unsigned: false, resume: false, discard: false, skipChecks: true },
+      options: {
+        dryRun,
+        unsigned: false,
+        unnotarized: false,
+        resume: false,
+        discard: false,
+        skipChecks: true,
+      },
       say: () => undefined,
       ask: () => Promise.resolve('1.0.0'),
       directory: () => join(work, '.bkb-local/release/1.0.0'),

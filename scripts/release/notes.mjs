@@ -94,3 +94,17 @@ export function prependChangelog(existing, section, version) {
   const older = firstEntry === -1 ? '' : existing.slice(firstEntry);
   return `${CHANGELOG_HEADER}\n${section}${older ? `\n${older}` : ''}`;
 }
+
+/**
+ * Added to the GitHub release (not the CHANGELOG) when the apps are not signed or notarized:
+ * macOS asks for a confirmation the first time such an app is opened.
+ */
+export const UNNOTARIZED_NOTES = `## Opening BKB on macOS
+
+This build is not signed or notarized, so macOS blocks it the first time. Either:
+
+1. Open BKB once and close the warning, then go to **System Settings > Privacy & Security** and choose **Open Anyway** next to BKB.
+2. Or run \`xattr -dr com.apple.quarantine /Applications/BKB.app\` in a terminal.
+
+Pick \`BKB-arm64.dmg\` for Apple Silicon and \`BKB-x64.dmg\` for Intel Macs.
+`;

@@ -34,6 +34,7 @@ interface World {
   npmFailOn?: string | undefined;
   releases: Map<string, { draft: boolean }>;
   answers: string[];
+  notesWritten?: string;
   plan: { version: string; tag: string; notes: string; prerelease: boolean };
 }
 
@@ -148,7 +149,10 @@ function fakeLocal(w: World) {
         directory: '/o',
       });
     },
-    writeNotes: () => Promise.resolve('/o/NOTES.md'),
+    writeNotes(_version: string, notes: string) {
+      w.notesWritten = notes;
+      return Promise.resolve('/o/NOTES.md');
+    },
   };
 }
 
@@ -161,7 +165,14 @@ function ports(w: World, loggedIn = { gh: true, npm: 'bobby' as string | undefin
   };
 }
 
-const flags = { dryRun: false, unsigned: false, resume: false, discard: false, skipChecks: false };
+const flags = {
+  dryRun: false,
+  unsigned: false,
+  unnotarized: false,
+  resume: false,
+  discard: false,
+  skipChecks: false,
+};
 
 async function release(
   w: World,
@@ -282,6 +293,20 @@ describe('a dry run', () => {
     expect(w.git.head).toBe('aaa');
     expect(w.git.tags.size).toBe(0);
     expect(await loadState(root)).toBeUndefined();
+  });
+
+  it('publishes unsigned apps with how to open them when they are not notarized', async () => {
+    const w = world({ answers: ['1.0.0'] });
+    await (await release(w, { unnotarized: true })).run();
+    expect(w.calls).toContain('artifacts unsigned');
+    expect(w.calls).toContain('gh publish v1.0.0');
+    expect(w.notesWritten).toContain('Opening BKB on macOS');
+  });
+
+  it('leaves the opening instructions out of a signed release', async () => {
+    const w = world({ answers: ['1.0.0'] });
+    await (await release(w)).run();
+    expect(w.notesWritten).toBe('Notes');
   });
 
   it('is what an unsigned build always is', async () => {
