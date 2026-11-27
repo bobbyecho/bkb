@@ -191,7 +191,10 @@ async function receive(message: unknown): Promise<void> {
     send({
       id: request.data.id,
       ok: true,
-      snapshot: store.snapshot(),
+      snapshot: store.snapshot({
+        withoutEvents:
+          request.data.command.type === 'snapshot' && request.data.command.withoutEvents === true,
+      }),
       assetExplorer,
       storage,
       plugin,

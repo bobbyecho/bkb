@@ -186,8 +186,12 @@ export class SessionStore {
     }
   }
 
-  snapshot(): AgentSnapshot {
-    const retained = this.buffer.snapshot();
+  // `withoutEvents` leaves out the retained event buffer (up to 10,000 events), for callers
+  // that only check devices, targets and bindings and run on an interaction's critical path.
+  snapshot(options: { withoutEvents?: boolean } = {}): AgentSnapshot {
+    const retained = options.withoutEvents
+      ? { events: [], retention: [], droppedEvents: 0 }
+      : this.buffer.snapshot();
     const registry = buildIdentityRegistry({
       projects: this.projects,
       targets: this.targets,

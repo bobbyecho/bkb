@@ -18,7 +18,8 @@ export function registerLiveIpc(
     scrcpy: join(__dirname, 'scrcpy', 'scrcpy-server-v' + SCRCPY_VERSION),
   };
   const live = new LiveService(
-    () => agent.request({ type: 'snapshot' }),
+    // Input is validated against bindings only, so the event buffer is left out.
+    () => agent.request({ type: 'snapshot', withoutEvents: true }),
     (device, width) => openLiveBackend(device, width, files),
   );
   const width = z.number().int().min(120).max(4096);

@@ -239,7 +239,7 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
     action: z.enum(['write', 'ignore']),
   }),
   z.object({ type: z.literal('renders'), action: rendersActionSchema }),
-  z.object({ type: z.literal('snapshot') }),
+  z.object({ type: z.literal('snapshot'), withoutEvents: z.boolean().optional() }),
   z.object({ type: z.literal('lan-pairing'), action: lanPairingActionSchema }),
   z.object({ type: z.literal('inspector'), action: inspectorActionSchema }),
   z.object({ type: z.literal('refresh'), request: refreshRequestSchema }),
