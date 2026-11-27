@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "localStorage key name, not a credential"
+regexes = ['''bkb\.presentation\.v1''']
