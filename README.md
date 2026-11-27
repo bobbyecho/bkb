@@ -1,87 +1,248 @@
 # BKB
 
-A desktop debugging workspace for React Native and Expo development builds. It shows
-your app's Console, Network, Re-renders, Storage, Images and Assets next to a live view
-of the device, and jumps from a selected element to its source in your editor.
+One window for every React Native app you work on.
 
-BKB runs on your machine and talks to your app over a local connection. Nothing is sent
-to a server, and everything BKB shows is held in memory and cleared when you quit.
+BKB is a debugging workspace for React Native and Expo development builds. Add each project once, then switch between them and their devices in one click. For the app you are on, the Console and the Network sit side by side next to a live view of the device screen.
 
-## Install the app
+<p>
+  <a href="https://github.com/bobbyecho/bkb/releases/latest/download/BKB-arm64.dmg"><img alt="Download BKB for Apple Silicon" src="https://img.shields.io/badge/Download-Apple%20Silicon-171717?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/bobbyecho/bkb/releases/latest/download/BKB-x64.dmg"><img alt="Download BKB for Intel Macs" src="https://img.shields.io/badge/Download-Intel%20Mac-171717?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/bobbyecho/bkb/releases/latest"><img alt="Latest release and release notes" src="https://img.shields.io/github/v/release/bobbyecho/bkb?style=for-the-badge&label=latest&labelColor=171717&color=525252"></a>
+</p>
 
-Download the `.dmg` for your Mac from the
-[Releases page](https://github.com/bobbyecho/bkb/releases): `arm64` for Apple Silicon,
-`x64` for Intel. Open it and drag BKB to Applications.
+<details>
+<summary>Which download do I need?</summary>
 
-- macOS 13 or later, for now. Windows and Linux are not supported.
-- Android needs `adb` (Android platform-tools). iOS needs Xcode for the Simulator.
-  BKB finds both in the usual locations and says in Setup when one is missing.
-- Physical iOS devices are not supported.
+Open the Apple menu and choose About This Mac. A chip named Apple M1 or later means Apple Silicon. A processor named Intel means Intel. In Terminal, `uname -m` prints `arm64` on Apple Silicon and `x86_64` on Intel.
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+    <img src="docs/assets/hero-light.svg" width="880" height="540" alt="The BKB window with sample data. It shows the Console and the Network of one app beside its device. The project list opens, a second app on another device is chosen, and its logs, requests and screen replace the first.">
+  </picture>
+</p>
+
+_Switching from one app to another: its logs, requests and device follow. Illustration with sample data._
+
+[Install](#install) · [Set up your app](#set-up-your-app) · [Several apps](#work-on-several-apps-at-once) · [Tools](#what-you-can-see) · [Compatibility](#what-it-works-with) · [Shortcuts](#shortcuts) · [Questions](#questions)
+
+## Install
+
+Open the DMG and drag BKB to Applications. BKB needs macOS 13 or later.
+
+Android work needs `adb` (Android platform-tools). iOS Simulator work needs Xcode. BKB looks in the usual places for both and says in Setup which one it cannot find.
 
 ## Set up your app
 
-In your React Native or Expo app folder:
+In your app's folder, run:
 
 ```sh
 npx @bkbdev/cli init
 ```
 
-The command installs `@bkbdev/core` as a devDependency, writes `bkb.config.json` (keep it
-out of version control; the command adds it to `.gitignore`), adds the Babel plugin and the
-`import '@bkbdev/core/register'` line to your entry file, and explains anything it could not
-do for you. Then restart Metro with `--reset-cache` (Expo: `--clear`).
+The command installs `@bkbdev/core` as a dev dependency (it asks first), writes `bkb.config.json` and keeps it out of git, adds the Babel plugin, and puts the register import at the top of your entry file. What it cannot do safely, it prints as steps for you to follow. Add `--dry-run` to preview. In a fresh React Native app that prints:
 
-Open BKB, add the project folder, press **Connect**, and the app opens on your device.
-Release builds carry no BKB configuration and do not connect. The [SDK
-guide](packages/sdk/README.md) lists what starts by itself and every option.
+```text
+bkb init · orders-app (dry run)
+  React Native CLI · npm · ~/orders-app
 
-Supported: React Native 0.62 and later, and Expo development builds (prebuild, CNG and
-bare). Expo Go cannot load native modules, so it is not supported. The version range is a
-target, and only the fixtures in [compatibility](compatibility/README.md) are verified.
+~ install   Would run: npm install -D @bkbdev/core
+~ config    Would write bkb.config.json (Metro port 8081).
+~ gitignore Would add bkb.config.json to .gitignore (it holds a token).
+~ babel     Would add @bkbdev/core/babel to the plugins in babel.config.js.
+~ entry     Would add the @bkbdev/core/register import at the top of index.js.
 
-## What it does
+Files that would change:
+  bkb.config.json
+  .gitignore
+  babel.config.js
+  index.js
 
-- **Console:** JS runtime logs, Metro output and your own SDK logs in one list; native logs
-  are separate.
-- **Network:** requests and responses from `fetch`, XHR and Android native networking.
-- **Re-renders:** committed render counts and what changed, with a native overlay.
-- **Storage:** read-only AsyncStorage and custom providers.
-- **Images and Assets:** image loads, and what your Metro bundle references with sizes.
-- **Plugins:** Zustand and React Query (`@bkbdev/plugin-zustand`,
-  `@bkbdev/plugin-react-query`). See [PLUGINS.md](docs/PLUGINS.md).
-- **Device panel:** a live Android or iOS Simulator screen, element inspection with jump to
-  source (VS Code, Cursor, Windsurf or a custom editor), Reload, and **Rebuild app** for after
-  you add a native library.
+Dry run finished. Nothing was written.
+Next: Restart Metro with --reset-cache (Expo: --clear).
+```
 
-Values from your app are shown as they are. BKB does not redact them, so treat a screen
-share of BKB like a screen share of your app.
+Restart Metro once with `--reset-cache` (`--clear` on Expo). Then, in BKB, add the project folder with the folder button beside the project select, choose a device and press Connect. BKB starts the project's Metro and opens your app on the device, and the Console starts to fill.
 
-## Develop BKB
+<details>
+<summary>Set up by hand</summary>
 
-Use Node 22.17.0 and pnpm 10.27.0, as pinned in `.nvmrc` and `package.json`.
+```sh
+npm install -D @bkbdev/core
+```
+
+In `babel.config.js`:
+
+```js
+plugins: ['@bkbdev/core/babel'],
+```
+
+As the first import of your entry file:
+
+```js
+import '@bkbdev/core/register';
+```
+
+Restart Metro with `--reset-cache`, then add the project in BKB. BKB writes `bkb.config.json` with your native application ID. Keep that file out of version control.
+
+</details>
+
+Release builds carry no BKB configuration and do not connect. The [SDK guide](packages/sdk/README.md) lists what starts by itself and every option.
+
+## Work on several apps at once
+
+Add every project you work on. The project and device selects in the header decide what the Console, Network and the other views show, so moving from one app to another is one click and its logs, requests and device screen follow. Each project gets its own Metro port (BKB picks the first free one from 8081 that no other project holds), so two apps can run side by side, and the logs of one never land in the other.
+
+## What you can see
+
+<details>
+<summary>Console: app, Metro and SDK logs in one list</summary>
+
+Logs from your app's JavaScript runtime, from Metro and from your own `getLogger()` calls. Filter by level, source and channel, or search with tokens such as `level:error` and `file:`. Native device logs have their own view, Native Logs.
+
+</details>
+
+<details>
+<summary>Network: every request with its method, status and time</summary>
+
+Requests from `fetch` and `XMLHttpRequest`, plus native networking on Android, with method, URL, status and duration. Open one to see its headers and body. Values appear as the app sent them, `Authorization` and `Cookie` included.
+
+</details>
+
+<details>
+<summary>Re-renders: which components rendered, and what changed</summary>
+
+Committed render counts per component and what caused them. List `@bkbdev/plugin-renders` in the Babel options to turn it on:
+
+```js
+plugins: [['@bkbdev/core/babel', { bkbPlugins: ['@bkbdev/plugin-renders'] }]],
+```
+
+</details>
+
+<details>
+<summary>Zustand and React Query: state without extra logging</summary>
+
+Every Zustand store update with the action behind it and the values it moved. The React Query cache as it is now, a timeline, and Refetch and Invalidate buttons that re-run your own `queryFn`. List `@bkbdev/plugin-zustand` or `@bkbdev/plugin-react-query` in `bkbPlugins`, the same way as above. [Details](docs/PLUGINS.md).
+
+</details>
+
+<details>
+<summary>Storage: read what your app has saved</summary>
+
+A read-only view of AsyncStorage keys and values, and of any storage provider you register. BKB never writes to your storage.
+
+</details>
+
+<details>
+<summary>Images: loads, sizes and repeats</summary>
+
+Loads from `Image`, `ImageBackground` and `expo-image`, with outcome, duration and dimensions, and a ranking of the images your app loads again and again.
+
+</details>
+
+<details>
+<summary>Assets: what is in your bundle, and how big</summary>
+
+The assets your Metro bundle references, with file sizes, previews for images and fonts, filters and duplicate detection.
+
+</details>
+
+<details>
+<summary>Device: a live screen you can inspect</summary>
+
+The Android emulator or phone is mirrored live (the iOS Simulator is view-only). Interact sends your taps to the device. Inspect outlines the component under the pointer, and a Command-click opens its source in VS Code, Cursor, Windsurf or a command you choose. Reload refreshes the app.
+
+Added a native library? Rebuild app in the device menu builds and installs the app and restarts Metro with a cleared cache. On iOS it runs `pod install` first, and on an Expo project whose native folder is git-ignored it regenerates that folder.
+
+</details>
+
+## What it works with
+
+| Works with                                      | Not supported        |
+| ----------------------------------------------- | -------------------- |
+| React Native 0.62 and later                     | Expo Go              |
+| Expo development builds: prebuild, CNG and bare | Physical iOS devices |
+| Android emulators and phones                    | Windows and Linux    |
+| iOS Simulator (view-only mirror)                |                      |
+
+## Shortcuts
+
+| Action                        | Keys                                                   |
+| ----------------------------- | ------------------------------------------------------ |
+| Connect                       | <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>R</kbd>                 |
+| Reload the app                | <kbd>⌘</kbd> <kbd>R</kbd> (configurable)               |
+| Show or hide the device panel | <kbd>⌘</kbd> <kbd>P</kbd>                              |
+| Interact or Inspect           | <kbd>⌘</kbd> <kbd>J</kbd> or <kbd>⌘</kbd> <kbd>K</kbd> |
+| Show or hide the sidebar      | <kbd>⌘</kbd> <kbd>B</kbd>                              |
+| Open a tool                   | <kbd>⌘</kbd> <kbd>1</kbd> to <kbd>⌘</kbd> <kbd>9</kbd> |
+
+## Questions
+
+<details>
+<summary>Does it work with Expo Go?</summary>
+
+No. BKB needs a development build of your own app. Build one with `npx expo run:android` or `npx expo run:ios`, or with EAS.
+
+</details>
+
+<details>
+<summary>Do release builds contain BKB?</summary>
+
+No. The Babel plugin acts only for a Metro development bundle. A release bundle gets an empty module with no configuration and no token, and the Android network library ships an empty stub outside debug builds.
+
+</details>
+
+<details>
+<summary>Does anything leave my machine?</summary>
+
+BKB has no server. A local agent listens on `127.0.0.1` and your app connects to it. LAN pairing exists for devices that cannot reach your Mac's loopback address. You start it yourself and it uses plain `ws://`, so use it on a network you trust.
+
+</details>
+
+<details>
+<summary>Why does Connect restart Metro?</summary>
+
+Connect starts your project's own Metro with a cleared cache (`--reset-cache`, or `--clear` on Expo), so a Babel change never leaves you debugging old code. A Metro you started yourself is attached as it is, and its cache stays as it was.
+
+</details>
+
+<details>
+<summary>The app will not connect</summary>
+
+Check that the Babel plugin and the register import are in place (`npx @bkbdev/cli init` prints what is missing), restart Metro once with `--reset-cache`, and make sure `app.id` in `bkb.config.json` is your app's native application ID. For a new native library, use Rebuild app in the device menu.
+
+</details>
+
+<details>
+<summary>BKB cannot find adb or Xcode</summary>
+
+Setup shows a Tools row with the path it found, or the fix. Install the Android platform-tools or set `ANDROID_HOME`, and install Xcode for the iOS Simulator.
+
+</details>
+
+<details>
+<summary>What does BKB keep?</summary>
+
+Logs, requests and the other captured history stay in memory, are bounded, and are gone when you quit. BKB saves your project list, window layout and preferences. Values are shown as your app sent them, with no redaction, so treat a shared screen like a shared app.
+
+</details>
+
+Found a bug, or missing something? [Open an issue](https://github.com/bobbyecho/bkb/issues) with your BKB version, macOS version, React Native or Expo version, and what the Console shows.
+
+## Build from source
+
+You need Node 22.17.0 and pnpm 10.27.0 (see `.nvmrc`).
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-`pnpm dev` builds once, then keeps running: UI edits appear without a reload, and edits to
-the main process, preload or agent restart Electron. `pnpm start` launches an existing
-build. `pnpm check` runs formatting, lint and boundary checks, type checking, the unit
-tests and the build. Follow [the engineering standards](docs/ENGINEERING.md), and read
-[DESIGN.md](DESIGN.md) before changing the UI.
-
-- `apps/desktop`: Electron main, sandboxed preload, and the React renderer.
-- `packages/agent`: the local agent process: projects, devices, Metro and the event store.
-- `packages/protocol`: validated messages shared by the app and the SDK.
-- `packages/sdk`: `@bkbdev/core`, the SDK and Babel plugin.
-- `packages/cli`: `@bkbdev/cli`, the `bkb init` command.
-- `packages/plugins`: the Renders, Zustand and React Query plugins.
-- `fixtures`: isolated React Native and Expo apps used for native verification.
-
-Engineering status and evidence: [docs/STATUS.md](docs/STATUS.md) and [TODO.md](TODO.md).
-How a release is made: [docs/RELEASE.md](docs/RELEASE.md).
+Read the [engineering standards](docs/ENGINEERING.md) and [DESIGN.md](DESIGN.md) before you change code.
 
 ## License
 
-[MIT](LICENSE). The bundled scrcpy server (Apache-2.0) and fonts keep their own licenses.
+[MIT](LICENSE). The bundled scrcpy server (Apache-2.0) and Geist fonts (SIL Open Font License) keep their own licenses.

@@ -1,6 +1,7 @@
 {
   "name": "bkb",
   "version": "1.0.0",
+  "description": "One window for every React Native and Expo app you work on. Switch between projects and devices, with logs, network, re-renders and a live device view in one place.",
   "license": "MIT",
   "repository": {
     "type": "git",
