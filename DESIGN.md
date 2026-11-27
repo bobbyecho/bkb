@@ -22,7 +22,7 @@ Content owns the screen. A populated tool gives its dataset or device view at le
 in Setup or behind an info control, not on the primary surface.
 
 The window title is "Dev Tools". On macOS the header is also the title bar (the window
-buttons sit inset at its start); it shows the BKB logo from `assets/brand/`.
+buttons sit inset at its start); it shows the BKB logo from `assets/brand/` (the inspector mark, flat; the metal finish is only for the app icon, see [assets/brand/README.md](assets/brand/README.md)).
 Console contains Runtime/Metro/SDK sources; Native Logs is separate. No Metro Output
 destination. Refresh reloads selected development app/Metro clients, never BKB's
 renderer.

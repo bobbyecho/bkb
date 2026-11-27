@@ -51,7 +51,7 @@ describe('the README', () => {
 
   it('gives every image a description, and the hero its size', () => {
     const images = [...readme.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
-    expect(images.length).toBe(4);
+    expect(images.length).toBe(5);
     for (const image of images) expect(image).toMatch(/alt="[^"]{8,}"/);
     const hero = images.find((image) => image.includes('hero-light.svg')) ?? '';
     expect(hero).toContain('width="880"');

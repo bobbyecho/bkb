@@ -1,14 +1,35 @@
-# BKB
+<p align="center">
+  <img src="assets/brand/logo-round.svg" width="128" height="128" alt="BKB logo">
+</p>
 
-One window for every React Native app you work on.
+<h1 align="center">BKB</h1>
 
-BKB is a debugging workspace for React Native and Expo development builds. Add each project once, then switch between them and their devices in one click. For the app you are on, the Console and the Network sit side by side next to a live view of the device screen.
+<p align="center">
+  <strong>One window for every React Native app you work on.</strong><br>
+  Switch between projects and devices, and read each app's Console and Network next to a live view of the screen.
+</p>
 
-<p>
+<p align="center">
   <a href="https://github.com/bobbyecho/bkb/releases/latest/download/BKB-arm64.dmg"><img alt="Download BKB for Apple Silicon" src="https://img.shields.io/badge/Download-Apple%20Silicon-171717?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="https://github.com/bobbyecho/bkb/releases/latest/download/BKB-x64.dmg"><img alt="Download BKB for Intel Macs" src="https://img.shields.io/badge/Download-Intel%20Mac-171717?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="https://github.com/bobbyecho/bkb/releases/latest"><img alt="Latest release and release notes" src="https://img.shields.io/github/v/release/bobbyecho/bkb?style=for-the-badge&label=latest&labelColor=171717&color=525252"></a>
 </p>
+
+<h4 align="center">
+  <a href="#install">Install</a>
+  <span> · </span>
+  <a href="#set-up-your-app">Set up your app</a>
+  <span> · </span>
+  <a href="#work-on-several-apps-at-once">Several apps</a>
+  <span> · </span>
+  <a href="#what-you-can-see">Tools</a>
+  <span> · </span>
+  <a href="#what-it-works-with">Compatibility</a>
+  <span> · </span>
+  <a href="#shortcuts">Shortcuts</a>
+  <span> · </span>
+  <a href="#questions">Questions</a>
+</h4>
 
 <details>
 <summary>Which download do I need?</summary>
@@ -24,9 +45,7 @@ Open the Apple menu and choose About This Mac. A chip named Apple M1 or later me
   </picture>
 </p>
 
-_Switching from one app to another: its logs, requests and device follow. Illustration with sample data._
-
-[Install](#install) · [Set up your app](#set-up-your-app) · [Several apps](#work-on-several-apps-at-once) · [Tools](#what-you-can-see) · [Compatibility](#what-it-works-with) · [Shortcuts](#shortcuts) · [Questions](#questions)
+<p align="center"><em>Switching from one app to another: its logs, requests and device follow. Illustration with sample data.</em></p>
 
 ## Install
 
