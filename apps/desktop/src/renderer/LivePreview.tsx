@@ -287,34 +287,12 @@ function useLiveFrames(canvas: RefObject<HTMLCanvasElement | null>, onFrame: () 
     const element = canvas.current;
     if (!element) return;
     const decoder = new LiveDecoder(element);
-    let active = true;
-    let sequence = 0;
-    let pending = false;
-    let handle = 0;
-    // One request per display frame, none while one is in flight: a slow reader skips frames.
-    const tick = (): void => {
-      if (!active) return;
-      if (!pending) {
-        pending = true;
-        void window.bkb
-          .liveFrame(sequence)
-          .then((frame) => {
-            if (!frame || !active) return;
-            sequence = frame.sequence;
-            decoder.push(frame);
-            onFrame();
-          })
-          .catch(() => undefined)
-          .finally(() => {
-            pending = false;
-          });
-      }
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
+    const unsubscribe = window.bkb.onLiveFrame((frame) => {
+      decoder.push(frame);
+      onFrame();
+    });
     return () => {
-      active = false;
-      cancelAnimationFrame(handle);
+      unsubscribe();
       decoder.close();
     };
   }, [canvas]);
@@ -344,6 +322,25 @@ function useLivePointer(
   const send = (point: { x: number; y: number }, pressure: 0 | 1): void => {
     void window.bkb.liveInput({ type: 'touch', ...point, pressure }).catch(() => undefined);
   };
+  // Moves arrive faster than frames are drawn; only the latest position per frame is sent.
+  const latestMove = useRef<{ x: number; y: number } | null>(null);
+  const moveHandle = useRef(0);
+  const dropPendingMove = (): void => {
+    cancelAnimationFrame(moveHandle.current);
+    moveHandle.current = 0;
+    latestMove.current = null;
+  };
+  const sendMoveNextFrame = (point: { x: number; y: number }): void => {
+    latestMove.current = point;
+    if (moveHandle.current) return;
+    moveHandle.current = requestAnimationFrame(() => {
+      moveHandle.current = 0;
+      const move = latestMove.current;
+      latestMove.current = null;
+      if (move && down.current) send(move, 1);
+    });
+  };
+  useEffect(() => dropPendingMove, []);
   const choose = (event: React.MouseEvent<HTMLCanvasElement>): void => {
     if (sourceMouseMatches(preferences, event)) {
       event.preventDefault();
@@ -360,11 +357,12 @@ function useLivePointer(
     onPointerMove: (event: PointerEvent<HTMLCanvasElement>) => {
       const point = normalized(event);
       if (mode === 'inspect') inspector.hoverAt(point);
-      else if (down.current) send(point, 1);
+      else if (down.current) sendMoveNextFrame(point);
     },
     onPointerUp: (event: PointerEvent<HTMLCanvasElement>) => {
       if (mode !== 'interact' || !down.current) return;
       down.current = false;
+      dropPendingMove();
       send(normalized(event), 0);
     },
     onClick: (event: React.MouseEvent<HTMLCanvasElement>) => {

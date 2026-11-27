@@ -89,8 +89,19 @@ const api: DesktopApi = {
     liveStartSchema.parse(await ipcRenderer.invoke('bkb:live-bind', { scope: request, width })),
   startLiveMirror: async (deviceId, width) =>
     liveStartSchema.parse(await ipcRenderer.invoke('bkb:live-mirror', { deviceId, width })),
-  liveFrame: async (after) =>
-    liveFrameSchema.nullable().parse(await ipcRenderer.invoke('bkb:live-frame', after)),
+  onLiveFrame: (callback) => {
+    const listener = (_event: unknown, raw: unknown): void => {
+      const frame = liveFrameSchema.safeParse(raw);
+      if (frame.success) callback(frame.data);
+      ipcRenderer.send('bkb:live-ack');
+    };
+    ipcRenderer.on('bkb:live-frame', listener);
+    ipcRenderer.send('bkb:live-subscribe');
+    return () => {
+      ipcRenderer.removeListener('bkb:live-frame', listener);
+      ipcRenderer.send('bkb:live-unsubscribe');
+    };
+  },
   liveInput: async (input) => {
     await ipcRenderer.invoke('bkb:live-input', input);
   },

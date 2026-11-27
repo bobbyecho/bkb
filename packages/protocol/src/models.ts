@@ -142,7 +142,8 @@ export interface DesktopApi {
   // Upgrades the running mirror to an interactive session once an app is bound.
   bindLive(request: PreviewRequest, width: number): Promise<LiveStart>;
   startLiveMirror(deviceId: string, width: number): Promise<LiveStart>;
-  liveFrame(after: number): Promise<LiveFrame | null>;
+  // Frames of the running mirror are pushed while subscribed; the returned function unsubscribes.
+  onLiveFrame(callback: (frame: LiveFrame) => void): () => void;
   liveInput(input: LiveInput): Promise<void>;
   resizeLive(width: number): Promise<void>;
   stopLive(): Promise<void>;

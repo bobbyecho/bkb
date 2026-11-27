@@ -1,7 +1,7 @@
 # Device preview
 
 > Live preview (BKB-105/106, [decision 0004](decisions/0004-ux-redesign.md)): the dock
-> mirrors Android Emulators over their local gRPC endpoint (scaled RGBA, up to the display's 60 fps),
+> mirrors Android Emulators over their local gRPC endpoint (scaled RGBA, up to the display's 60 fps, pushed to the renderer as they arrive),
 > physical Android over the bundled scrcpy server v5.0.1 (H.264 decoded with WebCodecs),
 > and Apple Simulators view-only through sequential `simctl` JPEG screenshots (about
 > 8 fps; no input). Touches and keys reach only the bound device, in order, with
