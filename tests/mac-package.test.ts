@@ -52,6 +52,7 @@ describe('the electron-builder configuration', () => {
     electronVersion: '45.3.3',
     root: '/repo',
     hook: '/repo/scripts/release/notarize-app.cjs',
+    adhocHook: '/repo/scripts/release/adhoc-sign-app.cjs',
   };
   const signed = builderConfig({ ...input, identity: 'Developer ID Application: Me (T)' });
   const unsigned = builderConfig({ ...input, identity: undefined });
@@ -81,9 +82,9 @@ describe('the electron-builder configuration', () => {
     expect(signed.dmg.sign).toBe(true);
   });
 
-  it('skips signing and notarization for an unsigned test build', () => {
+  it('skips the Developer ID and notarization for an unsigned build, and seals it ad hoc', () => {
     expect(unsigned.mac.identity).toBeNull();
-    expect(unsigned).not.toHaveProperty('afterSign');
+    expect(unsigned.afterSign).toBe(input.adhocHook);
     expect(unsigned.dmg.sign).toBe(false);
   });
 });

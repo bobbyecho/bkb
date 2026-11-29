@@ -68,10 +68,20 @@ export function stagePackageJson({ version }) {
 /**
  * @param {{
  *   stage: string, output: string, version: string, electronVersion: string, root: string,
- *   identity: string | undefined, hook: string,
- * }} input  identity undefined builds an unsigned app for local testing
+ *   identity: string | undefined, hook: string, adhocHook: string,
+ * }} input  identity undefined builds an app with an ad-hoc signature, for local testing and for
+ *   a release made before the Developer ID certificate exists
  */
-export function builderConfig({ stage, output, version, electronVersion, root, identity, hook }) {
+export function builderConfig({
+  stage,
+  output,
+  version,
+  electronVersion,
+  root,
+  identity,
+  hook,
+  adhocHook,
+}) {
   const signed = identity !== undefined;
   const entitlements = join(root, 'assets/mac/entitlements.plist');
   return {
@@ -88,7 +98,7 @@ export function builderConfig({ stage, output, version, electronVersion, root, i
     // No version in the file name: `releases/latest/download/BKB-arm64.dmg` then always points at the
     // newest DMG. The version is the release tag, the DMG volume name and the README badge.
     artifactName: 'BKB-${arch}.${ext}',
-    ...(signed ? { afterSign: hook } : {}),
+    afterSign: signed ? hook : adhocHook,
     mac: {
       target: [{ target: 'dmg', arch: [...ARCHITECTURES] }],
       category: 'public.app-category.developer-tools',
@@ -178,8 +188,8 @@ function minimumOsOf(binary) {
 }
 
 /**
- * What is wrong with an app, or an empty list. `signed` adds the signature, hardened runtime,
- * Gatekeeper and notarization checks.
+ * What is wrong with an app, or an empty list. Every app must verify as sealed; `signed` adds the
+ * Developer ID signature, hardened runtime, Gatekeeper and notarization checks.
  * @param {{ app: string, arch: 'arm64' | 'x64', version: string, signed: boolean }} input
  * @returns {string[]}
  */
@@ -202,6 +212,7 @@ export function verifyApp({ app, arch, version, signed }) {
     problems.push(
       `Electron needs macOS ${needed}; raise MINIMUM_MACOS in mac-package.mjs and the docs.`,
     );
+  problems.push(...verifyIntegrity(app, helper));
   if (signed) problems.push(...verifySignature(app, helper));
   return problems;
 }
@@ -222,23 +233,43 @@ export function signatureProblems(description) {
 }
 
 /**
+ * @param {string} label @param {string} command @param {string[]} args @param {string[]} problems
+ */
+function check(label, command, args, problems) {
+  const result = spawnSync(command, args, { encoding: 'utf8' });
+  if (result.status !== 0)
+    problems.push(`${label} failed: ${(result.stderr || result.stdout).trim()}`);
+  return result.stderr + result.stdout;
+}
+
+/**
+ * The signature, whoever made it, holds together: the bundle is sealed and the helper verifies.
+ * An app that fails this is "damaged" to Gatekeeper once it is downloaded.
+ * @param {string} app
+ * @param {string} helper
+ */
+function verifyIntegrity(app, helper) {
+  const problems = [];
+  check('codesign --verify', 'codesign', ['--verify', '--deep', '--strict', app], problems);
+  check('codesign on the helper', 'codesign', ['--verify', '--strict', helper], problems);
+  return problems;
+}
+
+/**
  * @param {string} app
  * @param {string} helper
  */
 function verifySignature(app, helper) {
   const problems = [];
-  /** @param {string} label @param {string} command @param {string[]} args */
-  const check = (label, command, args) => {
-    const result = spawnSync(command, args, { encoding: 'utf8' });
-    if (result.status !== 0)
-      problems.push(`${label} failed: ${(result.stderr || result.stdout).trim()}`);
-    return result.stderr + result.stdout;
-  };
-  check('codesign --verify', 'codesign', ['--verify', '--deep', '--strict', app]);
-  check('codesign on the helper', 'codesign', ['--verify', '--strict', helper]);
-  check('Gatekeeper (spctl)', 'spctl', ['--assess', '--type', 'execute', '--verbose=2', app]);
-  check('the notarization ticket (stapler)', 'xcrun', ['stapler', 'validate', app]);
-  problems.push(...signatureProblems(check('codesign -dvv', 'codesign', ['-dvv', app])));
+  void helper;
+  check(
+    'Gatekeeper (spctl)',
+    'spctl',
+    ['--assess', '--type', 'execute', '--verbose=2', app],
+    problems,
+  );
+  check('the notarization ticket (stapler)', 'xcrun', ['stapler', 'validate', app], problems);
+  problems.push(...signatureProblems(check('codesign -dvv', 'codesign', ['-dvv', app], problems)));
   return problems;
 }
 

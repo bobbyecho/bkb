@@ -101,10 +101,12 @@ export function prependChangelog(existing, section, version) {
  */
 export const UNNOTARIZED_NOTES = `## Opening BKB on macOS
 
-This build is not signed or notarized, so macOS blocks it the first time. Either:
+This build is not signed with an Apple Developer ID or notarized, so macOS blocks it the first time. Drag BKB to Applications, then either:
 
 1. Open BKB once and close the warning, then go to **System Settings > Privacy & Security** and choose **Open Anyway** next to BKB.
-2. Or run \`xattr -dr com.apple.quarantine /Applications/BKB.app\` in a terminal.
+2. Or run \`xattr -cr /Applications/BKB.app\` in a terminal, and open BKB again.
+
+If macOS says BKB "is damaged and can't be opened", use step 2: the file is not damaged, the download is only quarantined.
 
 Pick \`BKB-arm64.dmg\` for Apple Silicon and \`BKB-x64.dmg\` for Intel Macs.
 `;

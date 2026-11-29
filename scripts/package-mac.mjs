@@ -69,6 +69,7 @@ await build({
     electronVersion: await pinnedElectron(root),
     identity,
     hook: join(root, 'scripts/release/notarize-app.cjs'),
+    adhocHook: join(root, 'scripts/release/adhoc-sign-app.cjs'),
   }),
 });
 
@@ -85,6 +86,6 @@ for (const [index, name] of artifactNames().entries()) {
 }
 if (unsigned)
   console.log(
-    '\nUNSIGNED build: macOS asks to confirm the first time it is opened (System Settings > Privacy & Security > Open Anyway).',
+    '\nUNSIGNED build (ad-hoc signed): macOS asks to confirm the first time it is opened (System Settings > Privacy & Security > Open Anyway), or run: xattr -cr /Applications/BKB.app',
   );
 process.exit(failed ? 1 : 0);
