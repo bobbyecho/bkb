@@ -1,6 +1,6 @@
 {
   "name": "@bkbdev/plugin-zustand",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "BKB Zustand plugin: stores, state changes and actions for @bkbdev/core.",
   "license": "MIT",
   "author": "Bobby Echo Prasetyo",
@@ -60,6 +60,6 @@
     ]
   },
   "peerDependencies": {
-    "@bkbdev/core": "^1.1.0"
+    "@bkbdev/core": "^1.2.0"
   }
 }

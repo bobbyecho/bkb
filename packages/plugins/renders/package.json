@@ -1,6 +1,6 @@
 {
   "name": "@bkbdev/plugin-renders",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "BKB Re-renders plugin: committed render counts and changes for @bkbdev/core.",
   "license": "MIT",
   "author": "Bobby Echo Prasetyo",
@@ -43,6 +43,6 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@bkbdev/core": "^1.1.0"
+    "@bkbdev/core": "^1.2.0"
   }
 }

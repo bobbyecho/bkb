@@ -1,6 +1,6 @@
 {
   "name": "@bkbdev/plugin-react-query",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "BKB React Query plugin: queries and mutations for @bkbdev/core.",
   "license": "MIT",
   "author": "Bobby Echo Prasetyo",
@@ -59,6 +59,6 @@
     ]
   },
   "peerDependencies": {
-    "@bkbdev/core": "^1.1.0"
+    "@bkbdev/core": "^1.2.0"
   }
 }
