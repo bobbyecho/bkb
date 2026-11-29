@@ -5,6 +5,15 @@ import type { PackageManager } from '@bkb/protocol/package-manager';
 import { readJsonFile } from '../../../agent/src/json-file';
 import { detectRunEngine } from '../../../agent/src/run-engine';
 import { CliError } from '../result';
+import { declaredVersion } from '../versions';
+
+// A @bkbdev package the app depends on, with the version that is installed (or, when it is not
+// in node_modules, the one its range names) and whether the app lists it under devDependencies.
+export interface BkbPackage {
+  name: string;
+  version: string | undefined;
+  dev: boolean;
+}
 
 export interface ProjectInfo {
   root: string;
@@ -14,6 +23,8 @@ export interface ProjectInfo {
   isExpo: boolean;
   hasExpoPackage: boolean;
   hasCore: boolean;
+  // @bkbdev/core and the plugins the app uses; they share one version.
+  bkbPackages: BkbPackage[];
   // The package.json "main" value, as written.
   main: string | undefined;
   manager: PackageManager;
@@ -38,6 +49,34 @@ async function exists(path: string): Promise<boolean> {
   return stat(path).then(
     () => true,
     () => false,
+  );
+}
+
+// The version in the nearest node_modules, looking up through parent folders like a monorepo.
+async function installedVersion(root: string, name: string): Promise<string | undefined> {
+  let directory = root;
+  for (let level = 0; level < 6; level++) {
+    const manifest = (await readJsonFile(join(directory, 'node_modules', name, 'package.json'))) as
+      { version?: unknown } | undefined;
+    if (typeof manifest?.version === 'string') return manifest.version;
+    const parent = dirname(directory);
+    if (parent === directory) break;
+    directory = parent;
+  }
+  return undefined;
+}
+
+async function bkbPackages(root: string, metadata: PackageJson): Promise<BkbPackage[]> {
+  const ranges = { ...metadata.devDependencies, ...metadata.dependencies };
+  const names = Object.keys(ranges).filter(
+    (name) => name === '@bkbdev/core' || name.startsWith('@bkbdev/plugin-'),
+  );
+  return Promise.all(
+    names.map(async (name) => ({
+      name,
+      version: (await installedVersion(root, name)) ?? declaredVersion(ranges[name]),
+      dev: !!metadata.devDependencies?.[name] && !metadata.dependencies?.[name],
+    })),
   );
 }
 
@@ -87,6 +126,7 @@ export async function readProjectInfo(directory: string): Promise<ProjectInfo> {
     isExpo: (await detectRunEngine(root, !!dependencies.expo)) === 'expo',
     hasExpoPackage: !!dependencies.expo,
     hasCore: !!dependencies['@bkbdev/core'],
+    bkbPackages: await bkbPackages(root, metadata),
     main: typeof metadata.main === 'string' ? metadata.main : undefined,
     manager: await detectManager(root, metadata.packageManager),
   };

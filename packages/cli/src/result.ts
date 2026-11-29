@@ -15,12 +15,15 @@ export class CliError extends Error {}
 
 export interface InitResult {
   ok: boolean;
-  command: 'init' | 'import';
+  command: 'init' | 'import' | 'update';
   root: string;
   dryRun: boolean;
   steps: StepResult[];
   changedFiles: string[];
+  // What to do next; empty when nothing changed.
   restart: string;
+  // `bkb update` only: what is installed, what is published, and whether they differ.
+  update?: { installed?: string; latest?: string; updateAvailable: boolean };
 }
 
 // What `init` tells the terminal while it runs, so each line appears as its step finishes and
@@ -58,8 +61,14 @@ function paint(color: boolean, code: string, text: string): string {
   return color ? `\u001b[${code}m${text}\u001b[0m` : text;
 }
 
-export function formatHeader(project: ProjectSummary, dryRun: boolean, color: boolean): string {
-  const title = paint(color, '1', `bkb init · ${project.name}`) + (dryRun ? ' (dry run)' : '');
+export function formatHeader(
+  project: ProjectSummary,
+  dryRun: boolean,
+  color: boolean,
+  command: string = 'init',
+): string {
+  const title =
+    paint(color, '1', `bkb ${command} · ${project.name}`) + (dryRun ? ' (dry run)' : '');
   return [
     title,
     paint(color, '90', `  ${project.engine} · ${project.manager} · ${project.root}`),
@@ -92,7 +101,8 @@ export function formatSummary(result: InitResult, color: boolean): string {
       ),
     );
   else if (result.ok && result.dryRun) lines.push('Dry run finished. Nothing was written.');
-  else if (result.ok) lines.push(paint(color, '32', 'Setup is complete.'));
-  lines.push(`Next: ${result.restart}`);
+  else if (result.ok && result.command !== 'update')
+    lines.push(paint(color, '32', 'Setup is complete.'));
+  if (result.restart) lines.push(`Next: ${result.restart}`);
   return lines.join('\n');
 }

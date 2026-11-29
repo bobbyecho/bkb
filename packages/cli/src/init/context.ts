@@ -7,6 +7,8 @@ export interface InstallOutcome {
   detail?: string;
 }
 
+export type LatestOutcome = { ok: true; version: string } | { ok: false; detail: string };
+
 // Everything `init` needs from the outside world, so each step can be tested without it.
 export interface InitContext {
   root: string;
@@ -18,7 +20,14 @@ export interface InitContext {
   home: string;
   // Asks a yes/no question; false without a terminal. `--yes` answers true.
   confirm: (question: string) => Promise<boolean>;
-  install: (manager: PackageManager) => Promise<InstallOutcome>;
+  // Installs packages with the app's package manager; `dev` adds them as devDependencies.
+  install: (manager: PackageManager, packages: string[], dev: boolean) => Promise<InstallOutcome>;
+  // The version of this CLI, which is also the version of @bkbdev/core it works with.
+  cliVersion?: string;
+  // The newest published version of @bkbdev/core, from the registry (`bkb update` only).
+  latestVersion?: () => Promise<LatestOutcome>;
+  // Report what an update would do and change nothing (`bkb update --check`).
+  check?: boolean;
   // Called as the run goes, for a live terminal; absent for --json.
   progress?: (event: InitEvent) => void;
 }

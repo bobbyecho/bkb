@@ -6,13 +6,15 @@ import { runImport, runInit } from './init';
 import type { InitContext } from './init/context';
 import { CliError, formatHeader, formatStep, formatSummary } from './result';
 import type { InitEvent, InitResult } from './result';
-import { askYesNo, installCore } from './run-command';
+import { askYesNo, installPackages, latestVersion } from './run-command';
+import { runUpdate } from './update';
 
 const HELP = `bkb: set up a React Native or Expo project for BKB
 
 Usage
   bkb init [folder] [--yes] [--dry-run] [--force] [--json]
   bkb import [folder] [--dry-run] [--json]
+  bkb update [folder] [--check] [--yes] [--dry-run] [--json]
 
 Commands
   init        Install @bkbdev/core as a devDependency, write bkb.config.json, add the
@@ -20,6 +22,8 @@ Commands
               Safe to run again.
   import      Ask BKB to add this project, which already has a bkb.config.json (for
               example after cloning it). Also spelled "register".
+  update      Bring @bkbdev/core and the plugins the app uses up to the newest published
+              version. --check only reports.
 
 Options
   --yes, -y   Answer yes to questions (install, entry wrapper)
@@ -57,7 +61,11 @@ function initContext(options: CliOptions, environment: CliEnvironment): InitCont
         : options.json
           ? Promise.resolve(false)
           : askYesNo(question),
-    install: (manager) => installCore(root, manager, options.json),
+    install: (manager, packages, dev) =>
+      installPackages(root, manager, packages, dev, options.json),
+    cliVersion: environment.version,
+    latestVersion: () => latestVersion('@bkbdev/core'),
+    check: options.check,
     // The text report streams step by step; --json prints one object at the end.
     ...(options.json ? {} : { progress: (event) => printEvent(event, options, environment) }),
   };
@@ -67,7 +75,12 @@ function printEvent(event: InitEvent, options: CliOptions, environment: CliEnvir
   const color = environment.color ?? false;
   environment.stdout(
     (event.kind === 'project'
-      ? formatHeader(event.project, options.dryRun, color)
+      ? formatHeader(
+          event.project,
+          options.dryRun,
+          color,
+          options.command === 'update' ? 'update' : 'init',
+        )
       : formatStep(event.step, color)) + '\n',
   );
 }
@@ -97,7 +110,7 @@ export async function runCli(argv: string[], environment: CliEnvironment): Promi
     return options.help ? 0 : 2;
   }
   const command = options.command === 'register' ? 'import' : options.command;
-  if ((command !== 'init' && command !== 'import') || options.unknown.length) {
+  if (!['init', 'import', 'update'].includes(command) || options.unknown.length) {
     const wrong = options.unknown[0] ?? options.command;
     printError(
       `Unknown ${options.unknown.length ? 'option' : 'command'} "${wrong}". Try: bkb --help`,
@@ -108,7 +121,9 @@ export async function runCli(argv: string[], environment: CliEnvironment): Promi
   }
   try {
     const context = initContext(options, environment);
-    const result = await (command === 'import' ? runImport(context) : runInit(context));
+    const result = await { import: runImport, update: runUpdate, init: runInit }[command as 'init'](
+      context,
+    );
     printResult(result, options, environment);
     return result.ok ? 0 : 1;
   } catch (error) {

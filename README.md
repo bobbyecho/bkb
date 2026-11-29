@@ -83,6 +83,14 @@ Next: Restart Metro with --reset-cache (Expo: --clear).
 
 `bkb init` also asks BKB to add the project, so it appears in BKB as soon as the app is open (now, or the next time you open it). Restart Metro once with `--reset-cache` (`--clear` on Expo), choose a device and press Connect. BKB starts the project's Metro and opens your app on the device, and the Console starts to fill.
 
+#### Updating BKB in your app
+
+```sh
+npx @bkbdev/cli@latest update
+```
+
+It asks npm for the newest `@bkbdev/core`, and brings `@bkbdev/core` and every `@bkbdev/plugin-*` the app uses to that version in one install (it asks first; `--yes` answers). `--check` only reports, `--dry-run` shows the command, and `--json` prints one object. `bkb init` makes the same offer when the installed `@bkbdev/core` is older than the CLI, because an older SDK cannot read a newer `bkb.config.json`. Restart Metro with `--reset-cache` afterwards.
+
 #### Joining a project that already uses BKB
 
 When the project's `bkb.config.json` is committed, a contributor only registers their copy. In the project folder:
