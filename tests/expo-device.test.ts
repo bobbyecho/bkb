@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { buildCommand } from '../packages/agent/src/app-build';
 import { expoScheme, installedVariant, launchScheme } from '../packages/agent/src/app-launch';
 import { expoDeviceArgument, installedExpoMajor } from '../packages/agent/src/expo-device';
-import { releasePairingPort, setPairingAppId } from '../packages/agent/src/pairing-file';
-import { DEFAULT_SDK_ENDPOINT } from '../packages/protocol/src/bkb-config';
+import { releasePairingPort, setPairingApp } from '../packages/agent/src/pairing-file';
+import { CONFIG_SCHEMA_URL } from '../packages/protocol/src/bkb-config';
 import type { Device, Project } from '../packages/protocol/src/models';
 
 const emulator: Device = {
@@ -93,26 +93,30 @@ describe('application ID build variants', () => {
     );
   });
 
-  it('saves the variant as app.id and keeps the other fields', async () => {
+  it('saves the installed ID as the platform ID and keeps the other fields', async () => {
     const root = await mkdtemp(join(tmpdir(), 'bkb-variant-'));
     const file = {
       projectId: 'project-id',
+      name: 'My name',
+      android: { id: 'com.app', variant: 'debug' },
+      ios: { id: 'com.app', configuration: 'Debug' },
       token: 'token-value-long-enough',
-      app: { id: 'com.app', name: 'My name' },
       metro: { port: 8082 },
     };
     await writeFile(join(root, 'bkb.config.json'), JSON.stringify(file));
     const project = { id: 'project-id', workspaceId: 'w', root } as Project;
-    const state = await setPairingAppId(project, 'com.app.staging', DEFAULT_SDK_ENDPOINT);
-    expect(state.appId).toBe('com.app.staging');
+    const patch = { android: { id: 'com.app.staging' } };
+    const state = await setPairingApp(project, patch);
+    expect(state.android?.id).toBe('com.app.staging');
     expect(JSON.parse(await readFile(join(root, 'bkb.config.json'), 'utf8'))).toEqual({
+      $schema: CONFIG_SCHEMA_URL,
+      version: 2,
       ...file,
-      app: { id: 'com.app.staging', name: 'My name' },
+      android: { id: 'com.app.staging', variant: 'debug' },
     });
     const foreign = { ...project, id: 'other' };
-    expect((await setPairingAppId(foreign, 'com.app.x', DEFAULT_SDK_ENDPOINT)).status).toBe(
-      'foreign',
-    );
+    const other = await setPairingApp(foreign, patch);
+    expect(other.status).toBe('foreign');
   });
 });
 
@@ -152,10 +156,7 @@ describe('forgetting a reserved Metro port', () => {
     const root = await mkdtemp(join(tmpdir(), 'bkb-release-'));
     const file = { projectId: 'p', token: 't', app: { id: 'com.app' }, metro: { port: 8083 } };
     await writeFile(join(root, 'bkb.config.json'), JSON.stringify(file));
-    const state = await releasePairingPort(
-      { id: 'p', workspaceId: 'w', root } as Project,
-      DEFAULT_SDK_ENDPOINT,
-    );
+    const state = await releasePairingPort({ id: 'p', workspaceId: 'w', root } as Project);
     expect(state.metroPort).toBeUndefined();
     expect(JSON.parse(await readFile(join(root, 'bkb.config.json'), 'utf8'))).toEqual({
       projectId: 'p',

@@ -15,7 +15,7 @@ export class CliError extends Error {}
 
 export interface InitResult {
   ok: boolean;
-  command: 'init';
+  command: 'init' | 'import';
   root: string;
   dryRun: boolean;
   steps: StepResult[];

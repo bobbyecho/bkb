@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseArgs } from '../packages/cli/src/args';
 import { firstStatementOffset } from '../packages/cli/src/init/entry-step';
+import { reservedMetroPorts } from '../packages/cli/src/init/desktop-ports';
 import { runInit } from '../packages/cli/src/init';
 import type { InitContext } from '../packages/cli/src/init/context';
 import { runCli } from '../packages/cli/src/main';
@@ -77,8 +78,18 @@ describe('bkb init in a React Native CLI project', () => {
     );
     expect(await read(root, 'babel.config.js')).toContain("plugins: ['@bkbdev/core/babel']");
     const config = JSON.parse(await read(root, 'bkb.config.json')) as Record<string, unknown>;
-    expect(config).toMatchObject({ app: { id: 'com.orders', name: 'orders' } });
-    expect(Object.keys(config).sort()).toEqual(['app', 'metro', 'projectId', 'token']);
+    expect(config).toMatchObject({
+      version: 2,
+      name: 'orders',
+      android: { id: 'com.orders', variant: 'debug' },
+    });
+    expect(Object.keys(config).sort()).toEqual([
+      '$schema',
+      'android',
+      'name',
+      'projectId',
+      'version',
+    ]);
     const second = await runInit(context(root));
     expect(second.changedFiles).toEqual([]);
     expect(JSON.parse(await read(root, 'bkb.config.json'))).toEqual(config);
@@ -117,31 +128,30 @@ describe('bkb init and the config file', () => {
     await runInit(context(root));
     const filled = JSON.parse(await read(root, 'bkb.config.json')) as Record<string, unknown>;
     expect(filled).toMatchObject({
+      version: 2,
       projectId: 'mine',
-      token,
-      app: { id: 'com.mine', name: 'Mine' },
+      name: 'Mine',
+      android: { id: 'com.mine', variant: 'debug' },
+      ios: { id: 'com.mine', configuration: 'Debug' },
     });
-    expect(filled.metro).toBeDefined();
+    // The token is BKB's: the file keeps none, nor a Metro port it did not ask for.
+    expect(filled).not.toHaveProperty('token');
+    expect(filled).not.toHaveProperty('metro');
     await runInit(context(root, { force: true }));
     const forced = JSON.parse(await read(root, 'bkb.config.json')) as Record<string, unknown>;
     expect(forced.projectId).not.toBe('mine');
-    expect(forced.token).not.toBe(token);
+    expect(forced).not.toHaveProperty('token');
   });
 
-  it('avoids a Metro port another desktop project holds, reading its data without writing', async () => {
+  it('reads the ports other desktop projects hold without writing their data', async () => {
     const other = await app({ 'bkb.config.json': JSON.stringify({ metro: { port: 8081 } }) });
     const data = await app({
-      'projects.json': JSON.stringify([{ root: other, metroEndpoints: ['http://127.0.0.1:8082'] }]),
+      'projects.json': JSON.stringify([
+        { root: other, metroEndpoints: ['http://127.0.0.1:8082'], metroPort: 8083 },
+      ]),
     });
-    const root = await app({
-      'package.json': packageJson(),
-      'babel.config.js': BABEL,
-      'index.js': INDEX,
-    });
-    await runInit(context(root, { env: { BKB_DATA_DIR: data } }));
-    const port = (JSON.parse(await read(root, 'bkb.config.json')) as { metro: { port: number } })
-      .metro.port;
-    expect([8081, 8082]).not.toContain(port);
+    const ports = await reservedMetroPorts('/elsewhere', { BKB_DATA_DIR: data }, 'darwin', '/home');
+    expect([...ports].sort()).toEqual([8081, 8082, 8083]);
     expect(await read(other, 'bkb.config.json')).toBe(JSON.stringify({ metro: { port: 8081 } }));
   });
 

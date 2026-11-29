@@ -96,13 +96,17 @@ export class LanPairing {
       address: action.address,
       endpoint: server.endpoint,
       expiresAt,
-      setup: buildBkbConfig({
-        projectId: project.id,
+      setup: {
+        ...buildBkbConfig({
+          projectId: project.id,
+          name: project.name,
+          // The device runs one platform; the same ID serves both.
+          android: { id: action.appId },
+          ios: { id: action.appId },
+          endpoint: server.endpoint,
+        }),
         token,
-        appId: action.appId,
-        appName: project.name,
-        endpoint: server.endpoint,
-      }),
+      },
     };
     const session: RunningSession = { state, project, server };
     session.timer = setTimeout(() => {

@@ -5,9 +5,15 @@ import { readJsonFile } from '../../../agent/src/json-file';
 interface SavedProject {
   root: string;
   metroEndpoints: string[];
+  // The port BKB chose for the project, kept in its data.
+  metroPort: number | undefined;
 }
 
-function appDataFolders(env: NodeJS.ProcessEnv, platform: NodeJS.Platform, home: string): string[] {
+export function appDataFolders(
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+  home: string,
+): string[] {
   if (env.BKB_DATA_DIR) return [env.BKB_DATA_DIR];
   // A development build of the desktop app is still named "Electron".
   const names = ['BKB', 'Electron'];
@@ -22,14 +28,15 @@ function savedProjects(value: unknown): SavedProject[] {
   if (!Array.isArray(value)) return [];
   const projects: SavedProject[] = [];
   for (const row of value as unknown[]) {
-    const entry = row as { root?: unknown; metroEndpoints?: unknown } | null;
+    const entry = row as { root?: unknown; metroEndpoints?: unknown; metroPort?: unknown } | null;
     if (typeof entry?.root !== 'string') continue;
     const endpoints = Array.isArray(entry.metroEndpoints)
       ? (entry.metroEndpoints as unknown[]).filter(
           (item): item is string => typeof item === 'string',
         )
       : [];
-    projects.push({ root: entry.root, metroEndpoints: endpoints });
+    const metroPort = typeof entry.metroPort === 'number' ? entry.metroPort : undefined;
+    projects.push({ root: entry.root, metroEndpoints: endpoints, metroPort });
   }
   return projects;
 }
@@ -68,6 +75,7 @@ export async function reservedMetroPorts(
       if (root === selfRoot) continue;
       const saved = await configuredPort(project.root);
       if (saved) ports.add(saved);
+      if (project.metroPort) ports.add(project.metroPort);
       for (const endpoint of project.metroEndpoints) {
         const port = loopbackPort(endpoint);
         if (port) ports.add(port);
@@ -76,4 +84,28 @@ export async function reservedMetroPorts(
     break;
   }
   return ports;
+}
+
+// The folder the command-line tool leaves registration requests in: `BKB_DATA_DIR`, else the
+// installed app's own data folder (a development build of the app sets `BKB_DATA_DIR` too).
+export function registrationFolder(
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+  home: string,
+): string {
+  return appDataFolders(env, platform, home)[0] ?? join(home, '.bkb');
+}
+
+// The project folders the desktop app already holds, read from its saved project list.
+export async function registeredRoots(
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+  home: string,
+): Promise<string[]> {
+  const roots: string[] = [];
+  for (const folder of appDataFolders(env, platform, home)) {
+    for (const project of savedProjects(await readJsonFile(join(folder, 'projects.json'))))
+      roots.push(await realpath(project.root).catch(() => project.root));
+  }
+  return roots;
 }

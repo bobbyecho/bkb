@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import { RefreshService } from './refresh';
 import { drainNativeStreams } from './native/platform';
@@ -10,8 +11,14 @@ import type {
   PairingFileState,
   Project,
 } from '@bkb/protocol';
-import { agentRequestSchema } from '@bkb/protocol';
+import { DEFAULT_SDK_ENDPOINT, PLACEHOLDER_APP_ID, agentRequestSchema } from '@bkb/protocol';
+import { preflightIds, withFileSettings } from './file-settings';
+import { PairingWatcher } from './pairing-watch';
+import { RegistrationInbox } from './registration-inbox';
+import type { RegistrationOutcome } from './registration-inbox';
+import type { RegistrationRequest } from './registrations';
 import { SessionStore } from './store';
+import { PreflightService } from './preflight';
 import { inspectProject, loadProjects, saveProjects } from './projects';
 import { refreshDevices } from './devices';
 import { PortForwarding, forwardedPorts } from './port-forwarding';
@@ -21,9 +28,10 @@ import { CacheMemory } from './metro-cache';
 import { appInstalled, installedVariant, launchApp, launchScheme } from './app-launch';
 import { AppBuildService } from './app-build';
 import {
-  ignorePairingFile,
+  hashSteps,
   readPairingState,
-  setPairingAppId,
+  savePairingSettings,
+  setPairingApp,
   writePairingFile,
 } from './pairing-file';
 import { startLocalListener } from './local-listener';
@@ -66,6 +74,13 @@ const metroProcesses = new MetroProcessService(
   },
   new CacheMemory(join(process.argv[2] ?? '', 'metro-cache.json')),
 );
+const preflight = new PreflightService(store);
+// A change to a project's file on disk (a hand edit, a git pull) shows in Setup at once.
+const pairingWatcher = new PairingWatcher((workspaceId) => {
+  void refreshPairing(workspaceId)
+    .then(() => store.onEvents?.())
+    .catch(() => undefined);
+});
 const appBuilds = new AppBuildService(store, (project, deviceId) =>
   launchProject(project.workspaceId, deviceId, { freshMetro: false, afterBuild: true }),
 );
@@ -73,6 +88,7 @@ const DEVICE_SYNC_MS = 5000;
 const directory = process.argv[2];
 if (!directory) throw new Error('Agent requires an explicit data directory.');
 let closeServer: (() => Promise<void>) | undefined;
+let inbox: RegistrationInbox | undefined;
 let requests = Promise.resolve();
 
 function send(message: unknown): void {
@@ -106,6 +122,7 @@ async function command(command: AgentCommand): Promise<void> {
     else store.setCapturePaused(command.workspaceId, command.layer, command.paused);
     return;
   }
+  if (isFileCommand(command)) return fileCommand(command);
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
   if (command.type === 'metro-process') return metroProcess(command.projectId, command.action);
   if (isMetroPageCommand(command)) return metroPageCommand(command);
@@ -125,12 +142,13 @@ async function command(command: AgentCommand): Promise<void> {
       await syncForwarding();
       return;
     case 'add-project':
-      return addProject(command.root);
+      return addProjectCommand(command.root);
     case 'remove-project':
       await lan.closeWorkspace(command.projectId);
       native.closeWorkspace(command.projectId);
       output.closeWorkspace(command.projectId);
       metro.closeWorkspace(command.projectId);
+      pairingWatcher.unwatch(command.projectId);
       store.removeProject(command.projectId);
       await saveProjects(directory ?? '', store);
       return;
@@ -228,11 +246,18 @@ async function start(): Promise<void> {
   await loadProjects(directory ?? '', store);
   await pruneIdleMetros(directory ?? '', store, metroEndpointListening);
   closeServer = await startLocalListener(store, directory ?? '');
+  await recordListenerEndpoint();
   const adb = findTool('adb', process.env.PATH);
   const xcrun = findTool('xcrun', process.env.PATH);
   store.tools = { ...(adb ? { adb } : {}), ...(xcrun ? { xcrun } : {}) };
   watchDevices();
   await loadPairingStates();
+  for (const project of store.projects.values()) pairingWatcher.watch(project);
+  inbox = new RegistrationInbox(directory ?? '', registerFromRequest, (message) => {
+    store.notice(message);
+    store.onEvents();
+  });
+  inbox.start();
   const enqueue = (message: unknown): void => {
     const request = agentRequestSchema.safeParse(message);
     if (
@@ -260,16 +285,121 @@ async function start(): Promise<void> {
   send({ type: 'ready', protocolVersion: 1 });
 }
 
-async function addProject(root: string): Promise<void> {
-  if ([...store.projects.values()].some((project) => project.root === root)) return;
-  const project = await inspectProject(root);
+// Adds a project folder. A folder BKB already holds (the same path after realpath) is not added
+// twice: the project it holds is returned. A token an earlier file held keeps its app paired.
+async function addProject(
+  root: string,
+  legacyToken?: string,
+): Promise<{ project: Project; added: boolean }> {
+  const canonical = await realpath(root);
+  const held = [...store.projects.values()].find((project) => project.root === canonical);
+  if (held) return { project: held, added: false };
+  const project = await inspectProject(canonical, legacyToken);
   store.projects.set(project.workspaceId, project);
+  await recordListenerEndpoint();
   await saveProjects(directory ?? '', store);
+  pairingWatcher.watch(project);
   rememberPairing(
     project.workspaceId,
-    await writePairingFile(project, store.endpoint, takenPorts(project.workspaceId)),
+    await writePairingFile(project, takenPorts(project.workspaceId)),
   );
   await syncForwarding();
+  return { project, added: true };
+}
+
+async function addProjectCommand(root: string): Promise<void> {
+  const { project, added } = await addProject(root);
+  if (!added) store.notice(`${project.name} is already in BKB.`);
+}
+
+// A request the command-line tool left in BKB's data folder.
+async function registerFromRequest(request: RegistrationRequest): Promise<RegistrationOutcome> {
+  const { project, added } = await addProject(request.root, request.token);
+  return {
+    message: added ? `Added ${project.name} to BKB.` : `${project.name} is already in BKB.`,
+  };
+}
+
+type FileCommand = Extract<
+  AgentCommand,
+  { type: 'project-settings' | 'approve-preflight' | 'run-preflight' }
+>;
+
+function isFileCommand(command: AgentCommand): command is FileCommand {
+  return (
+    command.type === 'project-settings' ||
+    command.type === 'approve-preflight' ||
+    command.type === 'run-preflight'
+  );
+}
+
+// What Setup does with the project's file: save its settings, approve its preflight commands,
+// run them.
+function fileCommand(command: FileCommand): Promise<void> {
+  if (command.type === 'project-settings') return setProjectSettings(command);
+  if (command.type === 'approve-preflight') return approvePreflight(command);
+  return runPreflight(command.projectId);
+}
+
+// Reads the project's file again and returns the project as one action sees it: the build
+// settings and the approved preflight commands the file holds now.
+async function projectForAction(projectId: string): Promise<Project> {
+  const project = store.projects.get(projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  await refreshPairing(projectId);
+  return withFileSettings(project, store.pairingFiles.get(projectId));
+}
+
+// Reads the project's file again, for Setup to show what it holds now.
+async function refreshPairing(projectId: string): Promise<void> {
+  const project = store.projects.get(projectId);
+  if (project) rememberPairing(projectId, await readPairingState(project));
+}
+
+async function runPreflight(projectId: string): Promise<void> {
+  const project = await projectForAction(projectId);
+  const file = store.pairingFiles.get(projectId);
+  const port = store.metroProcesses.get(projectId)?.port ?? file?.metroPort;
+  await preflight.run(project, port ?? 0, preflightIds(file));
+}
+
+// Saves what Setup edits into the project's file. The owner typed the preflight commands there,
+// so saving approves them; commands that arrive any other way wait for approvePreflight.
+async function setProjectSettings(
+  command: Extract<AgentCommand, { type: 'project-settings' }>,
+): Promise<void> {
+  const project = store.projects.get(command.projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  const steps = command.settings.preflight;
+  if (steps.length) project.preflightApproval = hashSteps(steps);
+  else delete project.preflightApproval;
+  preflight.invalidate(project.workspaceId);
+  rememberPairing(project.workspaceId, await savePairingSettings(project, command.settings));
+  await saveProjects(directory ?? '', store);
+}
+
+// Approves the commands the owner was shown, if the file still holds exactly those.
+async function approvePreflight(
+  command: Extract<AgentCommand, { type: 'approve-preflight' }>,
+): Promise<void> {
+  const project = store.projects.get(command.projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  await refreshPairing(project.workspaceId);
+  const held = store.pairingFiles.get(project.workspaceId)?.preflight ?? [];
+  if (hashSteps(held) !== hashSteps(command.steps))
+    throw new Error('The preflight commands changed. Review them again.');
+  if (held.length) project.preflightApproval = hashSteps(held);
+  else delete project.preflightApproval;
+  preflight.invalidate(project.workspaceId);
+  await saveProjects(directory ?? '', store);
+  await refreshPairing(project.workspaceId);
+}
+
+// The application ID BKB opens on a device, from the file.
+function savedApplicationId(workspaceId: string, device: Device): string | undefined {
+  const file = store.pairingFiles.get(workspaceId);
+  const id = device.platform === 'android' ? file?.android?.id : file?.ios?.id;
+  return id === PLACEHOLDER_APP_ID ? undefined : id;
 }
 
 // Start uses the port from the project's pairing file, writing the file first if needed.
@@ -278,6 +408,7 @@ const metroContext: MetroCommandContext = {
   stopOwnMetro: (workspaceId) => metroProcesses.stop(workspaceId),
   rememberPairing: (workspaceId, state) => rememberPairing(workspaceId, state),
   takenPorts: (workspaceId) => takenPorts(workspaceId),
+  forgetMetroPort: (workspaceId) => forgetMetroPort(workspaceId),
 };
 
 type MetroPageCommand = Extract<
@@ -312,14 +443,16 @@ async function metroProcess(
   action: 'start' | 'stop' | 'restart',
   reason?: string,
 ): Promise<void> {
-  const project = store.projects.get(projectId);
-  if (!project) throw new Error('Workspace is unavailable.');
-  if (action === 'stop') return metroProcesses.stop(projectId);
+  if (action === 'stop') {
+    if (!store.projects.has(projectId)) throw new Error('Workspace is unavailable.');
+    return metroProcesses.stop(projectId);
+  }
+  const project = await projectForAction(projectId);
   const saved = store.pairingFiles.get(projectId);
   let port = saved?.metroPort;
   // A file in an earlier shape is rewritten first: its app could not connect to this listener.
   if (!port || saved?.status === 'outdated') {
-    const state = await writePairingFile(project, store.endpoint, takenPorts(projectId));
+    const state = await writePairingFile(project, takenPorts(projectId));
     rememberPairing(projectId, state);
     port = state.metroPort;
   }
@@ -327,17 +460,15 @@ async function metroProcess(
   const other = action === 'start' ? await foreignMetro(project, port) : undefined;
   if (other) {
     // Another project's Metro holds the saved port: pick a free one and save it.
-    const state = await writePairingFile(
-      project,
-      store.endpoint,
-      takenPorts(projectId),
-      new Set([port]),
-    );
+    const state = await writePairingFile(project, takenPorts(projectId), new Set([port]));
     rememberPairing(projectId, state);
     port = state.metroPort;
     store.notice(`Port busy with a Metro for ${other}. This project's Metro uses ${port}.`);
     if (!port) throw new Error('No free Metro port was found.');
   }
+  const current = store.metroProcesses.get(projectId)?.status;
+  if (current !== 'running' && current !== 'starting' && current !== 'external')
+    await preflight.ensure(project, port, preflightIds(store.pairingFiles.get(projectId)));
   if (action === 'restart') await metroProcesses.restart(project, port, reason);
   else await metroProcesses.start(project, port);
 }
@@ -361,19 +492,23 @@ async function launchProject(
   options: { freshMetro: boolean; afterBuild?: boolean },
 ): Promise<void> {
   const afterBuild = options.afterBuild ?? false;
-  const project = store.projects.get(projectId);
-  if (!project) throw new Error('Workspace is unavailable.');
+  const project = await projectForAction(projectId);
   if (options.freshMetro) await freshMetro(projectId, 'Metro cache cleared by Connect.');
   else await metroProcess(projectId, 'start');
   const state = await metroReady(projectId);
-  const savedAppId = store.pairingFiles.get(projectId)?.appId;
-  if (!savedAppId) throw new Error('Set app.id in bkb.config.json to the native application ID.');
   const device = await connectedDevice(deviceId);
-  const appId = await installedAppId(project, device, savedAppId);
+  const platform = device.platform;
+  const savedAppId = savedApplicationId(projectId, device);
+  if (!savedAppId)
+    throw new Error(`Set ${platform}.id in bkb.config.json to the native application ID.`);
+  const appId =
+    platform === 'android' && project.build?.appId
+      ? savedAppId
+      : await installedAppId(project, device, savedAppId);
   if (!(await appInstalled(device, appId))) {
     if (afterBuild)
       throw new Error(
-        `${appId} is not on the device after the build. Check app.id in bkb.config.json.`,
+        `${appId} is not on the device after the build. Check ${platform}.id in bkb.config.json.`,
       );
     // First Connect on this device: build and install, which opens the app when it succeeds.
     await appBuilds.start(project, device, state.port);
@@ -391,9 +526,12 @@ async function installedAppId(project: Project, device: Device, appId: string): 
   if (await appInstalled(device, appId)) return appId;
   const variant = await installedVariant(device, appId);
   if (!variant) return appId;
-  rememberPairing(project.workspaceId, await setPairingAppId(project, variant, store.endpoint));
+  rememberPairing(
+    project.workspaceId,
+    await setPairingApp(project, { [device.platform]: { id: variant } }),
+  );
   store.notice(
-    `Using ${variant}, installed on the device; bkb.config.json now names it as app.id.`,
+    `Using ${variant}, installed on the device; bkb.config.json now names it as ${device.platform}.id.`,
   );
   return variant;
 }
@@ -409,12 +547,12 @@ async function resetMetro(projectId: string, deviceId: string): Promise<void> {
 // Connect follows when the build succeeds. Rebuild app clears the Metro cache first and runs
 // the native preparation (regenerate native folders, pod install) before the build.
 async function buildProject(projectId: string, deviceId: string, rebuild: boolean): Promise<void> {
-  const project = store.projects.get(projectId);
-  if (!project) throw new Error('Workspace is unavailable.');
+  const project = await projectForAction(projectId);
   if (rebuild) await freshMetro(projectId, 'Metro cache cleared by Rebuild app.');
   else await metroProcess(projectId, 'start');
   const port = store.metroProcesses.get(projectId)?.port;
   if (!port) throw new Error('Metro did not start. See Console for its output.');
+  await preflight.ensure(project, port, preflightIds(store.pairingFiles.get(projectId)));
   await appBuilds.start(project, await connectedDevice(deviceId), port, rebuild);
 }
 
@@ -436,16 +574,15 @@ async function metroReady(projectId: string): Promise<MetroProcessState> {
   throw new Error('Metro did not become ready within 60 seconds. See Console for its output.');
 }
 
-// Connect project writes the pairing file; Setup can rewrite it or add it to .gitignore.
-async function pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<void> {
+// Connect project writes the pairing file; Setup can rewrite it or read it again from disk.
+async function pairingFile(projectId: string, action: 'write' | 'read'): Promise<void> {
   const project = store.projects.get(projectId);
   if (!project) throw new Error('Workspace is unavailable.');
-  if (action === 'ignore') await ignorePairingFile(project);
   rememberPairing(
     projectId,
     action === 'write'
-      ? await writePairingFile(project, store.endpoint, takenPorts(projectId))
-      : await readPairingState(project, store.endpoint),
+      ? await writePairingFile(project, takenPorts(projectId))
+      : await readPairingState(project),
   );
 }
 
@@ -460,7 +597,7 @@ function takenPorts(workspaceId: string): Set<number> {
 
 async function loadPairingStates(): Promise<void> {
   for (const project of store.projects.values())
-    rememberPairing(project.workspaceId, await readPairingState(project, store.endpoint));
+    rememberPairing(project.workspaceId, await readPairingState(project));
 }
 
 // Stores a project's pairing file state and tells the developer when the file was renamed.
@@ -470,6 +607,52 @@ function rememberPairing(workspaceId: string, state: PairingFileState): void {
     store.notice(`Renamed bkb.local.json to bkb.config.json in ${name}.`);
   }
   store.pairingFiles.set(workspaceId, state);
+  keepMetroPort(workspaceId, state);
+  keepName(workspaceId, state);
+}
+
+// The project's name in BKB is the one in its file, not its folder's.
+function keepName(workspaceId: string, state: PairingFileState): void {
+  const project = store.projects.get(workspaceId);
+  if (!project || !state.name || project.name === state.name) return;
+  project.name = state.name;
+  void saveProjects(directory ?? '', store).catch(() =>
+    store.notice('The project name could not be saved.'),
+  );
+}
+
+// The Metro port BKB chose is BKB's: it is kept with the project in BKB's data, not in the file.
+// Changed in place, so what holds the project (a LAN session) still sees the same object.
+function keepMetroPort(workspaceId: string, state: PairingFileState): void {
+  const project = store.projects.get(workspaceId);
+  if (!project || state.metroPortSource !== 'bkb' || !state.metroPort) return;
+  if (project.metroPort === state.metroPort) return;
+  project.metroPort = state.metroPort;
+  void saveProjects(directory ?? '', store).catch(() =>
+    store.notice('The Metro port could not be saved.'),
+  );
+}
+
+// Forgets the port BKB chose for a project; the next Connect picks a free one again.
+async function forgetMetroPort(workspaceId: string): Promise<void> {
+  const project = store.projects.get(workspaceId);
+  if (!project || project.metroPort === undefined) return;
+  delete project.metroPort;
+  await saveProjects(directory ?? '', store);
+}
+
+// Apps find the listener on the default address by themselves; a project's entry records the
+// address only when the listener is somewhere else, for the Babel plugin to hand to the app.
+async function recordListenerEndpoint(): Promise<void> {
+  const endpoint = store.endpoint === DEFAULT_SDK_ENDPOINT ? undefined : store.endpoint;
+  let changed = false;
+  for (const project of store.projects.values()) {
+    if (project.listenerEndpoint === endpoint) continue;
+    if (endpoint === undefined) delete project.listenerEndpoint;
+    else project.listenerEndpoint = endpoint;
+    changed = true;
+  }
+  if (changed) await saveProjects(directory ?? '', store);
 }
 
 // Keeps `adb reverse` mappings current for Android devices that connect after startup.
@@ -496,6 +679,9 @@ function watchDevices(): void {
 }
 
 async function closeAgent(): Promise<void> {
+  inbox?.close();
+  pairingWatcher.close();
+  preflight.close();
   metroProcesses.close();
   appBuilds.close();
   await forwarding.release();

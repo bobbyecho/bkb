@@ -4,6 +4,7 @@ const { resolve, isAbsolute, dirname, join } = require('node:path');
 const sourceMetadata = require('./inspector/babel.cjs');
 const automaticImages = require('./images/babel.cjs');
 const createWrapper = require('./wrap.cjs');
+const { configSource } = require('./bkb-data.cjs');
 const { pluginRules } = createWrapper;
 
 const MARKER = '__BKB_REGISTRATION__';
@@ -84,7 +85,7 @@ function registrationSource(root, options) {
   };
   return (
     '({ config: ' +
-    (existsSync(configPath) ? 'require(' + quoted(configPath) + ')' : 'null') +
+    configSource(root, configPath) +
     ', native: require(' +
     quoted(native) +
     '), plugins: [' +

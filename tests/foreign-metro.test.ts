@@ -41,21 +41,18 @@ it('accepts a Metro for this project and one that names no root', async () => {
 it('moves the saved Metro port off one another project is using', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bkb-pair-'));
   try {
-    await writeFile(
-      join(root, 'bkb.config.json'),
-      JSON.stringify({ projectId: 'p1', metro: { port: 8081 }, app: { id: 'com.example.app' } }),
-    );
+    const config = JSON.stringify({ projectId: 'p1', android: { id: 'com.example.app' } });
+    await writeFile(join(root, 'bkb.config.json'), config);
     const state = await writePairingFile(
-      project(root),
-      'ws://127.0.0.1:1',
+      { ...project(root), metroPort: 8081 },
       new Set(),
       new Set([8081]),
     );
     expect(state.metroPort).not.toBe(8081);
-    const saved = JSON.parse(await readFile(join(root, 'bkb.config.json'), 'utf8')) as {
-      metro: { port: number };
-    };
-    expect(saved.metro.port).toBe(state.metroPort);
+    expect(state.metroPortSource).toBe('bkb');
+    expect(JSON.parse(await readFile(join(root, 'bkb.config.json'), 'utf8'))).not.toHaveProperty(
+      'metro',
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
   }

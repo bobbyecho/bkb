@@ -30,8 +30,9 @@ async function read(path: string): Promise<string | undefined> {
 
 // What a changed Babel setup or a newly paired machine leaves stale in Metro's transform
 // cache: the last dependency install, every Babel config file's content, the `babel` key of package.json, and whether
-// the BKB configuration file exists (its content is tracked by Metro itself).
-export async function babelFingerprint(root: string): Promise<string> {
+// the BKB configuration file exists (its content is tracked by Metro itself), and the values the
+// plugin reads from BKB's own data.
+export async function babelFingerprint(root: string, bkbValues = ''): Promise<string> {
   const hash = createHash('sha256');
   for (const name of INSTALL_MARKERS)
     hash.update(name + '\0' + ((await read(join(root, name))) ?? '-'));
@@ -39,6 +40,8 @@ export async function babelFingerprint(root: string): Promise<string> {
     hash.update(name + '\0' + ((await read(join(root, name))) ?? '-'));
   const babelKey = await packageBabelKey(root);
   hash.update('package.json#babel\0' + babelKey);
+  // What the Babel plugin takes from BKB's data (the project's token, the listener address).
+  hash.update('bkb\0' + bkbValues);
   hash.update(
     CONFIG_FILE + '\0' + ((await read(join(root, CONFIG_FILE))) === undefined ? '-' : '+'),
   );

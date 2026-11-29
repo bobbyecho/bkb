@@ -13,7 +13,8 @@ const packageSchema = z.object({
   devDependencies: z.record(z.string(), z.string()).optional(),
 });
 
-export async function inspectProject(root: string): Promise<Project> {
+// `fallbackToken` is the token an earlier file held (see `bkb import`): used when the file holds none.
+export async function inspectProject(root: string, fallbackToken?: string): Promise<Project> {
   const canonicalRoot = await realpath(root);
   const metadata = packageSchema.parse(
     parseJsonFrame(await readFile(join(canonicalRoot, 'package.json'), 'utf8')),
@@ -25,11 +26,11 @@ export async function inspectProject(root: string): Promise<Project> {
   const project: Project = {
     id: identity.projectId,
     workspaceId: randomUUID(),
-    name: metadata.name ?? basename(canonicalRoot),
+    name: identity.name ?? metadata.name ?? basename(canonicalRoot),
     root: canonicalRoot,
     framework: await detectRunEngine(canonicalRoot, !!dependencies.expo),
     reactNativeVersion: rn,
-    token: identity.token ?? randomBytes(32).toString('hex'),
+    token: identity.token ?? fallbackToken ?? randomBytes(32).toString('hex'),
     metroEndpoints: [],
   };
   if (dependencies.expo) project.expoVersion = dependencies.expo;
@@ -39,6 +40,7 @@ export async function inspectProject(root: string): Promise<Project> {
 const fileIdentitySchema = z.object({
   projectId: z.string().min(1).max(256),
   token: z.string().min(32).max(256).optional(),
+  name: z.string().trim().min(1).max(256).optional(),
   // The shape before `token` moved to the top level.
   connection: z.object({ token: z.string().min(32).max(256).optional() }).optional(),
 });
@@ -47,14 +49,18 @@ const fileIdentitySchema = z.object({
 // already holds, so the app that reads the file stays paired. Without a file both are new.
 async function configuredIdentity(
   root: string,
-): Promise<{ projectId: string; token: string | undefined }> {
+): Promise<{ projectId: string; token: string | undefined; name: string | undefined }> {
   try {
     const content = parseJsonFrame(await readFile(join(root, 'bkb.config.json'), 'utf8'));
     const file = fileIdentitySchema.parse(content);
-    return { projectId: file.projectId, token: file.token ?? file.connection?.token };
+    return {
+      projectId: file.projectId,
+      token: file.token ?? file.connection?.token,
+      name: file.name,
+    };
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
-      return { projectId: randomUUID(), token: undefined };
+      return { projectId: randomUUID(), token: undefined, name: undefined };
     throw new Error('Invalid bkb.config.json. Expected a nonempty projectId.', { cause: error });
   }
 }

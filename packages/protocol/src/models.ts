@@ -23,6 +23,7 @@ import type { PluginAction, PluginResult } from './plugin-control';
 import type { PluginSourceSelection } from './plugin-source-selection';
 import type { NetworkBodyReply, NetworkBodyRequest } from './network-bodies';
 import type { SdkEvent, RuntimeMetadata } from './wire';
+import type { BuildSettings, ProjectSettings } from './project-settings';
 import type { NavigationPreferences, NavigationSettingsState } from './navigation';
 
 export interface Project {
@@ -35,6 +36,16 @@ export interface Project {
   expoVersion?: string | undefined;
   token: string;
   metroEndpoints: string[];
+  // What one action reads from the project file (see the agent's `withFileSettings`). Never
+  // saved with the project.
+  build?: BuildSettings | undefined;
+  preflight?: string[] | undefined;
+  // The hash of the preflight commands the owner approved, kept in BKB's data.
+  preflightApproval?: string | undefined;
+  // BKB's own choices for this project, kept in its data and never in bkb.config.json: the
+  // Metro port, and the listener address when it is not the default one.
+  metroPort?: number | undefined;
+  listenerEndpoint?: string | undefined;
 }
 
 export interface Device {
@@ -120,11 +131,20 @@ export interface AgentSnapshot {
 export interface PairingFileState {
   workspaceId: string;
   status: 'current' | 'needs-app-id' | 'outdated' | 'missing' | 'foreign';
-  appId?: string | undefined;
-  ignored?: boolean | undefined;
-  tracked?: boolean | undefined;
+  // The project name the file holds.
+  name?: string | undefined;
+  android?: { id: string; variant: string } | undefined;
+  ios?: { id: string; scheme?: string | undefined; configuration: string } | undefined;
   migrated?: boolean | undefined;
   metroPort?: number | undefined;
+  // Whether the port is BKB's own choice or an override the file names.
+  metroPortSource?: 'bkb' | 'file' | undefined;
+  env?: Record<string, string> | undefined;
+  // The preflight commands the file holds, and whether the owner approved exactly these.
+  preflight?: string[] | undefined;
+  preflightApproved?: boolean | undefined;
+  // The listener address the file overrides, when it does.
+  connectionEndpoint?: string | undefined;
 }
 
 export interface DesktopApi {
@@ -193,7 +213,7 @@ export interface DesktopApi {
   refreshDevices(): Promise<AgentSnapshot>;
   addMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
   removeMetro(projectId: string, endpoint: string): Promise<AgentSnapshot>;
-  pairingFile(projectId: string, action: 'write' | 'ignore'): Promise<AgentSnapshot>;
+  pairingFile(projectId: string, action: 'write' | 'read'): Promise<AgentSnapshot>;
   metroProcess(projectId: string, action: 'start' | 'stop' | 'restart'): Promise<AgentSnapshot>;
   scanMetro(): Promise<AgentSnapshot>;
   stopMetro(port: number, force: boolean, pid?: number): Promise<AgentSnapshot>;
@@ -202,6 +222,9 @@ export interface DesktopApi {
   launchApp(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   resetMetro(projectId: string, deviceId: string): Promise<AgentSnapshot>;
   buildApp(projectId: string, deviceId: string, rebuild: boolean): Promise<AgentSnapshot>;
+  saveProjectSettings(projectId: string, settings: ProjectSettings): Promise<AgentSnapshot>;
+  approvePreflight(projectId: string, steps: string[]): Promise<AgentSnapshot>;
+  runPreflight(projectId: string): Promise<AgentSnapshot>;
   // A part of a full network body the agent keeps; see network-bodies.ts.
   networkBody(request: NetworkBodyRequest): Promise<NetworkBodyReply>;
   setNetworkBodyLimit(megabytes: number): Promise<AgentSnapshot>;

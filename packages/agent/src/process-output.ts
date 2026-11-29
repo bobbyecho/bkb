@@ -12,12 +12,18 @@ export function captureOutput(
   project: Project,
   target: Target,
   child: ChildProcess,
+  // Sees each line without its color codes, for a caller that reacts to a known message.
+  onLine?: (plain: string) => void,
 ): void {
   let pending = '';
   const read = (chunk: Buffer): void => {
     const lines = (pending + chunk.toString('utf8')).split(/\r?\n/);
     pending = lines.pop() ?? '';
-    for (const line of lines) if (line.trim()) addOutputEvent(store, project, target, line);
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      addOutputEvent(store, project, target, line);
+      onLine?.(line.replace(ANSI_COLOR, ''));
+    }
   };
   child.stdout?.on('data', read);
   child.stderr?.on('data', read);

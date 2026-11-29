@@ -14,6 +14,8 @@ export interface MetroCommandContext {
   stopOwnMetro: (workspaceId: string) => void;
   rememberPairing: (workspaceId: string, state: PairingFileState) => void;
   takenPorts: (workspaceId: string) => Set<number>;
+  // Drops the port BKB chose for the project from its data.
+  forgetMetroPort: (workspaceId: string) => Promise<void>;
 }
 
 function knownPorts(store: SessionStore): number[] {
@@ -99,7 +101,6 @@ export async function moveMetroPort(context: MetroCommandContext, project: Proje
   const current = store.pairingFiles.get(project.workspaceId)?.metroPort;
   const state = await writePairingFile(
     project,
-    store.endpoint,
     context.takenPorts(project.workspaceId),
     new Set(current ? [current] : []),
   );
@@ -118,7 +119,8 @@ export async function releaseMetroPort(
   const running = store.metroProcesses.get(project.workspaceId);
   if (running?.status === 'starting' || running?.status === 'running')
     throw new Error("Stop this project's Metro before forgetting its port.");
-  const state = await releasePairingPort(project, store.endpoint);
+  await context.forgetMetroPort(project.workspaceId);
+  const state = await releasePairingPort(project);
   context.rememberPairing(project.workspaceId, state);
   if (state.status === 'foreign')
     throw new Error('bkb.config.json belongs to another pairing; its Metro port was kept.');

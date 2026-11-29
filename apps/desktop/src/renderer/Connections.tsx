@@ -7,6 +7,8 @@ import { ConnectionGuide, RuntimeConnections } from './ConnectionGuide';
 import { Disclosure, PanelSection } from './ui/Layout';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
 import { DevicesSection } from './ConnectionSections';
+import { BuildSettings } from './BuildSettings';
+import { settingsKey } from './build-settings-form';
 import { SetupChecklist } from './SetupChecklist';
 import { SetupWelcome } from './SetupWelcome';
 
@@ -45,6 +47,7 @@ function ProjectSummary({ project }: { project: Project }): React.JSX.Element {
 
 export function Connections(props: ConnectionProps): React.JSX.Element {
   const { project, run, snapshot } = props;
+  const file = snapshot.pairingFiles?.find((state) => state.workspaceId === project?.workspaceId);
   return (
     <section className="connection-view">
       <h1 className="visually-hidden">Setup</h1>
@@ -56,6 +59,14 @@ export function Connections(props: ConnectionProps): React.JSX.Element {
             snapshot={snapshot}
             run={run}
           />
+          <Disclosure label="Build variant and preflight">
+            <BuildSettings
+              key={`${project.workspaceId}:${settingsKey(project.name, file)}`}
+              project={project}
+              file={file}
+              run={run}
+            />
+          </Disclosure>
           <Disclosure label="Connected apps">
             <RuntimeConnections project={project} snapshot={snapshot} />
           </Disclosure>

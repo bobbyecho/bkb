@@ -1354,3 +1354,9 @@
   font-weight: 600;
   text-align: center;
 }
+
+.ui-textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+  line-height: 1.5;
+}

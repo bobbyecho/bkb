@@ -23,6 +23,19 @@ export function TextField({
   );
 }
 
+export function TextArea({
+  className = '',
+  monospace = false,
+  ...props
+}: ComponentPropsWithRef<'textarea'> & { monospace?: boolean }): React.JSX.Element {
+  return (
+    <textarea
+      {...props}
+      className={`ui-control ui-textarea ${monospace ? 'ui-input--code' : ''} ${className}`}
+    />
+  );
+}
+
 export function SelectField({
   className = '',
   compact = false,

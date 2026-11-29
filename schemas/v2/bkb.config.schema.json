@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/bobbyecho/bkb/main/schemas/v2/bkb.config.schema.json",
+  "title": "BKB project file (bkb.config.json)",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Link to this schema, so editors validate and complete the file.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Version of this file format, currently 2. Not the BKB release.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Identifies the project to BKB."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The project name BKB shows."
+    },
+    "android": {
+      "description": "How BKB builds and opens the Android app.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_-]*)+$",
+          "description": "Android application ID (applicationId)."
+        },
+        "variant": {
+          "description": "Gradle variant BKB builds, for example stagingDebug. Default: debug.",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]{0,63}$"
+        }
+      },
+      "required": ["id"]
+    },
+    "ios": {
+      "description": "How BKB builds and opens the iOS app.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_-]*)+$",
+          "description": "iOS bundle identifier."
+        },
+        "scheme": {
+          "description": "Xcode scheme BKB builds.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "configuration": {
+          "description": "Xcode configuration BKB builds. Default: Debug.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": ["id"]
+    },
+    "env": {
+      "description": "Environment variables for the build, Metro and preflight commands.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 1024
+      }
+    },
+    "preflight": {
+      "description": "Shell commands run in the project folder before a build or Metro start, in order. BKB runs them only after you approve them.",
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      }
+    },
+    "metro": {
+      "description": "Optional. BKB keeps its own Metro port; set this only to force one.",
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "Override of the Metro port BKB chose for this project. Leave it out."
+        }
+      },
+      "required": ["port"]
+    },
+    "connection": {
+      "description": "Optional. The app reaches BKB on its own; set this only to override it.",
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "Override of the BKB listener address, for example one on the LAN."
+        }
+      },
+      "required": ["endpoint"]
+    }
+  },
+  "required": ["projectId", "name"]
+}

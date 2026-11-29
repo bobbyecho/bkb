@@ -2,9 +2,13 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { detectAppId } from '../packages/agent/src/app-id';
-import { readPairingState, writePairingFile } from '../packages/agent/src/pairing-file';
-import { DEFAULT_SDK_ENDPOINT } from '../packages/protocol/src/bkb-config';
+import { detectAppIds, detectIosScheme } from '../packages/agent/src/app-id';
+import {
+  readPairingState,
+  setPairingApp,
+  writePairingFile,
+} from '../packages/agent/src/pairing-file';
+import { CONFIG_SCHEMA_URL } from '../packages/protocol/src/bkb-config';
 import type { Project } from '../packages/protocol/src/models';
 
 async function project(files: Record<string, string>): Promise<Project> {
@@ -31,79 +35,125 @@ const read = async (target: Project): Promise<Record<string, unknown>> =>
     unknown
   >;
 
-describe('pairing file', () => {
-  it('detects Android, Expo and iOS application IDs', async () => {
+describe('application ID detection', () => {
+  it('detects Android, Expo and iOS application IDs per platform', async () => {
     const android = await project({
       'android/app/build.gradle': 'defaultConfig {\n applicationId "com.orders"\n}',
     });
     const expo = await project({
-      'app.json': JSON.stringify({ expo: { ios: { bundleIdentifier: 'dev.orders' } } }),
+      'app.json': JSON.stringify({
+        expo: {
+          android: { package: 'dev.orders.android' },
+          ios: { bundleIdentifier: 'dev.orders' },
+        },
+      }),
     });
     const ios = await project({
       'ios/Orders.xcodeproj/project.pbxproj': 'PRODUCT_BUNDLE_IDENTIFIER = org.orders.app;',
     });
-    expect(await detectAppId(android.root)).toBe('com.orders');
-    expect(await detectAppId(expo.root)).toBe('dev.orders');
-    expect(await detectAppId(ios.root)).toBe('org.orders.app');
+    expect(await detectAppIds(android.root)).toEqual({ android: 'com.orders' });
+    expect(await detectAppIds(expo.root)).toEqual({
+      android: 'dev.orders.android',
+      ios: 'dev.orders',
+    });
+    expect(await detectAppIds(ios.root)).toEqual({ ios: 'org.orders.app' });
+    expect(await detectIosScheme(ios.root)).toBe('Orders');
   });
+});
 
-  it('writes a missing file with the detected app and current connection', async () => {
+describe('pairing file', () => {
+  it('writes a missing file with the detected Android app and nothing BKB keeps itself', async () => {
     const target = await project({
       'android/app/build.gradle': 'applicationId "com.orders"',
     });
-    const state = await writePairingFile(target, 'ws://127.0.0.1:61478');
+    const state = await writePairingFile(target);
     expect(state.status).toBe('current');
     expect(await read(target)).toEqual({
+      $schema: CONFIG_SCHEMA_URL,
+      version: 2,
       projectId: 'project-id',
-      token: 'token-value-long-enough',
-      app: { id: 'com.orders', name: 'Orders' },
-      metro: { port: expect.any(Number) as number },
-      connection: { endpoint: 'ws://127.0.0.1:61478' },
+      name: 'Orders',
+      android: { id: 'com.orders', variant: 'debug' },
+    });
+    expect(state.metroPort).toBeGreaterThanOrEqual(8081);
+    expect(state.metroPortSource).toBe('bkb');
+  });
+
+  it('writes both platforms with the default variant and configuration', async () => {
+    const target = await project({
+      'android/app/build.gradle': 'applicationId "com.orders"',
+      'ios/Orders.xcodeproj/project.pbxproj': 'PRODUCT_BUNDLE_IDENTIFIER = org.orders.app;',
+    });
+    await writePairingFile(target);
+    expect(await read(target)).toMatchObject({
+      android: { id: 'com.orders', variant: 'debug' },
+      ios: { id: 'org.orders.app', scheme: 'Orders', configuration: 'Debug' },
     });
   });
 
-  it('leaves the endpoint out when the listener is on the default port', async () => {
+  it('writes a placeholder ID for each platform when none is found', async () => {
     const target = await project({});
-    await writePairingFile(target, DEFAULT_SDK_ENDPOINT);
-    expect(Object.keys(await read(target)).sort()).toEqual(['app', 'metro', 'projectId', 'token']);
+    const state = await writePairingFile(target);
+    expect(state.status).toBe('needs-app-id');
+    expect(Object.keys(await read(target)).sort()).toEqual([
+      '$schema',
+      'android',
+      'ios',
+      'name',
+      'projectId',
+      'version',
+    ]);
   });
 
-  it('rewrites the earlier file shape for the same project and drops the old keys', async () => {
-    const target = await project({
-      'bkb.config.json': JSON.stringify({
-        enabled: true,
-        projectId: 'project-id',
-        connection: { endpoint: 'ws://127.0.0.1:61478', token: 'token-value-long-enough' },
-        app: { id: 'com.orders', name: 'Orders' },
-        metro: { port: 8090 },
-      }),
-    });
-    await writePairingFile(target, DEFAULT_SDK_ENDPOINT);
-    expect(await read(target)).toEqual({
-      projectId: 'project-id',
-      token: 'token-value-long-enough',
-      app: { id: 'com.orders', name: 'Orders' },
-      metro: { port: 8090 },
-    });
-  });
-
-  it("keeps the developer's own app name when it rewrites the file", async () => {
+  it("keeps the developer's own project name when it rewrites the file", async () => {
     const target = await project({
       'bkb.config.json': JSON.stringify({
         projectId: 'project-id',
-        app: { id: 'com.orders', name: 'My Orders' },
+        name: 'My Orders',
+        android: { id: 'com.orders' },
       }),
     });
-    await writePairingFile(target, DEFAULT_SDK_ENDPOINT);
-    expect(await read(target)).toMatchObject({ app: { id: 'com.orders', name: 'My Orders' } });
+    await writePairingFile(target);
+    expect(await read(target)).toMatchObject({ name: 'My Orders' });
   });
 
   it('never overwrites a pairing that belongs to another project', async () => {
     const foreign = await project({
       'bkb.config.json': JSON.stringify({ projectId: 'someone-else', token: 'x' }),
     });
-    expect((await writePairingFile(foreign, 'ws://127.0.0.1:1')).status).toBe('foreign');
+    expect((await writePairingFile(foreign)).status).toBe('foreign');
     expect((await read(foreign)).projectId).toBe('someone-else');
+  });
+});
+
+describe('pairing file build settings', () => {
+  it('keeps the variant, scheme, configuration, env and preflight a file names', async () => {
+    const settings = {
+      android: { id: 'com.orders', variant: 'stagingDebug' },
+      ios: { id: 'com.orders', scheme: 'OrdersStaging', configuration: 'Staging' },
+      env: { APP_VARIANT: 'staging' },
+      preflight: ['pnpm env:staging'],
+    };
+    const target = await project({
+      'bkb.config.json': JSON.stringify({ projectId: 'project-id', name: 'Orders', ...settings }),
+    });
+    await writePairingFile(target);
+    expect(await read(target)).toMatchObject(settings);
+  });
+
+  it('defaults a missing or invalid variant and configuration', async () => {
+    const target = await project({
+      'bkb.config.json': JSON.stringify({
+        projectId: 'project-id',
+        android: { id: 'com.orders', variant: 'bad variant' },
+        ios: { id: 'com.orders' },
+      }),
+    });
+    await writePairingFile(target);
+    expect(await read(target)).toMatchObject({
+      android: { variant: 'debug' },
+      ios: { configuration: 'Debug' },
+    });
   });
 });
 
@@ -111,7 +161,7 @@ describe('legacy pairing file', () => {
   it('renames bkb.local.json to bkb.config.json and keeps its content', async () => {
     const legacy = JSON.stringify({ projectId: 'project-id', token: 'old-token' });
     const target = await project({ 'bkb.local.json': legacy });
-    const state = await writePairingFile(target, 'ws://127.0.0.1:9000');
+    const state = await writePairingFile(target);
     expect(state.migrated).toBe(true);
     expect(await read(target)).toMatchObject({ projectId: 'project-id' });
     await expect(readFile(join(target.root, 'bkb.local.json'), 'utf8')).rejects.toThrow();
@@ -122,7 +172,7 @@ describe('legacy pairing file', () => {
       'bkb.local.json': '{"enabled":false}',
       'bkb.config.json': JSON.stringify({ projectId: 'project-id' }),
     });
-    const state = await writePairingFile(target, 'ws://127.0.0.1:9000');
+    const state = await writePairingFile(target);
     expect(state.migrated).toBeUndefined();
     expect(await readFile(join(target.root, 'bkb.local.json'), 'utf8')).toBe('{"enabled":false}');
   });
@@ -154,42 +204,138 @@ describe('metro port', () => {
 });
 
 describe('pairing file state', () => {
-  it('reports an earlier-shape file with a saved Metro port as outdated, then current after the rewrite', async () => {
+  it('reads an earlier-shape file as outdated, moves its port to BKB, and is current after the rewrite', async () => {
     const old = {
       projectId: 'project-id',
       enabled: true,
+      token: 'token-value-long-enough',
       app: { id: 'com.orders', name: 'Orders' },
       metro: { port: 8082 },
       connection: { endpoint: 'ws://127.0.0.1:64130', token: 'token-value-long-enough' },
     };
     const target = await project({ 'bkb.config.json': JSON.stringify(old) });
-    const before = await readPairingState(target, DEFAULT_SDK_ENDPOINT);
-    expect(before).toMatchObject({ status: 'outdated', metroPort: 8082, appId: 'com.orders' });
-    await writePairingFile(target, DEFAULT_SDK_ENDPOINT);
-    expect(await readPairingState(target, DEFAULT_SDK_ENDPOINT)).toMatchObject({
-      status: 'current',
+    expect(await readPairingState(target)).toMatchObject({
+      status: 'outdated',
       metroPort: 8082,
+      metroPortSource: 'bkb',
+      android: { id: 'com.orders' },
+    });
+    await writePairingFile(target);
+    const rewritten = await read(target);
+    expect(rewritten).not.toHaveProperty('metro');
+    expect(rewritten).not.toHaveProperty('token');
+    expect(rewritten).not.toHaveProperty('connection');
+    target.metroPort = 8082;
+    expect(await readPairingState(target)).toMatchObject({ status: 'current', metroPort: 8082 });
+  });
+
+  it('calls a file outdated only when it holds what BKB no longer writes', async () => {
+    const file = (extra: object): Record<string, unknown> => ({
+      version: 2,
+      projectId: 'project-id',
+      android: { id: 'com.orders' },
+      ...extra,
+    });
+    const cases: Array<[object, string]> = [
+      [{}, 'current'],
+      [{ connection: { endpoint: 'ws://127.0.0.1:50000' } }, 'current'],
+      [{ metro: { port: 8090 } }, 'current'],
+      [{ token: 'token-value-long-enough' }, 'outdated'],
+      [{ connection: { token: 'token-value-long-enough' } }, 'outdated'],
+    ];
+    for (const [extra, status] of cases) {
+      const target = await project({ 'bkb.config.json': JSON.stringify(file(extra)) });
+      expect((await readPairingState(target)).status).toBe(status);
+    }
+  });
+});
+
+describe('Metro port and listener address', () => {
+  it('uses BKB’s own port, and a port the file names over it', async () => {
+    const own = await project({
+      'bkb.config.json': JSON.stringify({ projectId: 'project-id', android: { id: 'com.orders' } }),
+    });
+    own.metroPort = 8085;
+    expect(await readPairingState(own)).toMatchObject({ metroPort: 8085, metroPortSource: 'bkb' });
+    const forced = await project({
+      'bkb.config.json': JSON.stringify({
+        projectId: 'project-id',
+        android: { id: 'com.orders' },
+        metro: { port: 8090 },
+      }),
+    });
+    forced.metroPort = 8085;
+    expect(await readPairingState(forced)).toMatchObject({
+      metroPort: 8090,
+      metroPortSource: 'file',
+    });
+    await writePairingFile(forced);
+    expect(await read(forced)).toMatchObject({ metro: { port: 8090 } });
+  });
+
+  it('keeps a developer’s address override and never writes one itself', async () => {
+    const target = await project({
+      'bkb.config.json': JSON.stringify({
+        projectId: 'project-id',
+        android: { id: 'com.orders' },
+        connection: { endpoint: 'ws://10.0.0.2:8347' },
+      }),
+    });
+    await writePairingFile(target);
+    expect(await read(target)).toMatchObject({ connection: { endpoint: 'ws://10.0.0.2:8347' } });
+    const fresh = await project({});
+    await writePairingFile(fresh);
+    expect(await read(fresh)).not.toHaveProperty('connection');
+  });
+});
+
+describe('pairing file format 2', () => {
+  it('rewrites format 1 as format 2: one app block becomes a block per platform', async () => {
+    const target = await project({
+      'bkb.config.json': JSON.stringify({
+        enabled: true,
+        projectId: 'project-id',
+        token: 'token-value-long-enough',
+        connection: { endpoint: 'ws://127.0.0.1:61478', token: 'token-value-long-enough' },
+        app: { id: 'com.orders', name: 'Orders app', variant: 'stagingDebug' },
+        metro: { port: 8090 },
+      }),
+    });
+    await writePairingFile(target);
+    expect(await read(target)).toEqual({
+      $schema: CONFIG_SCHEMA_URL,
+      version: 2,
+      projectId: 'project-id',
+      name: 'Orders app',
+      android: { id: 'com.orders', variant: 'stagingDebug' },
+      ios: { id: 'com.orders', configuration: 'Debug' },
     });
   });
 
-  it('reports a file as outdated when its endpoint or token is not what the listener writes', async () => {
-    const file = (extra: object): Record<string, unknown> => ({
-      projectId: 'project-id',
-      token: 'token-value-long-enough',
-      app: { id: 'com.orders', name: 'Orders' },
-      ...extra,
+  it('treats a file of version 1 as outdated and a hand-written format 2 file as current', async () => {
+    const v1 = await project({
+      'bkb.config.json': JSON.stringify({
+        version: 1,
+        projectId: 'project-id',
+        app: { id: 'com.orders' },
+      }),
     });
-    const lan = 'ws://127.0.0.1:50000';
-    const cases: Array<[object, string, string]> = [
-      [{}, DEFAULT_SDK_ENDPOINT, 'current'],
-      [{ connection: { endpoint: lan } }, lan, 'current'],
-      [{ connection: { endpoint: lan } }, DEFAULT_SDK_ENDPOINT, 'outdated'],
-      [{}, lan, 'outdated'],
-      [{ token: 'another-token-long-enough' }, DEFAULT_SDK_ENDPOINT, 'outdated'],
-    ];
-    for (const [extra, endpoint, status] of cases) {
-      const target = await project({ 'bkb.config.json': JSON.stringify(file(extra)) });
-      expect((await readPairingState(target, endpoint)).status).toBe(status);
-    }
+    const v2 = await project({
+      'bkb.config.json': JSON.stringify({ projectId: 'project-id', android: { id: 'com.orders' } }),
+    });
+    expect((await readPairingState(v1)).status).toBe('outdated');
+    expect((await readPairingState(v2)).status).toBe('current');
+  });
+
+  it('adds the schema link and version when it changes a file', async () => {
+    const target = await project({
+      'bkb.config.json': JSON.stringify({ projectId: 'project-id', android: { id: 'com.orders' } }),
+    });
+    await setPairingApp(target, { android: { variant: 'stagingDebug' } });
+    expect(await read(target)).toMatchObject({
+      $schema: CONFIG_SCHEMA_URL,
+      version: 2,
+      android: { id: 'com.orders', variant: 'stagingDebug' },
+    });
   });
 });

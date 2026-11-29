@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -39,6 +39,7 @@ function context(store: SessionStore, stopOwn = vi.fn()): MetroCommandContext {
     rememberPairing: (workspaceId: string, state: PairingFileState) =>
       store.pairingFiles.set(workspaceId, state),
     takenPorts: () => new Set(),
+    forgetMetroPort: () => Promise.resolve(),
   };
 }
 
@@ -115,11 +116,10 @@ describe('Metro page commands', () => {
     store.projects.set(project.workspaceId, project);
     store.pairingFiles.set('a', { workspaceId: 'a', status: 'current', metroPort: 8081 });
     await moveMetroPort(context(store), project);
-    const saved = JSON.parse(await readFile(join(project.root, 'bkb.config.json'), 'utf8')) as {
-      metro: { port: number };
-    };
-    expect(saved.metro.port).not.toBe(8081);
-    store.metroProcesses.set('a', { workspaceId: 'a', port: saved.metro.port, status: 'running' });
+    const moved = store.pairingFiles.get('a')?.metroPort ?? 0;
+    expect(moved).not.toBe(8081);
+    expect(moved).toBeGreaterThan(0);
+    store.metroProcesses.set('a', { workspaceId: 'a', port: moved, status: 'running' });
     await expect(moveMetroPort(context(store), project)).rejects.toThrow('Stop this project');
   });
 });

@@ -2,7 +2,7 @@ import { homedir } from 'os';
 import { resolve } from 'path';
 import { parseArgs } from './args';
 import type { CliOptions } from './args';
-import { runInit } from './init';
+import { runImport, runInit } from './init';
 import type { InitContext } from './init/context';
 import { CliError, formatHeader, formatStep, formatSummary } from './result';
 import type { InitEvent, InitResult } from './result';
@@ -12,10 +12,14 @@ const HELP = `bkb: set up a React Native or Expo project for BKB
 
 Usage
   bkb init [folder] [--yes] [--dry-run] [--force] [--json]
+  bkb import [folder] [--dry-run] [--json]
 
 Commands
   init        Install @bkbdev/core as a devDependency, write bkb.config.json, add the
-              Babel plugin and the register import. Safe to run again.
+              Babel plugin and the register import, and ask BKB to add the project.
+              Safe to run again.
+  import      Ask BKB to add this project, which already has a bkb.config.json (for
+              example after cloning it). Also spelled "register".
 
 Options
   --yes, -y   Answer yes to questions (install, entry wrapper)
@@ -92,7 +96,8 @@ export async function runCli(argv: string[], environment: CliEnvironment): Promi
     environment.stdout(HELP);
     return options.help ? 0 : 2;
   }
-  if (options.command !== 'init' || options.unknown.length) {
+  const command = options.command === 'register' ? 'import' : options.command;
+  if ((command !== 'init' && command !== 'import') || options.unknown.length) {
     const wrong = options.unknown[0] ?? options.command;
     printError(
       `Unknown ${options.unknown.length ? 'option' : 'command'} "${wrong}". Try: bkb --help`,
@@ -102,7 +107,8 @@ export async function runCli(argv: string[], environment: CliEnvironment): Promi
     return 2;
   }
   try {
-    const result = await runInit(initContext(options, environment));
+    const context = initContext(options, environment);
+    const result = await (command === 'import' ? runImport(context) : runInit(context));
     printResult(result, options, environment);
     return result.ok ? 0 : 1;
   } catch (error) {

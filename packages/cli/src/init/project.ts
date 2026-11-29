@@ -2,6 +2,7 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { NOT_REACT_NATIVE_MESSAGE } from '@bkb/protocol/bkb-config';
 import type { PackageManager } from '@bkb/protocol/package-manager';
+import { readJsonFile } from '../../../agent/src/json-file';
 import { detectRunEngine } from '../../../agent/src/run-engine';
 import { CliError } from '../result';
 
@@ -54,6 +55,17 @@ async function detectManager(root: string, declared: unknown): Promise<PackageMa
   return name === 'pnpm' || name === 'yarn' ? name : 'npm';
 }
 
+// The project's name in BKB: the package name, else the app's display name, else the folder's.
+async function projectName(root: string, packageName: unknown): Promise<string> {
+  if (typeof packageName === 'string' && packageName) return packageName;
+  const config = (await readJsonFile(join(root, 'app.json'))) as
+    { name?: unknown; displayName?: unknown; expo?: { name?: unknown } } | undefined;
+  const display = [config?.expo?.name, config?.displayName, config?.name].find(
+    (value): value is string => typeof value === 'string' && value.length > 0,
+  );
+  return display ?? basename(root);
+}
+
 export async function readProjectInfo(directory: string): Promise<ProjectInfo> {
   const root = await realpath(resolve(directory)).catch(() => {
     throw new CliError(`Folder not found: ${directory}`);
@@ -71,7 +83,7 @@ export async function readProjectInfo(directory: string): Promise<ProjectInfo> {
   if (!dependencies['react-native']) throw new CliError(NOT_REACT_NATIVE_MESSAGE);
   return {
     root,
-    name: typeof metadata.name === 'string' && metadata.name ? metadata.name : basename(root),
+    name: await projectName(root, metadata.name),
     isExpo: (await detectRunEngine(root, !!dependencies.expo)) === 'expo',
     hasExpoPackage: !!dependencies.expo,
     hasCore: !!dependencies['@bkbdev/core'],

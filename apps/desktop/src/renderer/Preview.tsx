@@ -106,6 +106,8 @@ export function Preview({
           resetMetro: connect.reset,
           refreshDevice,
           rebuildApp: connect.rebuild,
+          canRunPreflight: !connect.disabled && connect.hasPreflight,
+          runPreflight: connect.preflight,
         }}
         refresh={refresh}
         close={close}

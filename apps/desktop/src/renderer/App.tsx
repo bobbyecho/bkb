@@ -424,6 +424,8 @@ function HeaderDeviceActions({
         canRebuild={!launch.disabled}
         resetMetro={launch.reset}
         rebuildApp={launch.rebuild}
+        canRunPreflight={!launch.disabled && launch.hasPreflight}
+        runPreflight={launch.preflight}
         refreshDevice={() => {
           void window.bkb.refreshDevices().catch(() => undefined);
         }}

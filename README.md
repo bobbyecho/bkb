@@ -61,21 +61,19 @@ In your app's folder, run:
 npx @bkbdev/cli init
 ```
 
-The command installs `@bkbdev/core` as a dev dependency (it asks first), writes `bkb.config.json` and keeps it out of git, adds the Babel plugin, and puts the register import at the top of your entry file. What it cannot do safely, it prints as steps for you to follow. Add `--dry-run` to preview. In a fresh React Native app that prints:
+The command installs `@bkbdev/core` as a dev dependency (it asks first), writes `bkb.config.json` (commit it: it holds no secret), adds the Babel plugin, and puts the register import at the top of your entry file. What it cannot do safely, it prints as steps for you to follow. Add `--dry-run` to preview. In a fresh React Native app that prints:
 
 ```text
 bkb init · orders-app (dry run)
   React Native CLI · npm · ~/orders-app
 
 ~ install   Would run: npm install -D @bkbdev/core
-~ config    Would write bkb.config.json (Metro port 8081).
-~ gitignore Would add bkb.config.json to .gitignore (it holds a token).
+~ config    Would write bkb.config.json for orders-app.
 ~ babel     Would add @bkbdev/core/babel to the plugins in babel.config.js.
 ~ entry     Would add the @bkbdev/core/register import at the top of index.js.
 
 Files that would change:
   bkb.config.json
-  .gitignore
   babel.config.js
   index.js
 
@@ -83,7 +81,19 @@ Dry run finished. Nothing was written.
 Next: Restart Metro with --reset-cache (Expo: --clear).
 ```
 
-Restart Metro once with `--reset-cache` (`--clear` on Expo). Then, in BKB, add the project folder with the folder button beside the project select, choose a device and press Connect. BKB starts the project's Metro and opens your app on the device, and the Console starts to fill.
+`bkb init` also asks BKB to add the project, so it appears in BKB as soon as the app is open (now, or the next time you open it). Restart Metro once with `--reset-cache` (`--clear` on Expo), choose a device and press Connect. BKB starts the project's Metro and opens your app on the device, and the Console starts to fill.
+
+#### Joining a project that already uses BKB
+
+When the project's `bkb.config.json` is committed, a contributor only registers their copy. In the project folder:
+
+```sh
+npx @bkbdev/cli import
+```
+
+`register` does the same. It changes nothing in the project: it asks BKB to add the folder. The token that lets the app reach BKB is made by BKB on your machine, so nobody shares one. Two clones of one repository are two projects in BKB, told apart by their folder.
+
+If the file lists `preflight` commands, BKB runs them only after you approve them under Build settings in Setup.
 
 <details>
 <summary>Set up by hand</summary>
@@ -104,7 +114,9 @@ As the first import of your entry file:
 import '@bkbdev/core/register';
 ```
 
-Restart Metro with `--reset-cache`, then add the project in BKB. BKB writes `bkb.config.json` with your native application ID. Keep that file out of version control.
+Restart Metro with `--reset-cache`, then add the project in BKB. BKB writes `bkb.config.json` with your native application IDs. Commit that file: it holds no secret. The token that lets the app reach BKB stays in BKB's own data on your machine.
+
+The file describes itself. `$schema` links to its [JSON Schema](https://github.com/bobbyecho/bkb/blob/main/schemas/v2/bkb.config.schema.json), so editors validate and complete it. `version` is the version of the file format, not of BKB. `name` is the project name BKB shows. `android` and `ios` are configured apart: `android.variant` is the Gradle variant BKB builds (`debug` unless you change it, for example `stagingDebug`), and `ios.scheme` and `ios.configuration` (`Debug` by default) are the Xcode ones.
 
 </details>
 

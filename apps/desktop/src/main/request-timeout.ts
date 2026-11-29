@@ -7,6 +7,7 @@ const SLOW_COMMANDS = new Set<AgentCommand['type']>([
   'build-app',
   'reset-metro',
   'metro-process',
+  'run-preflight',
 ]);
 
 export function requestTimeout(command: AgentCommand): number {

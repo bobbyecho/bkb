@@ -1,16 +1,20 @@
+import { createHash } from 'node:crypto';
 import { chmod, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { BkbConfigFile } from '@bkb/protocol/bkb-config';
+import type { BkbConfigFile, ProjectSettingsInput } from '@bkb/protocol/bkb-config';
 import type { PairingFileState, Project } from '@bkb/protocol/models';
 import {
   APP_ID_PATTERN as APP_ID,
   PAIRING_FILE,
-  DEFAULT_SDK_ENDPOINT,
   PLACEHOLDER_APP_ID as PLACEHOLDER_APP,
+  APP_VARIANT_PATTERN,
+  CONFIG_SCHEMA_URL,
+  CONFIG_VERSION,
+  DEFAULT_ANDROID_VARIANT,
+  DEFAULT_IOS_CONFIGURATION,
   buildBkbConfig,
 } from '@bkb/protocol/bkb-config';
-import { detectAppId } from './app-id';
-import { ensureGitignored, gitIgnored, gitTracked } from './gitignore';
+import { detectAppIds, detectIosScheme } from './app-id';
 import { readJsonFile } from './json-file';
 import { chooseMetroPort } from './metro-port';
 
@@ -34,54 +38,138 @@ async function migrateLegacyFile(root: string): Promise<boolean> {
 export interface PairingPlan {
   // The file that would be written; undefined when it belongs to another project.
   setup: BkbConfigFile | undefined;
+  // An application ID found for any platform (not the placeholder); undefined when none.
   appId: string | undefined;
+  // The Metro port in use, and whose it is: BKB's own choice (kept in its data, never written
+  // to the file) or an override the file names.
   metroPort: number | undefined;
+  metroPortSource: 'bkb' | 'file';
 }
 
 // Decides what the pairing file should hold without writing it: a missing file, or one that
-// already belongs to this project (an older shape is rewritten, the developer's app name and
+// already belongs to this project (an older shape is rewritten, the developer's values and
 // saved Metro port are kept). A file paired with another project yields no setup.
 export async function planPairingFile(
   project: Project,
-  endpoint: string,
   takenPorts: Set<number> = new Set(),
   // Ports that must not be chosen, such as one another project's Metro is serving.
   busyPorts: Set<number> = new Set(),
 ): Promise<PairingPlan> {
   const existing = await readJson(join(project.root, PAIRING_FILE));
-  return planFromExisting(project, existing, endpoint, takenPorts, busyPorts);
+  return planFromExisting(project, existing, takenPorts, busyPorts);
+}
+
+const text = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.trim() ? value : undefined;
+
+function realId(value: unknown): string | undefined {
+  return typeof value === 'string' && value !== PLACEHOLDER_APP && APP_ID.test(value)
+    ? value
+    : undefined;
+}
+
+function savedName(value: unknown, fallback: string): string {
+  const name = text(value);
+  return name && name.length <= 256 ? name : fallback;
 }
 
 // The same decision for a file content the caller already read (or chose to ignore).
 export async function planFromExisting(
   project: Project,
-  existing: PairingJson | undefined,
-  endpoint: string,
+  raw: PairingJson | undefined,
   takenPorts: Set<number>,
   busyPorts: Set<number>,
 ): Promise<PairingPlan> {
+  const existing = raw && toFormat2(raw);
   const foreign = typeof existing?.projectId === 'string' && existing.projectId !== project.id;
-  if (foreign) return { setup: undefined, appId: undefined, metroPort: undefined };
-  const previousApp = typeof existing?.app?.id === 'string' ? existing.app.id : undefined;
-  const appId =
-    previousApp && previousApp !== PLACEHOLDER_APP && APP_ID.test(previousApp)
-      ? previousApp
-      : await detectAppId(project.root);
-  const savedPort = typeof existing?.metro?.port === 'number' ? existing.metro.port : undefined;
+  if (foreign)
+    return { setup: undefined, appId: undefined, metroPort: undefined, metroPortSource: 'bkb' };
+  const detected = await detectAppIds(project.root);
+  const androidId = realId(existing?.android?.id) ?? detected.android;
+  const iosId = realId(existing?.ios?.id) ?? detected.ios;
+  const { override, saved } = portsOf(raw, existing, project);
+  const savedPort = override ?? saved;
   const metroPort = await chooseMetroPort(
     savedPort && !busyPorts.has(savedPort) ? savedPort : undefined,
     busyPorts.size ? [] : project.metroEndpoints,
     new Set([...takenPorts, ...busyPorts]),
   );
+  const none = !androidId && !iosId;
+  const scheme = text(existing?.ios?.scheme) ?? (await detectIosScheme(project.root));
   const setup = buildBkbConfig({
     projectId: project.id,
-    token: project.token,
-    appId: appId ?? PLACEHOLDER_APP,
-    appName: typeof existing?.app?.name === 'string' ? existing.app.name : project.name,
-    metroPort,
-    endpoint,
+    name: savedName(existing?.name, project.name),
+    android:
+      androidId || none
+        ? { id: androidId ?? PLACEHOLDER_APP, variant: savedVariant(existing?.android?.variant) }
+        : undefined,
+    ios:
+      iosId || none
+        ? {
+            id: iosId ?? PLACEHOLDER_APP,
+            scheme,
+            configuration: savedConfiguration(existing?.ios?.configuration),
+          }
+        : undefined,
+    env: savedEnvironment(existing?.env),
+    preflight: savedPreflight(existing?.preflight),
+    // Only what the developer put in the file: BKB keeps its own port and address in its data.
+    metroPort: override === undefined ? undefined : metroPort,
+    endpoint: raw && !isOutdated(raw) ? text(existing?.connection?.endpoint) : undefined,
   });
-  return { setup, appId, metroPort };
+  return {
+    setup,
+    appId: androidId ?? iosId,
+    metroPort,
+    metroPortSource: override === undefined ? 'bkb' : 'file',
+  };
+}
+
+// What the owner approves: the exact commands, in order.
+export function hashSteps(steps: string[]): string {
+  return createHash('sha256').update(JSON.stringify(steps)).digest('hex');
+}
+
+// The variant a file names (a Gradle variant such as `stagingDebug`), else the default.
+function savedVariant(value: unknown): string {
+  return typeof value === 'string' && APP_VARIANT_PATTERN.test(value)
+    ? value
+    : DEFAULT_ANDROID_VARIANT;
+}
+
+function savedConfiguration(value: unknown): string {
+  return typeof value === 'string' && value.length > 0 && value.length <= 64
+    ? value
+    : DEFAULT_IOS_CONFIGURATION;
+}
+
+function savedEnvironment(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const entries = Object.entries(value).filter(
+    (entry): entry is [string, string] =>
+      /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(entry[0]) && typeof entry[1] === 'string',
+  );
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+
+function savedPreflight(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const steps = value.filter((step): step is string => typeof step === 'string' && !!step.trim());
+  return steps.length ? steps.slice(0, 8) : undefined;
+}
+
+// The file in format 2. Format 1 held one `app` block for both platforms: its ID goes to each
+// platform that has none of its own, its variant to Android, its name to the top level.
+function toFormat2(file: PairingJson): PairingJson {
+  const { app, ...rest } = file;
+  if (!app) return file;
+  const id = app.id;
+  return {
+    ...rest,
+    name: rest.name ?? app.name,
+    android: { ...(id === undefined ? {} : { id }), variant: app.variant, ...rest.android },
+    ios: { ...(id === undefined ? {} : { id }), ...rest.ios },
+  };
 }
 
 export async function savePairingSetup(root: string, setup: BkbConfigFile): Promise<void> {
@@ -93,113 +181,228 @@ export async function savePairingSetup(root: string, setup: BkbConfigFile): Prom
 // Writes the development pairing file when it is missing or already belongs to this project.
 export async function writePairingFile(
   project: Project,
-  endpoint: string,
   takenPorts: Set<number> = new Set(),
   busyPorts: Set<number> = new Set(),
 ): Promise<PairingFileState> {
   const migrated = await migrateLegacyFile(project.root);
-  const plan = await planPairingFile(project, endpoint, takenPorts, busyPorts);
-  if (!plan.setup) return pairingState(project, 'foreign', undefined, undefined, migrated);
+  const plan = await planPairingFile(project, takenPorts, busyPorts);
+  if (!plan.setup) return pairingState(project, 'foreign', {}, migrated);
   await savePairingSetup(project.root, plan.setup);
   return pairingState(
     project,
     plan.appId ? 'current' : 'needs-app-id',
-    plan.appId,
-    plan.metroPort,
+    {
+      name: plan.setup.name,
+      ...platformsOf(plan.setup),
+      ...filledOf(plan.setup, plan.setup, project),
+      metroPort: plan.metroPort,
+      metroPortSource: plan.metroPortSource,
+    },
     migrated,
   );
 }
 
-// A file this project owns that an SDK on the current listener could not use: the earlier
-// shape (`enabled`, `connection.token`), another token, or an endpoint that is not the one the
-// listener would write (none on the default port).
-function isOutdated(existing: PairingJson, project: Project, endpoint: string): boolean {
-  if ('enabled' in existing || existing.connection?.token !== undefined) return true;
-  if (existing.token !== project.token) return true;
-  const expected = endpoint === DEFAULT_SDK_ENDPOINT ? undefined : endpoint;
-  return existing.connection?.endpoint !== expected;
+// The Metro port a file may name. In a file BKB still writes today it is the developer's override.
+// In an earlier shape (format 1 kept BKB's own choice there) it is BKB's saved port, which then
+// moves to BKB's data, and the rewrite drops it.
+function portsOf(
+  raw: PairingJson | undefined,
+  existing: PairingJson | undefined,
+  project: Project,
+): { override: number | undefined; saved: number | undefined } {
+  const inFile = typeof existing?.metro?.port === 'number' ? existing.metro.port : undefined;
+  if (raw && isOutdated(raw)) return { override: undefined, saved: project.metroPort ?? inFile };
+  return { override: inFile, saved: project.metroPort };
 }
 
-export async function readPairingState(
+// A file this project owns in a shape BKB no longer writes: format 1's `app` block, the first
+// versions' `enabled` and `connection.token`, or a `token` (BKB keeps the token in its data, so
+// a rewrite drops it).
+function isOutdated(existing: PairingJson): boolean {
+  if ('enabled' in existing || existing.connection?.token !== undefined) return true;
+  if (existing.app !== undefined || existing.token !== undefined) return true;
+  return typeof existing.version === 'number' && existing.version < CONFIG_VERSION;
+}
+
+// The environment, preflight commands and address override the file holds, with whether the
+// owner approved exactly these commands. A file in an earlier shape holds none of them.
+function filledOf(
+  raw: PairingJson,
+  existing: PairingJson,
   project: Project,
-  endpoint: string,
-): Promise<PairingFileState> {
+): Pick<PairingFound, 'env' | 'preflight' | 'preflightApproved' | 'connectionEndpoint'> {
+  const env = savedEnvironment(existing.env);
+  const preflight = savedPreflight(existing.preflight);
+  const endpoint = isOutdated(raw) ? undefined : text(existing.connection?.endpoint);
+  return {
+    ...(env ? { env } : {}),
+    ...(preflight
+      ? { preflight, preflightApproved: project.preflightApproval === hashSteps(preflight) }
+      : {}),
+    ...(endpoint ? { connectionEndpoint: endpoint } : {}),
+  };
+}
+
+function platformsOf(file: PairingJson): Pick<PairingFound, 'android' | 'ios'> {
+  const android = file.android;
+  const ios = file.ios;
+  const androidId = text(android?.id);
+  const iosId = text(ios?.id);
+  const scheme = text(ios?.scheme);
+  return {
+    ...(androidId ? { android: { id: androidId, variant: savedVariant(android?.variant) } } : {}),
+    ...(iosId
+      ? {
+          ios: {
+            id: iosId,
+            ...(scheme ? { scheme } : {}),
+            configuration: savedConfiguration(ios?.configuration),
+          },
+        }
+      : {}),
+  };
+}
+
+export async function readPairingState(project: Project): Promise<PairingFileState> {
   const migrated = await migrateLegacyFile(project.root);
-  const existing = await readJson(join(project.root, PAIRING_FILE));
-  if (!existing) return pairingState(project, 'missing', undefined, undefined, migrated);
-  if (existing.projectId !== project.id)
-    return pairingState(project, 'foreign', undefined, undefined, migrated);
-  const appId = typeof existing.app?.id === 'string' ? existing.app.id : undefined;
-  const port = typeof existing.metro?.port === 'number' ? existing.metro.port : undefined;
-  const status = isOutdated(existing, project, endpoint)
+  const raw = await readJson(join(project.root, PAIRING_FILE));
+  if (!raw) return pairingState(project, 'missing', {}, migrated);
+  if (raw.projectId !== project.id) return pairingState(project, 'foreign', {}, migrated);
+  const existing = toFormat2(raw);
+  const { override, saved } = portsOf(raw, existing, project);
+  const found: PairingFound = {
+    name: text(existing.name),
+    ...platformsOf(existing),
+    ...filledOf(raw, existing, project),
+    metroPort: override ?? saved,
+    metroPortSource: override === undefined ? 'bkb' : 'file',
+  };
+  const status = isOutdated(raw)
     ? 'outdated'
-    : appId && appId !== PLACEHOLDER_APP
+    : realId(existing.android?.id) || realId(existing.ios?.id)
       ? 'current'
       : 'needs-app-id';
-  return pairingState(project, status, appId, port, migrated);
+  return pairingState(project, status, found, migrated);
 }
 
-// Points the pairing file at the application ID installed on the device (a build variant such
-// as `.staging`), keeping every other field. A file paired with another project is left alone.
-export async function setPairingAppId(
+// Changes the build settings of one or both platforms (for example the application ID of the
+// `.staging` build installed on the device) and keeps every other field. A file in an earlier
+// format is rewritten in format 2. A file paired with another project is left alone.
+export async function setPairingApp(
   project: Project,
-  appId: string,
-  endpoint: string,
+  patch: {
+    android?: { id?: string; variant?: string };
+    ios?: { id?: string; scheme?: string; configuration?: string };
+  },
 ): Promise<PairingFileState> {
   const path = join(project.root, PAIRING_FILE);
-  const existing = (await readJson(path)) as (PairingJson & Record<string, unknown>) | undefined;
-  if (!existing || existing.projectId !== project.id) return readPairingState(project, endpoint);
-  const next = { ...existing, app: { ...(existing.app ?? {}), id: appId } };
+  const raw = await readJson(path);
+  if (!raw || raw.projectId !== project.id) return readPairingState(project);
+  const base = toFormat2(raw);
+  const next = {
+    ...base,
+    $schema: CONFIG_SCHEMA_URL,
+    version: CONFIG_VERSION,
+    ...(patch.android && (base.android || patch.android.id)
+      ? { android: { ...base.android, ...patch.android } }
+      : {}),
+    // An iOS setting never creates an iOS block: it needs its own application ID.
+    ...(patch.ios && base.ios ? { ios: { ...base.ios, ...patch.ios } } : {}),
+  };
   await writeFile(path, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
   await chmod(path, 0o600);
-  return readPairingState(project, endpoint);
+  return readPairingState(project);
+}
+
+// Saves what Setup edits into the file: the file keeps its other fields, and is written in
+// format 2 like any rewrite. A file paired with another project is left alone.
+export async function savePairingSettings(
+  project: Project,
+  settings: ProjectSettingsInput,
+): Promise<PairingFileState> {
+  const raw = await readJson(join(project.root, PAIRING_FILE));
+  if (!raw || raw.projectId !== project.id) return readPairingState(project);
+  const base = toFormat2(raw);
+  const merged: PairingJson = {
+    ...base,
+    version: CONFIG_VERSION,
+    name: settings.name,
+    android: { ...base.android, ...settings.android },
+    ios: { ...base.ios, ...settings.ios },
+    env: settings.env,
+    preflight: settings.preflight,
+  };
+  // A file in an earlier shape had BKB's own port and address: only what Setup passes stays.
+  delete merged.metro;
+  delete merged.connection;
+  if (settings.metroPort !== undefined) merged.metro = { port: settings.metroPort };
+  if (settings.endpoint !== undefined) merged.connection = { endpoint: settings.endpoint };
+  delete merged.token;
+  const plan = await planFromExisting(project, merged, new Set(), new Set());
+  if (plan.setup) await savePairingSetup(project.root, plan.setup);
+  return readPairingState(project);
 }
 
 // Drops the reserved Metro port (`metro.port`) and keeps every other field. A file paired with
 // another project is left alone.
-export async function releasePairingPort(
-  project: Project,
-  endpoint: string,
-): Promise<PairingFileState> {
+export async function releasePairingPort(project: Project): Promise<PairingFileState> {
   const path = join(project.root, PAIRING_FILE);
   const existing = (await readJson(path)) as (PairingJson & Record<string, unknown>) | undefined;
-  if (!existing || existing.projectId !== project.id) return readPairingState(project, endpoint);
+  if (!existing || existing.projectId !== project.id) return readPairingState(project);
   const next: Record<string, unknown> = { ...existing };
   delete next.metro;
   await writeFile(path, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
   await chmod(path, 0o600);
-  return readPairingState(project, endpoint);
+  return readPairingState(project);
 }
 
-export async function ignorePairingFile(project: Project): Promise<void> {
-  await ensureGitignored(project.root, PAIRING_FILE);
-}
+type PairingFound = Pick<
+  PairingFileState,
+  | 'name'
+  | 'android'
+  | 'ios'
+  | 'metroPort'
+  | 'metroPortSource'
+  | 'env'
+  | 'preflight'
+  | 'preflightApproved'
+  | 'connectionEndpoint'
+>;
 
-async function pairingState(
+function pairingState(
   project: Project,
   status: PairingFileState['status'],
-  appId: string | undefined,
-  metroPort: number | undefined,
+  found: PairingFound,
   migrated = false,
-): Promise<PairingFileState> {
-  const ignored = await gitIgnored(project.root, PAIRING_FILE);
-  const tracked = await gitTracked(project.root, PAIRING_FILE);
+): PairingFileState {
+  const { name, android, ios, metroPort, metroPortSource } = found;
+  const { env, preflight, preflightApproved, connectionEndpoint } = found;
   return {
     workspaceId: project.workspaceId,
     status,
-    ...(appId ? { appId } : {}),
-    ...(metroPort ? { metroPort } : {}),
-    ...(ignored === undefined ? {} : { ignored }),
-    ...(tracked ? { tracked } : {}),
+    ...(name ? { name } : {}),
+    ...(android ? { android } : {}),
+    ...(ios ? { ios } : {}),
+    ...(metroPort ? { metroPort, metroPortSource: metroPortSource ?? 'bkb' } : {}),
+    ...(env ? { env } : {}),
+    ...(preflight ? { preflight, preflightApproved: preflightApproved ?? false } : {}),
+    ...(connectionEndpoint ? { connectionEndpoint } : {}),
     ...(migrated ? { migrated } : {}),
   };
 }
 
+// What `bkb.config.json` may hold, in format 2 or in format 1 (`app`).
 export interface PairingJson {
+  version?: unknown;
   projectId?: unknown;
+  name?: unknown;
+  android?: { id?: unknown; variant?: unknown };
+  ios?: { id?: unknown; scheme?: unknown; configuration?: unknown };
+  env?: unknown;
+  preflight?: unknown;
   token?: unknown;
   connection?: { token?: unknown; endpoint?: unknown };
-  app?: { id?: unknown; name?: unknown };
+  app?: { id?: unknown; name?: unknown; variant?: unknown };
   metro?: { port?: unknown };
 }
 

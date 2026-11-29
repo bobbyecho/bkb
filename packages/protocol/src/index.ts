@@ -19,6 +19,8 @@ export * from './event-retention';
 import { lanPairingActionSchema, lanPairingSessionSchema, lanInterfaceSchema } from './pairing';
 export * from './pairing';
 export * from './bkb-config';
+import { preflightStepsSchema, projectSettingsSchema } from './project-settings';
+export * from './project-settings';
 export * from './package-manager';
 import { identityRegistrySchema, runtimeMetadataSchema } from './identity';
 export * from './identity';
@@ -151,11 +153,23 @@ export const sdkBatchSchema = z.object({
 export const pairingFileStateSchema = z.object({
   workspaceId: identifier,
   status: z.enum(['current', 'needs-app-id', 'outdated', 'missing', 'foreign']),
-  appId: z.string().max(256).optional(),
-  ignored: z.boolean().optional(),
-  tracked: z.boolean().optional(),
+  name: z.string().max(256).optional(),
+  android: z.object({ id: z.string().max(256), variant: z.string().max(64) }).optional(),
+  ios: z
+    .object({
+      id: z.string().max(256),
+      scheme: z.string().max(128).optional(),
+      configuration: z.string().max(64),
+    })
+    .optional(),
   migrated: z.boolean().optional(),
   metroPort: z.number().int().min(1024).max(65535).optional(),
+  metroPortSource: z.enum(['bkb', 'file']).optional(),
+  // The rest of what the file holds, for Setup to show and edit.
+  env: z.record(z.string(), z.string()).optional(),
+  preflight: z.array(z.string()).optional(),
+  preflightApproved: z.boolean().optional(),
+  connectionEndpoint: z.string().max(2048).optional(),
 });
 
 export const metroProcessStateSchema = z.object({
@@ -238,8 +252,20 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('pairing-file'),
     projectId: identifier,
-    action: z.enum(['write', 'ignore']),
+    action: z.enum(['write', 'read']),
   }),
+  z.object({
+    type: z.literal('project-settings'),
+    projectId: identifier,
+    settings: projectSettingsSchema,
+  }),
+  z.object({
+    type: z.literal('approve-preflight'),
+    projectId: identifier,
+    // The commands the owner was shown.
+    steps: preflightStepsSchema,
+  }),
+  z.object({ type: z.literal('run-preflight'), projectId: identifier }),
   z.object({ type: z.literal('renders'), action: rendersActionSchema }),
   z.object({ type: z.literal('snapshot'), withoutEvents: z.boolean().optional() }),
   z.object({ type: z.literal('lan-pairing'), action: lanPairingActionSchema }),
@@ -302,6 +328,9 @@ export const projectSchema = z.object({
   expoVersion: z.string().optional(),
   token: z.string(),
   metroEndpoints: z.array(z.string()),
+  preflightApproval: z.string().max(128).optional(),
+  metroPort: z.number().int().min(1024).max(65535).optional(),
+  listenerEndpoint: z.string().max(2048).optional(),
 });
 export const deviceSchema = z.object({
   id: identifier,

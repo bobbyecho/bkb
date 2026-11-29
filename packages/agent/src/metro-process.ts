@@ -9,6 +9,7 @@ import { babelFingerprint } from './metro-cache';
 import type { CacheMemory } from './metro-cache';
 import type { SessionStore } from './store';
 import { resolveNode } from './node-runtime';
+import { userEnvironment } from './shell-env';
 import { refreshWatchman } from './watchman';
 import { ipv6OnlyMessage, metroReach, nodeVersionOf, withIpv4First } from './metro-loopback';
 
@@ -117,8 +118,13 @@ export class MetroProcessService {
     }
     const node = await resolveNode(project.root);
     const nodeVersion = node.version ?? (await nodeVersionOf(node.path));
-    const nodeOptions = withIpv4First(process.env.NODE_OPTIONS, nodeVersion);
-    const fingerprint = await babelFingerprint(project.root);
+    const user = await userEnvironment();
+    if (user.problem) this.store.notice(user.problem);
+    const nodeOptions = withIpv4First(user.env.NODE_OPTIONS, nodeVersion);
+    const fingerprint = await babelFingerprint(
+      project.root,
+      `${project.token}\0${project.listenerEndpoint ?? ''}`,
+    );
     const reason =
       forced ??
       ((await this.memory.changed(project.workspaceId, fingerprint))
@@ -132,11 +138,12 @@ export class MetroProcessService {
       detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
       env: {
-        ...process.env,
-        PATH: dirname(node.path) + delimiter + (process.env.PATH ?? ''),
+        ...user.env,
+        PATH: dirname(node.path) + delimiter + (user.env.PATH ?? ''),
         CI: 'false',
         BROWSER: 'none',
         EXPO_NO_TELEMETRY: '1',
+        ...project.build?.env,
         ...(nodeOptions ? { NODE_OPTIONS: nodeOptions } : {}),
       },
     });

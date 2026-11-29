@@ -4,6 +4,38 @@ import { connectFraction } from './connect-steps';
 import type { ConnectView } from './connect-progress';
 import { Button } from './ui/Button';
 
+// Ways forward from a failed connection. The buttons close the card so a click on a view that
+// is already open still shows.
+function FailedActions({
+  retry,
+  dismiss,
+}: {
+  retry: () => void;
+  dismiss: () => void;
+}): React.JSX.Element {
+  const navigate = useContext(NavigationContext);
+  const open = (view: 'console' | 'connections'): void => {
+    navigate(view);
+    dismiss();
+  };
+  return (
+    <div className="connect-card__actions">
+      <Button size="compact" variant="info-solid" onClick={retry}>
+        Retry
+      </Button>
+      <Button size="compact" onClick={() => open('console')}>
+        Open Console
+      </Button>
+      <Button size="compact" onClick={() => open('connections')}>
+        Build settings
+      </Button>
+      <Button size="compact" variant="ghost" onClick={dismiss}>
+        Dismiss
+      </Button>
+    </div>
+  );
+}
+
 // Connect's progress, floated over the bottom of the device screen so the screen stays visible:
 // the current stage, a progress bar, the build's latest line and a dot per stage. It turns
 // green for a moment when the app connects, and red with a way forward when it cannot.
@@ -15,7 +47,6 @@ export function ConnectCard({
   retry: () => void;
 }): React.JSX.Element | null {
   const { phase, steps, detail, dismiss } = view;
-  const navigate = useContext(NavigationContext);
   if (phase.kind === 'idle') return null;
   const active = steps.find((step) => step.state === 'active');
   const title =
@@ -43,24 +74,7 @@ export function ConnectCard({
         {phase.kind === 'failed' ? (
           <>
             <p className="connect-card__message">{phase.message}</p>
-            <div className="connect-card__actions">
-              <Button size="compact" variant="info-solid" onClick={retry}>
-                Retry
-              </Button>
-              <Button
-                size="compact"
-                onClick={() => {
-                  // Console may already be open, so the card also closes: the click has to show.
-                  navigate('console');
-                  dismiss();
-                }}
-              >
-                Open Console
-              </Button>
-              <Button size="compact" variant="ghost" onClick={dismiss}>
-                Dismiss
-              </Button>
-            </div>
+            <FailedActions retry={retry} dismiss={dismiss} />
           </>
         ) : (
           <>

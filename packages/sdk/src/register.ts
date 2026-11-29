@@ -14,6 +14,8 @@ import { startAssetRegistration } from './asset-registration';
 import { createImageDiagnostics } from './images/index';
 import { installAutomaticImages } from './images/automatic';
 import { publishConfig } from './configuration';
+import { resolveProjectConfig } from './project-config';
+import type { BkbProjectFile } from './project-config';
 import type { AutoNative } from './auto';
 import type { BkbConfig, LoggerExtras } from './types';
 import type { NetworkEvent } from '../../protocol/src/network-provider';
@@ -23,7 +25,7 @@ import type { NetworkEvent } from '../../protocol/src/network-provider';
 // module, the listed BKB plugins and the built-in feature switches. In any other build it
 // puts `null`, and without the plugin the identifier stays undefined.
 export interface BkbRegistration {
-  config: BkbConfig | null;
+  config: BkbProjectFile | null;
   native: AutoNative;
   plugins: unknown[];
   // AsyncStorage when the project has it installed; loaded lazily so a missing native module
@@ -147,12 +149,15 @@ function register(): void {
     publishConfig(null);
     return;
   }
-  const { config, native } = registration;
+  const { native } = registration;
+  const config = resolveProjectConfig(registration.config, native.Platform?.OS);
   publishConfig(config);
   if (!config) {
     say(
       'info',
-      'This machine is not paired. Connect the project in BKB to create bkb.config.json.',
+      registration.config
+        ? 'bkb.config.json names no application ID for this platform. Add android.id or ios.id.'
+        : 'BKB does not know this project yet. Add the folder in BKB, or run `npx @bkbdev/cli import`.',
     );
     return;
   }

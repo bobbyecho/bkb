@@ -49,6 +49,25 @@ export function useConnect(
   // library was added.
   const rebuild = (): void =>
     begin((project, target) => window.bkb.buildApp(project, target, true));
+  // Runs the project's preflight steps now, without building or restarting Metro.
+  const preflight = (): void => {
+    const project = selection.project;
+    if (!project) return;
+    setConnecting(true);
+    setFailure('');
+    let failed = '';
+    void run(async () => {
+      try {
+        return await window.bkb.runPreflight(project.workspaceId);
+      } catch (error) {
+        failed = operationError(error);
+        throw error;
+      }
+    }).finally(() => {
+      setFailure(failed);
+      setConnecting(false);
+    });
+  };
   return {
     connecting,
     failure,
@@ -58,6 +77,10 @@ export function useConnect(
     start,
     reset,
     rebuild,
+    preflight,
+    hasPreflight: !!snapshot?.pairingFiles?.find(
+      (state) => state.workspaceId === selection.project?.workspaceId,
+    )?.preflight?.length,
     disabled: connecting || building || !selection.project || !device,
   };
 }

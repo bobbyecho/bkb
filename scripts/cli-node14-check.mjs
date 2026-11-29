@@ -17,7 +17,9 @@ assert(
 );
 
 function init(root, ...flags) {
-  const output = execFileSync(node, [cli, 'init', root, '--json', ...flags]).toString();
+  // `init` also asks BKB to add the project: into this folder, never the real app's data.
+  const env = { ...process.env, BKB_DATA_DIR: join(directory, 'bkb-data') };
+  const output = execFileSync(node, [cli, 'init', root, '--json', ...flags], { env }).toString();
   return JSON.parse(output);
 }
 

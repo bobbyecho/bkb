@@ -1,12 +1,42 @@
 import { z } from 'zod';
+import { preflightStepsSchema, projectSettingsSchema } from '@bkb/protocol';
 import type { AgentClient } from './agent-client';
 
 // Project actions that touch the project folder or run its tools: pairing file, Metro and
 // building, installing and launching the development app. Each input is validated before reaching the agent.
+// Build variant, preflight steps and their manual run.
+function registerProjectSettingsIpc(
+  handle: (channel: string, operation: (input: unknown) => unknown) => void,
+  agent: AgentClient,
+): void {
+  handle('bkb:project-settings', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256), settings: projectSettingsSchema })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'project-settings', ...fields });
+  });
+  handle('bkb:approve-preflight', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256), steps: preflightStepsSchema })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'approve-preflight', ...fields });
+  });
+  handle('bkb:run-preflight', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256) })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'run-preflight', ...fields });
+  });
+}
+
 export function registerProjectIpc(
   handle: (channel: string, operation: (input: unknown) => unknown) => void,
   agent: AgentClient,
 ): void {
+  registerProjectSettingsIpc(handle, agent);
   handle('bkb:launch-app', (input) => {
     const fields = z
       .object({ projectId: z.string().min(1).max(256), deviceId: z.string().min(1).max(256) })
@@ -63,7 +93,7 @@ export function registerProjectIpc(
   );
   handle('bkb:pairing-file', (input) => {
     const fields = z
-      .object({ projectId: z.string().min(1).max(256), action: z.enum(['write', 'ignore']) })
+      .object({ projectId: z.string().min(1).max(256), action: z.enum(['write', 'read']) })
       .strict()
       .parse(input);
     return agent.request({ type: 'pairing-file', ...fields });

@@ -209,6 +209,11 @@ const api: DesktopApi = {
     snapshot('bkb:launch-app', { projectId: workspaceId, deviceId }),
   buildApp: (workspaceId, deviceId, rebuild) =>
     snapshot('bkb:build-app', { projectId: workspaceId, deviceId, rebuild }),
+  saveProjectSettings: (workspaceId, settings) =>
+    snapshot('bkb:project-settings', { projectId: workspaceId, settings }),
+  approvePreflight: (workspaceId, steps) =>
+    snapshot('bkb:approve-preflight', { projectId: workspaceId, steps }),
+  runPreflight: (workspaceId) => snapshot('bkb:run-preflight', { projectId: workspaceId }),
   metroProcess: (workspaceId, action) =>
     snapshot('bkb:metro-process', { projectId: workspaceId, action }),
   scanMetro: () => snapshot('bkb:scan-metro'),

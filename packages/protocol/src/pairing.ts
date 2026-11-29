@@ -12,9 +12,13 @@ export const lanPairingSessionSchema = z.strictObject({
   endpoint: z.string().max(2048),
   expiresAt: z.number().finite(),
   setup: z.strictObject({
+    $schema: z.string().max(512),
+    version: z.number().int(),
     projectId: id,
+    name: id,
     token: z.string().min(32).max(256),
-    app: z.strictObject({ id, name: id }),
+    android: z.strictObject({ id, variant: id }).optional(),
+    ios: z.strictObject({ id, scheme: id.optional(), configuration: id }).optional(),
     connection: z.strictObject({ endpoint: z.string().max(2048) }).optional(),
   }),
 });

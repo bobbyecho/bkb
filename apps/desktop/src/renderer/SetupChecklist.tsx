@@ -24,7 +24,6 @@ interface SetupActions {
   copySetup: ReactNode;
   verifyDevice: ReactNode;
   writeConfig: ReactNode;
-  ignoreConfig: ReactNode;
 }
 
 type MetroAction = 'start' | 'stop' | 'restart';
@@ -73,7 +72,7 @@ export function SetupChecklist({
   const metroAction = (action: MetroAction): void => {
     void run(() => window.bkb.metroProcess(project.workspaceId, action));
   };
-  const pairing = (action: 'write' | 'ignore'): void => {
+  const pairing = (action: 'write' | 'read'): void => {
     void run(() => window.bkb.pairingFile(project.workspaceId, action));
   };
   const device = launchDevice(snapshot, deviceId);
@@ -107,11 +106,6 @@ export function SetupChecklist({
     writeConfig: (
       <Button size="compact" variant="success" onClick={() => pairing('write')}>
         Write bkb.config.json
-      </Button>
-    ),
-    ignoreConfig: (
-      <Button size="compact" onClick={() => pairing('ignore')}>
-        Add to .gitignore
       </Button>
     ),
   });
@@ -194,30 +188,30 @@ function appItem(
   };
 }
 
+// The application IDs of the file, per platform: "Android com.orders, iOS com.orders".
+function pairedApps(state: PairingFileState): string {
+  const apps = [
+    state.android ? `Android ${state.android.id}` : '',
+    state.ios ? `iOS ${state.ios.id}` : '',
+  ].filter(Boolean);
+  return apps.join(', ') || 'this app';
+}
+
 function configItem(state: PairingFileState | undefined, actions: SetupActions): SetupItem {
   const name = 'Config';
-  if (state?.status === 'current' && state.tracked)
-    return {
-      name,
-      state: 'needed',
-      detail:
-        'bkb.config.json is tracked by git and holds a token. Run git rm --cached bkb.config.json and add it to .gitignore.',
-      action: actions.ignoreConfig,
-    };
   if (state?.status === 'current')
     return {
       name,
       state: 'done',
-      detail:
-        `bkb.config.json pairs ${state.appId ?? 'this app'}.` +
-        (state.ignored === false ? ' It is not in .gitignore.' : ''),
-      action: state.ignored === false ? actions.ignoreConfig : actions.copySetup,
+      detail: `bkb.config.json pairs ${pairedApps(state)}.`,
+      action: actions.copySetup,
     };
   if (state?.status === 'needs-app-id')
     return {
       name,
       state: 'needed',
-      detail: 'bkb.config.json is written. Set app.id to your native application ID.',
+      detail:
+        'bkb.config.json is written. Set android.id and ios.id to your native application IDs.',
       action: actions.copySetup,
     };
   if (state?.status === 'outdated')

@@ -44,6 +44,7 @@
     "auto",
     "register",
     "babel.cjs",
+    "bkb-data.cjs",
     "wrap.cjs",
     "android"
   ],

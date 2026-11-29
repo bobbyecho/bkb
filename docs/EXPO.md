@@ -97,7 +97,18 @@ Preserve the device's JS execution environment and normal Babel/Metro configurat
 - If discovery identifies Expo Go, show an unsupported-workflow state with guidance
   to use an app-specific development build. Do not attach runtime capture or inspection tools.
 - Use the actual installed bundle/application identifier for native process binding.
-  Verify the development variant rather than assuming the production identifier.
+  Verify the development variant rather than assuming the production identifier. The
+  project's `bkb.config.json` names it per platform (`android.id`, `ios.id`) with the build
+  variant (`android.variant`, default `debug`; `ios.scheme`, `ios.configuration`, default
+  `Debug`). `expo run:android` receives `--variant` and `--app-id`, and `expo run:ios`
+  `--scheme` and `--configuration`, only when the file differs from the tools' own defaults
+  (an older Expo CLI may not know the flag). When Expo reports `No development build (ID)`,
+  BKB says which ID it looked for and points to Build settings in Setup.
+- A project may list `preflight` commands (and `env`) in `bkb.config.json`: BKB runs them,
+  in the project folder, once per project session before a build or a Metro start, and only
+  after the owner approved those exact commands. Saving them in Setup approves them; commands
+  that arrive any other way (a git pull) wait for Approve in Setup and block the action until
+  then. Output goes to Console.
 - Associate SDK handshakes, runtime endpoints, Metro instances, and JS reloads using
   verified connection identities/nonces. Refresh bindings when the development client
   loads a different runtime or changes its development server.

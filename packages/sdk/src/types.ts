@@ -6,8 +6,9 @@ import type { LogLevel, RuntimeMetadata } from '../../protocol/src/wire';
 export type { JsonValue, LogLevel, RuntimeMetadata } from '../../protocol/src/wire';
 export type ConnectionState = 'disabled' | 'connecting' | 'connected' | 'disconnected';
 
-// The content of bkb.config.json: what the Babel plugin injects from the project root, and
-// what you pass as `config` only when the plugin cannot find the file.
+// What an SDK entry point connects with: `@bkbdev/core/register` builds it from the project's
+// bkb.config.json (the block of the platform the app runs on). Pass it as `config` only when
+// the plugin cannot find the file.
 export interface BkbConfig {
   projectId: string;
   token: string;

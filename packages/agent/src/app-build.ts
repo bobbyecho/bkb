@@ -7,6 +7,7 @@ import { gitIgnored } from './gitignore';
 import { nativePreparation } from './app-rebuild';
 import type { BuildCommand } from './app-rebuild';
 import { resolveNode } from './node-runtime';
+import { userEnvironment } from './shell-env';
 import { expoDeviceArgument } from './expo-device';
 import { captureOutput, killGroup, processTarget } from './process-output';
 
@@ -35,6 +36,7 @@ export function buildCommand(
     const run = android ? 'run:android' : 'run:ios';
     // expo run rejects --port with --no-bundler; Connect points the app at Metro.
     const args = [expo, run, '--device', expoDevice ?? serial, '--no-bundler'];
+    args.push(...expoVariantArguments(project, android));
     return { file: 'node', args, cwd: project.root };
   }
   // run-android, given a device, makes older RN CLIs build every variant (release too);
@@ -42,7 +44,11 @@ export function buildCommand(
   if (android) {
     const gradlew = join(project.root, 'android/gradlew');
     if (!exists(gradlew)) throw new Error('android/gradlew was not found in the project.');
-    const args = ['installDebug', `-PreactNativeDevServerPort=${port}`];
+    const variant = project.build?.androidVariant;
+    const task = variant
+      ? `install${variant[0]?.toUpperCase()}${variant.slice(1)}`
+      : 'installDebug';
+    const args = [task, `-PreactNativeDevServerPort=${port}`];
     return { file: gradlew, args, cwd: join(project.root, 'android'), serial };
   }
   const cli = join(project.root, 'node_modules/react-native/cli.js');
@@ -51,7 +57,37 @@ export function buildCommand(
       'React Native CLI not found in node_modules. Install the project dependencies.',
     );
   const args = [cli, 'run-ios', '--udid', serial, '--port', String(port), '--no-packager'];
+  if (project.build?.iosScheme) args.push('--scheme', project.build.iosScheme);
   return { file: 'node', args, cwd: project.root };
+}
+
+const NO_DEVELOPMENT_BUILD = /No development build \(([^)\s]+)\)/;
+
+// The application ID in Expo's "No development build (ID) ... is installed" error line.
+export function missingBuildId(line: string): string | undefined {
+  return NO_DEVELOPMENT_BUILD.exec(line)?.[1];
+}
+
+// Expo installed one variant and then looked for another: it looks for the production ID unless
+// the Application ID (and Android variant) are set.
+export function missingBuildMessage(appId: string): string {
+  return `Expo looked for ${appId}, but that build is not the one installed. Set the Application ID and Android variant under Build variant and preflight in Setup, then try again.`;
+}
+
+// The build variant for `expo run:*`: Gradle variant and application ID, or Xcode scheme and
+// configuration. Without them Expo builds and looks for the production identifier.
+function expoVariantArguments(project: Project, android: boolean): string[] {
+  const build = project.build;
+  if (!build) return [];
+  if (android)
+    return [
+      ...(build.androidVariant ? ['--variant', build.androidVariant] : []),
+      ...(build.appId ? ['--app-id', build.appId] : []),
+    ];
+  return [
+    ...(build.iosScheme ? ['--scheme', build.iosScheme] : []),
+    ...(build.iosConfiguration ? ['--configuration', build.iosConfiguration] : []),
+  ];
 }
 
 // Gradle needs ANDROID_HOME and a JDK; an app opened from Finder may have neither set.
@@ -77,6 +113,8 @@ export function buildEnvironment(
 // One build per project at a time. Output goes to Console; `installed` runs after success.
 export class AppBuildService {
   private readonly running = new Map<string, number>();
+  // The application ID Expo reported as not installed after the last build of a project.
+  private readonly missingBuild = new Map<string, string>();
 
   constructor(
     private readonly store: SessionStore,
@@ -91,10 +129,16 @@ export class AppBuildService {
     const build = buildCommand(project, device, port, existsSync, expoDevice);
     const steps = [...(rebuild ? await this.preparation(project, device) : []), build];
     const node = await resolveNode(project.root);
-    const env = buildEnvironment(process.env, node.path, this.store.tools.adb);
+    const user = await userEnvironment();
+    if (user.problem) this.store.notice(user.problem);
+    const env = {
+      ...buildEnvironment(user.env, node.path, this.store.tools.adb),
+      ...project.build?.env,
+    };
     const target = processTarget(project, 'Build', `http://127.0.0.1:${port}`);
     this.store.targets.set(target.id, target);
     this.running.set(project.workspaceId, 0);
+    this.missingBuild.delete(project.workspaceId);
     this.publish({ ...this.base(project, device), status: 'building' });
     void this.runSteps(project, device, steps, { node: node.path, env, target });
   }
@@ -148,7 +192,10 @@ export class AppBuildService {
         env: step.serial ? { ...context.env, ANDROID_SERIAL: step.serial } : context.env,
       });
       this.running.set(project.workspaceId, child.pid ?? 0);
-      captureOutput(this.store, project, context.target, child);
+      captureOutput(this.store, project, context.target, child, (line) => {
+        const id = missingBuildId(line);
+        if (id) this.missingBuild.set(project.workspaceId, id);
+      });
       child.once('error', reject);
       child.once('exit', resolve);
     });
@@ -171,6 +218,11 @@ export class AppBuildService {
     step = 'Build',
   ): Promise<void> {
     const base = { workspaceId: project.workspaceId, deviceId };
+    const missing = this.missingBuild.get(project.workspaceId);
+    if (code !== 0 && missing) {
+      this.publish({ ...base, status: 'failed', message: missingBuildMessage(missing) });
+      return;
+    }
     if (code !== 0) {
       this.publish({
         ...base,

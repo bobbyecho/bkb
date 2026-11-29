@@ -1,9 +1,14 @@
+import { join } from 'node:path';
+import { PAIRING_FILE } from '@bkb/protocol/bkb-config';
+import { readJsonFile } from '../../../agent/src/json-file';
+import { CliError } from '../result';
 import type { InitResult, StepResult } from '../result';
 import type { ProjectInfo } from './project';
 import { babelStep } from './babel-step';
 import { configSteps } from './config-step';
 import type { InitContext } from './context';
 import { entryStep } from './entry-step';
+import { legacyToken, registerStep } from './register-step';
 import { installStep } from './install-step';
 import { readProjectInfo } from './project';
 
@@ -39,7 +44,9 @@ export async function runInit(context: InitContext): Promise<InitResult> {
     project: { name: info.name, root: info.root, engine: engineLabel(info), manager: info.manager },
   });
   record(await installStep(resolved, info));
+  const token = context.force ? undefined : await legacyToken(info);
   record(...(await configSteps(resolved, info)));
+  record(await registerStep(resolved, info, token));
   record(await babelStep(resolved, info));
   record(await entryStep(resolved, info));
   return {
@@ -49,6 +56,27 @@ export async function runInit(context: InitContext): Promise<InitResult> {
     dryRun: context.dryRun,
     steps,
     changedFiles: changedFiles(steps),
+    restart: RESTART,
+  };
+}
+
+// `bkb import` (also `bkb register`): for a contributor who cloned a project that already has
+// its bkb.config.json. It adds nothing to the project; it asks BKB to add the folder.
+export async function runImport(context: InitContext): Promise<InitResult> {
+  const info = await readProjectInfo(context.root);
+  const file = (await readJsonFile(join(info.root, PAIRING_FILE))) as
+    { projectId?: unknown } | undefined;
+  if (typeof file?.projectId !== 'string')
+    throw new CliError(`No ${PAIRING_FILE} in ${info.root}. Run: npx @bkbdev/cli init`);
+  const step = await registerStep({ ...context, root: info.root }, info, await legacyToken(info));
+  context.progress?.({ kind: 'step', step });
+  return {
+    ok: step.status !== 'failed',
+    command: 'import',
+    root: info.root,
+    dryRun: context.dryRun,
+    steps: [step],
+    changedFiles: [],
     restart: RESTART,
   };
 }
