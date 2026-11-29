@@ -1738,27 +1738,249 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   flex-direction: column;
   min-block-size: 0;
 }
-.metro-view .ui-table :is(th, td):last-child {
-  inline-size: 11rem;
-  padding-inline-end: var(--space-2);
-  white-space: nowrap;
+/* Projects: one card per project, with its Metro on a line of its own. */
+.project-cards {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  max-inline-size: 760px;
+  padding: var(--space-4) var(--space-6) var(--space-8);
+  overflow: auto;
 }
-.metro-folder {
+.project-cards ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-cards__group {
+  margin: var(--space-3) 0 0;
+  color: var(--secondary);
+}
+.project-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-popover);
+  background: var(--surface);
+}
+.project-card[data-current] {
+  box-shadow: inset var(--border-marker) 0 0 var(--accent);
+}
+.project-card[data-selected] {
+  background: var(--selected);
+}
+.project-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.project-card__identity {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.project-card__title,
+.project-card__metro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.project-card__metro {
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-thin) solid var(--divider);
+}
+.project-card__metro .ui-actions {
+  margin-inline-start: auto;
+  gap: var(--space-1);
+}
+.project-card__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.project-card__name:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.project-card__label {
+  min-inline-size: 4rem;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.project-card__none,
+.project-card__path {
+  color: var(--secondary);
+}
+.project-card__path {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.metro-view .ui-table td.metro-row-actions {
-  padding-block: 0;
+
+/* Scanning: a spinner in the button and a thin bar that moves under the header. */
+.scan-spinner {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid var(--control);
+  border-block-start-color: var(--text);
+  border-radius: 50%;
+  animation: device-spin 0.9s linear infinite;
 }
-.metro-row-actions .ui-actions {
-  flex-wrap: nowrap;
-  justify-content: flex-end;
+.scan-bar {
+  position: relative;
+  block-size: 2px;
+  overflow: hidden;
+  background: var(--divider);
+}
+.scan-bar::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: 30%;
+  background: var(--accent);
+  animation: scan-slide 1.2s ease-in-out infinite;
+}
+@keyframes scan-slide {
+  from {
+    inset-inline-start: -30%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-spinner,
+  .scan-bar::after {
+    animation: none;
+  }
+}
+
+/* View config: the editor fills the sheet; a bar under it holds the verdict and its tools. */
+.ui-dialog--wide {
+  inline-size: min(960px, calc(100vw - var(--space-8)));
+}
+.ui-dialog--wide[open] {
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: min(720px, calc(100dvh - var(--space-8)));
+}
+.config-dialog {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  gap: var(--space-3);
+  min-block-size: 0;
+}
+.config-dialog__where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+}
+.config-dialog__where .code {
+  color: var(--secondary);
+}
+.config-dialog__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-control);
+  color: var(--secondary);
+}
+.config-dialog__editor {
+  min-block-size: 0;
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.config-dialog__editor:focus-within {
+  border-color: var(--secondary);
+}
+.config-dialog__loading {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--secondary);
+}
+.config-editor {
+  block-size: 100%;
+}
+.config-dialog__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.config-dialog__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 600;
+}
+.config-dialog__status[data-tone='ok'] {
+  color: var(--success-text);
+}
+.config-dialog__status[data-tone='error'] {
+  color: var(--danger);
+}
+.config-dialog__problems {
+  display: grid;
   gap: var(--space-1);
+  flex: 1 1 20rem;
+  min-inline-size: 0;
 }
-.metro-this-project {
-  margin-inline-start: var(--space-2);
+.config-dialog__problems ul {
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: 7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+}
+.config-dialog__problems button {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.config-dialog__line {
+  min-inline-size: 5rem;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.config-dialog__discard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-thin) solid var(--danger);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.config-dialog__discard p {
+  margin: 0;
 }
 
 /* Network detail: summary, Response | Request tabs, folded headers, then the body box, which
@@ -1903,13 +2125,88 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   display: grid;
   gap: var(--space-4);
   max-inline-size: 760px;
-  margin-inline: auto;
   padding: var(--space-5) var(--space-6) var(--space-8);
 }
 @container (max-inline-size: 40rem) {
   .preferences-panel {
     padding-inline: var(--gutter);
   }
+}
+
+/* Config: cards per topic on one centered column, with a save bar that stays in view. */
+.config-view {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  container-type: inline-size;
+}
+.config-panel {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 760px;
+  padding: var(--space-5) var(--space-6) var(--space-8);
+}
+@container (max-inline-size: 40rem) {
+  .config-panel {
+    padding-inline: var(--gutter);
+  }
+}
+.ui-setting__control .config-input {
+  inline-size: 20rem;
+  max-inline-size: 100%;
+}
+.config-fold > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.config-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.config-fold > summary::after {
+  content: '';
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  margin-inline-start: auto;
+  border: solid var(--secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease-out;
+}
+.config-fold[open] > summary::after {
+  transform: rotate(45deg);
+}
+.config-fold:not([open]) > summary {
+  border-block-end: 0;
+}
+.config-fold > summary:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.config-fold__hint {
+  color: var(--secondary);
+}
+.config-savebar {
+  position: sticky;
+  inset-block-end: var(--space-4);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-popover);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+}
+.config-savebar__text {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+.config-savebar__actions {
+  display: flex;
+  gap: var(--space-2);
 }
 
 /* Config: what the file says about itself, and the diff of a change waiting for a decision. */

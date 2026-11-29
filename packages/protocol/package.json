@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./wire": "./src/wire.ts",
     "./bkb-config": "./src/bkb-config.ts",
+    "./bkb-config-schema": "./src/bkb-config-schema.ts",
     "./models": "./src/models.ts",
     "./package-manager": "./src/package-manager.ts",
     "./diagnostics": "./src/diagnostics/index.ts",

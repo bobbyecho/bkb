@@ -20,6 +20,7 @@ type AgentResponse = {
   // Absent only from a network body reply.
   snapshot?: AgentSnapshot;
   networkBody?: NetworkBodyReply;
+  configText?: string;
   assetExplorer?: ExplorerResult;
   storage?: StorageResult;
   plugin?: PluginResult;
@@ -74,6 +75,11 @@ export class AgentClient {
     const { snapshot } = await this.exchange(command);
     if (!snapshot) throw new Error('Agent returned no snapshot.');
     return snapshot;
+  }
+
+  async requestConfigText(projectId: string): Promise<string> {
+    const response = await this.exchange({ type: 'config-text', projectId });
+    return response.configText ?? '';
   }
 
   async requestNetworkBody(request: NetworkBodyRequest): Promise<NetworkBodyReply> {
@@ -153,6 +159,10 @@ export class AgentClient {
     }
     if (reply.data.networkBody) {
       request.resolve({ networkBody: reply.data.networkBody });
+      return;
+    }
+    if (reply.data.configText !== undefined) {
+      request.resolve({ configText: reply.data.configText });
       return;
     }
     const snapshot = snapshotSchema.safeParse(reply.data.snapshot);

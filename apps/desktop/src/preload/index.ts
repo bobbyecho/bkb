@@ -215,6 +215,12 @@ const api: DesktopApi = {
     snapshot('bkb:approve-preflight', { projectId: workspaceId, steps }),
   rejectPreflight: (workspaceId, steps) =>
     snapshot('bkb:reject-preflight', { projectId: workspaceId, steps }),
+  configText: async (workspaceId) => {
+    const text: unknown = await ipcRenderer.invoke('bkb:config-text', { projectId: workspaceId });
+    return typeof text === 'string' ? text : '';
+  },
+  writeConfig: (workspaceId, text) =>
+    snapshot('bkb:write-config', { projectId: workspaceId, text }),
   runPreflight: (workspaceId) => snapshot('bkb:run-preflight', { projectId: workspaceId }),
   metroProcess: (workspaceId, action) =>
     snapshot('bkb:metro-process', { projectId: workspaceId, action }),

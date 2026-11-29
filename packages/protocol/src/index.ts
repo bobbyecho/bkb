@@ -273,6 +273,13 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
     steps: preflightStepsSchema,
   }),
   z.object({ type: z.literal('run-preflight'), projectId: identifier }),
+  z.object({ type: z.literal('config-text'), projectId: identifier }),
+  z.object({
+    type: z.literal('write-config'),
+    projectId: identifier,
+    // The file as the owner typed it; the agent checks it against the schema before writing.
+    text: z.string().max(262144),
+  }),
   z.object({ type: z.literal('renders'), action: rendersActionSchema }),
   z.object({ type: z.literal('snapshot'), withoutEvents: z.boolean().optional() }),
   z.object({ type: z.literal('lan-pairing'), action: lanPairingActionSchema }),
@@ -318,6 +325,7 @@ export const agentReplySchema = z.discriminatedUnion('ok', [
     plugin: pluginResultSchema.optional(),
     inspector: inspectorDataSchema.optional(),
     networkBody: networkBodyReplySchema.optional(),
+    configText: z.string().optional(),
   }),
   z.object({ id: identifier, ok: z.literal(false), error: z.string().max(2048) }),
 ]);

@@ -134,6 +134,8 @@ function removeWindowHandlers(window: BrowserWindow): void {
       'approve-preflight',
       'reject-preflight',
       'run-preflight',
+      'config-text',
+      'write-config',
       'add-metro',
       'remove-metro',
       'copy',

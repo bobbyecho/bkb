@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useCopyText } from './use-copy-text';
 import type { AgentSnapshot, Project } from '@bkb/protocol';
 import { Button } from './ui/Button';
-import { Field, SelectField, TextField } from './ui/Fields';
-import { ActionGroup, PanelSection } from './ui/Layout';
+import { SelectField, TextField } from './ui/Fields';
+import { ActionGroup } from './ui/Layout';
+import { SettingRow } from './ui/SettingRow';
 export function LanPairing({
   project,
   snapshot,
@@ -40,16 +41,12 @@ export function LanPairing({
     copyText(JSON.stringify(session.setup, null, 2), 'the LAN setup');
   };
   return (
-    <PanelSection aria-label="LAN pairing">
-      <h2>LAN pairing</h2>
-      <p>
-        Temporary development access for one workspace and native application ID. Loopback stays
-        available.
-      </p>
-      <p>
-        LAN uses unencrypted WebSocket traffic. Use a trusted network; tokens and captured data can
-        be read on that network. Stop revokes the separate LAN token.
-      </p>
+    <>
+      <SettingRow
+        stacked
+        label="Temporary development access"
+        description="For one workspace and native application ID. Loopback stays available. LAN uses unencrypted WebSocket traffic: use a trusted network, because tokens and captured data can be read on it. Stop revokes the separate LAN token."
+      />
       <LanControls
         snapshot={snapshot}
         appId={appId}
@@ -61,12 +58,16 @@ export function LanPairing({
         action={action}
         copy={copy}
       />
-      <p role="status">
-        {session
-          ? `${session.endpoint} · ${session.appId} · Expires ${new Date(session.expiresAt).toLocaleTimeString()}.`
-          : 'LAN pairing is off. Sessions expire after 15 minutes and are not restored after restarting BKB.'}
-      </p>
-    </PanelSection>
+      <SettingRow
+        stacked
+        label="Status"
+        description={
+          session
+            ? `${session.endpoint} · ${session.appId} · Expires ${new Date(session.expiresAt).toLocaleTimeString()}.`
+            : 'LAN pairing is off. Sessions expire after 15 minutes and are not restored after restarting BKB.'
+        }
+      />
+    </>
   );
 }
 
@@ -93,8 +94,7 @@ function LanControls({
 }): React.JSX.Element {
   return (
     <>
-      <Field>
-        Network interface
+      <SettingRow label="Network interface">
         <SelectField
           aria-label="LAN network interface"
           value={selected}
@@ -109,18 +109,45 @@ function LanControls({
             </option>
           ))}
         </SelectField>
-      </Field>
-      <Field>
-        Native application ID
+      </SettingRow>
+      <SettingRow label="Native application ID">
         <TextField
+          className="config-input"
+          aria-label="Native application ID"
           value={appId}
           placeholder="com.example.app"
           onChange={(event) => setAppId(event.target.value)}
         />
-      </Field>
+      </SettingRow>
+      <LanActions
+        disabled={!selected || !appId.trim()}
+        pending={pending}
+        active={active}
+        action={action}
+        copy={copy}
+      />
+    </>
+  );
+}
+
+function LanActions({
+  disabled,
+  pending,
+  active,
+  action,
+  copy,
+}: {
+  disabled: boolean;
+  pending: boolean;
+  active: boolean;
+  action: (operation: 'start' | 'stop') => Promise<void>;
+  copy: () => void;
+}): React.JSX.Element {
+  return (
+    <SettingRow stacked label="Actions">
       <ActionGroup>
         <Button
-          disabled={pending || !selected || !appId.trim()}
+          disabled={pending || disabled}
           onClick={() => {
             void action('start');
           }}
@@ -145,6 +172,6 @@ function LanControls({
           Copy LAN setup
         </Button>
       </ActionGroup>
-    </>
+    </SettingRow>
   );
 }

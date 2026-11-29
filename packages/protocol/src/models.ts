@@ -243,6 +243,10 @@ export interface DesktopApi {
   approvePreflight(projectId: string, steps: string[]): Promise<AgentSnapshot>;
   rejectPreflight(projectId: string, steps: string[]): Promise<AgentSnapshot>;
   runPreflight(projectId: string): Promise<AgentSnapshot>;
+  // The text of the project's bkb.config.json as it is on disk; empty when there is no file.
+  configText(projectId: string): Promise<string>;
+  // Writes the owner's text to bkb.config.json when it passes the schema, and approves it.
+  writeConfig(projectId: string, text: string): Promise<AgentSnapshot>;
   // A part of a full network body the agent keeps; see network-bodies.ts.
   networkBody(request: NetworkBodyRequest): Promise<NetworkBodyReply>;
   setNetworkBodyLimit(megabytes: number): Promise<AgentSnapshot>;

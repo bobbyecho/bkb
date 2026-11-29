@@ -84,6 +84,32 @@ export const bkbConfigSchema = z.object({
     .describe('Optional. The app reaches BKB on its own; set this only to override it.'),
 });
 
+export interface ConfigIssue {
+  // Where in the file: ['android', 'id'], ['preflight', 0]; empty for the file as a whole.
+  path: (string | number)[];
+  message: string;
+}
+
+// What is wrong with a parsed file, one entry per problem, in words the owner can act on.
+export function configIssues(value: unknown): ConfigIssue[] {
+  const result = bkbConfigSchema.safeParse(value);
+  if (result.success) return [];
+  return result.error.issues.map((issue) => ({
+    path: issue.path.filter((part): part is string | number => typeof part !== 'symbol'),
+    message: issue.code === 'invalid_format' ? 'Not in the expected format.' : issue.message,
+  }));
+}
+
+// "android.id: Not in the expected format." for a list of problems.
+export function describeIssue(issue: ConfigIssue): string {
+  const where = issue.path.reduce<string>(
+    (text, part) =>
+      typeof part === 'number' ? `${text}[${part}]` : text ? `${text}.${part}` : part,
+    '',
+  );
+  return where ? `${where}: ${issue.message}` : issue.message;
+}
+
 // Fails to compile when the file's TypeScript shape and this schema drift apart.
 export const matchesSchema = (config: BkbConfigFile): z.infer<typeof bkbConfigSchema> => config;
 

@@ -13,6 +13,7 @@ import type {
 } from '@bkb/protocol';
 import { DEFAULT_SDK_ENDPOINT, PLACEHOLDER_APP_ID, agentRequestSchema } from '@bkb/protocol';
 import { approveCurrent, rejectCurrent, settleApproval } from './config-approval';
+import { readConfigText, writeConfigText } from './config-text';
 import { effectiveFile, preflightIds, withFileSettings } from './file-settings';
 import { PairingWatcher } from './pairing-watch';
 import { RegistrationInbox } from './registration-inbox';
@@ -113,16 +114,20 @@ function appCommand(command: AppCommand): Promise<void> {
   return launchProject(command.projectId, command.deviceId, { freshMetro: true });
 }
 
+function captureCommand(
+  command: Extract<AgentCommand, { type: 'clear-events' | 'capture-pause' }>,
+): void {
+  if (!store.projects.has(command.workspaceId)) throw new Error('Workspace is unavailable.');
+  if (command.type === 'clear-events') store.clearEvents(command);
+  else store.setCapturePaused(command.workspaceId, command.layer, command.paused);
+}
+
 async function command(command: AgentCommand): Promise<void> {
   if (command.type === 'lan-pairing') return lan.action(command.action);
   if (command.type === 'refresh') return refresh.refresh(command.request);
   if (command.type === 'native-action') return native.action(command);
-  if (command.type === 'clear-events' || command.type === 'capture-pause') {
-    if (!store.projects.has(command.workspaceId)) throw new Error('Workspace is unavailable.');
-    if (command.type === 'clear-events') store.clearEvents(command);
-    else store.setCapturePaused(command.workspaceId, command.layer, command.paused);
-    return;
-  }
+  if (command.type === 'clear-events' || command.type === 'capture-pause')
+    return captureCommand(command);
   if (isFileCommand(command)) return fileCommand(command);
   if (command.type === 'pairing-file') return pairingFile(command.projectId, command.action);
   if (command.type === 'metro-process') return metroProcess(command.projectId, command.action);
@@ -185,6 +190,7 @@ async function command(command: AgentCommand): Promise<void> {
     case 'storage':
     case 'plugin':
     case 'network-body':
+    case 'config-text':
       return;
     case 'network-body-limit':
       return store.networkBodies.setLimit(command.megabytes);
@@ -203,6 +209,15 @@ async function receive(message: unknown): Promise<void> {
       // A part of a full body; replies stay small, so no snapshot is attached.
       const networkBody = store.networkBodies.read(request.data.command.request);
       send({ id: request.data.id, ok: true, networkBody });
+      return;
+    }
+    if (request.data.command.type === 'config-text') {
+      const project = store.projects.get(request.data.command.projectId);
+      send({
+        id: request.data.id,
+        ok: true,
+        configText: project ? await readConfigText(project) : '',
+      });
       return;
     }
     const assetExplorer =
@@ -325,7 +340,14 @@ async function registerFromRequest(request: RegistrationRequest): Promise<Regist
 
 type FileCommand = Extract<
   AgentCommand,
-  { type: 'project-settings' | 'approve-preflight' | 'reject-preflight' | 'run-preflight' }
+  {
+    type:
+      | 'project-settings'
+      | 'approve-preflight'
+      | 'reject-preflight'
+      | 'run-preflight'
+      | 'write-config';
+  }
 >;
 
 function isFileCommand(command: AgentCommand): command is FileCommand {
@@ -333,7 +355,8 @@ function isFileCommand(command: AgentCommand): command is FileCommand {
     command.type === 'project-settings' ||
     command.type === 'approve-preflight' ||
     command.type === 'reject-preflight' ||
-    command.type === 'run-preflight'
+    command.type === 'run-preflight' ||
+    command.type === 'write-config'
   );
 }
 
@@ -343,6 +366,7 @@ function fileCommand(command: FileCommand): Promise<void> {
   if (command.type === 'project-settings') return setProjectSettings(command);
   if (command.type === 'approve-preflight') return decidePreflight(command, approveCurrent);
   if (command.type === 'reject-preflight') return decidePreflight(command, rejectCurrent);
+  if (command.type === 'write-config') return writeConfig(command);
   return runPreflight(command.projectId);
 }
 
@@ -384,6 +408,20 @@ async function setProjectSettings(
   const project = store.projects.get(command.projectId);
   if (!project) throw new Error('Workspace is unavailable.');
   await savePairingSettings(project, command.settings);
+  await approveCurrent(project);
+  preflight.invalidate(project.workspaceId);
+  await saveProjects(directory ?? '', store);
+  await refreshPairing(project.workspaceId);
+}
+
+// Writes the file as the owner typed it in the editor. They wrote the commands, so it approves
+// them, like saving the form.
+async function writeConfig(
+  command: Extract<AgentCommand, { type: 'write-config' }>,
+): Promise<void> {
+  const project = store.projects.get(command.projectId);
+  if (!project) throw new Error('Workspace is unavailable.');
+  await writeConfigText(project, command.text);
   await approveCurrent(project);
   preflight.invalidate(project.workspaceId);
   await saveProjects(directory ?? '', store);

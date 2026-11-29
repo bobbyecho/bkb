@@ -6,8 +6,16 @@
   "dependencies": {
     "@bkb/agent": "workspace:*",
     "@bkb/protocol": "workspace:*",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
     "@grpc/grpc-js": "1.14.7",
     "@grpc/proto-loader": "0.8.1",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/json": "1.0.3",
     "@tanstack/react-virtual": "3.14.26",
     "react": "19.3.1",
     "react-dom": "19.3.1"

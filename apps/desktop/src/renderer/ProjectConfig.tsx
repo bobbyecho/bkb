@@ -5,7 +5,8 @@ import { ConfigAlert } from './ConfigAlert';
 import { useCopySdkSetup } from './use-copy-sdk-setup';
 import { LanPairing } from './LanPairing';
 import { Button } from './ui/Button';
-import { Disclosure, PanelSection } from './ui/Layout';
+import { FoldCard } from './FoldCard';
+import { SettingRow, SettingsCard } from './ui/SettingRow';
 import { SetupWelcome } from './SetupWelcome';
 
 interface Props {
@@ -17,11 +18,14 @@ interface Props {
 function SdkSetup({ project, snapshot }: { project: Project; snapshot: AgentSnapshot }) {
   const copy = useCopySdkSetup(project, snapshot);
   return (
-    <PanelSection>
-      <h2>SDK setup</h2>
-      <p>The Babel plugin and register import your app needs.</p>
-      <Button onClick={copy}>Copy SDK setup</Button>
-    </PanelSection>
+    <SettingsCard title="SDK setup">
+      <SettingRow
+        label="Babel plugin and register import"
+        description="What your app needs to connect."
+      >
+        <Button onClick={copy}>Copy SDK setup</Button>
+      </SettingRow>
+    </SettingsCard>
   );
 }
 
@@ -35,23 +39,36 @@ export function ProjectConfig({ project, snapshot, run }: Props): React.JSX.Elem
       </section>
     );
   const file = snapshot.pairingFiles?.find((state) => state.workspaceId === project.workspaceId);
-  return (
-    <section className="connection-view">
-      <h1 className="visually-hidden">Config</h1>
-      <ConfigAlert project={project} file={file} run={run} />
-      {file?.status !== 'invalid' && (
-        <BuildSettings
-          key={`${project.workspaceId}:${settingsKey(project.name, file)}`}
-          project={project}
-          file={file}
-          snapshot={snapshot}
-          run={run}
-        />
-      )}
+  const lan = (
+    <FoldCard title="LAN pairing" hint="Temporary access over the network">
+      <LanPairing key={project.workspaceId} project={project} snapshot={snapshot} run={run} />
+    </FoldCard>
+  );
+  const after = (
+    <>
       <SdkSetup project={project} snapshot={snapshot} />
-      <Disclosure label="LAN pairing">
-        <LanPairing key={project.workspaceId} project={project} snapshot={snapshot} run={run} />
-      </Disclosure>
+      {lan}
+    </>
+  );
+  return (
+    <section className="config-view">
+      <h1 className="visually-hidden">Config</h1>
+      <div className="config-panel">
+        <ConfigAlert project={project} file={file} run={run} />
+        {file?.status === 'invalid' ? (
+          after
+        ) : (
+          <BuildSettings
+            key={`${project.workspaceId}:${settingsKey(project.name, file)}`}
+            project={project}
+            file={file}
+            snapshot={snapshot}
+            run={run}
+          >
+            {after}
+          </BuildSettings>
+        )}
+      </div>
     </section>
   );
 }

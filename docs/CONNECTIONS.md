@@ -45,8 +45,8 @@ pages that Metro itself lists are not used for this.
 
 ## Register and reconnect
 
-Choose a project and open **Connections > Attach Metro**. Register each running
-bundler's HTTP origin. One workspace can retain several ports; several workspaces
+Open **Workspace > Projects** and press **Scan ports**: BKB lists each running
+bundler and a row can be used for a project. One workspace can retain several ports; several workspaces
 can remain connected at once. A port is a configured endpoint, not proof of device
 or application identity.
 

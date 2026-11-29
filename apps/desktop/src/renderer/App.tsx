@@ -67,7 +67,7 @@ export function App(): React.JSX.Element {
   const [view, setView] = useState<View>('console');
   const { layout, update, toggle } = useWorkbenchLayout();
   const panel = useDevicePanel();
-  const metro = useMetroActions(agent.run, agent.report);
+  const metro = useMetroActions(agent.run);
   const launch = useConnect(agent.snapshot, selection, agent.run);
   const select = viewSelector(panel, setView);
   const [logRequest, setLogRequest] = useState<LogRequest>();

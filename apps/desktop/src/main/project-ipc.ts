@@ -24,6 +24,20 @@ function registerProjectSettingsIpc(
         .parse(input);
       return agent.request({ type, ...fields });
     });
+  handle('bkb:config-text', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256) })
+      .strict()
+      .parse(input);
+    return agent.requestConfigText(fields.projectId);
+  });
+  handle('bkb:write-config', (input) => {
+    const fields = z
+      .object({ projectId: z.string().min(1).max(256), text: z.string().max(262144) })
+      .strict()
+      .parse(input);
+    return agent.request({ type: 'write-config', ...fields });
+  });
   handle('bkb:run-preflight', (input) => {
     const fields = z
       .object({ projectId: z.string().min(1).max(256) })
