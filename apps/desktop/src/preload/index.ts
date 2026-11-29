@@ -213,6 +213,8 @@ const api: DesktopApi = {
     snapshot('bkb:project-settings', { projectId: workspaceId, settings }),
   approvePreflight: (workspaceId, steps) =>
     snapshot('bkb:approve-preflight', { projectId: workspaceId, steps }),
+  rejectPreflight: (workspaceId, steps) =>
+    snapshot('bkb:reject-preflight', { projectId: workspaceId, steps }),
   runPreflight: (workspaceId) => snapshot('bkb:run-preflight', { projectId: workspaceId }),
   metroProcess: (workspaceId, action) =>
     snapshot('bkb:metro-process', { projectId: workspaceId, action }),

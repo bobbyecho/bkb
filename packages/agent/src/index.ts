@@ -12,7 +12,8 @@ import type {
   Project,
 } from '@bkb/protocol';
 import { DEFAULT_SDK_ENDPOINT, PLACEHOLDER_APP_ID, agentRequestSchema } from '@bkb/protocol';
-import { preflightIds, withFileSettings } from './file-settings';
+import { approveCurrent, rejectCurrent, settleApproval } from './config-approval';
+import { effectiveFile, preflightIds, withFileSettings } from './file-settings';
 import { PairingWatcher } from './pairing-watch';
 import { RegistrationInbox } from './registration-inbox';
 import type { RegistrationOutcome } from './registration-inbox';
@@ -75,7 +76,7 @@ const metroProcesses = new MetroProcessService(
   new CacheMemory(join(process.argv[2] ?? '', 'metro-cache.json')),
 );
 const preflight = new PreflightService(store);
-// A change to a project's file on disk (a hand edit, a git pull) shows in Setup at once.
+// A change to a project's file on disk (a hand edit, a git pull) shows in Project › Config at once.
 const pairingWatcher = new PairingWatcher((workspaceId) => {
   void refreshPairing(workspaceId)
     .then(() => store.onEvents?.())
@@ -303,6 +304,8 @@ async function addProject(
     project.workspaceId,
     await writePairingFile(project, takenPorts(project.workspaceId)),
   );
+  // A project cloned from a repository that already has the file waits for the owner's decision.
+  await refreshPairing(project.workspaceId);
   await syncForwarding();
   return { project, added: true };
 }
@@ -322,13 +325,14 @@ async function registerFromRequest(request: RegistrationRequest): Promise<Regist
 
 type FileCommand = Extract<
   AgentCommand,
-  { type: 'project-settings' | 'approve-preflight' | 'run-preflight' }
+  { type: 'project-settings' | 'approve-preflight' | 'reject-preflight' | 'run-preflight' }
 >;
 
 function isFileCommand(command: AgentCommand): command is FileCommand {
   return (
     command.type === 'project-settings' ||
     command.type === 'approve-preflight' ||
+    command.type === 'reject-preflight' ||
     command.type === 'run-preflight'
   );
 }
@@ -337,7 +341,8 @@ function isFileCommand(command: AgentCommand): command is FileCommand {
 // run them.
 function fileCommand(command: FileCommand): Promise<void> {
   if (command.type === 'project-settings') return setProjectSettings(command);
-  if (command.type === 'approve-preflight') return approvePreflight(command);
+  if (command.type === 'approve-preflight') return decidePreflight(command, approveCurrent);
+  if (command.type === 'reject-preflight') return decidePreflight(command, rejectCurrent);
   return runPreflight(command.projectId);
 }
 
@@ -353,43 +358,50 @@ async function projectForAction(projectId: string): Promise<Project> {
 // Reads the project's file again, for Setup to show what it holds now.
 async function refreshPairing(projectId: string): Promise<void> {
   const project = store.projects.get(projectId);
-  if (project) rememberPairing(projectId, await readPairingState(project));
+  if (project) rememberPairing(projectId, await readState(project));
+}
+
+// The file and the owner's decision on what it holds. A project approved as it is changes, so
+// BKB's data is saved.
+async function readState(project: Project): Promise<PairingFileState> {
+  const { state, changed } = await settleApproval(project, await readPairingState(project));
+  if (changed) await saveProjects(directory ?? '', store);
+  return state;
 }
 
 async function runPreflight(projectId: string): Promise<void> {
   const project = await projectForAction(projectId);
   const file = store.pairingFiles.get(projectId);
   const port = store.metroProcesses.get(projectId)?.port ?? file?.metroPort;
-  await preflight.run(project, port ?? 0, preflightIds(file));
+  await preflight.run(project, port ?? 0, preflightIds(effectiveFile(project, file)));
 }
 
-// Saves what Setup edits into the project's file. The owner typed the preflight commands there,
-// so saving approves them; commands that arrive any other way wait for approvePreflight.
+// Saves what Config edits into the project's file. The owner typed the preflight commands
+// there, so saving approves them.
 async function setProjectSettings(
   command: Extract<AgentCommand, { type: 'project-settings' }>,
 ): Promise<void> {
   const project = store.projects.get(command.projectId);
   if (!project) throw new Error('Workspace is unavailable.');
-  const steps = command.settings.preflight;
-  if (steps.length) project.preflightApproval = hashSteps(steps);
-  else delete project.preflightApproval;
+  await savePairingSettings(project, command.settings);
+  await approveCurrent(project);
   preflight.invalidate(project.workspaceId);
-  rememberPairing(project.workspaceId, await savePairingSettings(project, command.settings));
   await saveProjects(directory ?? '', store);
+  await refreshPairing(project.workspaceId);
 }
 
-// Approves the commands the owner was shown, if the file still holds exactly those.
-async function approvePreflight(
-  command: Extract<AgentCommand, { type: 'approve-preflight' }>,
+// The owner decides on the commands they were shown, if the file still holds exactly those.
+async function decidePreflight(
+  command: Extract<AgentCommand, { type: 'approve-preflight' | 'reject-preflight' }>,
+  decide: (project: Project) => Promise<void>,
 ): Promise<void> {
   const project = store.projects.get(command.projectId);
   if (!project) throw new Error('Workspace is unavailable.');
   await refreshPairing(project.workspaceId);
   const held = store.pairingFiles.get(project.workspaceId)?.preflight ?? [];
   if (hashSteps(held) !== hashSteps(command.steps))
-    throw new Error('The preflight commands changed. Review them again.');
-  if (held.length) project.preflightApproval = hashSteps(held);
-  else delete project.preflightApproval;
+    throw new Error('bkb.config.json changed. Review it again.');
+  await decide(project);
   preflight.invalidate(project.workspaceId);
   await saveProjects(directory ?? '', store);
   await refreshPairing(project.workspaceId);
@@ -468,7 +480,11 @@ async function metroProcess(
   }
   const current = store.metroProcesses.get(projectId)?.status;
   if (current !== 'running' && current !== 'starting' && current !== 'external')
-    await preflight.ensure(project, port, preflightIds(store.pairingFiles.get(projectId)));
+    await preflight.ensure(
+      project,
+      port,
+      preflightIds(effectiveFile(project, store.pairingFiles.get(projectId))),
+    );
   if (action === 'restart') await metroProcesses.restart(project, port, reason);
   else await metroProcesses.start(project, port);
 }
@@ -552,7 +568,11 @@ async function buildProject(projectId: string, deviceId: string, rebuild: boolea
   else await metroProcess(projectId, 'start');
   const port = store.metroProcesses.get(projectId)?.port;
   if (!port) throw new Error('Metro did not start. See Console for its output.');
-  await preflight.ensure(project, port, preflightIds(store.pairingFiles.get(projectId)));
+  await preflight.ensure(
+    project,
+    port,
+    preflightIds(effectiveFile(project, store.pairingFiles.get(projectId))),
+  );
   await appBuilds.start(project, await connectedDevice(deviceId), port, rebuild);
 }
 
@@ -582,7 +602,7 @@ async function pairingFile(projectId: string, action: 'write' | 'read'): Promise
     projectId,
     action === 'write'
       ? await writePairingFile(project, takenPorts(projectId))
-      : await readPairingState(project),
+      : await readState(project),
   );
 }
 
@@ -597,7 +617,7 @@ function takenPorts(workspaceId: string): Set<number> {
 
 async function loadPairingStates(): Promise<void> {
   for (const project of store.projects.values())
-    rememberPairing(project.workspaceId, await readPairingState(project));
+    rememberPairing(project.workspaceId, await readState(project));
 }
 
 // Stores a project's pairing file state and tells the developer when the file was renamed.
@@ -606,7 +626,17 @@ function rememberPairing(workspaceId: string, state: PairingFileState): void {
     const name = store.projects.get(workspaceId)?.name ?? 'the project';
     store.notice(`Renamed bkb.local.json to bkb.config.json in ${name}.`);
   }
-  store.pairingFiles.set(workspaceId, state);
+  // A state from a rewrite carries no decision of its own: the previous one stands.
+  const before = store.pairingFiles.get(workspaceId);
+  const kept =
+    state.approval || !before?.approval
+      ? state
+      : {
+          ...state,
+          approval: before.approval,
+          ...(before.diff ? { diff: before.diff } : {}),
+        };
+  store.pairingFiles.set(workspaceId, kept);
   keepMetroPort(workspaceId, state);
   keepName(workspaceId, state);
 }

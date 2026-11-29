@@ -205,7 +205,7 @@ function ConsoleEmpty({
         <li>
           Press <strong>Connect</strong> in the header to start Metro and open the app.
         </li>
-        <li>Or attach a Metro you already run from the Setup guide.</li>
+        <li>Or attach a Metro you already run from Projects.</li>
       </ol>
     </EmptyState>
   );

@@ -23,6 +23,13 @@ conflict, [UX-REDESIGN.md](UX-REDESIGN.md) and [DESIGN.md](../DESIGN.md) win:
 - Connection: Connections becomes Setup, a checklist. Connect project writes
   `bkb.config.json`, the SDK offers one auto entry import, BKB manages `adb reverse`
   and selects a single connected runtime automatically.
+- Menus (2026-11-29): Setup is split by scope. Project (Overview: readiness checklist and
+  the danger zone; Config: `bkb.config.json` as a form, LAN pairing, the decision on a changed
+  file) follows the project select. Workspace (Projects: every project with its Metro and the
+  Metro servers without a project; Preferences: one page, no tabs) does not. There is no
+  Devices or Connection page: the device select in the header lists devices, and each tool
+  shows its own coverage. A red dot on Config marks a file that is invalid or waits for a
+  decision.
 - Copy: no descriptive subtitles or standing setup paragraphs on tool surfaces.
 
 Everything else in this document, including ownership, scope, retention and

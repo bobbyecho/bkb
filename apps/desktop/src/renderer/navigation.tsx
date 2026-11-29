@@ -11,8 +11,8 @@ export const ShowLogsContext = createContext<(query: string) => void>(() => unde
 export function SetupLink(): React.JSX.Element {
   const navigate = useContext(NavigationContext);
   return (
-    <Button variant="info" onClick={() => navigate('connections')}>
-      Setup guide
+    <Button variant="info" onClick={() => navigate('project')}>
+      Project overview
     </Button>
   );
 }

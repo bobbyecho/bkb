@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DEFAULT_NETWORK_BODY_LIMIT_MB, NETWORK_BODY_LIMITS_MB } from '@bkb/protocol';
-import type { AgentSnapshot, Project } from '@bkb/protocol';
 import { Button } from './ui/Button';
-import { ConfirmDialog } from './ui/ConfirmDialog';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { SettingRow, SettingsCard } from './ui/SettingRow';
 import { Switch } from './ui/Switch';
@@ -10,8 +8,6 @@ import { useDevicePanel, useMirrorStatsSetting } from './use-device-panel';
 import { useNetworkBodyLimit } from './use-network-body-limit';
 import { applyTheme, readThemePreference } from './use-theme';
 import type { ThemePreference } from './use-theme';
-
-type Run = (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 
 export function RestoreDefaults({
   onClick,
@@ -28,66 +24,30 @@ export function RestoreDefaults({
   );
 }
 
-export function PreferencesGeneral({
-  project,
-  run,
-}: {
-  project: Project | undefined;
-  run: Run;
-}): React.JSX.Element {
+export function PreferencesGeneral(): React.JSX.Element {
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference);
-  const [confirming, setConfirming] = useState(false);
   useEffect(() => {
     applyTheme(theme);
     localStorage.setItem('bkb.theme', theme);
   }, [theme]);
   return (
-    <>
-      <SettingsCard
-        title="Appearance"
-        action={<RestoreDefaults onClick={() => setTheme('system')} />}
-      >
-        <SettingRow label="Theme" description="System follows your operating system.">
-          <SegmentedControl<ThemePreference>
-            label="Theme"
-            value={theme}
-            onChange={setTheme}
-            options={[
-              { value: 'system', label: 'System' },
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
-            ]}
-          />
-        </SettingRow>
-      </SettingsCard>
-      {project && (
-        <SettingsCard title="Danger zone">
-          <SettingRow
-            label="Remove project"
-            description="Removes it from BKB and disconnects its runtimes. Your application files are kept."
-          >
-            <Button variant="destructive" onClick={() => setConfirming(true)}>
-              Remove {project.name}
-            </Button>
-          </SettingRow>
-          <ConfirmDialog
-            open={confirming}
-            title={`Remove ${project.name}?`}
-            confirmLabel="Remove project"
-            onCancel={() => setConfirming(false)}
-            onConfirm={() => {
-              setConfirming(false);
-              void run(() => window.bkb.removeProject(project.workspaceId));
-            }}
-          >
-            <p>
-              BKB stops showing this project and disconnects its runtimes. Your application files
-              are not touched.
-            </p>
-          </ConfirmDialog>
-        </SettingsCard>
-      )}
-    </>
+    <SettingsCard
+      title="Appearance"
+      action={<RestoreDefaults onClick={() => setTheme('system')} />}
+    >
+      <SettingRow label="Theme" description="System follows your operating system.">
+        <SegmentedControl<ThemePreference>
+          label="Theme"
+          value={theme}
+          onChange={setTheme}
+          options={[
+            { value: 'system', label: 'System' },
+            { value: 'light', label: 'Light' },
+            { value: 'dark', label: 'Dark' },
+          ]}
+        />
+      </SettingRow>
+    </SettingsCard>
   );
 }
 

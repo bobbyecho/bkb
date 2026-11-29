@@ -193,6 +193,20 @@ nav {
 }
 .nav-bottom {
   margin-block-start: auto;
+  gap: var(--space-4);
+}
+/* A red dot: the item needs the developer's decision. */
+.nav-attention {
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--danger-fill);
+}
+.ui-button--navigation:has(.nav-attention) {
+  display: flex;
+  align-items: center;
 }
 .nav-label {
   color: var(--muted);
@@ -632,6 +646,11 @@ dd {
   /* Setup sits further from the pane edge than the data views: it is read, not scanned. */
   --gutter: var(--space-6);
 }
+.connection-view--stacked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
 .ui-section form {
   display: flex;
   flex-wrap: wrap;
@@ -844,8 +863,7 @@ dd {
   max-width: 100%;
 }
 
-.connection-steps,
-.runtime-connections {
+.connection-steps {
   display: grid;
   gap: var(--space-4);
   padding-inline-start: var(--gutter);
@@ -854,8 +872,7 @@ dd {
   list-style: none;
   padding-inline-start: 0;
 }
-.connection-steps li,
-.runtime-connections li {
+.connection-steps li {
   display: grid;
   gap: var(--space-2);
   min-inline-size: 0;
@@ -1365,7 +1382,7 @@ dd {
 
 .setup-checklist {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
   max-inline-size: var(--settings-width);
   padding: var(--gutter);
 }
@@ -1378,8 +1395,14 @@ dd {
   background: var(--surface);
   overflow: hidden;
 }
+.project-facts__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .setup-summary {
   display: flex;
+  min-inline-size: min(100%, 16rem);
   align-items: center;
   gap: var(--space-3);
 }
@@ -1489,9 +1512,9 @@ dd {
 .setup-welcome__intro .ui-button {
   margin-block-start: var(--space-1);
 }
-.connection-view > .ui-disclosure > .ui-section {
-  border-block-start: 0;
-  padding-block-start: 0;
+.project-danger {
+  max-inline-size: var(--settings-width);
+  padding-inline: var(--gutter);
 }
 
 /* Device panel: one bar over the screen; the body scrolls on its own. */
@@ -1857,8 +1880,8 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   font-variant-numeric: tabular-nums;
 }
 
-/* Preferences: a title bar, a list of categories at the side and the chosen category's cards.
-   The lines run across the whole pane. */
+/* Preferences: a title bar and every setting's card on one page. The lines run across the
+   whole pane. */
 .preferences-view {
   display: flex;
   flex: 1;
@@ -1871,23 +1894,6 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   padding: var(--space-4) var(--gutter);
   border-block-end: var(--border-thin) solid var(--divider);
 }
-.preferences-view__body {
-  display: flex;
-  flex: 1;
-  min-block-size: 0;
-}
-.preferences-nav {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  inline-size: 200px;
-  flex: none;
-  padding: var(--space-3);
-  /* The same surface as the cards, not the app sidebar's grey that `nav` would give it. */
-  background: var(--surface);
-  border-inline-end: var(--border-thin) solid var(--divider);
-  overflow: auto;
-}
 .preferences-content {
   flex: 1;
   min-inline-size: 0;
@@ -1897,26 +1903,49 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   display: grid;
   gap: var(--space-4);
   max-inline-size: 760px;
+  margin-inline: auto;
   padding: var(--space-5) var(--space-6) var(--space-8);
 }
-.preferences-tabs {
-  display: none;
-}
 @container (max-inline-size: 40rem) {
-  .preferences-nav {
-    display: none;
-  }
-  .preferences-tabs {
-    display: block;
-    padding: var(--space-3) var(--gutter) 0;
-    border-block-end: var(--border-thin) solid var(--divider);
-  }
-  .preferences-tabs .ui-tabs {
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    border-block-end: 0;
-  }
   .preferences-panel {
     padding-inline: var(--gutter);
   }
+}
+
+/* Config: what the file says about itself, and the diff of a change waiting for a decision. */
+.config-alert {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-thin) solid var(--divider);
+  border-radius: var(--radius-control);
+}
+.config-alert[data-tone='danger'] {
+  border-color: var(--danger);
+}
+.config-alert__actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.config-diff {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  max-block-size: 320px;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  background: var(--code-surface);
+  border-radius: var(--radius-tag);
+}
+.config-diff__line {
+  display: block;
+  white-space: pre;
+}
+.config-diff__line[data-kind='added'] {
+  color: var(--success);
+}
+.config-diff__line[data-kind='removed'] {
+  color: var(--danger);
 }

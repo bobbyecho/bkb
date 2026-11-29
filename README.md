@@ -51,7 +51,7 @@ Open the Apple menu and choose About This Mac. A chip named Apple M1 or later me
 
 Open the DMG and drag BKB to Applications. BKB needs macOS 13 or later.
 
-Android work needs `adb` (Android platform-tools). iOS Simulator work needs Xcode. BKB looks in the usual places for both and says in Setup which one it cannot find.
+Android work needs `adb` (Android platform-tools). iOS Simulator work needs Xcode. BKB looks in the usual places for both and says in Project › Overview which one it cannot find.
 
 ## Set up your app
 
@@ -93,7 +93,7 @@ npx @bkbdev/cli import
 
 `register` does the same. It changes nothing in the project: it asks BKB to add the folder. The token that lets the app reach BKB is made by BKB on your machine, so nobody shares one. Two clones of one repository are two projects in BKB, told apart by their folder.
 
-If the file lists `preflight` commands, BKB runs them only after you approve them under Build settings in Setup.
+If the file lists `preflight` commands, BKB runs them only after you approve them. A change that arrives with a `git pull` shows a red dot on Config in the Project menu, with a diff and Approve or Reject; your own edits to the file are approved as you make them.
 
 <details>
 <summary>Set up by hand</summary>
@@ -250,7 +250,7 @@ Check that the Babel plugin and the register import are in place (`npx @bkbdev/c
 <details>
 <summary>BKB cannot find adb or Xcode</summary>
 
-Setup shows a Tools row with the path it found, or the fix. Install the Android platform-tools or set `ANDROID_HOME`, and install Xcode for the iOS Simulator.
+Project › Overview shows a Tools row with the path it found, or the fix. Install the Android platform-tools or set `ANDROID_HOME`, and install Xcode for the iOS Simulator.
 
 </details>
 

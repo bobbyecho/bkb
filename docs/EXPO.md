@@ -103,12 +103,15 @@ Preserve the device's JS execution environment and normal Babel/Metro configurat
   `Debug`). `expo run:android` receives `--variant` and `--app-id`, and `expo run:ios`
   `--scheme` and `--configuration`, only when the file differs from the tools' own defaults
   (an older Expo CLI may not know the flag). When Expo reports `No development build (ID)`,
-  BKB says which ID it looked for and points to Build settings in Setup.
+  BKB says which ID it looked for and points to Project › Config.
 - A project may list `preflight` commands (and `env`) in `bkb.config.json`: BKB runs them,
   in the project folder, once per project session before a build or a Metro start, and only
-  after the owner approved those exact commands. Saving them in Setup approves them; commands
-  that arrive any other way (a git pull) wait for Approve in Setup and block the action until
-  then. Output goes to Console.
+  after the owner approved those exact commands. Saving them in Project › Config approves them,
+  and so does an edit made in the working tree while git HEAD has not moved. Commands that
+  arrive with the history (a pull, a checkout) or in a freshly cloned project wait: Config shows
+  a red dot, the diff of the file and Approve or Reject, and the action stops until then. Reject
+  keeps using the last approved copy of the file. A bkb.config.json that is not valid stops build,
+  run, Metro and preflight with the line of the error. Output goes to Console.
 - Associate SDK handshakes, runtime endpoints, Metro instances, and JS reloads using
   verified connection identities/nonces. Refresh bindings when the development client
   loads a different runtime or changes its development server.

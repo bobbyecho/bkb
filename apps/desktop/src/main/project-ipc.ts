@@ -16,13 +16,14 @@ function registerProjectSettingsIpc(
       .parse(input);
     return agent.request({ type: 'project-settings', ...fields });
   });
-  handle('bkb:approve-preflight', (input) => {
-    const fields = z
-      .object({ projectId: z.string().min(1).max(256), steps: preflightStepsSchema })
-      .strict()
-      .parse(input);
-    return agent.request({ type: 'approve-preflight', ...fields });
-  });
+  for (const type of ['approve-preflight', 'reject-preflight'] as const)
+    handle(`bkb:${type}`, (input) => {
+      const fields = z
+        .object({ projectId: z.string().min(1).max(256), steps: preflightStepsSchema })
+        .strict()
+        .parse(input);
+      return agent.request({ type, ...fields });
+    });
   handle('bkb:run-preflight', (input) => {
     const fields = z
       .object({ projectId: z.string().min(1).max(256) })

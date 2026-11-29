@@ -71,7 +71,7 @@ export function missingBuildId(line: string): string | undefined {
 // Expo installed one variant and then looked for another: it looks for the production ID unless
 // the Application ID (and Android variant) are set.
 export function missingBuildMessage(appId: string): string {
-  return `Expo looked for ${appId}, but that build is not the one installed. Set the Application ID and Android variant under Build variant and preflight in Setup, then try again.`;
+  return `Expo looked for ${appId}, but that build is not the one installed. Set the Application ID and Android variant under Project › Config, then try again.`;
 }
 
 // The build variant for `expo run:*`: Gradle variant and application ID, or Xcode scheme and

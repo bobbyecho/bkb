@@ -10,50 +10,18 @@ import type {
 } from '@bkb/protocol';
 import { appBuild, buildApp, launchDevice } from './launch-target';
 import { Button } from './ui/Button';
+import { ProjectFacts } from './ProjectFacts';
 import { SetupRow, SetupSummary } from './SetupRows';
 import type { SetupItem } from './SetupRows';
 import { NavigationContext } from './navigation';
-import { useCopySdkSetup } from './ConnectionSections';
 
 interface SetupActions {
   buildApp: ReactNode;
-  startMetro: ReactNode;
-  stopMetro: ReactNode;
-  restartMetro: ReactNode;
-  manageMetro: ReactNode;
-  copySetup: ReactNode;
+  openProjects: ReactNode;
+  openConfig: ReactNode;
   verifyDevice: ReactNode;
+  refreshDevices: ReactNode;
   writeConfig: ReactNode;
-}
-
-type MetroAction = 'start' | 'stop' | 'restart';
-
-function metroButtons(act: (action: MetroAction) => void): {
-  startMetro: ReactNode;
-  restartMetro: ReactNode;
-  stopMetro: ReactNode;
-} {
-  return {
-    startMetro: (
-      <Button size="compact" variant="success" onClick={() => act('start')}>
-        Start Metro
-      </Button>
-    ),
-    restartMetro: (
-      <Button
-        size="compact"
-        title="Restart Metro with a cleared transform cache."
-        onClick={() => act('restart')}
-      >
-        Restart Metro
-      </Button>
-    ),
-    stopMetro: (
-      <Button size="compact" variant="danger" onClick={() => act('stop')}>
-        Stop Metro
-      </Button>
-    ),
-  };
 }
 
 export function SetupChecklist({
@@ -68,14 +36,12 @@ export function SetupChecklist({
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }): React.JSX.Element {
   const navigate = useContext(NavigationContext);
-  const copySdkSetup = useCopySdkSetup(project, snapshot);
-  const metroAction = (action: MetroAction): void => {
-    void run(() => window.bkb.metroProcess(project.workspaceId, action));
-  };
-  const pairing = (action: 'write' | 'read'): void => {
-    void run(() => window.bkb.pairingFile(project.workspaceId, action));
-  };
   const device = launchDevice(snapshot, deviceId);
+  const link = (label: string, view: 'project-config' | 'projects' | 'preview'): ReactNode => (
+    <Button size="compact" onClick={() => navigate(view)}>
+      {label}
+    </Button>
+  );
   const items = setupItems(project, snapshot, {
     buildApp: device && (
       <Button
@@ -87,24 +53,20 @@ export function SetupChecklist({
         Build & install
       </Button>
     ),
-    copySetup: (
-      <Button size="compact" onClick={copySdkSetup}>
-        Copy SDK setup
-      </Button>
-    ),
-    verifyDevice: (
-      <Button size="compact" onClick={() => navigate('preview')}>
-        Verify in Preview
-      </Button>
-    ),
-    ...metroButtons(metroAction),
-    manageMetro: (
-      <Button size="compact" onClick={() => navigate('metro')}>
-        Manage Metro
+    verifyDevice: link('Verify in Preview', 'preview'),
+    openProjects: link('Open Projects', 'projects'),
+    openConfig: link('Open Config', 'project-config'),
+    refreshDevices: (
+      <Button size="compact" onClick={() => void run(() => window.bkb.refreshDevices())}>
+        Refresh devices
       </Button>
     ),
     writeConfig: (
-      <Button size="compact" variant="success" onClick={() => pairing('write')}>
+      <Button
+        size="compact"
+        variant="success"
+        onClick={() => void run(() => window.bkb.pairingFile(project.workspaceId, 'write'))}
+      >
         Write bkb.config.json
       </Button>
     ),
@@ -112,8 +74,8 @@ export function SetupChecklist({
   const nextName = items.find((item) => item.state === 'needed')?.name;
   return (
     <div className="setup-checklist">
-      <SetupSummary items={items} />
-      <ul aria-label="Setup checklist">
+      <ProjectFacts project={project} readiness={<SetupSummary items={items} />} />
+      <ul aria-label="Project readiness">
         {items.map((item) => (
           <SetupRow key={item.name} item={item} isNext={item.name === nextName} />
         ))}
@@ -130,7 +92,6 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
   const bound = live.find((target) => target.binding);
   const pairing = snapshot.pairingFiles?.find((state) => state.workspaceId === project.workspaceId);
   return [
-    { name: 'Project', state: 'done', detail: <code className="path">{project.root}</code> },
     configItem(pairing, actions),
     snapshot.tools?.adb
       ? { name: 'Tools', state: 'done', detail: <code className="path">{snapshot.tools.adb}</code> }
@@ -148,12 +109,13 @@ function setupItems(project: Project, snapshot: AgentSnapshot, actions: SetupAct
           detail:
             snapshot.devices.find((device) => device.id === bound.binding?.deviceId)?.name ??
             bound.binding.deviceId,
+          action: actions.refreshDevices,
         }
       : {
           name: 'Device',
           state: live.length ? 'needed' : 'optional',
           detail: 'Verify the app process to enable Preview and Native Logs.',
-          action: live.length ? actions.verifyDevice : undefined,
+          action: live.length ? actions.verifyDevice : actions.refreshDevices,
         },
     metroItem(
       snapshot.metroProcesses?.find((state) => state.workspaceId === project.workspaceId),
@@ -199,12 +161,21 @@ function pairedApps(state: PairingFileState): string {
 
 function configItem(state: PairingFileState | undefined, actions: SetupActions): SetupItem {
   const name = 'Config';
+  if (state?.status === 'invalid')
+    return { name, state: 'needed', detail: state.problem, action: actions.openConfig };
+  if (state?.approval === 'pending')
+    return {
+      name,
+      state: 'needed',
+      detail: 'bkb.config.json changed and waits for your decision.',
+      action: actions.openConfig,
+    };
   if (state?.status === 'current')
     return {
       name,
       state: 'done',
       detail: `bkb.config.json pairs ${pairedApps(state)}.`,
-      action: actions.copySetup,
+      action: actions.openConfig,
     };
   if (state?.status === 'needs-app-id')
     return {
@@ -212,7 +183,7 @@ function configItem(state: PairingFileState | undefined, actions: SetupActions):
       state: 'needed',
       detail:
         'bkb.config.json is written. Set android.id and ios.id to your native application IDs.',
-      action: actions.copySetup,
+      action: actions.openConfig,
     };
   if (state?.status === 'outdated')
     return {
@@ -220,14 +191,14 @@ function configItem(state: PairingFileState | undefined, actions: SetupActions):
       state: 'needed',
       detail:
         'bkb.config.json is in an earlier format that this version of BKB cannot connect to. Connect rewrites it.',
-      action: actions.copySetup,
+      action: actions.openConfig,
     };
   if (state?.status === 'foreign')
     return {
       name,
       state: 'needed',
-      detail: 'bkb.config.json belongs to another BKB pairing. Copy this setup to replace it.',
-      action: actions.copySetup,
+      detail: 'bkb.config.json belongs to another BKB pairing. Open Config to replace it.',
+      action: actions.openConfig,
     };
   return {
     name,
@@ -237,54 +208,36 @@ function configItem(state: PairingFileState | undefined, actions: SetupActions):
   };
 }
 
+// Metro is managed under Projects: here only whether it runs.
 function metroItem(
   state: MetroProcessState | undefined,
   port: number | undefined,
   actions: SetupActions,
 ): SetupItem {
   const name = 'Metro';
-  const where = port ? `port ${port}` : 'its port';
+  const action = actions.openProjects;
   if (state?.status === 'running')
     return {
       name,
       state: 'done',
       detail: `Running on port ${state.port}${state.node ? ` with Node ${state.node}` : ''}.`,
-      action: (
-        <>
-          {actions.restartMetro}
-          {actions.stopMetro}
-          {actions.manageMetro}
-        </>
-      ),
+      action,
     };
   if (state?.status === 'starting')
-    return {
-      name,
-      state: 'optional',
-      detail: `Starting on port ${state.port}…`,
-      action: (
-        <>
-          {actions.stopMetro}
-          {actions.manageMetro}
-        </>
-      ),
-    };
+    return { name, state: 'optional', detail: `Starting on port ${state.port}…`, action };
   if (state?.status === 'external')
     return {
       name,
       state: 'done',
       detail: `Already running on port ${state.port}, outside BKB.`,
-      action: actions.manageMetro,
+      action,
     };
   return {
     name,
     state: state?.status === 'error' ? 'needed' : 'optional',
-    detail: state?.message ?? `BKB runs the project's Metro on ${where}.`,
-    action: (
-      <>
-        {actions.startMetro}
-        {actions.manageMetro}
-      </>
-    ),
+    detail:
+      state?.message ??
+      `Press Connect: BKB runs the project's Metro on ${port ? `port ${port}` : 'its port'}.`,
+    action,
   };
 }

@@ -60,12 +60,46 @@ describe('the project as an action sees it', () => {
   it('stops on preflight commands the owner has not approved, and passes approved ones', async () => {
     const steps = ['pnpm env:staging'];
     await expect(
-      withFileSettings(await project(), file({ preflight: steps, preflightApproved: false })),
+      withFileSettings(await project(), file({ preflight: steps, approval: 'pending' })),
     ).rejects.toThrow(PREFLIGHT_APPROVAL_MESSAGE);
+    await expect(withFileSettings(await project(), file({ preflight: steps }))).rejects.toThrow(
+      PREFLIGHT_APPROVAL_MESSAGE,
+    );
     const seen = await withFileSettings(
       await project(),
-      file({ preflight: steps, preflightApproved: true }),
+      file({ preflight: steps, approval: 'approved' }),
     );
     expect(seen.preflight).toEqual(steps);
+  });
+
+  it('stops with one line on a file that is not valid', async () => {
+    const problem = 'bkb.config.json is invalid · line 3: Unexpected token }';
+    await expect(
+      withFileSettings(await project(), file({ status: 'invalid', problem })),
+    ).rejects.toThrow(problem);
+  });
+
+  it('goes by the approved copy after a change was rejected', async () => {
+    const approved = { projectId: 'p', android: { id: 'systems.bukan.nexa', variant: 'staging' } };
+    const held = {
+      ...(await project()),
+      configApproval: { hash: 'h', config: JSON.stringify(approved) },
+    };
+    const rejected = file({
+      approval: 'rejected',
+      android: { id: 'systems.bukan.nexa', variant: 'release' },
+      preflight: ['rm -rf x'],
+    });
+    const seen = await withFileSettings(held, rejected);
+    expect(seen.build?.androidVariant).toBe('staging');
+    expect(seen.preflight).toBeUndefined();
+  });
+
+  it('skips the preflight when a change was rejected and no copy was ever approved', async () => {
+    const seen = await withFileSettings(
+      await project(),
+      file({ approval: 'rejected', preflight: ['rm -rf x'] }),
+    );
+    expect(seen.preflight).toBeUndefined();
   });
 });

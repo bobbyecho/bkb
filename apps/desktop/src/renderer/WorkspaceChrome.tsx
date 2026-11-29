@@ -2,7 +2,7 @@ import { Button, IconButton } from './ui/Button';
 import { StatusBadge } from './ui/StatusBadge';
 import { Icon } from './ui/Icon';
 import type { PluginState } from './plugin-state';
-import { Fragment, useId } from 'react';
+import { useId } from 'react';
 import type { AgentSnapshot } from '@bkb/protocol';
 
 export type View =
@@ -16,8 +16,9 @@ export type View =
   | 'assets'
   | 'images'
   | 'storage'
-  | 'connections'
-  | 'metro'
+  | 'project'
+  | 'project-config'
+  | 'projects'
   | 'preferences';
 
 export const destinationGroups: { label: string; items: { view: View; label: string }[] }[] = [
@@ -44,9 +45,13 @@ export const destinationGroups: { label: string; items: { view: View; label: str
     ],
   },
 ];
-const settingsDestinations: { view: View; label: string }[] = [
-  { view: 'connections', label: 'Setup' },
-  { view: 'metro', label: 'Metro' },
+// What changes with the project select is under Project; the rest is under Workspace.
+const projectDestinations: { view: View; label: string }[] = [
+  { view: 'project', label: 'Overview' },
+  { view: 'project-config', label: 'Config' },
+];
+const workspaceDestinations: { view: View; label: string }[] = [
+  { view: 'projects', label: 'Projects' },
   { view: 'preferences', label: 'Preferences' },
 ];
 export const toolDestinations = destinationGroups.flatMap((group) => group.items);
@@ -55,6 +60,8 @@ type NavigationProps = {
   view: View;
   select: (view: View) => void;
   plugins: Partial<Record<View, PluginState>>;
+  // Items that need the developer's attention get a red dot.
+  attention?: Partial<Record<View, boolean>>;
   // Opens the command palette, which lists every command and its shortcut.
   openPalette: () => void;
 };
@@ -76,6 +83,7 @@ function NavigationItem({
   view,
   select,
   plugins,
+  attention,
   compact,
 }: NavigationProps & {
   destination: { view: View; label: string };
@@ -95,6 +103,9 @@ function NavigationItem({
       >
         {destination.label}
         <PluginMarker state={plugins[destination.view]} />
+        {attention?.[destination.view] && (
+          <span className="nav-attention" role="img" aria-label="Needs attention" />
+        )}
       </Button>
       {marked && (
         <span id={markerId} className="visually-hidden">
@@ -102,6 +113,33 @@ function NavigationItem({
         </span>
       )}
     </>
+  );
+}
+
+function NavigationGroup({
+  label,
+  items,
+  compact,
+  ...props
+}: NavigationProps & {
+  label: string;
+  items: { view: View; label: string }[];
+  compact: boolean;
+}): React.JSX.Element {
+  return (
+    <div className="nav-group" role="group" aria-label={label}>
+      <span className="nav-label" aria-hidden="true">
+        {label}
+      </span>
+      {items.map((destination) => (
+        <NavigationItem
+          key={destination.view}
+          destination={destination}
+          compact={compact}
+          {...props}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -127,21 +165,21 @@ function NavigationItems({
         </div>
       ))}
       <div className="nav-group nav-bottom">
-        {settingsDestinations.map((destination) => (
-          <Fragment key={destination.view}>
-            {destination.view === 'preferences' && (
-              <Button
-                variant="navigation"
-                popoverTarget={compact ? 'debugging-tools-menu' : undefined}
-                popoverTargetAction={compact ? 'hide' : undefined}
-                onClick={props.openPalette}
-              >
-                Shortcut
-              </Button>
-            )}
-            <NavigationItem destination={destination} compact={compact} {...props} />
-          </Fragment>
-        ))}
+        <NavigationGroup label="Project" items={projectDestinations} compact={compact} {...props} />
+        <NavigationGroup
+          label="Workspace"
+          items={workspaceDestinations}
+          compact={compact}
+          {...props}
+        />
+        <Button
+          variant="navigation"
+          popoverTarget={compact ? 'debugging-tools-menu' : undefined}
+          popoverTargetAction={compact ? 'hide' : undefined}
+          onClick={props.openPalette}
+        >
+          Shortcut
+        </Button>
       </div>
     </>
   );

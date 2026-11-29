@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { chmod, rename, stat, writeFile } from 'node:fs/promises';
+import { chmod, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BkbConfigFile, ProjectSettingsInput } from '@bkb/protocol/bkb-config';
 import type { PairingFileState, Project } from '@bkb/protocol/models';
@@ -185,6 +185,9 @@ export async function writePairingFile(
   busyPorts: Set<number> = new Set(),
 ): Promise<PairingFileState> {
   const migrated = await migrateLegacyFile(project.root);
+  // A file that cannot be read is the developer's to fix: it is never written over.
+  const file = await readConfigFile(join(project.root, PAIRING_FILE));
+  if (file.kind === 'invalid') return invalidState(project, file.problem, migrated);
   const plan = await planPairingFile(project, takenPorts, busyPorts);
   if (!plan.setup) return pairingState(project, 'foreign', {}, migrated);
   await savePairingSetup(project.root, plan.setup);
@@ -194,7 +197,7 @@ export async function writePairingFile(
     {
       name: plan.setup.name,
       ...platformsOf(plan.setup),
-      ...filledOf(plan.setup, plan.setup, project),
+      ...filledOf(plan.setup, plan.setup),
       metroPort: plan.metroPort,
       metroPortSource: plan.metroPortSource,
     },
@@ -224,21 +227,18 @@ function isOutdated(existing: PairingJson): boolean {
   return typeof existing.version === 'number' && existing.version < CONFIG_VERSION;
 }
 
-// The environment, preflight commands and address override the file holds, with whether the
-// owner approved exactly these commands. A file in an earlier shape holds none of them.
+// The environment, preflight commands and address override the file holds. A file in an earlier
+// shape holds none of them.
 function filledOf(
   raw: PairingJson,
   existing: PairingJson,
-  project: Project,
-): Pick<PairingFound, 'env' | 'preflight' | 'preflightApproved' | 'connectionEndpoint'> {
+): Pick<PairingFound, 'env' | 'preflight' | 'connectionEndpoint'> {
   const env = savedEnvironment(existing.env);
   const preflight = savedPreflight(existing.preflight);
   const endpoint = isOutdated(raw) ? undefined : text(existing.connection?.endpoint);
   return {
     ...(env ? { env } : {}),
-    ...(preflight
-      ? { preflight, preflightApproved: project.preflightApproval === hashSteps(preflight) }
-      : {}),
+    ...(preflight ? { preflight } : {}),
     ...(endpoint ? { connectionEndpoint: endpoint } : {}),
   };
 }
@@ -265,15 +265,26 @@ function platformsOf(file: PairingJson): Pick<PairingFound, 'android' | 'ios'> {
 
 export async function readPairingState(project: Project): Promise<PairingFileState> {
   const migrated = await migrateLegacyFile(project.root);
-  const raw = await readJson(join(project.root, PAIRING_FILE));
-  if (!raw) return pairingState(project, 'missing', {}, migrated);
+  const file = await readConfigFile(join(project.root, PAIRING_FILE));
+  if (file.kind === 'invalid') return invalidState(project, file.problem, migrated);
+  if (file.kind === 'missing') return pairingState(project, 'missing', {}, migrated);
+  return stateOfJson(project, file.value, migrated);
+}
+
+// The state a file content describes: what readPairingState reports for it, and what BKB uses
+// from the last approved copy of a file after the owner rejects a change.
+export function stateOfJson(
+  project: Project,
+  raw: PairingJson,
+  migrated = false,
+): PairingFileState {
   if (raw.projectId !== project.id) return pairingState(project, 'foreign', {}, migrated);
   const existing = toFormat2(raw);
   const { override, saved } = portsOf(raw, existing, project);
   const found: PairingFound = {
     name: text(existing.name),
     ...platformsOf(existing),
-    ...filledOf(raw, existing, project),
+    ...filledOf(raw, existing),
     metroPort: override ?? saved,
     metroPortSource: override === undefined ? 'bkb' : 'file',
   };
@@ -283,6 +294,10 @@ export async function readPairingState(project: Project): Promise<PairingFileSta
       ? 'current'
       : 'needs-app-id';
   return pairingState(project, status, found, migrated);
+}
+
+function invalidState(project: Project, problem: string, migrated: boolean): PairingFileState {
+  return { ...pairingState(project, 'invalid', {}, migrated), problem };
 }
 
 // Changes the build settings of one or both platforms (for example the application ID of the
@@ -365,7 +380,6 @@ type PairingFound = Pick<
   | 'metroPortSource'
   | 'env'
   | 'preflight'
-  | 'preflightApproved'
   | 'connectionEndpoint'
 >;
 
@@ -376,7 +390,7 @@ function pairingState(
   migrated = false,
 ): PairingFileState {
   const { name, android, ios, metroPort, metroPortSource } = found;
-  const { env, preflight, preflightApproved, connectionEndpoint } = found;
+  const { env, preflight, connectionEndpoint } = found;
   return {
     workspaceId: project.workspaceId,
     status,
@@ -385,7 +399,7 @@ function pairingState(
     ...(ios ? { ios } : {}),
     ...(metroPort ? { metroPort, metroPortSource: metroPortSource ?? 'bkb' } : {}),
     ...(env ? { env } : {}),
-    ...(preflight ? { preflight, preflightApproved: preflightApproved ?? false } : {}),
+    ...(preflight ? { preflight } : {}),
     ...(connectionEndpoint ? { connectionEndpoint } : {}),
     ...(migrated ? { migrated } : {}),
   };
@@ -404,6 +418,43 @@ export interface PairingJson {
   connection?: { token?: unknown; endpoint?: unknown };
   app?: { id?: unknown; name?: unknown; variant?: unknown };
   metro?: { port?: unknown };
+}
+
+export const INVALID_CONFIG = `${PAIRING_FILE} is invalid`;
+
+export type ConfigFile =
+  { kind: 'missing' } | { kind: 'invalid'; problem: string } | { kind: 'ok'; value: PairingJson };
+
+// "bkb.config.json is invalid · line 3: Unexpected token }": the line the parser stopped at
+// when it says where (newer Node versions also give the line).
+export function invalidConfig(content: string, error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  const at = /position (\d+)/.exec(message);
+  const line =
+    /line (\d+)/.exec(message)?.[1] ??
+    (at ? content.slice(0, Number(at[1])).split('\n').length : 1);
+  const reason = message
+    .replace(/ in JSON at position.*$/, '')
+    .replace(/ \(line \d+ column \d+\)$/, '');
+  return `${INVALID_CONFIG} · line ${line}: ${reason}`;
+}
+
+// The file, told apart from one that is missing: a file that exists but is not a JSON object
+// is invalid, and BKB never treats it as absent.
+export async function readConfigFile(path: string): Promise<ConfigFile> {
+  let content: string;
+  try {
+    content = await readFile(path, 'utf8');
+  } catch {
+    return { kind: 'missing' };
+  }
+  try {
+    const value: unknown = JSON.parse(content);
+    if (value && typeof value === 'object' && !Array.isArray(value)) return { kind: 'ok', value };
+    return { kind: 'invalid', problem: `${INVALID_CONFIG} · line 1: expected a JSON object` };
+  } catch (error) {
+    return { kind: 'invalid', problem: invalidConfig(content, error) };
+  }
 }
 
 async function readJson(path: string): Promise<PairingJson | undefined> {

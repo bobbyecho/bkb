@@ -2,11 +2,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  hashSteps,
-  readPairingState,
-  savePairingSettings,
-} from '../packages/agent/src/pairing-file';
+import { savePairingSettings } from '../packages/agent/src/pairing-file';
 import { PairingWatcher } from '../packages/agent/src/pairing-watch';
 import type { Project } from '../packages/protocol/src/models';
 
@@ -84,24 +80,6 @@ describe('saving what Setup edits', () => {
     const state = await savePairingSettings(target, settings);
     expect(state.status).toBe('foreign');
     expect(await read(target)).toEqual({ projectId: 'someone-else' });
-  });
-});
-
-describe('approving the preflight commands', () => {
-  const file = { projectId: 'p', android: { id: 'a.b.c' }, preflight: ['pnpm env:staging'] };
-
-  it('is by the exact commands: a changed list is not approved', async () => {
-    const target = await project(file);
-    expect((await readPairingState(target)).preflightApproved).toBe(false);
-    target.preflightApproval = hashSteps(['pnpm env:staging']);
-    expect((await readPairingState(target)).preflightApproved).toBe(true);
-    target.preflightApproval = hashSteps(['pnpm env:staging', 'rm -rf x']);
-    expect((await readPairingState(target)).preflightApproved).toBe(false);
-  });
-
-  it('reports no commands for a file without any', async () => {
-    const target = await project({ projectId: 'p', android: { id: 'a.b.c' } });
-    expect(await readPairingState(target)).not.toHaveProperty('preflight');
   });
 });
 

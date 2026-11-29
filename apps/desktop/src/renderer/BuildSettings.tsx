@@ -4,12 +4,14 @@ import { draftOf, parseDraft } from './build-settings-form';
 import type { BuildSettingsDraft } from './build-settings-form';
 import { Button } from './ui/Button';
 import { Field, TextArea, TextField } from './ui/Fields';
-import { FieldGrid, PanelSection } from './ui/Layout';
+import { Disclosure, FieldGrid, PanelSection } from './ui/Layout';
+import { useNotify } from './ui/Notifications';
 import { StatusNote } from './ui/StatusNote';
 
 interface Props {
   project: Project;
   file: PairingFileState | undefined;
+  snapshot: AgentSnapshot;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
 }
 
@@ -52,44 +54,61 @@ function PlatformFields({ draft, set }: { draft: BuildSettingsDraft; set: Setter
 
 function OverrideFields({ draft, set }: { draft: BuildSettingsDraft; set: Setter }) {
   return (
-    <FieldGrid>
-      <TextInput
-        draft={draft}
-        name="metroPort"
-        label="Metro port override (optional)"
-        placeholder="BKB chooses one"
-        set={set}
-      />
-      <TextInput
-        draft={draft}
-        name="endpoint"
-        label="Connection address override (optional)"
-        placeholder="ws://127.0.0.1:8347"
-        set={set}
-      />
-    </FieldGrid>
+    <Disclosure label="Overrides (optional)">
+      <FieldGrid>
+        <TextInput
+          draft={draft}
+          name="metroPort"
+          label="Metro port override"
+          placeholder="BKB chooses one"
+          set={set}
+        />
+        <TextInput
+          draft={draft}
+          name="endpoint"
+          label="Connection address override"
+          placeholder="ws://127.0.0.1:8347"
+          set={set}
+        />
+      </FieldGrid>
+    </Disclosure>
   );
 }
 
-// Commands that reach the file from outside Setup (a git pull, an edit) wait for the owner.
-function Approval({ file, run, id }: { file: PairingFileState; run: Props['run']; id: string }) {
-  const steps = file.preflight ?? [];
-  if (!steps.length || file.preflightApproved) return null;
+function PreflightField({ draft, set, project, file, run }: Props & BoundDraft): React.JSX.Element {
+  const steps = file?.preflight ?? [];
   return (
-    <StatusNote role="alert">
-      These preflight commands came from bkb.config.json and have not been approved. BKB runs
-      nothing before you approve them:
-      <code className="path">{steps.join('\n')}</code>
-      <Button size="compact" onClick={() => void run(() => window.bkb.approvePreflight(id, steps))}>
-        Approve commands
-      </Button>
-    </StatusNote>
+    <Field>
+      Preflight commands, one per line, run in the project folder before a build or Metro start
+      <TextArea
+        monospace
+        value={draft.preflight}
+        placeholder="pnpm env:staging"
+        onChange={(event) => set('preflight', event.target.value)}
+      />
+      {steps.length > 0 && (
+        <Button
+          size="compact"
+          disabled={file?.approval !== 'approved'}
+          onClick={() => void run(() => window.bkb.runPreflight(project.workspaceId))}
+        >
+          Run preflight
+        </Button>
+      )}
+    </Field>
   );
+}
+
+interface BoundDraft {
+  draft: BuildSettingsDraft;
+  set: Setter;
 }
 
 // What bkb.config.json holds: the project's name, how each platform is built, the environment
 // and the commands that run before a build or a Metro start.
-export function BuildSettings({ project, file, run }: Props): React.JSX.Element {
+export function BuildSettings(props: Props): React.JSX.Element {
+  const { project, file, run } = props;
+  const notify = useNotify();
   const [draft, setDraft] = useState<BuildSettingsDraft>(() => draftOf(project.name, file));
   const [error, setError] = useState('');
   const set: Setter = (name, value) => setDraft((previous) => ({ ...previous, [name]: value }));
@@ -97,7 +116,11 @@ export function BuildSettings({ project, file, run }: Props): React.JSX.Element 
     const parsed = parseDraft(draft);
     if ('error' in parsed) return setError(parsed.error);
     setError('');
-    void run(() => window.bkb.saveProjectSettings(project.workspaceId, parsed.settings));
+    void run(async () => {
+      const next = await window.bkb.saveProjectSettings(project.workspaceId, parsed.settings);
+      notify('Saved to bkb.config.json.');
+      return next;
+    });
   };
   return (
     <PanelSection>
@@ -116,16 +139,7 @@ export function BuildSettings({ project, file, run }: Props): React.JSX.Element 
           onChange={(event) => set('env', event.target.value)}
         />
       </Field>
-      <Field>
-        Preflight commands, one per line, run in the project folder before a build or Metro start
-        <TextArea
-          monospace
-          value={draft.preflight}
-          placeholder="pnpm env:staging"
-          onChange={(event) => set('preflight', event.target.value)}
-        />
-      </Field>
-      {file && <Approval file={file} run={run} id={project.workspaceId} />}
+      <PreflightField {...props} draft={draft} set={set} />
       <OverrideFields draft={draft} set={set} />
       <StatusNote>
         Preflight commands run with your user account and your shell’s environment (a token from

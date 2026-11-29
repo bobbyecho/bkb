@@ -152,7 +152,8 @@ export const sdkBatchSchema = z.object({
 
 export const pairingFileStateSchema = z.object({
   workspaceId: identifier,
-  status: z.enum(['current', 'needs-app-id', 'outdated', 'missing', 'foreign']),
+  status: z.enum(['current', 'needs-app-id', 'outdated', 'missing', 'foreign', 'invalid']),
+  problem: z.string().max(512).optional(),
   name: z.string().max(256).optional(),
   android: z.object({ id: z.string().max(256), variant: z.string().max(64) }).optional(),
   ios: z
@@ -168,7 +169,8 @@ export const pairingFileStateSchema = z.object({
   // The rest of what the file holds, for Setup to show and edit.
   env: z.record(z.string(), z.string()).optional(),
   preflight: z.array(z.string()).optional(),
-  preflightApproved: z.boolean().optional(),
+  approval: z.enum(['approved', 'pending', 'rejected']).optional(),
+  diff: z.object({ before: z.string().max(70000), after: z.string().max(70000) }).optional(),
   connectionEndpoint: z.string().max(2048).optional(),
 });
 
@@ -265,6 +267,11 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
     // The commands the owner was shown.
     steps: preflightStepsSchema,
   }),
+  z.object({
+    type: z.literal('reject-preflight'),
+    projectId: identifier,
+    steps: preflightStepsSchema,
+  }),
   z.object({ type: z.literal('run-preflight'), projectId: identifier }),
   z.object({ type: z.literal('renders'), action: rendersActionSchema }),
   z.object({ type: z.literal('snapshot'), withoutEvents: z.boolean().optional() }),
@@ -329,6 +336,14 @@ export const projectSchema = z.object({
   token: z.string(),
   metroEndpoints: z.array(z.string()),
   preflightApproval: z.string().max(128).optional(),
+  configApproval: z
+    .object({
+      hash: z.string().max(128),
+      head: z.string().max(64).optional(),
+      config: z.string().max(70000),
+      rejected: z.string().max(128).optional(),
+    })
+    .optional(),
   metroPort: z.number().int().min(1024).max(65535).optional(),
   listenerEndpoint: z.string().max(2048).optional(),
 });

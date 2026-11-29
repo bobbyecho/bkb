@@ -146,7 +146,7 @@ function NotConnected({ deviceName }: { deviceName: string | undefined }): React
     <OfflineDevice title="App not connected">
       Press <b className="device-offline__action">Connect</b> in the header to start Metro and open
       the app on {deviceName ?? 'this device'}. If you already run Metro yourself, attach it from
-      the Setup guide.
+      Projects.
     </OfflineDevice>
   );
 }

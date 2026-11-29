@@ -5,9 +5,11 @@ import {
 } from '@bkb/protocol/bkb-config';
 import type { BuildSettings, PairingFileState, Project } from '@bkb/protocol';
 import { detectAppIds, detectIosScheme } from './app-id';
+import { INVALID_CONFIG, stateOfJson } from './pairing-file';
+import type { PairingJson } from './pairing-file';
 
 export const PREFLIGHT_APPROVAL_MESSAGE =
-  'The preflight commands in bkb.config.json need your approval. Review them under Build settings in Setup.';
+  'bkb.config.json changed and its preflight commands wait for your decision. Review them under Project › Config.';
 
 // What the file holds that the build tools do not already do by themselves. An ID, scheme,
 // variant or configuration equal to the tools' default is not passed on: older Expo and React
@@ -29,19 +31,38 @@ async function buildSettings(project: Project, file: PairingFileState): Promise<
   return build;
 }
 
-// The project as one action sees it: the build settings and the approved preflight commands its
-// file holds now. Commands the owner has not approved stop the action. The copy is never saved.
+// The file an action goes by: the file itself, or the last approved copy of it once the owner
+// rejected a change. With no approved copy, the file without its preflight commands.
+export function effectiveFile(
+  project: Project,
+  file: PairingFileState | undefined,
+): PairingFileState | undefined {
+  if (file?.approval !== 'rejected') return file;
+  const held = project.configApproval?.config;
+  if (held)
+    return { ...stateOfJson(project, JSON.parse(held) as PairingJson), approval: 'approved' };
+  const rest = { ...file };
+  delete rest.preflight;
+  return rest;
+}
+
+// The project as one action sees it: the build settings and the approved preflight commands of
+// its file. An unreadable file, or commands still waiting for the owner, stop the action. The
+// copy is never saved.
 export async function withFileSettings(
   project: Project,
   file: PairingFileState | undefined,
 ): Promise<Project> {
-  if (!file) return project;
-  if (file.preflight?.length && !file.preflightApproved)
+  if (file?.status === 'invalid') throw new Error(file.problem ?? INVALID_CONFIG);
+  // Commands with no decision on record are as unapproved as pending ones.
+  if (file?.preflight?.length && (file.approval ?? 'pending') === 'pending')
     throw new Error(PREFLIGHT_APPROVAL_MESSAGE);
+  const used = effectiveFile(project, file);
+  if (!used) return project;
   return {
     ...project,
-    build: await buildSettings(project, file),
-    ...(file.preflight?.length ? { preflight: file.preflight } : {}),
+    build: await buildSettings(project, used),
+    ...(used.preflight?.length ? { preflight: used.preflight } : {}),
   };
 }
 

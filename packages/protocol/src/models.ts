@@ -40,7 +40,9 @@ export interface Project {
   // saved with the project.
   build?: BuildSettings | undefined;
   preflight?: string[] | undefined;
-  // The hash of the preflight commands the owner approved, kept in BKB's data.
+  // What the owner approved of bkb.config.json, kept in BKB's data (see the agent's
+  // `config-approval.ts`). `preflightApproval` is the hash an earlier version kept.
+  configApproval?: ConfigApproval | undefined;
   preflightApproval?: string | undefined;
   // BKB's own choices for this project, kept in its data and never in bkb.config.json: the
   // Metro port, and the listener address when it is not the default one.
@@ -128,9 +130,21 @@ export interface AgentSnapshot {
   tools?: { adb?: string | undefined; xcrun?: string | undefined } | undefined;
 }
 
+export interface ConfigApproval {
+  // The hash of the approved preflight commands, and the git HEAD they were approved at.
+  hash: string;
+  head?: string | undefined;
+  // The approved bkb.config.json, formatted. Actions use it after the owner rejects a change.
+  config: string;
+  // The hash of preflight commands the owner rejected.
+  rejected?: string | undefined;
+}
+
 export interface PairingFileState {
   workspaceId: string;
-  status: 'current' | 'needs-app-id' | 'outdated' | 'missing' | 'foreign';
+  status: 'current' | 'needs-app-id' | 'outdated' | 'missing' | 'foreign' | 'invalid';
+  // For `invalid`: the one-line reason, "bkb.config.json is invalid · line 3: ...".
+  problem?: string | undefined;
   // The project name the file holds.
   name?: string | undefined;
   android?: { id: string; variant: string } | undefined;
@@ -140,9 +154,12 @@ export interface PairingFileState {
   // Whether the port is BKB's own choice or an override the file names.
   metroPortSource?: 'bkb' | 'file' | undefined;
   env?: Record<string, string> | undefined;
-  // The preflight commands the file holds, and whether the owner approved exactly these.
+  // The preflight commands the file holds.
   preflight?: string[] | undefined;
-  preflightApproved?: boolean | undefined;
+  // Whether the owner approved what the file holds. `pending` waits for a decision, `rejected`
+  // keeps actions on the last approved copy. `diff` is that copy and the file, both formatted.
+  approval?: 'approved' | 'pending' | 'rejected' | undefined;
+  diff?: { before: string; after: string } | undefined;
   // The listener address the file overrides, when it does.
   connectionEndpoint?: string | undefined;
 }
@@ -224,6 +241,7 @@ export interface DesktopApi {
   buildApp(projectId: string, deviceId: string, rebuild: boolean): Promise<AgentSnapshot>;
   saveProjectSettings(projectId: string, settings: ProjectSettings): Promise<AgentSnapshot>;
   approvePreflight(projectId: string, steps: string[]): Promise<AgentSnapshot>;
+  rejectPreflight(projectId: string, steps: string[]): Promise<AgentSnapshot>;
   runPreflight(projectId: string): Promise<AgentSnapshot>;
   // A part of a full network body the agent keeps; see network-bodies.ts.
   networkBody(request: NetworkBodyRequest): Promise<NetworkBodyReply>;

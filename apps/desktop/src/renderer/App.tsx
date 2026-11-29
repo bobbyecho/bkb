@@ -27,10 +27,8 @@ import { useSystemTheme } from './use-theme';
 import { useAgent } from './use-agent';
 import { useSelection } from './use-selection';
 import { Selectors } from './Selectors';
-import { Connections } from './Connections';
 import { LogTools } from './LogTools';
 import { Sidebar, StatusBar, toolDestinations } from './WorkspaceChrome';
-import { Preferences } from './Preferences';
 import { DeviceColumn, Workbench } from './Workbench';
 import { NavigationContext, ShowLogsContext } from './navigation';
 import type { LogRequest } from './Console';
@@ -39,7 +37,8 @@ import { useDevicePanel } from './use-device-panel';
 import { useNetworkBodyLimitSync } from './use-network-body-limit';
 import type { DevicePanel } from './use-device-panel';
 import { CommandPalette } from './ui/CommandPalette';
-import { MetroPage } from './MetroPage';
+import { configNeedsDecision } from './ConfigAlert';
+import { ProjectPages } from './ProjectPages';
 import { stopActionFor } from './metro-rows';
 import { useMetroActions } from './use-metro-actions';
 import type { MetroController } from './use-metro-actions';
@@ -258,6 +257,13 @@ function AppBody({
           view={view}
           select={select}
           plugins={plugins}
+          attention={{
+            'project-config': configNeedsDecision(
+              snapshot.pairingFiles?.find(
+                (state) => state.workspaceId === selection.project?.workspaceId,
+              ),
+            ),
+          }}
           openPalette={() => update({ palette: true })}
         />
       )}
@@ -293,8 +299,9 @@ function workbenchCommands(
   }));
   return [
     ...tools,
-    { id: 'connections', label: 'Go to Setup', run: () => select('connections') },
-    { id: 'metro', label: 'Open Metro', run: () => select('metro') },
+    { id: 'project', label: 'Go to Project overview', run: () => select('project') },
+    { id: 'project-config', label: 'Go to Project config', run: () => select('project-config') },
+    { id: 'projects', label: 'Go to Projects', run: () => select('projects') },
     { id: 'preferences', label: 'Go to Preferences', run: () => select('preferences') },
     { id: 'drawer', label: 'Toggle drawer', run: () => toggle('drawer') },
     ...(panel.enabled
@@ -360,13 +367,13 @@ function useFirstRunView(
     if (!snapshot) return;
     if (onboarding.current === undefined) {
       onboarding.current = snapshot.projects.length === 0;
-      if (onboarding.current) setView('connections');
+      if (onboarding.current) setView('projects');
       return;
     }
     if (!onboarding.current) return;
     if (snapshot.targets.some((target) => target.status === 'connected')) {
       onboarding.current = false;
-      if (view === 'connections') setView('console');
+      if (view === 'projects') setView('console');
     }
   }, [snapshot, view, setView]);
 }
@@ -559,20 +566,7 @@ function WorkspaceContent({
           logRequest={view === 'console' ? logRequest : undefined}
         />
       )}
-      {view === 'connections' && (
-        <Connections
-          key={selection.project?.workspaceId ?? 'none'}
-          project={selection.project}
-          targetId={selection.targetId}
-          deviceId={selection.deviceId}
-          snapshot={snapshot}
-          run={run}
-        />
-      )}
-      {view === 'metro' && (
-        <MetroPage project={selection.project} snapshot={snapshot} run={run} metro={metro} />
-      )}
-      {view === 'preferences' && <Preferences project={selection.project} run={run} />}
+      <ProjectPages view={view} snapshot={snapshot} selection={selection} run={run} metro={metro} />
     </>
   );
 }

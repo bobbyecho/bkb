@@ -19,7 +19,7 @@ const labels = { done: 'Done', needed: 'To do', optional: 'Optional' } as const;
 export function SetupSummary({ items }: { items: SetupItem[] }): React.JSX.Element {
   const done = items.filter((item) => item.state === 'done').length;
   const total = done + items.filter((item) => item.state === 'needed').length;
-  const text = done === total ? 'Ready to connect.' : `${done} of ${total} required steps done.`;
+  const text = done === total ? 'Ready' : `${done} of ${total} steps`;
   return (
     <div className="setup-summary">
       <progress max={total} value={done} aria-label="Required setup steps done" />

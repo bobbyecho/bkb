@@ -345,6 +345,21 @@ personal cashier app) need that script to run first. Both are per-project settin
 
 - [x] BKB-208: BKB reads the user's shell environment, like VS Code (owner, 2026-11-29). A preflight command that needed `GITHUB_TOKEN` from `~/.zshrc` failed because BKB, opened from the Dock, had only the Electron environment. `packages/agent/src/shell-env.ts` runs the login shell (`$SHELL -i -l -c`, interactive so `.zshrc` runs) once per session, has it print its environment between markers (through the agent's own runtime, `ELECTRON_RUN_AS_NODE=1`, so shell banners cannot corrupt it), and merges it over `process.env` (the shell wins; `ELECTRON_*`, `PWD`, `OLDPWD`, `SHLVL` and `_` are dropped). The build (`AppBuildService`), Metro (`MetroProcessService`) and the preflight commands all use it; the project's own Node still comes first in `PATH`. A shell that fails or takes over 15 seconds leaves BKB's own environment in place with one Console notice. Not for Windows. Secrets stay in the user's shell: nothing is written to a file. Verified: `tests/shell-env.test.ts` (markers, merge, a fake shell, a timeout, a real bash) and a preflight test that sees a variable from the shell; typecheck, lint, unit suite. Not run: the real desktop app opened from the Dock with the owner's `.zshrc`.
 
+## Project and workspace menus
+
+Owner request, 2026-11-29: Setup mixed a checklist, editable settings and diagnostics, and held global things (Devices, Metro). The menus now follow one rule: what changes when the project select changes is under Project; what does not is under Workspace.
+
+- [x] BKB-209: Navigation model. Project (Overview, Config) and Workspace (Projects, Preferences); no Setup, Metro, Devices or Connection destinations. A saved view that no longer exists opens Overview. Shortcut stays the palette button.
+- [x] BKB-210: Config approval. The approval stores the preflight hash, the git HEAD it was given at and a copy of the approved bkb.config.json. A change that leaves the preflight alone, or an edit made while HEAD is unchanged, is approved silently. A changed preflight after HEAD moved, or a freshly cloned project, is pending. Reject keeps using the approved copy. Statuses: approved, pending, rejected, invalid. `env` is not part of the approval.
+- [x] BKB-211: An invalid bkb.config.json stops build, run, Metro and preflight with one line: `bkb.config.json is invalid · line N: message`.
+- [x] BKB-212: Project › Overview: compact readiness list, runtime Details, Refresh devices, Danger zone (moved from Preferences). No tool chips.
+- [x] BKB-213: Project › Config: one page, no integration examples. A red dot on the Config item and an alert at the top when the file is pending (a diff of the approved and the incoming file, Approve and Reject) or invalid (one line). Save and Approve confirm with a notification.
+- [x] BKB-214: Workspace › Projects: projects and Metro in one table with a Project menu (select, view config, copy path, reveal, remove) and a Metro menu (restart, stop, attach, details), plus Metro servers without a project.
+- [x] BKB-215: Preferences on one page (no categories list or tabs); LAN pairing becomes a card; the danger zone leaves General.
+- [x] BKB-216: Connect card (Review config), command palette, the Setup guide link (now Project overview), README, docs/EXPO.md, docs/DESKTOP-DX.md.
+
+Verified (BKB-209 to 216): `tests/config-approval.test.ts` (nothing to run, the owner's edit at the same HEAD, a new HEAD, a clone, a hash from an earlier version, Reject, an invalid file that is never written over), `tests/config-diff.test.ts`, `tests/projects-rows.test.ts`, the updated file-settings tests; typecheck, lint, dependency rules, format, `pnpm build`, the unit suite and the Node 14 CLI check. Not run: the desktop app itself, so the new pages (and the red dot, the diff, the notifications) were not looked at on screen. The view is not saved between runs, so no old `connections` value needs mapping. Overview has no Preflight row because the agent does not report when a preflight ran. LAN pairing sits in Project › Config: it is for one project and one application ID.
+
 ## Zustand and React Query plugins
 
 Owner-approved on 2026-11-24; SQLite taken out on 2026-11-25 ([decision 0008](docs/decisions/0008-state-plugins.md), [plan](docs/STATE-PLUGINS-PLAN.md)).

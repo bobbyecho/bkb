@@ -14,7 +14,7 @@ function FailedActions({
   dismiss: () => void;
 }): React.JSX.Element {
   const navigate = useContext(NavigationContext);
-  const open = (view: 'console' | 'connections'): void => {
+  const open = (view: 'console' | 'project-config'): void => {
     navigate(view);
     dismiss();
   };
@@ -26,8 +26,8 @@ function FailedActions({
       <Button size="compact" onClick={() => open('console')}>
         Open Console
       </Button>
-      <Button size="compact" onClick={() => open('connections')}>
-        Build settings
+      <Button size="compact" onClick={() => open('project-config')}>
+        Review config
       </Button>
       <Button size="compact" variant="ghost" onClick={dismiss}>
         Dismiss
