@@ -1,6 +1,6 @@
 Pod::Spec.new do |spec|
   spec.name = 'BKBInspector'
-  spec.version = '1.0.0'
+  spec.version = '1.1.0'
   spec.summary = 'Optional development-only React Native inspector orientation.'
   spec.homepage = 'https://example.invalid/bkb-local-development'
   spec.license = { :type => 'Local development' }
