@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AgentSnapshot, MetroServer, Project } from '@bkb/protocol';
+import { addProjectAndSelect } from './add-project';
 import { ConfigEditorDialog } from './ConfigEditorDialog';
 import { MetroActions } from './MetroActions';
 import { MetroDetail } from './MetroDetail';
@@ -318,7 +319,8 @@ export function ProjectsPage({
     // Scanning on open is the one automatic scan; it runs once per visit.
   }, []);
   const view = projectsView(snapshot);
-  const add = (): void => void run(() => window.bkb.addProject());
+  const add = (): void =>
+    void addProjectAndSelect(run, snapshot, selectProject, () => window.bkb.addProject());
   const scanned = (): void => {
     void scan().then(() => notify('Scanned the Metro ports.'));
   };

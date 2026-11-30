@@ -1,3 +1,4 @@
+import { addProjectAndSelect } from './add-project';
 import { Preview } from './Preview';
 import { NotificationStack } from './ui/Notifications';
 import { PluginSetup } from './PluginSetup';
@@ -95,7 +96,9 @@ export function App(): React.JSX.Element {
               launch={launch}
               refresh={refresh}
               connect={() => {
-                void run(() => window.bkb.addProject());
+                void addProjectAndSelect(run, snapshot, selection.selectProject, () =>
+                  window.bkb.addProject(),
+                );
               }}
             />
             <AppBody
