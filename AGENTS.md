@@ -13,6 +13,8 @@ plugin detects installed ones and `@bkbdev/core/register` opens separate Storage
 connections for them (decision 0007).
 Captured app values are shown as they are, never redacted or withheld (decision 0009);
 keep only BKB's own pairing and LAN tokens private.
+Inspect is supported on Hermes only; other engines get a disabled toggle and no inspector
+activity (decision 0010).
 
 Before scaffolding or changing application code, read
 [`docs/ENGINEERING.md`](docs/ENGINEERING.md) and the relevant scope in

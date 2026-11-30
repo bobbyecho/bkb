@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { ElementInspector } from './ElementInspector';
 import { LivePreview, OfflineDevice } from './LivePreview';
+import { inspectorSupport } from '@bkb/protocol';
 import type { AgentSnapshot, Device, PreviewRequest, Target } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { usePreview } from './use-preview';
@@ -9,7 +10,7 @@ import { Button, IconButton } from './ui/Button';
 import { Icon } from './ui/Icon';
 import { SegmentedControl } from './ui/SegmentedControl';
 import { ActionGroup, PanelSection } from './ui/Layout';
-import { InspectorMissing } from './InspectorMissing';
+import { InspectorOff } from './InspectorOff';
 import { ConnectCard } from './ConnectCard';
 import { useConnectView } from './connect-progress';
 import type { Connect } from './use-connect';
@@ -73,6 +74,7 @@ export function Preview({
   const [mode, setMode] = useState<Mode>('interact');
   const [generation, setGeneration] = useState(0);
   const hasInspector = !!model.target?.inspectorInstanceId;
+  const unsupported = unsupportedReason(model.target);
   const inspecting = mode === 'inspect' && hasInspector;
   const mirror = connect.device;
   const view = useConnectView({
@@ -98,6 +100,7 @@ export function Preview({
       <DeviceBar
         inspecting={inspecting}
         inspectDisabled={!model.request || !hasInspector}
+        inspectTitle={unsupported ?? 'Inspect components (⌘K)'}
         setMode={setMode}
         menu={{
           canReset: !connect.disabled,
@@ -113,7 +116,7 @@ export function Preview({
         close={close}
       />
       <div className="device-body">
-        {model.request && !hasInspector && <InspectorMissing />}
+        {model.request && !hasInspector && <InspectorOff reason={unsupported} />}
         {!model.request && view.phase.kind === 'idle' && isOffline(model.target, mirror) ? (
           <NotConnected deviceName={mirror?.name} />
         ) : model.request || mirror?.id.startsWith('android:') ? (
@@ -151,9 +154,18 @@ function NotConnected({ deviceName }: { deviceName: string | undefined }): React
   );
 }
 
+// Why Inspect is off for the connected app when the app's runtime is the reason, as opposed to
+// an SDK integration that is missing.
+function unsupportedReason(target: Target | undefined): string | undefined {
+  if (!target) return undefined;
+  const support = inspectorSupport(target.runtimeMetadata);
+  return support.supported ? undefined : support.reason;
+}
+
 function DeviceBar({
   inspecting,
   inspectDisabled,
+  inspectTitle,
   setMode,
   menu,
   refresh,
@@ -161,6 +173,7 @@ function DeviceBar({
 }: {
   inspecting: boolean;
   inspectDisabled: boolean;
+  inspectTitle: string;
   setMode: (mode: Mode) => void;
   menu: ComponentProps<typeof DeviceMenu>;
   refresh: Refresh;
@@ -178,7 +191,7 @@ function DeviceBar({
             value: 'inspect',
             label: 'Inspect',
             tone: 'accent',
-            title: 'Inspect components (⌘K)',
+            title: inspectTitle,
             disabled: inspectDisabled,
           },
         ]}

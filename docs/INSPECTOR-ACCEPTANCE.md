@@ -4,11 +4,15 @@ BKB-039 verifies renderer-reported hierarchy, native view props and source navig
 across the three approved fixtures. BKB-038 retains gesture, editor preference,
 zoom and orientation evidence. No additional React Native project was introduced.
 
+Inspect is supported on Hermes only ([decision 0010](decisions/0010-inspect-on-hermes-only.md)).
+The RN 0.62.3 JSC row records the 2026-11-20 acceptance run and is history: BKB no longer
+offers Inspect there.
+
 | Fixture                            | Native target      | Verified scenarios                                                                                                                                                                 |
 | ---------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Expo 58 / RN 0.88.1, Hermes/Fabric | Android emulator   | Nested/wrapped hierarchy, ancestor native props/source, row 30 after FlatList scroll, shared workspace source, editor overrides, modal root, unavailable-root recovery, disconnect |
 | RN 0.70.15, Hermes/Paper           | iOS 18.5 Simulator | Same scenarios with the existing Simulator build                                                                                                                                   |
-| RN 0.62.3, JSC/Paper               | Android emulator   | Same scenarios; wrapper ancestry has the limitation below                                                                                                                          |
+| RN 0.62.3, JSC/Paper               | Android emulator   | Historical, JSC: same scenarios; wrapper ancestry has the limitation below                                                                                                         |
 
 ## Reported data
 
