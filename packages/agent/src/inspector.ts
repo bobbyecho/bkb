@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { inspectorActionSchema, inspectorReplySchema } from '@bkb/protocol';
+import { inspectorActionSchema, inspectorReplySchema, inspectorSupport } from '@bkb/protocol';
 import type { InspectorAction, Target, Project, Device } from '@bkb/protocol';
 import type { InspectorGeometry, InspectorSelection } from '../../protocol/src/inspector-provider';
 interface Peer {
@@ -29,6 +29,15 @@ export class InspectorRegistry {
     send: (message: unknown) => void,
   ): void {
     this.disconnect(target.id);
+    const support = inspectorSupport(target.runtimeMetadata);
+    if (!support.supported) {
+      delete target.inspectorInstanceId;
+      target.capabilities = {
+        ...target.capabilities,
+        inspector: { status: 'unavailable', reason: support.reason },
+      };
+      return;
+    }
     this.peers.set(target.id, { target, project, instanceId, send });
     target.inspectorInstanceId = instanceId;
     target.capabilities = {

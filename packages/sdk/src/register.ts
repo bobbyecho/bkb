@@ -15,6 +15,7 @@ import { createImageDiagnostics } from './images/index';
 import { installAutomaticImages } from './images/automatic';
 import { publishConfig } from './configuration';
 import { resolveProjectConfig } from './project-config';
+import { runtimeEngine } from './runtime-engine';
 import type { BkbProjectFile } from './project-config';
 import type { AutoNative } from './auto';
 import type { BkbConfig, LoggerExtras } from './types';
@@ -162,11 +163,13 @@ function register(): void {
     return;
   }
   const plugins = pluginsOf(registration);
+  const engine = runtimeEngine();
+  const inspector = registration.options.inspector && engine === 'hermes';
   const extend = plugins.reduce<LoggerExtras>(
     (merged, plugin) => mergeExtras(merged, plugin.extend ? plugin.extend({ config, native }) : {}),
-    {},
+    { runtimeMetadata: { engine } },
   );
-  const logger = startBkb(native, { config, ...registration.options, extend });
+  const logger = startBkb(native, { config, ...registration.options, inspector, extend });
   if (registration.options.console) installConsoleCapture({ enabled: true, logger });
   if (registration.options.network) {
     const reporter = createNetworkReporter(logger);
@@ -186,7 +189,7 @@ function register(): void {
     ? startAssetRegistration(registration.assetRegistry.load, { config })
     : false;
   const features = [
-    registration.options.inspector ? 'inspector' : '',
+    inspector ? 'inspector' : '',
     registration.options.reload ? 'reload' : '',
     registration.options.console ? 'console' : '',
     registration.options.network ? 'network' : '',

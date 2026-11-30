@@ -49,6 +49,7 @@ it('routes inspector commands over the authenticated logger socket and rejects a
       app: { id: 'com.example.inspector' },
     },
     inspector: provider,
+    runtimeMetadata: { engine: 'hermes' },
   });
   cleanup.push(() => {
     logger.disconnect();

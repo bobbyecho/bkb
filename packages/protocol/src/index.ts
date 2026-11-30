@@ -10,6 +10,7 @@ export * from './plugin-source-selection';
 export * from './render-rows';
 export type * from './renders-provider';
 export * from './inspector';
+export * from './inspector-support';
 export type * from './inspector-provider';
 export * from './preview';
 export * from './log-source';
