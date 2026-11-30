@@ -1,14 +1,17 @@
 import { InspectorMissing } from './InspectorMissing';
-import { PanelSection } from './ui/Layout';
+import { StatusNote } from './ui/StatusNote';
 
 // What the device panel says when the connected app has no Inspect: its runtime cannot be
-// inspected (`reason`), or the SDK integration is missing.
+// inspected (`reason`, one line with the full text on hover), or the SDK integration is missing.
 export function InspectorOff({ reason }: { reason: string | undefined }): React.JSX.Element {
   if (!reason) return <InspectorMissing />;
   return (
-    <PanelSection aria-label="Inspect availability">
-      <h2>Inspect is off for this app</h2>
-      <p>{reason}</p>
-    </PanelSection>
+    <StatusNote
+      className="ui-status-note--danger ui-status-note--single-line"
+      role="status"
+      title={reason}
+    >
+      {reason}
+    </StatusNote>
   );
 }

@@ -597,6 +597,17 @@
   line-height: var(--line-small);
 }
 
+.ui-status-note--danger {
+  background: var(--danger-fill);
+  color: var(--on-fill);
+}
+
+.ui-status-note--single-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ui-popover {
   position-area: block-end span-inline-start;
   position-try-fallbacks: flip-block;

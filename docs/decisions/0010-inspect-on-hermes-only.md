@@ -26,8 +26,8 @@ JavaScript engine, and the JSC fixture passed the earlier acceptance run.
    SDK that still announces an inspector is not registered either. The target keeps no
    inspector instance, its `inspector` capability is `unavailable` with the reason, and no
    `measure` or `inspect` command is sent.
-4. The desktop app disables the Inspect toggle with the reason in its tooltip and shows
-   "Inspect is off for this app" in the device panel. Nothing inspector-related starts on its
+4. The desktop app disables the Inspect toggle with the reason in its tooltip and shows the
+   reason as a one-line red note at the top of the device panel. Nothing inspector-related starts on its
    own for such an app: no prepare step when the screen appears, no `uiautomator dump`, no hover
    requests.
 5. Preview (Interact), Console, Network, Reload and every other feature are unchanged.

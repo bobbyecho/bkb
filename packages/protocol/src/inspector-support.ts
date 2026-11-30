@@ -8,9 +8,9 @@ export function inspectorSupport(metadata: RuntimeMetadata | undefined): Inspect
   if (!metadata?.engine)
     return {
       supported: false,
-      reason: 'Update @bkbdev/core and reload the app: Inspect needs the app to report its engine.',
+      reason: 'Update @bkbdev/core: Inspect needs the app to report its engine.',
     };
   if (metadata.engine !== 'hermes')
-    return { supported: false, reason: 'Inspect needs Hermes, and this app does not run on it.' };
+    return { supported: false, reason: 'Inspect needs Hermes. This app does not run on it.' };
   return { supported: true };
 }
