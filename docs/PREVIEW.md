@@ -4,7 +4,8 @@
 > mirrors Android Emulators over their local gRPC endpoint (scaled RGBA, up to the display's 60 fps, pushed to the renderer as they arrive),
 > physical Android over the bundled scrcpy server v5.0.1 (H.264 decoded with WebCodecs),
 > and Apple Simulators view-only through sequential `simctl` JPEG screenshots (about
-> 8 fps; no input). Touches and keys reach only the bound device, in order, with
+> 8 fps; no input). Touches and keys reach only the selected Android device, in order: the one
+> bound to the selected runtime or, while no app is bound, the selected connected device, with
 > ownership re-validated at most once per second. `BKB_LIVE_PREVIEW=0` forces the
 > periodic capture described below. Preferences > Device can show the mirror's frames per
 > second and an estimate of the delay from an input to the next frame over the picture. Measurements: [DEVICE-STREAM-SPIKE.md](DEVICE-STREAM-SPIKE.md).

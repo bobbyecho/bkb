@@ -33,7 +33,7 @@ export function LivePreview({
   setMode,
   inspectable,
 }: {
-  // Absent before an app is bound: the screen is then a view-only mirror of the device.
+  // Absent before an app is bound: the screen is then a mirror of the device alone.
   request: PreviewRequest | undefined;
   deviceId: string;
   name: string;
@@ -54,7 +54,7 @@ export function LivePreview({
     const shown = (host.current?.clientWidth ?? 400) * window.devicePixelRatio;
     return Math.min(1080, Math.max(400, Math.round(shown)));
   };
-  // One stream per device: it starts as a view-only mirror and is upgraded in place when an
+  // One stream per device: it starts as a mirror of the device and is upgraded in place when an
   // app is bound, so the picture never restarts when Connect finishes.
   useEffect(() => {
     let active = true;
@@ -234,34 +234,6 @@ function DevicePlaceholder({ label }: { label: string }): React.JSX.Element {
     <div className="device-placeholder" role="status">
       <span className="device-spinner" aria-hidden="true" />
       <span>{label}</span>
-    </div>
-  );
-}
-
-// A black phone with instructions, shown while no app is connected: mirroring the device
-// then would look usable although nothing in it can be inspected.
-export function OfflineDevice({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}): React.JSX.Element {
-  return (
-    <div className="device-stage" data-mode="interact">
-      <div className="live-screen">
-        <div className="device-frame">
-          <div className="device-screen">
-            <div className="device-placeholder device-placeholder--off" role="status">
-              <div className="device-offline">
-                <strong>{title}</strong>
-                <span>{children}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <DeviceTools disabled />
     </div>
   );
 }

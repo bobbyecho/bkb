@@ -117,7 +117,8 @@ export async function openLiveBackend(
 }
 
 interface LiveSession {
-  // Absent for a view-only mirror: it shows the screen but accepts no input.
+  // Absent for a mirror of a device with no app bound yet: its input is checked against the
+  // device alone.
   scope?: PreviewRequest;
   backend: LiveBackend;
   device: Device;
@@ -127,8 +128,9 @@ interface LiveSession {
 type OpenBackend = (device: Device, width: number) => Promise<LiveBackend | string>;
 
 // Live device mirror for the dock: Android Emulator over gRPC, physical Android over the
-// bundled scrcpy server. Input only reaches the device bound to the selected runtime,
-// checked on start and re-checked at most once per second, in order. Exactly one backend
+// bundled scrcpy server. Input only reaches the selected device: the one bound to the selected
+// runtime or, while no app is bound, the selected connected device. It is checked on start and
+// re-checked at most once per second, in order. Exactly one backend
 // streams at a time: a start that a stop or a newer start overtook closes what it opened.
 export class LiveService {
   private session: LiveSession | undefined;
@@ -188,7 +190,7 @@ export class LiveService {
       }
       this.base = this.served;
       this.session = { ...(scope && { scope }), backend, device, width };
-      return { available: true, input: !!scope && device.platform !== 'ios' };
+      return { available: true, input: device.platform !== 'ios' };
     });
     this.opening = opening;
     void opening.finally(() => {
@@ -214,9 +216,10 @@ export class LiveService {
 
   private async send(raw: unknown): Promise<void> {
     const session = this.session;
-    if (!session?.scope) throw new Error('Live preview is not running.');
+    if (!session) throw new Error('Live preview is not running.');
     if (Date.now() - this.validatedAt > 1000) {
-      currentPreview(await this.snapshot(), session.scope);
+      if (session.scope) currentPreview(await this.snapshot(), session.scope);
+      else await this.requireConnected(session.device);
       this.validatedAt = Date.now();
     }
     const input = inputSchema.parse(raw);
@@ -224,6 +227,11 @@ export class LiveService {
     else if (input.type === 'key') await session.backend.key(input.key);
     else if (input.button === 'drawer') await swipeUp(session.backend);
     else await session.backend.navigate(input.button);
+  }
+
+  private async requireConnected(device: Device): Promise<void> {
+    const current = (await this.snapshot()).devices.find((entry) => entry.id === device.id);
+    if (current?.status !== 'connected') throw new Error('The device is not connected.');
   }
 
   resize(width: number): void {

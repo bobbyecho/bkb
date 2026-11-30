@@ -109,3 +109,44 @@ describe('live mirror sessions', () => {
     expect(backends).toHaveLength(1);
   });
 });
+
+describe('input to a mirror with no app bound', () => {
+  const touch = { type: 'touch', x: 0.5, y: 0.5, pressure: 1 };
+
+  function mirrorOf(devices: Device[]) {
+    let current = devices;
+    const sent: string[] = [];
+    const backend = { ...fakeBackend(), touch: () => Promise.resolve(void sent.push('touch')) };
+    const live = new LiveService(
+      () => Promise.resolve({ devices: current } as unknown as AgentSnapshot),
+      () => Promise.resolve(backend),
+    );
+    return { live, sent, setDevices: (next: Device[]) => (current = next) };
+  }
+
+  it('reaches the selected Android device', async () => {
+    const { live, sent } = mirrorOf([device]);
+    expect(await live.mirror(device.id, 540)).toEqual({ available: true, input: true });
+    await live.input(touch);
+    expect(sent).toEqual(['touch']);
+  });
+
+  it('is refused once the device is no longer connected', async () => {
+    const { live, sent, setDevices } = mirrorOf([device]);
+    await live.mirror(device.id, 540);
+    setDevices([{ ...device, status: 'disconnected' }]);
+    await expect(live.input(touch)).rejects.toThrow('The device is not connected.');
+    expect(sent).toEqual([]);
+  });
+
+  it('offers no input for an Apple Simulator, which has no input path', async () => {
+    const simulator: Device = {
+      ...device,
+      id: 'ios:booted',
+      platform: 'ios',
+      kind: 'simulator',
+    };
+    const { live } = mirrorOf([simulator]);
+    expect(await live.mirror(simulator.id, 540)).toEqual({ available: true, input: false });
+  });
+});
