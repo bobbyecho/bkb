@@ -121,8 +121,12 @@ export async function launchApp(
   return launchSimulator(device.id.slice(4), plan, run);
 }
 
+// Starting an app cold can take longer than the default command timeout.
+const LAUNCH_TIMEOUT_MS = 30_000;
+
 async function launchAndroid(serial: string, plan: LaunchPlan, run: RunNative): Promise<void> {
-  const adb = (args: string[]): Promise<string> => run('adb', ['-s', serial, ...args]);
+  const adb = (args: string[]): Promise<string> =>
+    run('adb', ['-s', serial, ...args], undefined, LAUNCH_TIMEOUT_MS);
   if (
     !(await appInstalled(
       { id: 'android:' + serial, platform: 'android' } as Device,
@@ -153,7 +157,8 @@ async function launchAndroid(serial: string, plan: LaunchPlan, run: RunNative): 
 }
 
 async function launchSimulator(udid: string, plan: LaunchPlan, run: RunNative): Promise<void> {
-  const simctl = (args: string[]): Promise<string> => run('xcrun', ['simctl', ...args]);
+  const simctl = (args: string[]): Promise<string> =>
+    run('xcrun', ['simctl', ...args], undefined, LAUNCH_TIMEOUT_MS);
   await simctl(['get_app_container', udid, plan.appId]).catch(() => {
     throw new Error(`${plan.appId} is not installed on this Simulator. Use Build & install first.`);
   });

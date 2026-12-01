@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { devClientLink, launchApp, withDebugHost } from '../packages/agent/src/app-launch';
+import { runNative } from '../packages/agent/src/native/platform';
 import type { Device } from '../packages/protocol/src/models';
 
 const emulator: Device = {
@@ -48,5 +49,27 @@ describe('app launch', () => {
     await expect(
       launchApp(emulator, { appId: 'com.orders', port: 8088 }, () => Promise.resolve('')),
     ).rejects.toThrow('Use Build & install first');
+  });
+
+  it('gives the launch commands more time than the default, for a cold start', async () => {
+    const limits: Array<number | undefined> = [];
+    await launchApp(
+      emulator,
+      { appId: 'com.orders', port: 8088 },
+      (_command, args, _signal, limit) => {
+        if (args.includes('monkey')) limits.push(limit);
+        return Promise.resolve(args.includes('path') ? 'package:/data/app/base.apk' : '');
+      },
+    );
+    expect(limits).toEqual([30_000]);
+  });
+});
+
+describe('runNative', () => {
+  it('says that a command timed out instead of naming only the command', async () => {
+    const slow = ['-e', 'setTimeout(() => undefined, 5000)'];
+    await expect(runNative('node', slow, undefined, 100)).rejects.toThrow(
+      'node did not answer within 0.1 s',
+    );
   });
 });

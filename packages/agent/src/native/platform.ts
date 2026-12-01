@@ -15,14 +15,30 @@ export async function drainNativeStreams(): Promise<void> {
   for (const child of nativeStreams.keys()) child.kill('SIGKILL');
   await Promise.race([wait(), new Promise<void>((resolve) => setTimeout(resolve, 500))]);
 }
-export const runNative: RunNative = async (command, args, signal) => {
-  const { stdout } = await promisify(execFile)(command, args, {
-    timeout: 5000,
-    maxBuffer: 1024 * 1024,
-    ...(signal ? { signal } : {}),
-    env: { ...process.env, LC_ALL: 'C' },
-  });
-  return stdout;
+const DEFAULT_TIMEOUT_MS = 5000;
+
+// A command the timeout killed has no stderr, so Node's own message names only the command.
+function timedOut(error: unknown): error is { killed: true; signal: 'SIGTERM' } {
+  return typeof error === 'object' && error !== null && 'killed' in error && error.killed === true;
+}
+
+export const runNative: RunNative = async (command, args, signal, timeoutMs) => {
+  const limit = timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  try {
+    const { stdout } = await promisify(execFile)(command, args, {
+      timeout: limit,
+      maxBuffer: 1024 * 1024,
+      ...(signal ? { signal } : {}),
+      env: { ...process.env, LC_ALL: 'C' },
+    });
+    return stdout;
+  } catch (error) {
+    if (signal?.aborted || !timedOut(error)) throw error;
+    throw new Error(
+      `${command} did not answer within ${limit / 1000} s. The device may be busy or frozen.`,
+      { cause: error },
+    );
+  }
 };
 export async function inspectNativeProcess(
   device: Device,
