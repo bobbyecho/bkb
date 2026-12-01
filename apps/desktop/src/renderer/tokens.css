@@ -120,4 +120,6 @@
   --action-hover: #d4d4d4;
   --action-text: #0e0e0f;
   --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.5);
+  /* Derived here as well: a value inherited from the light root would stay light inside the card. */
+  --code-surface: color-mix(in srgb, var(--text) 4%, var(--surface));
 }
