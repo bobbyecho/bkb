@@ -6,6 +6,7 @@ import { delimiter, dirname, join } from 'node:path';
 import type { MetroProcessState, Project, Target } from '@bkb/protocol';
 import { announce, captureOutput, killGroup, processTarget } from './process-output';
 import { babelFingerprint } from './metro-cache';
+import { watchEntryNotFound } from './metro-entry-hint';
 import type { CacheMemory } from './metro-cache';
 import type { SessionStore } from './store';
 import { resolveNode } from './node-runtime';
@@ -159,7 +160,13 @@ export class MetroProcessService {
     this.running.set(project.workspaceId, { child, target, state });
     this.store.targets.set(target.id, target);
     this.publish(project.workspaceId, state);
-    captureOutput(this.store, project, target, child);
+    captureOutput(
+      this.store,
+      project,
+      target,
+      child,
+      watchEntryNotFound((line) => announce(this.store, project, target, line)),
+    );
     if (reason) announce(this.store, project, target, reason);
     void this.memory.remember(project.workspaceId, fingerprint).catch(() => undefined);
     child.once('exit', (code) => this.exited(project.workspaceId, code));
