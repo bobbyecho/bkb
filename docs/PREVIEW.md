@@ -6,7 +6,8 @@
 > and Apple Simulators view-only through sequential `simctl` JPEG screenshots (about
 > 8 fps; no input). Touches and keys reach only the selected Android device, in order: the one
 > bound to the selected runtime or, while no app is bound, the selected connected device, with
-> ownership re-validated at most once per second. `BKB_LIVE_PREVIEW=0` forces the
+> ownership re-validated at most once per second. When the selected device is not connected (not found, offline, not authorized, or its screen was lost) the panel shows a phone that says so instead of a screen, and the stream starts again by itself when the device returns.
+> `BKB_LIVE_PREVIEW=0` forces the
 > periodic capture described below. Preferences > Device can show the mirror's frames per
 > second and an estimate of the delay from an input to the next frame over the picture. Measurements: [DEVICE-STREAM-SPIKE.md](DEVICE-STREAM-SPIKE.md).
 

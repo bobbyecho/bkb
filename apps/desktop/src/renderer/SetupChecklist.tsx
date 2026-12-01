@@ -8,7 +8,8 @@ import type {
   Project,
   Target,
 } from '@bkb/protocol';
-import { appBuild, buildApp, launchDevice } from './launch-target';
+import { appBuild, buildApp } from './launch-target';
+import { launchDevice } from './device-state';
 import { Button } from './ui/Button';
 import { ProjectFacts } from './ProjectFacts';
 import { SetupRow, SetupSummary } from './SetupRows';

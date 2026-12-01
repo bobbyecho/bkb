@@ -1051,6 +1051,15 @@ dd {
   line-height: var(--line-body, 1.4);
   text-align: center;
 }
+.device-unavailable {
+  gap: var(--space-2);
+}
+.device-unavailable strong {
+  font-size: var(--text-title);
+}
+.device-unavailable span {
+  color: #a1a1aa;
+}
 .device-spinner {
   inline-size: 28px;
   block-size: 28px;
@@ -1194,11 +1203,27 @@ dd {
 .connect-card__message {
   margin: 0;
   color: var(--secondary);
+  overflow-wrap: anywhere;
 }
+.connect-card__command {
+  display: block;
+  max-block-size: 7.5rem;
+  overflow: auto;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--code-surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+/* Retry spans the card; the two other ways forward share the row under it. */
 .connect-card__actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+}
+.connect-card__actions > :first-child {
+  grid-column: 1 / -1;
 }
 .connect-card__steps {
   display: flex;

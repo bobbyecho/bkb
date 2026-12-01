@@ -2,7 +2,8 @@ import { useContext, useEffect, useState } from 'react';
 import { NavigationContext } from './navigation';
 import { connectFraction } from './connect-steps';
 import type { ConnectView } from './connect-progress';
-import { Button } from './ui/Button';
+import { Button, IconButton } from './ui/Button';
+import { Icon } from './ui/Icon';
 
 // Ways forward from a failed connection. The buttons close the card so a click on a view that
 // is already open still shows.
@@ -29,10 +30,20 @@ function FailedActions({
       <Button size="compact" onClick={() => open('project-config')}>
         Review config
       </Button>
-      <Button size="compact" variant="ghost" onClick={dismiss}>
-        Dismiss
-      </Button>
     </div>
+  );
+}
+
+// A failed command is shown as a short label over the command itself, which is long, has no
+// natural line breaks and reads better as code than as a sentence.
+function FailureMessage({ message }: { message: string }): React.JSX.Element {
+  const failed = /^Command failed:\s*([\s\S]+)$/.exec(message);
+  if (!failed) return <p className="connect-card__message">{message}</p>;
+  return (
+    <>
+      <p className="connect-card__message">Command failed</p>
+      <code className="connect-card__command">{failed[1]}</code>
+    </>
   );
 }
 
@@ -70,10 +81,15 @@ export function ConnectCard({
           </span>
           <strong>{title}</strong>
           {phase.kind === 'running' && <Elapsed since={phase.since} />}
+          {phase.kind === 'failed' && (
+            <IconButton label="Dismiss" variant="ghost" size="compact" onClick={dismiss}>
+              <Icon name="close" size={20} />
+            </IconButton>
+          )}
         </div>
         {phase.kind === 'failed' ? (
           <>
-            <p className="connect-card__message">{phase.message}</p>
+            <FailureMessage message={phase.message} />
             <FailedActions retry={retry} dismiss={dismiss} />
           </>
         ) : (

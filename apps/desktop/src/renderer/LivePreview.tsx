@@ -5,6 +5,7 @@ import { MirrorStats } from './live-stats';
 import { useMirrorStatsSetting } from './use-device-panel';
 import { LiveDecoder } from './live-decoder';
 import { DeviceTools } from './DeviceTools';
+import { DeviceUnavailable, PlaceholderStage } from './DeviceUnavailable';
 import { useLiveInspector } from './use-live-inspector';
 import { useSourceBindings } from './use-inspector';
 import { sourceMouseMatches } from './source-input';
@@ -20,6 +21,12 @@ const FORWARDED_KEYS = new Set([
   'ArrowRight',
   'Delete',
 ]);
+
+// Ask for about the size the screen is shown at, so the picture stays sharp.
+function shownWidth(host: RefObject<HTMLDivElement | null>): number {
+  const shown = (host.current?.clientWidth ?? 400) * window.devicePixelRatio;
+  return Math.min(1080, Math.max(400, Math.round(shown)));
+}
 
 // Live emulator mirror with Interact and Inspect modes. Devices without a live backend
 // render the screenshot preview passed as fallback.
@@ -49,11 +56,7 @@ export function LivePreview({
   latest.current = request;
   // The binding the running session already accepts input for.
   const bound = useRef<string | undefined>(undefined);
-  const width = (): number => {
-    // Ask for about the size the screen is shown at, so the picture stays sharp.
-    const shown = (host.current?.clientWidth ?? 400) * window.devicePixelRatio;
-    return Math.min(1080, Math.max(400, Math.round(shown)));
-  };
+  const width = (): number => shownWidth(host);
   // One stream per device: it starts as a mirror of the device and is upgraded in place when an
   // app is bound, so the picture never restarts when Connect finishes.
   useEffect(() => {
@@ -88,7 +91,9 @@ export function LivePreview({
           <p role="alert">{start.error}</p>
         </>
       ) : !start.available ? (
-        (request && fallback) || <DeviceSkeleton label={start.reason} progress={progress} />
+        (request && fallback) || (
+          <DeviceUnavailable title="Screen not available" hint={start.reason} />
+        )
       ) : (
         <LiveScreen
           request={request}
@@ -246,17 +251,10 @@ function DeviceSkeleton({
   progress: ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="device-stage" data-mode="interact">
-      <div className="live-screen">
-        <div className="device-frame">
-          <div className="device-screen">
-            <DevicePlaceholder label={label} />
-            {progress}
-          </div>
-        </div>
-      </div>
-      <DeviceTools disabled />
-    </div>
+    <PlaceholderStage>
+      <DevicePlaceholder label={label} />
+      {progress}
+    </PlaceholderStage>
   );
 }
 

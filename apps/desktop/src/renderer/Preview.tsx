@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { ElementInspector } from './ElementInspector';
 import { LivePreview } from './LivePreview';
+import { DeviceUnavailable } from './DeviceUnavailable';
+import { deviceProblem } from './device-problem';
+import { deviceState } from './device-state';
+import type { DeviceState } from './device-state';
 import { inspectorSupport } from '@bkb/protocol';
 import type { AgentSnapshot, Device, PreviewRequest, Target } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
@@ -52,6 +56,21 @@ function previewModel(
   return { workspaceId, target, device, request };
 }
 
+// The header's device, and whether its screen was showing before it went away: that device is
+// lost, not merely absent.
+function useDeviceState(
+  snapshot: AgentSnapshot,
+  selectedDeviceId: string,
+): { state: DeviceState; screenLost: boolean } {
+  const lastReady = useRef('');
+  const state = deviceState(snapshot, selectedDeviceId);
+  if (state.kind === 'ready') lastReady.current = selectedDeviceId;
+  return {
+    state,
+    screenLost: state.kind === 'unavailable' && lastReady.current === selectedDeviceId,
+  };
+}
+
 type Mode = 'interact' | 'inspect';
 type Refresh = ReturnType<typeof useRefresh>;
 
@@ -77,6 +96,7 @@ export function Preview({
   const unsupported = unsupportedReason(model.target);
   const inspecting = mode === 'inspect' && hasInspector;
   const mirror = connect.device;
+  const { state, screenLost } = useDeviceState(snapshot, selection.deviceId);
   const view = useConnectView({
     snapshot,
     workspaceId: model.workspaceId,
@@ -85,8 +105,7 @@ export function Preview({
     bound: !!model.request,
     failure: connect.failure,
   });
-  // Recovery for a stuck inspector or screen: re-read the devices and the adb forwarding, then
-  // open the stream and the inspector session again.
+  // Recovers a stuck screen or inspector: re-reads the devices, then reopens both.
   const refreshDevice = (): void => {
     void window.bkb
       .refreshDevices()
@@ -128,6 +147,8 @@ export function Preview({
             inspectable={hasInspector}
             progress={progress}
           />
+        ) : state.kind === 'unavailable' ? (
+          <DeviceUnavailable {...deviceProblem(state, screenLost)} />
         ) : (
           <NoPreview />
         )}

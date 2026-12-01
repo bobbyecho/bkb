@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { AgentSnapshot } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
-import { appBuild, launchDevice } from './launch-target';
+import { appBuild } from './launch-target';
+import { deviceState, launchDevice } from './device-state';
+import { deviceReason } from './device-problem';
 import { operationError } from './use-agent';
 
 // Connect runs the project's Metro with a cleared cache and launches its development build on the selected
@@ -17,10 +19,11 @@ export function useConnect(
   const device = snapshot && launchDevice(snapshot, selection.deviceId);
   const building =
     !!snapshot && appBuild(snapshot, selection.project?.workspaceId)?.status === 'building';
+  const problem = snapshot && deviceReason(deviceState(snapshot, selection.deviceId));
   const reason = !selection.project
     ? 'Add a project first.'
     : !device
-      ? 'Select a device in the header.'
+      ? (problem ?? 'Select a device in the header.')
       : building
         ? 'Building the app. Its output is in Console.'
         : `Start Metro and open the app on ${device.name}.`;
