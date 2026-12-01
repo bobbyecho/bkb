@@ -88,9 +88,10 @@ function MenuItem({
   );
 }
 
-// A "more actions" button that opens a small popover menu below it. Items are real buttons with
+// A button that opens a small popover menu below it. Items are real buttons with
 // `role="menuitem"`; unavailable ones stay visible, disabled, with the reason. With `text` the
-// trigger is a labelled button ("Copy as") instead of the "more" icon.
+// trigger names the menu and ends in a chevron ("Actions ▾"); without it the trigger is an icon,
+// which only suits a menu whose purpose the surrounding screen already makes clear.
 export function ActionMenu({
   label,
   items,
@@ -121,6 +122,7 @@ export function ActionMenu({
           aria-label={label}
         >
           {text}
+          <Icon name="chevron-down" size={16} />
         </Button>
       ) : (
         <IconButton

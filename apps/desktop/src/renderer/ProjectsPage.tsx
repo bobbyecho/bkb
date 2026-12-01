@@ -42,22 +42,43 @@ function ProjectMenu({
   const copy = useCopyText();
   return (
     <ActionMenu
-      label={`Project actions for ${project.name}`}
+      label={`Manage ${project.name}`}
+      text="Manage"
       items={[
-        { id: 'select', label: 'Select project', disabled: selected, onSelect: select },
+        {
+          id: 'select',
+          label: 'Select project',
+          description: 'Work on it in the header: its devices, logs and tools.',
+          disabled: selected,
+          disabledReason: 'This project is already selected.',
+          onSelect: select,
+        },
         {
           id: 'config',
           label: 'View config',
           description: 'Edit its bkb.config.json.',
           onSelect: edit,
         },
-        { id: 'copy', label: 'Copy folder path', onSelect: () => copy(project.root, 'the path') },
+        {
+          id: 'copy',
+          label: 'Copy folder path',
+          description: project.root,
+          onSelect: () => copy(project.root, 'the path'),
+        },
         {
           id: 'copy-config',
           label: 'Copy config path',
+          description: 'The path of its bkb.config.json.',
           onSelect: () => copy(`${project.root}/bkb.config.json`, 'the path'),
         },
-        { id: 'remove', label: 'Remove', danger: true, separated: true, onSelect: remove },
+        {
+          id: 'remove',
+          label: 'Remove',
+          description: 'Take it off this list. The folder stays on disk.',
+          danger: true,
+          separated: true,
+          onSelect: remove,
+        },
       ]}
     />
   );

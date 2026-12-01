@@ -12,6 +12,17 @@ import { ActionGroup } from './ui/Layout';
 
 type Choose = (server: MetroServer, action: AgentMetroAction) => void;
 
+// One line under each menu item, so the menu says what an action does before it is chosen.
+const ACTION_HINTS: Partial<Record<MetroAction['id'], string>> = {
+  restart: 'Stop it and start it again.',
+  reconnect: 'Try the saved address again.',
+  attach: 'Use this running Metro for the project.',
+  'move-port': 'Reserve another port for the project.',
+  'copy-url': 'Copy its address.',
+  'open-console': 'Show its output in Console.',
+  forget: 'Drop the saved address and its reserved port.',
+};
+
 // Copy URL and Open in Console happen in the window; the rest go to the agent through `choose`.
 function useRunAction(server: MetroServer, choose: Choose): (action: MetroAction) => void {
   const showLogs = useContext(ShowLogsContext);
@@ -38,6 +49,7 @@ function RowActions({
     id: action.id,
     label: action.label,
     danger: action.danger,
+    ...(ACTION_HINTS[action.id] ? { description: ACTION_HINTS[action.id] } : {}),
     separated: action.id === 'forget',
     disabled: (busy && action.id !== 'copy-url') || !!action.disabledReason,
     ...(action.disabledReason ? { disabledReason: action.disabledReason } : {}),
@@ -63,7 +75,11 @@ function RowActions({
           {primary.label}
         </Button>
       )}
-      <ActionMenu label={`More actions for the Metro on port ${server.port}`} items={items} />
+      <ActionMenu
+        label={`Actions for the Metro on port ${server.port}`}
+        text="Actions"
+        items={items}
+      />
     </ActionGroup>
   );
 }
