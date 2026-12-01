@@ -23,7 +23,8 @@ public final class BKBNetworkModule extends ReactContextBaseJavaModule {
   }
   @Override
   public Map<String, Object> getConstants() {
-    return Collections.singletonMap("version", 1);
+    // Explicit type arguments: Java 7 (the AGP 4.0 library default) does not infer them from the return type.
+    return Collections.<String, Object>singletonMap("version", 1);
   }
   @ReactMethod
   public void start() {
