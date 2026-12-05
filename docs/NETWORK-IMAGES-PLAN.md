@@ -59,7 +59,9 @@ proxy (not native instrumentation, needs certificates).
 **D4. Instrumentation inserts calls, it never compiles against image libraries.** An ASM
 `AsmClassVisitorFactory` (AGP 7.2 or newer) rewrites a small set of methods in debug variants:
 
-- `okhttp3.OkHttpClient$Builder.build()`: add BKB's interceptor once (skip when present).
+- The constructor `okhttp3.OkHttpClient(OkHttpClient$Builder)`: add BKB's interceptor once (skip
+  when present). It is the constructor, not `Builder.build()`, because Coil 2's default client is
+  `new OkHttpClient()` and never calls `build()` (spike S2, docs/NETWORK-IMAGES-SPIKE.md).
 - `ImagePipelineConfig$Builder.build()` (Fresco), `GlideBuilder.build(Context)` (Glide),
   `ImageLoader$Builder.build()` (Coil 2 and 3), `Picasso$Builder.build()` (Picasso).
 
