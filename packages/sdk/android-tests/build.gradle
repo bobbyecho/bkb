@@ -1,0 +1,53 @@
+// JVM unit tests for the pure-Java half of BKB's Android library (image probe, body tap, event
+// queue, interceptor). The library itself cannot be built alone (it needs a React Native
+// project), so this project compiles the same debug sources, minus the classes that use React
+// Native, and runs them on the JVM against real OkHttp and MockWebServer.
+//
+//   cd packages/sdk/android-tests && ./gradlew test                    (OkHttp 3.12.12, as in RN 0.62 to 0.70)
+//   cd packages/sdk/android-tests && ./gradlew test -PokhttpVersion=4.9.2
+//
+// This directory is not part of the npm package (`files` lists `android` only).
+plugins {
+  id 'java-library'
+}
+
+// Build output stays out of the source tree (Prettier and ESLint scan it otherwise); `.bkb-local` is
+// git-ignored.
+buildDir = file("$rootDir/../../../.bkb-local/android-tests/build")
+
+def okhttpVersion = findProperty('okhttpVersion') ?: '3.12.12'
+
+repositories {
+  mavenCentral()
+}
+
+java {
+  sourceCompatibility = JavaVersion.VERSION_1_8
+  targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+sourceSets {
+  main {
+    java {
+      srcDir '../android/src/debug/java'
+      // These use React Native classes. Their logic is thin: the queue and the interceptor
+      // hold the behaviour, and the fixtures' assembly checks that these compile.
+      exclude '**/BKBNetworkModule.java', '**/BKBNetworkCapture.java',
+          '**/BKBClientInstaller.java', '**/BKBBridgeJson.java'
+    }
+  }
+}
+
+dependencies {
+  implementation "com.squareup.okhttp3:okhttp:${okhttpVersion}"
+  implementation 'org.json:json:20231013'
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation "com.squareup.okhttp3:mockwebserver:${okhttpVersion}"
+}
+
+test {
+  testLogging {
+    events 'failed', 'passed'
+    exceptionFormat 'full'
+  }
+}

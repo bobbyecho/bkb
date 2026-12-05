@@ -1,6 +1,6 @@
-# Network image capture: spike findings (BKB-224)
+# Network image capture: spike findings (BKB-224) and tap measurement (BKB-228)
 
-Status: written on 2026-12-06 while doing phase 0 (BKB-224) of
+Status: written on 2026-12-06 while doing phase 0 and phase 4 of
 [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md). Everything below states how it was checked.
 "Device" means the OPPO CPH2239 (Android 11, arm64) the owner connected for this work, unless
 the emulator (API 36) is named. Throwaway prototype code is in `scripts/spikes/network-images/`
@@ -17,7 +17,7 @@ and is wired into nothing that is published.
 | Where the transform inserts for OkHttp                          | The constructor `OkHttpClient(OkHttpClient.Builder)`, not `Builder.build()`: `new OkHttpClient()` (Coil 2's default client) never calls `build()`. Plan decision D4 changes accordingly.       |
 | Does `expo-image` need L1?                                      | No. Its Glide module uses React Native's shared OkHttp client, so L0 already reports its loads (verified on Expo 58).                                                                          |
 | Picasso                                                         | OkHttp level only. Picasso 2.x has no documented hook that gives the load source.                                                                                                              |
-| Body tap cost (S3)                                              | Measured in phase 4.                                                                                                                                                                           |
+| Body tap cost (S3)                                              | See section 5.                                                                                                                                                                                 |
 
 ## 2. S1: wiring
 
@@ -193,7 +193,7 @@ this fixture has. Picasso 2.8 is the last 2.x with a plain `Builder`.
 Side effect: Coil 2 depends on OkHttp 4, so Gradle resolves OkHttp **4.9.3** (okio 3.0.0,
 kotlin-stdlib 1.6.10) in this fixture's debug builds instead of React Native's 3.12.12. Release
 builds keep 3.12.12. The 3.12.12 path is covered by the JVM tests (`-PokhttpVersion` default) and
-by the device runs made before these dependencies were added.
+by the device runs of section 5, which were made before these dependencies were added.
 
 Result on the device (RN 0.70, transform active, one load per library):
 
@@ -214,7 +214,45 @@ are not, as expected: their clients are not React Native's. Not run: the hooks f
 
 ## 5. S3: body tap overhead
 
-Measured in phase 4 (BKB-228), where the body tap exists. That commit fills in this section.
+Setup: RN 0.70 fixture, debug APK with the final phase 4 library (before the Coil and Picasso
+dependencies, so OkHttp is 3.12.12), OPPO CPH2239, Android 11, Metro and the image server on the
+Mac through `adb reverse`. `s3-run.sh` starts the app, scrolls a two-column list of 150 distinct
+image URLs (JPEG, WebP, PNG and GIF, 18 to 217 KB) at 4,000 px/s, waits six seconds after the end and
+prints what the app reported, the app process's CPU ticks (utime plus stime over the run) and its
+Java heap. The tap is switched off with a patched flag in the fixture's copy only; events are still
+published in both modes, so only the tap differs. Four runs per mode:
+
+| Mode    | Images loaded per run | Feed time (ms)          | CPU ticks (10 ms)             | Java heap after (KB)       |
+| ------- | --------------------- | ----------------------- | ----------------------------- | -------------------------- |
+| Tap on  | 99, 100, 102, 98      | 9945, 9903, 9962, 9973  | 2425, 2509, 2573, 2408 (2479) | 16568, 15088, 16780, 17316 |
+| Tap off | 100, 100, 98, 96      | 10011, 9886, 9881, 9742 | 2453, 2438, 2485, 2542 (2480) | 18072, 15104, 17364, 15468 |
+
+No difference beyond run-to-run noise: no failed load in any run, the same loads completed, mean CPU
+2479 against 2480 ticks. The count of images loaded varies by a few between runs in both modes
+because the list only renders what the scroll reaches. No scroll regression was looked for by eye;
+the feed time is set by the scroll timer, so it does not measure frame rate.
+
+Per-request cost, measured on the device with `BKBSpike.bench` (200 KiB body in memory, 3000
+requests, after 500 warm-up requests, three launches):
+
+| Quantity                                       | Without tap | With tap (64 KiB kept) | Difference   |
+| ---------------------------------------------- | ----------- | ---------------------- | ------------ |
+| Read one 200 KiB body (microseconds)           | 688 to 720  | 947 to 995             | +245 to +290 |
+| Allocated per in-flight body read for 70 000 B | 158.4 KB    | 228.3 to 228.6 KB      | +69.9 KB     |
+
+The allocated figure is the runtime's cumulative allocation counter
+(`Debug.getRuntimeStat("art.gc.bytes-allocated")`), so garbage collector timing does not move it.
+It is the 64 KiB head buffer (65,536 bytes) plus about 4 KB of wrapper objects and buffer segments.
+A direct heap-used measurement was tried first and discarded: it varied by more than 100 KB per
+body from run to run. The limit the plan states, "at most 64 KiB extra heap per in-flight image",
+holds for the image bytes and is exceeded by about 4 KB of objects. The unit test
+`theCapturedHeadNeverExceedsTheLimit` pins the 64 KiB bound. Earlier in the work the head was copied
+a second time when the body settled; settling now hands out the buffer, which took the difference per
+read from about 375 to about 260 microseconds.
+
+Conclusion: the tap does not regress this scenario, so the 64 KiB cap and tapping every response
+that is not skipped stay as planned. Not measured: the emulator, Fabric (Expo) and an app with a
+heavier image feed than 10 images per second.
 
 ## 6. Not verified
 
@@ -222,9 +260,20 @@ Measured in phase 4 (BKB-228), where the body tap exists. That commit fills in t
 - `react-native-fast-image` and any app-owned `OkHttpClient`: the transform inserts into every
   `OkHttpClient$Builder.build()`, but only the clients named above were loaded on a device.
 - The `apply from` script on a Gradle that makes the project class loader's `addURL` unavailable.
-- A build of the RN 0.62 fixture with the transform script (only its AGP limit is established, by `javap` and the AGP release line).
+- RN 0.62 build results are in section 7.
 
-## 7. What phase 5 takes from this
+## 7. RN 0.62 (L0 only)
+
+Fixture rn-062 (RN 0.62.3, AGP 3.5.2, Gradle 6.0.1, JDK 11, Node 14) with the `apply from` line added
+to its `app/build.gradle` and the phase 4 library installed: `assembleDebug` succeeds and the script
+prints `BKB: androidComponents is missing (AGP older than 7.0): no OkHttp instrumentation.` with
+the build otherwise untouched; the debug dex holds the new library classes (compiled at AGP 3.5's
+default Java level). `assembleRelease -x bundleReleaseJsAndAssets` succeeds and holds only the stub
+classes. The JavaScript bundle step could not run in this worktree because Metro 0.58 does not follow
+the symlinked `node_modules` the worktree uses; that is a worktree artifact, not a library finding.
+Not run: the RN 0.62 app on a device.
+
+## 8. What phase 5 takes from this
 
 - Insert at `OkHttpClient(OkHttpClient.Builder)` and at the `build` of the Fresco, Glide, Coil and
   Picasso builders, with the visitor shape in `BkbInstrumentationFactory` (emit before forwarding

@@ -100,7 +100,8 @@ no developer code. Its `BKBNetworkPackage` is registered in every build type, bu
 does depends on the build type:
 
 - `debug`: wraps React Native's shared `OkHttpClientFactory` so one application interceptor
-  sees every request made through that client, including Fresco image loads, and starts the
+  sees every request made through that client, including Fresco image loads and expo-image
+  (its Glide module takes React Native's shared client; verified on Expo 58), and starts the
   `BKBNetwork` bridge module. `@bkbdev/core/register` subscribes to it.
 - `release`, `debugOptimized` and every other build type that falls back to them: an empty
   stub. No interceptor class, no provider or initializer in the merged manifest, and the
@@ -111,18 +112,51 @@ in that build type so Gradle picks the stub; without it the build stops instead 
 choosing the debug code. Turn the feature off with `nativeNetwork: false` in the Babel
 plugin options.
 
+**What each request reports.** One start event and one end event (the shapes are in
+[NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md) section 5.1):
+
+- The full URL, with query, fragment and user information, up to 2,048 characters (decision
+  0009), and the request headers as the application set them (OkHttp adds some later, for
+  example `Host` and `Accept-Encoding`). Response headers are those the application sees: when
+  OkHttp unzips a body it drops `Content-Encoding` and `Content-Length`.
+- Headers use at most 32 names, 128 characters per name and 256 per value, with lower-case
+  names and repeated names joined by `, `.
+- `protocol`, `httpCache` (`network`, `cache` or `conditional`, from OkHttp's `networkResponse`
+  and `cacheResponse`), the redirect chain, `ttfbMs` (the request to the final response's
+  headers, redirects included) and `hint: image` when the request `Accept` or the response
+  `Content-Type` starts with `image/`.
+- A body tap (`BKBBodyTap`) wraps the response body. It forwards every read, counts the bytes
+  handed to the application's reader and settles once: at the last byte, when the application
+  closes the body or when a read fails (`outcome` `response`, `abort` or `error`). The end event
+  is sent then, with `boundary: load`, `durationMs` from request start to that moment and
+  `bytes`. Bodies of `HEAD` requests, `101` responses, `text/event-stream`, empty bodies and
+  failed requests are not tapped: their end event comes with the headers (`boundary: headers`).
+  If the wrapper cannot be built the application gets the untouched response.
+- For `image/*` responses the tap keeps the first 64 KiB, and `BKBImageProbe` reads the format
+  and, when the header holds them, the natural width and height and whether the image is
+  animated or has alpha (PNG, JPEG, GIF, WebP, AVIF, HEIC, BMP; SVG by content type). Nothing is
+  decoded, there is no `BitmapFactory` and no preview is kept. A fact the header does not give
+  is left out, never reported as zero.
+
+**Delivery.** Events go into a bounded queue (512 events). One daemon thread sends them to
+JavaScript as `{ batch: [...] }`: at most 20 items per emit, one emit every 50 ms, in order.
+This replaces the earlier limit of 100 events per second. When the queue is full the newest
+event is dropped and counted; `BKBNetwork.getDroppedCount()` returns the total.
+
 **Duplicate rule.** React Native's networking module tags each request with an `Integer` id.
 The interceptor skips tagged requests, because the JavaScript hook already reports them with
 bodies. Everything else (image loads, native libraries on the shared client) is reported as
-`android-okhttp` metadata. Verified on the Android emulator with the RN 0.70 fixture: a
-JavaScript `fetch` produced no native event and an `<Image>` URI produced one.
+`android-okhttp`. The interceptor is added to a client once, however many paths try (the shared
+factory today, a build-time hook later). Verified on the Android emulator with the RN 0.70
+fixture: a JavaScript `fetch` produced no native event and an `<Image>` URI produced one.
 
 **Limits.** The interceptor sees only clients built from React Native's shared factory. An
 app that calls `OkHttpClientProvider.setOkHttpClientFactory` itself after startup replaces
-BKB's wrapper, and other HTTP libraries and WebSockets are not seen. The interceptor
-captures metadata at headers, never reads headers or bodies, and bridge events are capped at
-100 per second. Fresco's memory and disk caches produce no request, so repeated image loads
-are undercounted here (the Images component layer still sees them).
+BKB's wrapper, and other HTTP libraries and WebSockets are not seen. Fresco's and Glide's
+memory and disk caches produce no request, so repeated image loads are undercounted here.
+`bytes` counts what the application's buffered reader pulled from the body, so a reader that
+closes early reports a little more than it consumed. The JVM tests are described in
+[NATIVE.md](NATIVE.md) (section 9).
 
 **Release proof.** `BKB_ANDROID_SERIAL=<serial> pnpm test:release-noop [fixture...]` builds the
 debug and release APKs of the RN 0.70 and Expo 58 fixtures and asserts: the real classes are
