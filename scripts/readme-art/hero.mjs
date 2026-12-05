@@ -95,7 +95,6 @@ const SIDEBAR_ROWS = [
   ['Console', 'selected'],
   ['Native Logs', ''],
   ['Network', ''],
-  ['Images', ''],
   ['Storage', ''],
   ['Build', 'group'],
   ['Assets', ''],

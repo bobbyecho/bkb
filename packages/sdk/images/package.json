@@ -1,6 +1,0 @@
-{
-  "main": "../dist/images.cjs",
-  "module": "../dist/images.js",
-  "react-native": "../dist/images.js",
-  "types": "../dist/sdk/src/images/index.d.ts"
-}

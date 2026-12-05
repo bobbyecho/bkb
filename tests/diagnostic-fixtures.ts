@@ -37,13 +37,11 @@ export const measurement = {
 };
 const commands = {
   assets: { operation: 'assets.analyze' },
-  images: { operation: 'images.start' },
   storage: { operation: 'storage.read-values', keyIds: ['requested-key'] },
   renders: { operation: 'renders.start', baselineId: 'baseline', overlay: { mode: 'off' } },
 };
 const results = {
   assets: { kind: 'assets.summary', measurement, bundleBytes: 100, attribution: 'unavailable' },
-  images: { kind: 'acknowledged' },
   renders: { kind: 'acknowledged' },
   storage: {
     kind: 'storage.values',

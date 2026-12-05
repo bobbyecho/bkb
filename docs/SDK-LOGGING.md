@@ -46,7 +46,7 @@ collection is independent and does not collect forwarded client JS logs.
 ## Production and compatibility evidence
 
 `enabled: false` is inert. React Native's `__DEV__ === false` forces root SDK,
-console capture, Assets, Images and Storage initialization off even if enabled was
+console capture, Assets and Storage initialization off even if enabled was
 true. Packed-CJS VM tests use throwing configuration/payload/provider/WebSocket/
 console accessors to check those guards. ESM/CJS output parses as ES2015, and an
 installed tarball consumer compiles with TypeScript 3.8.3.

@@ -2,7 +2,7 @@
 
 Status: active roadmap revised on 2026-11-19, with S2 backlog reconciliation on
 2026-11-21. S11 is not started and awaits explicit owner instruction. Profiling is excluded from delivery;
-Assets, Images, Storage and Re-renders replace the former profiler stages. Refer to
+Assets, Storage and Re-renders replace the former profiler stages. Refer to
 [PLAN.md](PLAN.md) for the complete feature inventory and
 [DEVELOPMENT-TOOLS.md](DEVELOPMENT-TOOLS.md) for the new contracts and acceptance gates.
 Task IDs are tracked in [TODO.md](../TODO.md); retired IDs are not reassigned.
@@ -13,9 +13,8 @@ S0/S1 and scoped S3-S10 delivery have recorded evidence. S3 includes identity an
 capability registries, multi-Metro registration, pairing, routing, saved context and
 verified Android/selected-Simulator process binding. Native Logs, Console, Preview,
 inspector and Network have the coverage recorded by their completed tickets.
-The desktop alignment pass, automatic Asset Explorer, retained Bundle Analysis,
-automatic application-JSX Images and scoped Refresh are delivered within their
-recorded limits. S9 Storage and S10 Re-renders have three-fixture Android acceptance.
+The desktop alignment pass, automatic Asset Explorer, retained Bundle Analysis
+and scoped Refresh are delivered within their recorded limits. S9 Storage and S10 Re-renders have three-fixture Android acceptance.
 
 [S2 reconciliation](S2-RECONCILIATION.md) closes BKB-014/016 using existing S5
 execution records. BKB-017 now has physical Android binding/log evidence on
@@ -41,21 +40,21 @@ The generic SDK log/table/span contract is preserved.
 
 ## 2. Execution order
 
-| Stage                       | Dependencies                                                | Active deliverable                                                                         |
-| --------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Scope transition            | Owner's revised scope                                       | Retire profiling default probes/gates; preserve historical evidence and SDK contracts      |
-| S0: Compatibility inventory | Existing requirements                                       | Three-fixture policy and explicit per-feature capability gaps                              |
-| S1: Executable scaffold     | S0                                                          | Existing four-package baseline and engineering checks                                      |
-| S2: Targeted feasibility    | S1                                                          | Existing logs/preview evidence; new focused diagnostics scenarios inside the same fixtures |
-| S3: Connection foundation   | S2 identity evidence                                        | Complete identity/capability schemas, command routing and verified native binding          |
-| S4: Console and Native Logs | S3                                                          | Native/JS/Metro/custom logs, bounded sessions and source launching                         |
-| S5: Preview and inspector   | S3-S4                                                       | Live supported preview, component/source selection and configurable editor navigation      |
-| S6: Network inspector       | S3-S4                                                       | Correlated bounded HTTP diagnostics with accurate coverage                                 |
-| S7: Assets                  | S3 workspace/artifact ownership                             | Offline bundle/module/asset analysis and comparable snapshots                              |
-| S8: Images                  | S3-S4; source support from S5; optional correlation from S6 | RN/Expo image lifecycle inspection                                                         |
-| S9: Storage                 | Desktop alignment pass and S3-S4                            | Read-only provider/namespace/key/value inspection                                          |
-| S10: Re-renders             | S3-S5 and proven React observer/overlay                     | On-device boxes, reason/value diffs and sorted instance counts                             |
-| S11: Hardening and release  | All active feature gates                                    | Verified artifacts, accessibility, compatibility claims and packaging                      |
+| Stage                       | Dependencies                             | Active deliverable                                                                         |
+| --------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Scope transition            | Owner's revised scope                    | Retire profiling default probes/gates; preserve historical evidence and SDK contracts      |
+| S0: Compatibility inventory | Existing requirements                    | Three-fixture policy and explicit per-feature capability gaps                              |
+| S1: Executable scaffold     | S0                                       | Existing four-package baseline and engineering checks                                      |
+| S2: Targeted feasibility    | S1                                       | Existing logs/preview evidence; new focused diagnostics scenarios inside the same fixtures |
+| S3: Connection foundation   | S2 identity evidence                     | Complete identity/capability schemas, command routing and verified native binding          |
+| S4: Console and Native Logs | S3                                       | Native/JS/Metro/custom logs, bounded sessions and source launching                         |
+| S5: Preview and inspector   | S3-S4                                    | Live supported preview, component/source selection and configurable editor navigation      |
+| S6: Network inspector       | S3-S4                                    | Correlated bounded HTTP diagnostics with accurate coverage                                 |
+| S7: Assets                  | S3 workspace/artifact ownership          | Offline bundle/module/asset analysis and comparable snapshots                              |
+| S8: Images (retired)        | Delivered, then retired by decision 0011 | Replaced by image requests in Network ([plan](NETWORK-IMAGES-PLAN.md))                     |
+| S9: Storage                 | Desktop alignment pass and S3-S4         | Read-only provider/namespace/key/value inspection                                          |
+| S10: Re-renders             | S3-S5 and proven React observer/overlay  | On-device boxes, reason/value diffs and sorted instance counts                             |
+| S11: Hardening and release  | All active feature gates                 | Verified artifacts, accessibility, compatibility claims and packaging                      |
 
 Work remains sequential, with independent foundations progressing when a capability
 is unresolved. Assets can be developed without a running app/device after artifact
@@ -74,7 +73,7 @@ gates. S11 remains a separate, currently held stage.
 | R0    | BKB-088                                       | Approved plan/naming, retained theme and BKB-only header                                                                                                         |
 | R1    | BKB-089, BKB-090 and relevant S3 tasks        | Shared list/detail composition and guided setup; context changes preserve ownership and make unavailable targets explicit                                        |
 | R2    | BKB-091 through BKB-093                       | Visual Asset Explorer with bounded inventory/previews and explicit graph/runtime/artifact coverage; S7 remains Bundle Analysis                                   |
-| R3    | BKB-094 through BKB-096                       | Prove RN/Expo automatic image registration by capability; ship visual diagnostics and an honest limited fallback                                                 |
+| R3    | BKB-094 through BKB-096                       | Delivered the Images tab (later retired by decision 0011)                                                                                                        |
 | R4    | BKB-097/BKB-098 and relevant S4-S6 acceptance | Verify end-to-end setup/inspection and isolation in the three existing fixtures; apply Console/Native Logs naming, Metro source filtering and refresh boundaries |
 | Held  | S11, starting at BKB-053                      | Await explicit owner instruction; no S11 execution is authorized by this reconciliation                                                                          |
 
@@ -115,7 +114,6 @@ historical artifacts; their measurements are not evidence for the replacement to
 Within the same three fixture projects, prove the smallest required integration for:
 
 - Bundle/source-map/asset artifacts and Expo analysis inputs.
-- RN Image and Expo Image event/callback behavior.
 - AsyncStorage and project-defined read-only provider reads.
 - React component work observation, before/after value access and native overlay bounds.
 
@@ -147,8 +145,8 @@ to the correct frame and runtime across scrolling, layout and rotation. Keep par
 preview capabilities explicit for devices without mirroring support.
 
 Finish network capture with correct request identity, body ownership, duplicate
-prevention, redaction, limits and conditional native-stack coverage. Images does not
-assume native image traffic is visible through fetch/XHR.
+prevention, redaction, limits and conditional native-stack coverage. Native image traffic is not
+assumed to be visible through fetch/XHR; see [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md).
 
 Exit gates: events and commands cannot cross target context; native ownership is
 verified; expected logs/requests and source locations match controlled fixture actions.
@@ -170,23 +168,12 @@ Exit gate: actual artifact bytes are auditable; source-map mismatch and unattrib
 bytes are visible; development/release/platform/bytecode/compression bases are not
 mixed. The tool works without a device and never edits or removes assets.
 
-## 6. S8 baseline: Images
+## 6. S8 baseline: Images (retired)
 
-Implemented automatic application-JSX capture, explicit-wrapper fallback, SDK setup
-and visual diagnostics: [IMAGES.md](IMAGES.md). BKB-094 through BKB-096 are verified
-in the three approved Android fixtures. Dynamic/dependency paths remain outside
-automatic coverage; these results do not establish app-wide or full-range capture.
-Images-specific evidence remains separate from the general S3 registry/binding
-verification; the latter has its own completed tickets and platform limits.
-
-Implement optional RN Image/ImageBackground and Expo Image development integrations,
-then the lifecycle state machine and UI. Preserve callbacks, refs and app behavior.
-Add actual duration/dimensions, repeated load counts, source navigation and conditional
-byte/cache/progress details. Avoid extra image fetches solely for desktop thumbnails.
-
-Exit gate: one source/load has one terminal outcome; errors, local/cache cases,
-source switching, reused/unmounted views and missing native metadata are handled
-honestly. Runtime switching and reload cannot merge load identities.
+The Images tab, its SDK entries and its Babel integration were delivered (BKB-069 through
+BKB-096) and then removed by [decision 0011](decisions/0011-network-images-replace-images-tab.md).
+Image requests are shown in Network instead ([plan](NETWORK-IMAGES-PLAN.md)). The earlier
+guide and evidence are archived in [IMAGES.md](archive/IMAGES.md).
 
 ## 7. S9: Storage
 

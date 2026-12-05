@@ -1,9 +1,7 @@
-import type { ImageSession } from '@bkb/protocol/images-workbench';
 import { runtimeCapabilityNames, runtimeIdentitySchema } from '@bkb/protocol';
 import type { Target, RuntimeIdentity, RegistryCapability } from '@bkb/protocol';
 import type { StorageSession } from '@bkb/protocol/storage-workbench';
 export interface CapabilitySources {
-  images: ImageSession[];
   storage: StorageSession[];
   reloadable: boolean;
   bound: boolean;
@@ -64,7 +62,6 @@ export function registryCapabilities(
   );
   if (target.status !== 'connected' || target.kind === 'bundler') return reports;
   if (target.source === 'sdk') {
-    reports.images = imageCapability(target, sources.images);
     reports.storage = storageCapability(target, sources.storage);
     if (!sources.assetRegistration)
       reports.assetRegistration = {
@@ -97,28 +94,6 @@ export function registryCapabilities(
   return reports;
 }
 
-function imageCapability(target: Target, sessions: ImageSession[]): RegistryCapability {
-  const images = sessions.filter(
-    (session) =>
-      session.scope.targetId === target.id &&
-      session.scope.runtimeInstanceId === target.runtimeInstanceId,
-  );
-  const usable = images.filter((session) => !['disconnected', 'error'].includes(session.status));
-  return usable.length
-    ? {
-        status: 'limited',
-        cause: 'partial',
-        reason:
-          'Registered Images providers: ' +
-          usable.map((session) => session.provider.providerId).join(', ') +
-          '. Transformed JSX or explicit wrappers only.',
-      }
-    : {
-        status: 'unavailable',
-        cause: images.some((session) => session.status === 'error') ? 'error' : 'not-registered',
-        reason: 'No current usable Images provider. Install or reconnect the optional integration.',
-      };
-}
 function storageCapability(target: Target, sessions: StorageSession[]): RegistryCapability {
   const storage = sessions.filter(
     (session) =>

@@ -150,7 +150,7 @@ label and variant follow the current state.
   Replaces the 108 px toolbar of three labelled selects.
 - **Sidebar.** Icon rail with labels on hover and an expand toggle. Groups:
   Inspect (Inspector), Logs (Console, Native Logs), Runtime data (Network, Storage,
-  Images, Re-renders), Build (Assets, Bundle Analysis). Setup and Preferences sit at
+  Re-renders), Build (Assets, Bundle Analysis). Setup and Preferences sit at
   the bottom. Tools without a connected integration stay reachable and show a small
   "not set up" marker with the reason in a tooltip.
 - **Device dock.** Persistent right pane, resizable and collapsible, available from
@@ -302,7 +302,7 @@ with identity carried automatically instead of by hand.
    | Device  | bound to the runtime                           | Verify                          |
    | Metro   | endpoint known                                 | Attach                          |
 
-   Optional integrations (Network, Images, Storage, Re-renders) are listed below with
+   Optional integrations (Network, Storage, Re-renders) are listed below with
    a status and a copyable snippet. LAN pairing moves under Advanced.
 
 A CLI (`npx bkb init`) that performs steps 1 and 2 from the terminal is a later option.
@@ -327,7 +327,7 @@ Strings observed that move or go away:
 | "Periodic screen capture from the selected device." and other subtitles      | Remove                                    |
 | Four inspector instruction paragraphs                                        | Shortcut hints in tooltips                |
 | Native Logs SDK challenge paragraph                                          | Setup device item details                 |
-| Network, Images, Storage, Re-renders setup paragraphs in empty states        | One sentence and Setup guide link         |
+| Network, Storage, Re-renders setup paragraphs in empty states                | One sentence and Setup guide link         |
 | "The live element-inspector panel remains under development." in Preferences | Remove (outdated)                         |
 
 ## 7. Other issues found

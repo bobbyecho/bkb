@@ -5,7 +5,7 @@ import { SessionStore } from '../packages/agent/src/store';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
 import { runtimeEngine } from '../packages/sdk/src/runtime-engine';
 import { createLogger } from '../packages/sdk/src';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 
 const cleanup: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
@@ -43,7 +43,7 @@ describe('runtimeEngine', () => {
 
 async function connect(runtimeMetadata: RuntimeMetadata | undefined) {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   cleanup.push(await startSdkServer(store));
   let measurements = 0;

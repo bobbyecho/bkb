@@ -103,7 +103,6 @@ export async function checkGuidedSetup(application, page) {
   const coverage = page.getByRole('region', { name: 'Available tool coverage' });
   await expect(coverage).toContainText('Authenticated custom SDK events.');
   await expect(coverage).not.toContainText('Collector integration is pending');
-  await expect(coverage).toContainText('No current usable Images provider.');
   const copyExample = async (label) => {
     await page.getByLabel(label, { exact: true }).getByRole('button', { name: 'Copy' }).click();
     return application.evaluate(({ clipboard }) => clipboard.readText());
@@ -115,12 +114,9 @@ export async function checkGuidedSetup(application, page) {
     expect(copied).not.toContain('bkb.config.json');
     await page.locator('summary').filter({ hasText: label }).click();
   }
-  // The Storage and Images examples need no configuration of their own: the app's register import
+  // The Storage example needs no configuration of its own: the app's register import
   // supplies it.
-  for (const [label, call] of [
-    ['Storage example', 'createStorageDiagnostics('],
-    ['RN Images example', 'createImageDiagnostics('],
-  ]) {
+  for (const [label, call] of [['Storage example', 'createStorageDiagnostics(']]) {
     await page.locator('summary').filter({ hasText: label }).click();
     const copied = await copyExample(label);
     expect(copied).toContain(call);

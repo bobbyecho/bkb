@@ -1,7 +1,6 @@
 import type { AgentSnapshot, Target } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { matchesSelectedMetro } from './selection-filters';
-import { Images } from './Images';
 import { Storage } from './Storage';
 import { Network } from './Network';
 import { useCapturePause } from './use-capture-pause';
@@ -18,7 +17,7 @@ export function RuntimeTools({
   selection,
   run,
 }: {
-  view: 'images' | 'storage' | 'network' | 'renders' | 'zustand' | 'react-query';
+  view: 'storage' | 'network' | 'renders' | 'zustand' | 'react-query';
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
@@ -67,20 +66,11 @@ export function RuntimeTools({
         pause={networkPause}
       />
     );
-  if (view === 'storage')
-    return (
-      <Storage
-        key={key}
-        workspaceId={selection.project?.workspaceId ?? ''}
-        targetId={providerTarget(snapshot, selection.project?.workspaceId, 'storage')?.id ?? 'all'}
-      />
-    );
-  const images = providerTarget(snapshot, selection.project?.workspaceId, 'images');
   return (
-    <Images
+    <Storage
       key={key}
-      targetId={images?.id ?? 'all'}
-      sessions={(snapshot.images ?? []).filter((session) => session.scope.targetId === images?.id)}
+      workspaceId={selection.project?.workspaceId ?? ''}
+      targetId={providerTarget(snapshot, selection.project?.workspaceId)?.id ?? 'all'}
     />
   );
 }
@@ -163,17 +153,16 @@ function runtimeScopeKey(selection: ReturnType<typeof useSelection>): string {
   ]);
 }
 
-// The project's connection that serves one diagnostic tool, live ones first. The SDK opens it
-// by itself, so the tool uses it without the developer picking an app.
+// The project's connection that serves Storage, live ones first. The SDK opens it by itself,
+// so the tool uses it without the developer picking an app.
 function providerTarget(
   snapshot: AgentSnapshot,
   workspaceId: string | undefined,
-  capability: 'storage' | 'images',
 ): Target | undefined {
   const matching = snapshot.targets.filter(
     (target) =>
       target.workspaceId === workspaceId &&
-      (target.capabilities?.[capability]?.status ?? 'unavailable') !== 'unavailable',
+      (target.capabilities?.storage?.status ?? 'unavailable') !== 'unavailable',
   );
   return matching.find((target) => target.status === 'connected') ?? matching[0];
 }

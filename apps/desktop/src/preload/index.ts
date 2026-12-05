@@ -178,10 +178,6 @@ const api: DesktopApi = {
     request: async (action) =>
       explorerResultSchema.parse(await ipcRenderer.invoke('bkb:asset-explorer', action)),
   },
-  imageAction: (input) => snapshot('bkb:images-action', input),
-  openImageSource: async (input) => {
-    await ipcRenderer.invoke('bkb:images-source', input);
-  },
   getNavigationSettings: async () =>
     navigationSettingsStateSchema.parse(await ipcRenderer.invoke('bkb:navigation-settings')),
   saveNavigationSettings: async (preferences) =>

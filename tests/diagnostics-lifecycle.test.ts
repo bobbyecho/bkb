@@ -34,22 +34,16 @@ it('matches cancellation to the original operation, provider, capture and runtim
 });
 
 it('separates the start-request deadline from the lifetime of an active capture', () => {
-  const start = diagnosticRequest('images');
+  const start = diagnosticRequest('renders');
   const event = diagnosticEventSchema.parse({
     ...envelope,
     type: 'event',
-    tool: 'images',
+    tool: 'renders',
     scope: runtimeScope,
-    eventId: 'load-event',
+    eventId: 'late-event',
     sequence: 1,
     observedAtUnixMs: 10000,
-    event: {
-      kind: 'images.started',
-      instanceId: 'image',
-      sourceRevision: 1,
-      loadId: 'load',
-      source: { status: 'available', format: 'text', text: 'https://host/image.png' },
-    },
+    event: { kind: 'renders.unmounted', baselineId: 'baseline', instanceId: 'component' },
   });
   expect(getDiagnosticEventRejection(start, event, 'active')).toBeNull();
   expect(getDiagnosticEventRejection(start, event, 'stopped')).toBe('capture-stopped');

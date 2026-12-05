@@ -53,7 +53,7 @@ export function renderInitialNotes({ repoUrl }) {
     '### What BKB is',
     '',
     'A desktop debugging workspace for React Native and Expo development builds: Console, Network, ' +
-      'Re-renders, Storage, Images and Assets next to a live view of your Android device or iOS ' +
+      'Re-renders, Storage and Assets next to a live view of your Android device or iOS ' +
       'Simulator, with element inspection that jumps to your editor.',
     '',
     '### Install',

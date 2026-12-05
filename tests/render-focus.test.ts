@@ -3,13 +3,13 @@ import { SessionStore } from '../packages/agent/src/store';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
 import { createLogger } from '../packages/sdk/src';
 import { createRenderObserver } from '../packages/sdk/src/renders';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import { renderHarness } from './renders-harness';
 it('serializes real SDK target handover and late stop without affecting a replacement baseline', async () => {
   const store = new SessionStore();
   const close = await startSdkServer(store);
   const clients = ['left', 'right'].map((name) => {
-    const project = imageProject(name);
+    const project = fixtureProject(name);
     store.projects.set(project.workspaceId, project);
     const observer = createRenderObserver({ enabled: true, target: renderHarness().target });
     const logger = createLogger({

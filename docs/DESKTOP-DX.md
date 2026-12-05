@@ -38,7 +38,8 @@ exclusions, still applies.
 ## Reference and evidence boundary
 
 The observation covered Buoy's public desktop showcase, its interactive sample-data
-Images list/detail flow and official tool documentation. It did not include running
+Images list/detail flow and official tool documentation (BKB later retired its own
+Images tab, see decision 0011). It did not include running
 the downloaded desktop binary against a live app. Reference behavior is a product
 input, not proof that BKB has implemented it or that its capture hooks work on every
 RN version. Buoy already documents device switching; BKB's target adds explicit
@@ -60,7 +61,7 @@ workspace/project and multi-Metro ownership plus element-to-editor source naviga
 | Native Logs                 | Android emulator and RN 0.70/iOS 18.5 Simulator paths                                                | Physical Android passes on the recorded phone; physical iOS is unsupported                             |
 | Refresh                     | Visible scoped action and configurable shortcut, exact-runtime reload and selected-Metro broadcast   | A broadcast does not confirm completion in every client                                                |
 | Assets                      | Visual Asset Explorer and separate Bundle Analysis                                                   | Graph/runtime/artifact bases stay distinct; unsupported artifact formats remain explicit               |
-| Images                      | Automatic application-JSX RN/Expo capture, explicit wrappers and callback diagnostics                | Dynamic/dependency paths retain their limited fallback                                                 |
+| Images                      | Retired by decision 0011; image requests are planned inside Network                                  | See [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md)                                                   |
 | Storage                     | Scoped providers, key search, bounded on-demand values and read-only UI                              | No storage mutation or predefined custom-log adapters                                                  |
 | Re-renders                  | Observer, native overlay and desktop workbench with three-fixture Android acceptance                 | Platform/geometry limits remain in the acceptance record                                               |
 | Inspector                   | Preview, renderer inspection and configured source navigation; BKB-014/016 reconciled to S5 proof    | Native-view props/legacy ancestry limits; physical-device and wider iOS combinations remain unverified |
@@ -138,36 +139,18 @@ Asset Explorer can use a workspace/Metro without a selected device. Runtime
 observation requires an explicit runtime; Bundle Analysis remains device-independent.
 Opening a project does not execute arbitrary configuration or run a bundle build.
 
-## Images setup and inspection
+## Images (retired)
 
-The preferred path installs an optional integration and adds one documented entry
-registration. App developers should not need to replace every Image import in a
-supported automatic path. RN Image/ImageBackground and Expo Image have separate
-version/capability adapters; automatic support requires actual evidence.
-
-Prove hook/import-order feasibility first. Preserve existing callbacks, callback
-exceptions, refs, source selection, React/DevTools subscribers and Metro/Babel setup.
-Avoid private render patches without a versioned adapter and verification. An early
-registration failure must explain the required fix. If a generation cannot safely
-support automatic observation, expose a limited capability and document the existing
-wrapper fallback. Never advertise app-wide capture from a wrapped subset.
+The Images tab, its setup (`@bkbdev/core/images*`, the Babel `images` option) and its
+inspection flow were removed. [Decision 0011](decisions/0011-network-images-replace-images-tab.md)
+records why. Image requests are shown in Network, with a type filter and image facts, as
+planned in [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md). The earlier requirements stay
+in git history and in [the archived Images guide](archive/IMAGES.md).
 
 The SDK should present one understandable app/runtime context for normal setup.
 Separate transports may be associated only through verified identity; matching app
 names or Metro ports are insufficient. No duplicate app entries should be disguised
-as device discovery. Optional image integration must not introduce React/native
-dependencies into the generic logging entry or activate in production.
-
-Images shows preview, source name, loading outcome, duration, known dimensions,
-repeated-load count and actual cache/progress coverage in a scannable list. Details
-show available source/load metadata and source navigation. Compare natural dimensions
-with measured display dimensions and device pixel ratio only when both are known;
-otherwise omit an oversized/upscaled verdict. A source declaration is not a layout
-measurement, and RN Android normalized progress is not a byte count.
-
-Improve preview availability using authorized existing/captured resources. Keep the
-no-extra-authenticated-fetch rule. Explain unavailable previews without treating
-manual per-image thumbnail submission as the preferred long-term setup.
+as device discovery.
 
 ## Console and Native Logs
 
@@ -240,8 +223,8 @@ in-flight commands and verify a new runtime generation where observable.
 ## Execution and acceptance gate
 
 Before S9, complete the alignment pass in [IMPLEMENTATION.md](IMPLEMENTATION.md):
-connection/setup ownership, shared layout, visual asset inventory, automatic Images
-feasibility/integration and the corresponding visible workflows. Continue unresolved
+connection/setup ownership, shared layout, visual asset inventory
+and the corresponding visible workflows. Continue unresolved
 S3-S6 collectors/inspection according to their existing prerequisites. Storage and
 Re-renders then adopt the same experience rather than growing separate UI patterns.
 

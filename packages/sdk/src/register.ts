@@ -11,8 +11,6 @@ import { layeredNetworkSink } from './network/dedupe';
 import { createAsyncStorageProvider, createStorageDiagnostics } from './storage/index';
 import type { ReadOnlyStorageProvider } from './storage/index';
 import { startAssetRegistration } from './asset-registration';
-import { createImageDiagnostics } from './images/index';
-import { installAutomaticImages } from './images/automatic';
 import { publishConfig } from './configuration';
 import { resolveProjectConfig } from './project-config';
 import { runtimeEngine } from './runtime-engine';
@@ -32,17 +30,14 @@ export interface BkbRegistration {
   // AsyncStorage when the project has it installed; loaded lazily so a missing native module
   // cannot break app start.
   storage: { load: () => unknown; version: string } | null;
-  // Image components found in the project; the platform is added from the app at run time.
   // The bundler's asset registry; loaded lazily like storage.
   assetRegistry: { load: () => unknown } | null;
-  images: Array<{ providerId: 'react-native-image' | 'expo-image'; version: string }> | null;
   options: {
     inspector: boolean;
     reload: boolean;
     console: boolean;
     network: boolean;
     nativeNetwork: boolean;
-    images: boolean;
   };
 }
 
@@ -105,37 +100,6 @@ function startStorage(
   }
 }
 
-// Image loads as their own connection named "<app> Images"; the Babel plugin routes the
-// project's image components through it.
-function startImages(config: BkbConfig, registration: BkbRegistration): boolean {
-  const providers = registration.images;
-  const native = registration.native;
-  if (!providers || !native.Platform) return false;
-  const platform = native.Platform.OS === 'ios' ? 'ios' : 'android';
-  try {
-    const images = createImageDiagnostics(
-      providers.map((provider) => ({
-        ...provider,
-        platform,
-        instrumentation: 'babel-jsx' as const,
-      })),
-      {
-        config,
-        enabled: true,
-      },
-    );
-    const pixelRatio = native.PixelRatio ? native.PixelRatio.get() : undefined;
-    installAutomaticImages(images, pixelRatio === undefined ? {} : { pixelRatio });
-    return true;
-  } catch (error) {
-    say(
-      'warn',
-      'Images were not started: ' + (error instanceof Error ? error.message : 'unknown error'),
-    );
-    return false;
-  }
-}
-
 function register(): void {
   if (typeof __BKB_REGISTRATION__ === 'undefined') {
     if (typeof __DEV__ !== 'undefined' && __DEV__)
@@ -184,7 +148,6 @@ function register(): void {
     );
   }
   const storage = registration.storage ? startStorage(config, registration.storage) : false;
-  const images = registration.options.images ? startImages(config, registration) : false;
   const assets = registration.assetRegistry
     ? startAssetRegistration(registration.assetRegistry.load, { config })
     : false;
@@ -194,7 +157,6 @@ function register(): void {
     registration.options.console ? 'console' : '',
     registration.options.network ? 'network' : '',
     storage ? 'storage' : '',
-    images ? 'images' : '',
     assets ? 'assets' : '',
     ...plugins.map((plugin) => plugin.name),
   ].filter(Boolean);

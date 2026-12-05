@@ -2,7 +2,7 @@
 
 S9 implements explicit development provider registration, authenticated reads and
 the Storage desktop tool. It is independent of custom log adapters, native process
-binding and the unfinished Asset Explorer/automatic Images work. The owner explicitly
+binding and the unfinished Asset Explorer work. The owner explicitly
 prioritized S9 on 2026-11-19; that does not complete the earlier alignment tickets.
 
 ## Setup

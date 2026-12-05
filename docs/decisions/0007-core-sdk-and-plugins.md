@@ -2,6 +2,8 @@
 
 Status: owner-approved on 2026-11-23 (part B of `docs/WORKBENCH-AND-SDK-PLAN.md`).
 BKB-120 through BKB-125 are implemented (BKB-123 without the asset registry).
+Revised by [decision 0011](0011-network-images-replace-images-tab.md): the Images connection,
+expo-image detection and the `images` option are gone (items 5 to 7).
 
 ## Context
 

@@ -176,13 +176,6 @@ A read-only view of AsyncStorage keys and values, and of any storage provider yo
 </details>
 
 <details>
-<summary>Images: loads, sizes and repeats</summary>
-
-Loads from `Image`, `ImageBackground` and `expo-image`, with outcome, duration and dimensions, and a ranking of the images your app loads again and again.
-
-</details>
-
-<details>
 <summary>Assets: what is in your bundle, and how big</summary>
 
 The assets your Metro bundle references, with file sizes, previews for images and fonts, filters and duplicate detection.

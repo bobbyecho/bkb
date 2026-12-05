@@ -11,7 +11,6 @@ import {
 
 export * from './common';
 export * from './assets';
-export * from './images';
 export * from './storage';
 export type * from './storage-provider';
 export * from './renders';

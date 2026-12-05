@@ -9,7 +9,7 @@ import {
 } from '../packages/protocol/src/diagnostics';
 import { diagnosticRequest, diagnosticReply, envelope, runtimeScope } from './diagnostic-fixtures';
 
-it.each(['assets', 'images', 'storage', 'renders'] as const)(
+it.each(['assets', 'storage', 'renders'] as const)(
   'round-trips a bounded %s command/reply without changing SDK protocol',
   (tool) => {
     const request = diagnosticRequest(tool);

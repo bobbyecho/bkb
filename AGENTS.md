@@ -5,12 +5,13 @@
 Current scope excludes all profiling and user-facing diagnostic export. Diagnostic
 history is bounded and temporary in memory, with Clear; do not add cross-restart
 history persistence. Saved connection/editor preferences and build artifacts are separate. Follow the revised `docs/PLAN.md` and
-`docs/DEVELOPMENT-TOOLS.md` for Assets, Images, read-only Storage and Re-renders.
+`docs/DEVELOPMENT-TOOLS.md` for Assets, read-only Storage and Re-renders.
 Historical profiling probes/docs do not authorize new profiling work. Re-render
 change/count diagnostics must not start profiler recordings. Preserve the generic
 SDK log/table/span API. The core SDK never imports storage or image libraries; the Babel
-plugin detects installed ones and `@bkbdev/core/register` opens separate Storage and Images
-connections for them (decision 0007).
+plugin detects installed ones and `@bkbdev/core/register` opens a separate Storage
+connection for them (decision 0007, revised by decision 0011). There is no Images tab: image
+requests are shown in Network and BKB shows no image previews (decision 0011).
 Captured app values are shown as they are, never redacted or withheld (decision 0009);
 keep only BKB's own pairing and LAN tokens private.
 Inspect is supported on Hermes only; other engines get a disabled toggle and no inspector
@@ -25,8 +26,8 @@ Apply these standards to human and AI contributions.
 
 The owner-approved 2026-11-19 workflow revision is [docs/DESKTOP-DX.md](docs/DESKTOP-DX.md).
 The 2026-11-21 [UX redesign](docs/UX-REDESIGN.md) ([decision 0004](docs/decisions/0004-ux-redesign.md))
-replaces Sticker with Graphite (renderer migrated in BKB-099). S7 artifact analysis and S8 explicit wrappers are baselines,
-not completion of visual Asset Explorer/automatic Images DX. Complete BKB-089 through
+replaces Sticker with Graphite (renderer migrated in BKB-099). S7 artifact analysis is a baseline,
+not completion of the visual Asset Explorer. Complete BKB-089 through
 BKB-098 before moving to S9. Console evolves Logs and combines JS/Metro/custom SDK
 sources; Native Logs is separate. No Metro Output destination. Planned Refresh and
 its configurable shortcut reload explicitly selected development clients, not BKB's

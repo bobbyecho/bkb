@@ -9,7 +9,7 @@ development builds.
 
 The current application provides a separate local agent, project registration,
 generic SDK log/table/span capture, Metro runtime-console attachment, device
-discovery, searchable log details, an Assets/bundle-size workbench, optional RN/Expo Images capture, read-only Storage, Re-renders diagnostics, and System/Light/Dark themes. Pairing
+discovery, searchable log details, an Assets/bundle-size workbench, read-only Storage, Re-renders diagnostics, and System/Light/Dark themes. Pairing
 currently listens on loopback only. Device discovery alone is not proof of native process binding; verified binding
 coverage is described in the tool-specific documentation.
 
@@ -18,10 +18,9 @@ implementations; broader platform coverage and release hardening remain tracked 
 user-facing export and cross-restart history persistence are excluded. All profiling is excluded for now. Expo Go and
 predefined custom logging adapters remain excluded. See the revised
 [feature inventory](PLAN.md) and [replacement tool plan](DEVELOPMENT-TOOLS.md).
-S7 artifact analysis and S8 explicit-wrapper Images are verified baselines.
+S7 artifact analysis is a verified baseline; the S8 Images tab was retired by decision 0011.
 The remaining [desktop alignment plan](DESKTOP-DX.md) covers visual Asset
-Explorer, automatic Images where proven and shared
-list/detail inspection. Shared inspection panes and guided setup are implemented
+Explorer and shared list/detail inspection. Shared inspection panes and guided setup are implemented
 with Sticker styling. Console has replaced the Logs label and combines
 JS runtime, Metro and custom SDK events; Native Logs names separate native-app output.
 [Preview](PREVIEW.md) provides periodic Android and Apple Simulator screen capture,
@@ -37,9 +36,7 @@ measures authorized files, with visual browsing, image/font previews, filters an
 duplicate/source details. Refresh updates the list; the entry is detected (monorepo
 aware for Expo) and the platform follows the selected device. Bundle Analysis was removed on
 2026-11-26.
-Automatic application-JSX RN/Expo Images capture is implemented with public callback
-wrappers and an optional Babel plugin; dynamic/dependency paths remain explicit
-fallbacks. Console and explicit Metro bundle output are implemented, with verified Android Native Logs;
+Console and explicit Metro bundle output are implemented, with verified Android Native Logs;
 Simulator Unified Logging is verified for RN 0.70/iOS 18.5 with explicit limits. See [collector setup](CONSOLE-NATIVE.md).
 S9 [read-only Storage](STORAGE.md) is implemented with optional AsyncStorage and
 project-defined providers, on-demand values and privacy/copy guards. S10
@@ -51,8 +48,8 @@ collect React durations, CPU, heap, native memory or energy. Earlier captures re
 historical evidence; the generic SDK log/table/span contract is unchanged.
 
 Internal [diagnostic protocol contracts](DIAGNOSTIC-PROTOCOL.md) now define
-bounded Assets/Images/Storage/Re-renders messages, capability reports and ownership
-checks. Images now has scoped provider negotiation, capture dispatch and a runtime panel. Storage dispatch and verified Android/selected-Simulator binding are implemented; Re-renders uses authenticated exact-runtime controls/events and bounded temporary history.
+bounded Assets/Storage/Re-renders messages, capability reports and ownership
+checks. Storage dispatch and verified Android/selected-Simulator binding are implemented; Re-renders uses authenticated exact-runtime controls/events and bounded temporary history.
 See [Assets usage and verification](ASSETS.md) for import, generation and comparison.
 
 Android feasibility probes now cover RN 0.62/JSC, RN 0.70/Hermes, and an Expo 58
@@ -176,9 +173,9 @@ semantic button variants) through reusable primitives following DRY/KISS; see th
 Controls share border-compensated insets; wrapped log rows use measured heights.
 Electron checks cover 960/1280/1440 widths, keyboard focus and 200% zoom.
 
-## Images
+## Images (retired)
 
-Optional public-callback integrations cover RN Image/ImageBackground and Expo Image,
-with explicit per-runtime capture, bounded history, load outcomes/duration/dimensions,
-repeated-load ranking, conditional progress/cache fields, editor navigation and
-opt-in captured thumbnails. See [setup, limits and evidence](IMAGES.md).
+The Images tab and `@bkbdev/core/images*` are removed ([decision
+0011](decisions/0011-network-images-replace-images-tab.md)). Image requests are shown in
+Network ([plan](NETWORK-IMAGES-PLAN.md)). The earlier guide is archived in
+[IMAGES.md](archive/IMAGES.md).

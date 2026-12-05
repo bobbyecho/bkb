@@ -4,7 +4,7 @@ import { SessionStore } from '../packages/agent/src/store';
 import { replaceOlderRuntimes } from '../packages/agent/src/sdk-server';
 import { NETWORK_CHANNEL, STATE_STORES_CHANNEL } from '../packages/protocol/src/index';
 import type { LogEvent, Target } from '../packages/protocol/src/index';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 
 function runtime(workspaceId: string, runtimeInstanceId: string, status = 'connected'): Target {
   return {
@@ -43,7 +43,7 @@ function event(target: Target, fields: Partial<LogEvent>): LogEvent {
 
 function seed(store: SessionStore, target: Target): void {
   store.projects.set(target.workspaceId, {
-    ...imageProject(target.workspaceId),
+    ...fixtureProject(target.workspaceId),
     id: target.projectId,
   });
   store.targets.set(target.id, target);

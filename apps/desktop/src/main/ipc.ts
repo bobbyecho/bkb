@@ -12,7 +12,6 @@ import {
 } from '@bkb/protocol';
 import { refreshRequestSchema } from '@bkb/protocol';
 import { registerCollectorIpc } from './collector-ipc';
-import { registerImagesIpc } from './images-ipc';
 import { registerAssetExplorerIpc } from './asset-explorer-ipc';
 import { explorerActionSchema } from '@bkb/protocol/asset-explorer';
 import { storageActionSchema } from '@bkb/protocol/storage-workbench';
@@ -68,7 +67,6 @@ export function registerIpc(
   );
   registerCollectorIpc(handle, window, agent);
   registerNavigationIpc(handle, window, settings);
-  registerImagesIpc(handle, window, agent, settings);
   registerAssetExplorerIpc(handle, window, agent, settings);
   handle('bkb:add-project', async () => {
     const result = await dialog.showOpenDialog(window, {

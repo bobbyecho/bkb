@@ -1,5 +1,8 @@
 # Implementation validation
 
+Note (decision 0011, 2026-12-06): the Images tab and `@bkbdev/core/images*` described below were
+removed. This record keeps the history. See [decision 0011](decisions/0011-network-images-replace-images-tab.md).
+
 Scope revision: all profiling is excluded from current delivery. React/CPU/heap,
 native-memory and energy observations below are historical evidence, not active
 features or acceptance gates. The replacement tools are specified in

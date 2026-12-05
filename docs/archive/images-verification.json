@@ -44,10 +44,7 @@
             "providerId": "react-native-image",
             "providerInstanceId": "mwmc3luj-sy2b8vcjoj",
             "providerVersion": "0.70.15",
-            "coverage": [
-              "lifecycle",
-              "dimensions"
-            ]
+            "coverage": ["lifecycle", "dimensions"]
           },
           "retainedLoads": 12,
           "outcomes": {
@@ -128,10 +125,7 @@
             "providerId": "react-native-image",
             "providerInstanceId": "mwmc4bp6-mcguvx5yjh",
             "providerVersion": "0.88.1",
-            "coverage": [
-              "lifecycle",
-              "dimensions"
-            ]
+            "coverage": ["lifecycle", "dimensions"]
           },
           "retainedLoads": 12,
           "outcomes": {
@@ -146,12 +140,7 @@
             "providerId": "expo-image",
             "providerInstanceId": "mwmc4bp6-uzn24nxvvo",
             "providerVersion": "58.0.18",
-            "coverage": [
-              "lifecycle",
-              "dimensions",
-              "progress",
-              "cache"
-            ]
+            "coverage": ["lifecycle", "dimensions", "progress", "cache"]
           },
           "retainedLoads": 2,
           "outcomes": {
@@ -159,9 +148,7 @@
             "failed": 0,
             "incomplete": 0
           },
-          "observedCacheTypes": [
-            "disk"
-          ]
+          "observedCacheTypes": ["disk"]
         }
       ],
       "callbacks": {
@@ -236,10 +223,7 @@
             "providerId": "react-native-image",
             "providerInstanceId": "mwmc4w8o-4ly38f0hji",
             "providerVersion": "0.62.3",
-            "coverage": [
-              "lifecycle",
-              "dimensions"
-            ]
+            "coverage": ["lifecycle", "dimensions"]
           },
           "retainedLoads": 12,
           "outcomes": {

@@ -8,12 +8,12 @@ import {
   navigationPreferencesSchema,
 } from '../packages/protocol/src';
 import { refreshSelection } from '../apps/desktop/src/renderer/refresh-selection';
-import { imageProject, imageTarget } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 import { decodeFrame } from '../packages/agent/src/frames';
 function setup() {
   const store = new SessionStore();
-  const project = imageProject();
-  const target = imageTarget();
+  const project = fixtureProject();
+  const target = fixtureTarget();
   store.projects.set(project.workspaceId, project);
   store.targets.set(target.id, target);
   return { store, project, target, service: new RefreshService(store) };

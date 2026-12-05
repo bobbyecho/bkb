@@ -20,7 +20,6 @@ export const runtimeMetadataSchema = z.strictObject({
 export const runtimeCapabilityNames = [
   'console',
   'refresh',
-  'images',
   'storage',
   'assetRegistration',
   'nativeBinding',

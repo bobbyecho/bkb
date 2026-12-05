@@ -35,24 +35,6 @@ export const diagnosticCapabilitySchema = z
     }),
     z.strictObject({
       ...capabilityShape,
-      tool: z.literal('images'),
-      scope: runtimeScopeSchema,
-      coverage: z
-        .array(
-          z.enum([
-            'lifecycle',
-            'dimensions',
-            'progress',
-            'encoded-bytes',
-            'cache',
-            'prefetch',
-            'cancellation',
-          ]),
-        )
-        .max(16),
-    }),
-    z.strictObject({
-      ...capabilityShape,
       tool: z.literal('storage'),
       scope: runtimeScopeSchema,
       coverage: z

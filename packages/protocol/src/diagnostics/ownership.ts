@@ -78,15 +78,11 @@ export function getDiagnosticEventRejection(
   currentBaselineId?: string,
 ): DiagnosticRejection | null {
   if (state === 'stopped') return 'capture-stopped';
-  if (start.command.operation !== 'images.start' && start.command.operation !== 'renders.start')
-    return 'operation-mismatch';
+  if (start.command.operation !== 'renders.start') return 'operation-mismatch';
   const mismatch = getCorrelationMismatch(start, event);
   if (mismatch) return mismatch;
-  if (event.tool === 'renders') {
-    if (start.command.operation !== 'renders.start') return 'operation-mismatch';
-    if (event.event.baselineId !== (currentBaselineId ?? start.command.baselineId))
-      return 'baseline-mismatch';
-  }
+  if (event.event.baselineId !== (currentBaselineId ?? start.command.baselineId))
+    return 'baseline-mismatch';
   return null;
 }
 
@@ -114,8 +110,6 @@ function resultMatchesRequest(request: DiagnosticCommand, reply: DiagnosticReply
         result.values.every((entry) => requestedKeyIds.includes(entry.keyId))
       );
     }
-    case 'images.start':
-    case 'images.stop':
     case 'renders.start':
     case 'renders.stop':
     case 'renders.reset-baseline':

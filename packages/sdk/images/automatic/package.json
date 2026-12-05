@@ -1,6 +1,0 @@
-{
-  "main": "../../dist/images-automatic.cjs",
-  "module": "../../dist/images-automatic.js",
-  "react-native": "../../dist/images-automatic.js",
-  "types": "../../dist/sdk/src/images/automatic.d.ts"
-}

@@ -43,7 +43,7 @@ build; SDK version coverage does not imply support for every historical workflow
 
 ## 2. Capability expectations
 
-All profiling is excluded from active delivery. Assets, Images, read-only Storage
+All profiling is excluded from active delivery. Assets, read-only Storage
 and Re-renders follow [the replacement plan](DEVELOPMENT-TOOLS.md). Existing
 profiling evidence is historical; no profiler gate applies to Expo acceptance.
 
@@ -58,7 +58,7 @@ This is a target matrix. Each entry still requires fixture verification.
 | Expo-specific networking                       | Separate coverage verification per API/SDK                                                   |
 | Native logs                                    | Verified app/device/process identity; no process-memory sampling                             |
 | Assets / bundle size                           | Validated Expo bundle/source-map/Atlas artifacts and included asset variants                 |
-| Images / image loads                           | RN Image and versioned Expo Image events; missing cache/byte details remain unavailable      |
+| Image requests                                 | Shown in Network; expo-image uses Glide and needs the planned native instrumentation         |
 | Storage / keys and values                      | Explicit read-only AsyncStorage/project-defined providers in the app-specific runtime        |
 | Re-renders                                     | Versioned React observer, supported before/after values, counts and opt-in on-device overlay |
 | Additional BKB native modules                  | Optional integration followed by a native rebuild                                            |
@@ -185,7 +185,7 @@ must match the SDK generation under test.
   confirm that old logs and diagnostic events retain their original identities.
 - Test fetch/XHR plus relevant Expo-specific network APIs. Report body/capture gaps
   instead of claiming complete coverage based on one networking implementation.
-- Verify bundle artifact identity, image lifecycle events, read-only storage,
+- Verify bundle artifact identity, read-only storage,
   re-render causes/values/counts and actual on-device overlays under the replacement plan.
 - Test debugger client conflicts, Fast Refresh, reconnect, launcher transitions,
   source maps, pairing failure, and device disconnection.

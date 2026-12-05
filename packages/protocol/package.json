@@ -16,7 +16,6 @@
     "./diagnostics": "./src/diagnostics/index.ts",
     "./storage-provider": "./src/storage-provider.ts",
     "./storage-workbench": "./src/storage-workbench.ts",
-    "./images-workbench": "./src/images-workbench.ts",
     "./asset-explorer": "./src/asset-explorer.ts"
   }
 }

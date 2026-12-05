@@ -36,9 +36,9 @@ export type TargetLike = Pick<
   | 'capabilities'
 > & { binding?: { deviceId: string } | undefined };
 
-// A connection that only serves one diagnostic tool (Storage, Images, asset registration).
+// A connection that only serves one diagnostic tool (Storage, asset registration).
 // The SDK opens these beside the app's own connection; they are not apps the header offers.
-const PROVIDER_CAPABILITIES = ['storage', 'images', 'assetRegistration'] as const;
+const PROVIDER_CAPABILITIES = ['storage', 'assetRegistration'] as const;
 export function isProviderRuntime(target: Pick<TargetLike, 'capabilities'>): boolean {
   const capabilities = target.capabilities;
   return PROVIDER_CAPABILITIES.some((name) => {

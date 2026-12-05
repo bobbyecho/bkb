@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import assert from 'node:assert/strict';
 import { assetGraphServer, graphAsset } from './asset-explorer-harness';
-import { imageProject, imageTarget } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 import { SessionStore } from '../packages/agent/src/store';
 import { metroInventoryUrl } from '../packages/agent/src/assets/explorer-metro';
 
@@ -41,7 +41,7 @@ it('collects only an owned entry/platform graph and pages an immutable generatio
     expect(() => graph.store.assetExplorer.request({ ...query, generation: 'stale' })).toThrow(
       'generation',
     );
-    const other = imageProject('other');
+    const other = fixtureProject('other');
     graph.store.projects.set(other.workspaceId, other);
     expect(() =>
       graph.store.assetExplorer.request({ ...query, workspaceId: other.workspaceId }),
@@ -119,8 +119,8 @@ it('cancels in-flight graphs and rejects late replies after removal and replacem
 
 it('keeps explicit runtime registration distinct and invalidates pages on updates and reloads', () => {
   const store = new SessionStore();
-  const project = imageProject();
-  const target = imageTarget();
+  const project = fixtureProject();
+  const target = fixtureTarget();
   store.projects.set(project.workspaceId, project);
   store.targets.set(target.id, target);
   store.assetExplorer.register(target, 'registry');
@@ -202,10 +202,10 @@ it('rejects redirects without following an alternate route', async () => {
 
 it('evicts old runtime inventories at the session bound without reusing their identity', () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   for (let index = 0; index < 20; index++) {
-    const target = imageTarget(project.workspaceId, 'runtime-' + index);
+    const target = fixtureTarget(project.workspaceId, 'runtime-' + index);
     store.targets.set(target.id, target);
     store.assetExplorer.register(target, 'registry-' + index);
   }

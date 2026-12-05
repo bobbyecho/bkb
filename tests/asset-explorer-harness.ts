@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import type { ServerResponse } from 'node:http';
 import { SessionStore } from '../packages/agent/src/store';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 
 export function graphAsset(name = 'logo') {
   return {
@@ -35,7 +35,7 @@ export async function assetGraphServer(
   if (!address || typeof address === 'string') throw new Error('Missing server address.');
   const endpoint = 'http://127.0.0.1:' + address.port;
   const store = new SessionStore();
-  const project = { ...imageProject(), metroEndpoints: [endpoint] };
+  const project = { ...fixtureProject(), metroEndpoints: [endpoint] };
   store.projects.set(project.workspaceId, project);
   return {
     store,

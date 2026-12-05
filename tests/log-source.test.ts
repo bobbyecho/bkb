@@ -8,7 +8,7 @@ import { LogSourceService } from '../apps/desktop/src/main/log-source';
 import { stackFrames } from '../apps/desktop/src/main/stack-frames';
 import { SessionStore } from '../packages/agent/src/store';
 import { defaultNavigationPreferences } from '../packages/protocol/src';
-import { imageProject, imageTarget } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 const cleanup: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
@@ -19,8 +19,8 @@ async function harness() {
   const file = join(root, 'Source file (copy).tsx');
   await writeFile(file, 'first line\nsecond line\n');
   const store = new SessionStore();
-  const project = { ...imageProject(), root };
-  const target = imageTarget();
+  const project = { ...fixtureProject(), root };
+  const target = fixtureTarget();
   store.projects.set(project.workspaceId, project);
   store.targets.set(target.id, target);
   const request = {
@@ -133,7 +133,7 @@ it('allows declared monorepo libraries but rejects another registered workspace 
   test.project.root = app;
   test.event('at fn (' + file + ':1:1)');
   expect((await test.service.inspect(test.request)).frames).toHaveLength(1);
-  test.store.projects.set('other', { ...imageProject('other'), root: library });
+  test.store.projects.set('other', { ...fixtureProject('other'), root: library });
   expect((await test.service.inspect(test.request)).unavailable.join(' ')).toContain(
     'another registered workspace',
   );

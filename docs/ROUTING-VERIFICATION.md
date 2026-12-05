@@ -31,7 +31,7 @@ Existing cases remain part of the acceptance evidence:
   discovery and workspace removal.
 - `pairing.test.ts` and `sdk-session.test.ts`: shared local/LAN socket ownership,
   replacement generations, restart reconnect and obsolete socket callbacks.
-- `storage.test.ts` and Images routing/lifecycle tests: provider/runtime scope,
+- `storage.test.ts`: provider/runtime scope,
   request cancellation, disposal and late completion without cross-target delivery.
 - Android process and Simulator binding tests: UID/executable, boot/process birth,
   ambiguous PID and device loss checks. Existing device-run evidence remains in

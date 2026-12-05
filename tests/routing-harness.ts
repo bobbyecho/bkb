@@ -7,7 +7,7 @@ import { NativeService } from '../packages/agent/src/native/service';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
 import { SessionStore } from '../packages/agent/src/store';
 import { decodeFrame } from '../packages/agent/src/frames';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 export function deviceDriver() {
   const births = new Map<string, number>();
   const streams = new Map<string, Set<(line: string) => void>>();
@@ -41,7 +41,7 @@ export function deviceDriver() {
 export async function routingHarness() {
   const store = new SessionStore();
   const projects = ['left', 'right'].map((id) => ({
-    ...imageProject(id),
+    ...fixtureProject(id),
     name: 'Same application',
   }));
   for (const project of projects) store.projects.set(project.workspaceId, project);

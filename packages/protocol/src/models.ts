@@ -15,7 +15,6 @@ import type {
   MetroOutput,
   TargetCapabilities,
 } from './native';
-import type { ImageAction, ImageSession } from './images-workbench';
 import type { AssetExplorerApi } from './asset-explorer';
 import type { StorageAction, StorageResult } from './storage-workbench';
 import type { PluginCapability } from './plugin-channels';
@@ -121,7 +120,6 @@ export interface AgentSnapshot {
   droppedEvents: number;
   nativeLogs?: NativeSession[] | undefined;
   metroOutputs?: MetroOutput[] | undefined;
-  images?: ImageSession[];
   pairingFiles?: PairingFileState[] | undefined;
   metroProcesses?: MetroProcessState[] | undefined;
   metroServers?: MetroServer[] | undefined;
@@ -214,12 +212,6 @@ export interface DesktopApi {
   // Asks a plugin in the selected app to do something (refetch a query, read its data).
   pluginRequest(action: PluginAction): Promise<PluginResult>;
   assetExplorer: AssetExplorerApi;
-  imageAction(input: ImageAction): Promise<AgentSnapshot>;
-  openImageSource(input: {
-    targetId: string;
-    providerInstanceId: string;
-    loadId: string;
-  }): Promise<void>;
   getNavigationSettings(): Promise<NavigationSettingsState>;
   saveNavigationSettings(preferences: NavigationPreferences): Promise<NavigationPreferences>;
   chooseEditorExecutable(): Promise<string | null>;

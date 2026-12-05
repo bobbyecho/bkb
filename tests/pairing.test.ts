@@ -9,14 +9,14 @@ import { LanPairing, privateAddress } from '../packages/agent/src/lan-pairing';
 import { startLocalListener } from '../packages/agent/src/local-listener';
 import { createLogger } from '../packages/sdk/src';
 import type { Project } from '../packages/protocol/src/models';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 const cleanup: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
 });
 function setup(lifetime = 60000) {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const lan = new LanPairing(store, () => [{ name: 'test-only', address: '127.0.0.1' }], lifetime);
   cleanup.push(() => lan.close());
@@ -86,7 +86,7 @@ it('preserves the loopback endpoint over restart and reconnects with a new socke
   const directory = await mkdtemp(join(tmpdir(), 'bkb-listener-'));
   cleanup.push(() => rm(directory, { recursive: true, force: true }));
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   let close = await startLocalListener(store, directory, 0);
   cleanup.push(() => close());
@@ -116,7 +116,7 @@ it('preserves the loopback endpoint over restart and reconnects with a new socke
 
 it('revokes a session when its selected interface disappears', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   let interfaces = [{ name: 'test-only', address: '127.0.0.1' }];
   const lan = new LanPairing(store, () => interfaces);

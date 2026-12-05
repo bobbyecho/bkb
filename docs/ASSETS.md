@@ -4,7 +4,7 @@ Open **Assets** after connecting a React Native or Expo project and a running Me
 server. Assets automatically lists the files referenced by the selected development
 bundle graph, checks authorized file sizes and shows previews, variants and duplicate
 content. It does not scan every file in the project or claim that each asset has
-already appeared on screen. Image loads remain a separate Images workflow.
+already appeared on screen. Image requests are shown in Network, not here.
 
 ## Daily workflow
 

@@ -1,8 +1,7 @@
 # Diagnostic protocol, version 1
 
 Status: internal BKB-062 contracts and correlation checks are implemented under
-`packages/protocol/src/diagnostics`. Images now implements its bounded provider registry, capture dispatch and callback
-collectors. Storage now ships its read-only provider SDK and scoped dispatch through
+`packages/protocol/src/diagnostics`. The Images tool and its diagnostic messages were removed (decision 0011). Storage now ships its read-only provider SDK and scoped dispatch through
 `storage-workbench.ts`; see [Storage delivery](STORAGE.md). The earlier generic Storage
 envelopes in this document remain internal design/test contracts, not a second public API.
 The general runtime identity/capability projection is now delivered by BKB-020; see
@@ -14,10 +13,10 @@ Import schemas/types from `@bkb/protocol/diagnostics`. The read-only provider ty
 also has an isolated `@bkb/protocol/storage-provider` entry without Zod or browser
 cancellation dependencies. A consumer passes TypeScript 3.8 with ES2015 libraries.
 The logging SDK's protocol version, hello, events and log/table/span API are unchanged.
-The SDK server accepts image replies/events and Storage results only for authenticated
+The SDK server accepts Storage results only for authenticated
 registered providers. Their disposal and late-result handling remain tool-specific.
 S7 now consumes the artifact scope/summary contracts through a bounded desktop job API
-and workspace-owned registry. See [Assets delivery](ASSETS.md) and [Images delivery](IMAGES.md); general runtime SDK dispatch remains separate.
+and workspace-owned registry. See [Assets delivery](ASSETS.md); general runtime SDK dispatch remains separate.
 The legacy check compiles the provider interface through its source declaration;
 it does not establish legacy resolution of the modern Zod entry or a published SDK API.
 
@@ -72,7 +71,7 @@ is nonempty and distinct. An unavailable cause distinguishes `not-negotiated`,
 
 A missing registration starts as not negotiated, not unsupported. Available means
 the listed coverage is available; it does not mean the whole planned tool exists.
-RN Image and Expo Image can advertise separate providers. Storage native pagination,
+Storage native pagination,
 consistent revision and cancellation are conditional capabilities, not assumptions.
 
 ## Requests, cancellation and events
@@ -94,7 +93,7 @@ The correlation helpers are pure. They do not allocate pending requests, authent
 messages, run timers or maintain a dispatcher. Those stateful S3 integrations remain
 open; schema validation alone cannot prevent replay or enforce a queue quota.
 
-Images/Re-renders events retain the originating start request and capture identity.
+Re-renders events retain the originating start request and capture identity.
 `getDiagnosticEventRejection` checks active/stopped capture state, owner/provider and
 current re-render baseline. A start-request deadline limits its acknowledgement,
 not the duration of an active capture. Resetting the baseline rejects queued events
@@ -114,12 +113,7 @@ cleanup still require collector/dispatcher state.
   build mode, format and measurement basis via `canCompareAssetMeasurements` plus
   registry validation of both artifacts. Entry paths are hints; source opening still
   needs canonical workspace-root checks. Import/generate orchestration is not shipped.
-- Images: instance, source revision and load IDs separate reused views. Start/progress/
-  finish events represent success, failure, incomplete or confirmed cancellation.
-  Unsuccessful outcomes require reasons. Optional byte/cache/dimension/duration data
-  stays absent when unknown; loaded bytes cannot exceed a known total. Providers must
-  prove cancellation instead of inferring it from unmount. No thumbnail URL fetch is
-  authorized by these contracts.
+
 - Storage: only list-keys/read-values commands exist. Opaque key IDs keep requests
   independent of redacted display labels; the bridge maps them to provider-local raw
   keys within the provider instance. Results distinguish found/missing/unavailable.
@@ -151,23 +145,6 @@ privacy variants, capability coverage, cancellation/deadlines, runtime/provider/
 changes, baseline reset, artifact ownership/measurement bases and read-only Storage
 result correlation. A legacy compiler checks the provider interface independently.
 
-No collector, image load, storage read, actual render count, on-device outline or
+No collector, storage read, actual render count, on-device outline or
 artifact analysis is claimed from these tests. S7 has delivered artifact import/analysis independently of native binding. Next:
 implement runtime registry ownership, capability negotiation and stateful routing. Continue within the three approved fixture projects.
-
-## S8 Images implementation boundary
-
-Images negotiates optional versioned providers in the SDK hello without changing the
-logging hello/events API. Agent-created commands use the existing diagnostic schemas
-and correlation helpers. Pending acknowledgements, five-second deadlines/cancellation,
-active captures, sequence gaps, scoped publication, bounded histories and cleanup are
-implemented for Images. Application-level heartbeat identifies non-responsive JS
-connections, including reloads whose native WebSocket remains alive.
-
-Optional source locations and explicit small PNG thumbnail data extend image-start
-payloads. They are bounded/validated and never authorize remote fetches or device-file
-reads. These internal version-1 contracts have no previously published diagnostic
-consumer compatibility claim. The public SDK images declarations remain isolated
-from Zod and compile under TypeScript 3.8. UI source opening validates stored identity
-and canonical project containment. This does not implement verified native device
-binding, arbitrary runtime commands or Storage/Re-renders providers.

@@ -54,14 +54,14 @@ with actual adapter verification recorded separately.
 
 ## Capability reports
 
-Each runtime/bundler entry has a complete report set: Console, Refresh, Images,
+Each runtime/bundler entry has a complete report set: Console, Refresh,
 Storage, runtime asset registration, native binding, Native Logs, element inspector,
 Network and Re-renders. Every report has available/limited/unavailable status, a
 bounded reason and an explicit cause. Missing negotiation, absent registration,
 unbound native ownership, disconnection, errors and unimplemented collectors are
 kept distinct. No capability is inferred from an RN version or a matching app name.
 
-Images and Storage use live provider generations; disposed providers cannot remain
+Storage uses live provider generations; disposed providers cannot remain
 available merely because they were in the initial hello. Runtime asset registration
 similarly follows its live inventory owner. Refresh requires the current registered
 reload peer and retains its consumed-generation state. Disconnected connections

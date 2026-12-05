@@ -73,7 +73,7 @@ Metro inventory generation, artifact snapshot/build identity and authorized file
 provenance. Source/preview requests revalidate ownership and file changes. Workspace
 removal cancels jobs and removes retained reports; temporary generated build outputs
 are cleaned by the worker lifecycle. Event Clear does not delete build inputs or
-reset Assets/Bundle Analysis, Images or Storage. Their bounded tool-specific state
+reset Assets/Bundle Analysis or Storage. Their bounded tool-specific state
 and explicit reset operations remain independent.
 
 ## Verification

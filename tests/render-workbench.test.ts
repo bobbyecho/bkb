@@ -3,8 +3,8 @@ import { renderEventSchema } from '../packages/protocol/src/diagnostics/renders'
 import { logEventSchema, renderRows, matchesEventScope } from '../packages/protocol/src';
 import { resolveRenderSource } from '../apps/desktop/src/main/render-source';
 import { SessionStore } from '../packages/agent/src/store';
-import { imageProject, imageTarget } from './images-harness';
-const target = imageTarget();
+import { fixtureProject, fixtureTarget } from './project-harness';
+const target = fixtureTarget();
 function event(instanceId: string, count: number, overrides: Record<string, unknown> = {}) {
   return logEventSchema.parse({
     eventId: instanceId + count,
@@ -86,7 +86,7 @@ it('caps retained commits and instances without summing cumulative counts or rev
 });
 it('resolves sources from retained authenticated events and rejects stale runtime, baseline and instance selections', () => {
   const store = new SessionStore(),
-    project = imageProject();
+    project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   store.targets.set(target.id, target);
   store.renders.register(target, project, 'observer', () => undefined);

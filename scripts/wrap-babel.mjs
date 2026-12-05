@@ -57,7 +57,7 @@ function transform(
     babelrc: false,
     configFile: false,
     caller: { name: 'metro', isDev, projectRoot: root },
-    plugins: [[plugin, { bkbPlugins, source: false, images: false }]],
+    plugins: [[plugin, { bkbPlugins, source: false }]],
   }).code;
 }
 
@@ -209,7 +209,7 @@ async function pnpmLayout() {
         plugins: [
           [
             resolve('packages/sdk/babel.cjs'),
-            { bkbPlugins: ['@bkbdev/plugin-zustand'], source: false, images: false },
+            { bkbPlugins: ['@bkbdev/plugin-zustand'], source: false },
           ],
         ],
       }).code;

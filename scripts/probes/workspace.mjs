@@ -59,10 +59,10 @@ export async function cleanUpResources(cleanup) {
   if (failures.length) throw new Error('Probe cleanup failed: ' + failures.join('; '));
 }
 
-// A connected app runtime: an SDK connection that is not a Storage, Images or Assets
+// A connected app runtime: an SDK connection that is not a Storage or Assets
 // provider (the SDK opens those beside the app by itself).
 export function isAppRuntime(target) {
-  const providers = ['storage', 'images', 'assetRegistration'];
+  const providers = ['storage', 'assetRegistration'];
   return (
     target.source === 'sdk' &&
     target.status === 'connected' &&

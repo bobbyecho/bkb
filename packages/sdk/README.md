@@ -1,7 +1,7 @@
 # @bkbdev/core
 
 The BKB development SDK: logs, network, console, element inspector, Reload, Storage and
-Images for the BKB desktop, started from one import. Development only; release builds
+Assets for the BKB desktop, started from one import. Development only; release builds
 contain no configuration and do not connect.
 
 Install it in your app as a devDependency: `npm install -D @bkbdev/core`, `pnpm add -D @bkbdev/core`
@@ -42,7 +42,7 @@ needs no configuration import: `getLogger().log('Loaded orders', { count: 3 })`.
 - List BKB plugin packages with `bkbPlugins`; switch built-in features off with `inspector: false`
   or `reload: false`.
 - Every entry point reads that configuration by itself: `createLogger()`, `createStorageDiagnostics(providers)`,
-  `createImageDiagnostics(providers)`, `createAssetRegistry()` and `startBkb(ReactNative)` need no
+  `createAssetRegistry()` and `startBkb(ReactNative)` need no
   arguments for it. Pass `{ config }` (the content of the file) only when the Babel plugin cannot
   find it; `enabled` is a separate option beside `config` and defaults to the file's value.
   Never import the configuration file statically in code that ships: Metro bundles a static
@@ -60,7 +60,6 @@ needs no configuration import: `getLogger().log('Loaded orders', { count: 3 })`.
 | Reload (Cmd+R in BKB)             | nothing                                                           | `reload: false`          |
 | Source locations for jump to code | nothing                                                           | `source: false`          |
 | Storage                           | `@react-native-async-storage/async-storage` installed             | `storage: false`         |
-| Images                            | `Image`, `ImageBackground` or `expo-image` in your JSX            | `images: false`          |
 | Asset registry                    | nothing                                                           | `assets: false`          |
 | Re-renders                        | `@bkbdev/plugin-renders` listed in `bkbPlugins`                   | leave it out of the list |
 | Zustand                           | `@bkbdev/plugin-zustand` listed in `bkbPlugins`                   | leave it out of the list |
@@ -149,7 +148,7 @@ Outside RN, where **DEV** is absent, the explicit enabled flag controls activati
 
 ## Optional asset metadata registration
 
-`@bkbdev/core/assets` is independent of logs and Images. Create one registry outside
+`@bkbdev/core/assets` is independent of logs. Create one registry outside
 render using the development pairing configuration. It opens a separate authenticated
 runtime connection; matching app names do not associate transports or devices.
 
@@ -251,34 +250,11 @@ Logs contain app-declared identity. Device/process binding requires separate pro
 the SDK alone does not establish a device serial, UDID, or native process. Expo Go
 is excluded; use an application-specific Expo development/native build.
 
-## Optional Images integration
+## Images
 
-`@bkbdev/core/images` supplies `createImageDiagnostics` and the bounded image lifecycle
-observer. `@bkbdev/core/images/react` supplies `createTrackedImage` for RN Image,
-ImageBackground and the separate Expo Image provider. React is an optional peer;
-the base logging SDK still imports no React or native module. Disabled instrumentation
-opens no socket and preserves original callbacks. See [application setup and precise
-coverage](../../docs/IMAGES.md), including legacy Metro entries, source metadata,
-privacy, captured thumbnails, producer drops and cleanup. Expo Go is unsupported.
-
-## Automatic image diagnostics (development only)
-
-Add `[require.resolve('@bkbdev/core/images/babel'), {root: __dirname}]` to the existing
-Babel plugins array, preserving the application's preset/plugins. Create one
-`createImageDiagnostics` connection from `@bkbdev/core/images`, declaring the installed
-RN/Expo Image providers with `instrumentation: 'babel-jsx'`. Call
-`installAutomaticImages(images, {pixelRatio: PixelRatio.get()})` from
-`@bkbdev/core/images/automatic` before the first app render. Keep enabled gated by **DEV**.
-The setup uses public callbacks and does not require changing every Image import.
-
-Coverage is transformed application JSX for supported named/namespace imports only.
-Dynamic createElement/require, dependency components and prefetch are not intercepted.
-Production Babel output excludes the automatic helper. Late registration does not
-remount images; reload with setup before the first render. Explicit wrappers in
-`@bkbdev/core/images/react` remain the fallback. At integration shutdown, unmount, release
-the automatic registration and disconnect the images connection. Expo Go is excluded.
-Use SDK and desktop artifacts from the same build. Native evidence currently covers
-RN 0.62.3, RN 0.70.15 and Expo 58/RN 0.88.1 with expo-image 58.0.18 on Android only.
+The Images tab and the `@bkbdev/core/images*` entries are removed, and ship as a major version
+([decision 0011](../../docs/decisions/0011-network-images-replace-images-tab.md)). Image requests
+are shown in Network. The `images` Babel option from earlier versions is ignored.
 
 ## Console and native process binding
 

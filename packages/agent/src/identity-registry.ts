@@ -1,4 +1,3 @@
-import type { ImageSession } from '@bkb/protocol/images-workbench';
 import { createHash } from 'node:crypto';
 import {
   projectIdSchema,
@@ -27,7 +26,6 @@ export interface RegistrySources {
   nativeLogs: NativeSession[];
   nativePeers: ReadonlyMap<string, { target: Target; project: Project }>;
   reloadPeers: ReadonlyMap<string, { target: Target; project: Project }>;
-  images: ImageSession[];
   storage: StorageSession[];
   assetRegistrations: Target[];
 }
@@ -122,7 +120,6 @@ function runtimeIdentity(
       : { status: 'unbound' },
     native,
     capabilities: registryCapabilities(target, {
-      images: sources.images,
       storage: sources.storage,
       assetRegistration: sources.assetRegistrations.includes(target),
       bound: native.status === 'verified',

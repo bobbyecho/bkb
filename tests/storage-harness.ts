@@ -3,7 +3,7 @@ import { WebSocket } from 'ws';
 import { SessionStore } from '../packages/agent/src/store';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
 import { createStorageDiagnostics, createAsyncStorageProvider } from '../packages/sdk/src/storage';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import type {
   StorageKey,
   StorageIdentity,
@@ -13,7 +13,7 @@ import type {
 export async function storageHarness(custom?: ReadOnlyStorageProvider) {
   vi.stubGlobal('WebSocket', WebSocket);
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const values = new Map(
     Array.from({ length: 65 }, (_, index) => ['key-' + index, 'value-' + index]),

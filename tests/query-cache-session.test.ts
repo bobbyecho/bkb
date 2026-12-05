@@ -8,7 +8,7 @@ import { cacheEventSchema } from '../packages/protocol/src/diagnostics/query-cac
 import { QUERY_CACHE_CHANNEL } from '../packages/protocol/src/plugin-channels';
 import { captureLayer } from '../packages/protocol/src/capture-layer';
 import type { BkbConfig } from '../packages/sdk/src/types';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import { libraryNamed, resetQueryCacheHub, sleep, slowValue } from './react-query-harness';
 
 const library = libraryNamed('query-core 5');
@@ -18,7 +18,7 @@ afterEach(() => resetQueryCacheHub());
 
 it('carries cache events from the app to the agent and reports the capability', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   const client = trackQueryClient(library.create(), {
@@ -70,7 +70,7 @@ it('carries cache events from the app to the agent and reports the capability', 
 
 it('drops a payload that is not a cache event', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   const config: BkbConfig = {

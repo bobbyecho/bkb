@@ -1,5 +1,8 @@
 # Handoff brief: slimmer bkb.config.json, `bkb init` CLI, Metro page
 
+Note (decision 0011, 2026-12-06): the Images tab and `@bkbdev/core/images*` described below were
+removed. This record keeps the history. See [decision 0011](decisions/0011-network-images-replace-images-tab.md).
+
 The owner groomed and approved this plan on 2026-11-25. You own the implementation.
 
 ## BKB-146: slimmer bkb.config.json

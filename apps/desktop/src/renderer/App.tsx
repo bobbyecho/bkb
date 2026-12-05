@@ -537,7 +537,7 @@ function WorkspaceContent({
     ? pluginState(snapshot, selection.project?.workspaceId ?? '', entry.capability)
     : undefined;
   const toolView =
-    view === 'images' || view === 'storage' || view === 'network'
+    view === 'storage' || view === 'network'
       ? view
       : entry && pluginStatus !== 'setup'
         ? entry.view

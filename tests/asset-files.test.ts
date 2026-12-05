@@ -1,5 +1,5 @@
 import { resolveAssetEntry } from '../packages/agent/src/assets/discovery';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import { expect, it } from 'vitest';
 import assert from 'node:assert/strict';
 import { mkdtemp, copyFile, mkdir, writeFile, symlink, rm, realpath } from 'node:fs/promises';
@@ -119,7 +119,7 @@ it('bounds truncated raster and font headers and reads Unicode OpenType names', 
 it('detects bundle entries without evaluating project configuration', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bkb-entry-'));
   try {
-    const project = { ...imageProject(), root };
+    const project = { ...fixtureProject(), root };
     await writeFile(join(root, 'package.json'), '{}');
     expect(await resolveAssetEntry(project)).toBe('index');
     await writeFile(join(root, 'package.json'), JSON.stringify({ main: './src/mobile.tsx' }));
@@ -142,7 +142,7 @@ it('takes an Expo entry in a monorepo relative to the monorepo root Metro serves
     await mkdir(app, { recursive: true });
     await writeFile(join(app, 'package.json'), JSON.stringify({ main: 'index.js' }));
     await writeFile(join(app, 'index.js'), 'throw new Error("Do not execute this entry");');
-    const project = { ...imageProject(), root: app };
+    const project = { ...fixtureProject(), root: app };
     expect(await resolveAssetEntry({ ...project, expoVersion: '53.0.0' })).toBe(
       'apps/cashier/index.js',
     );

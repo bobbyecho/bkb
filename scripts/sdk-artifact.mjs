@@ -18,9 +18,6 @@ async function checkEmittedJavaScript() {
     'register',
     'assets',
     'storage',
-    'images',
-    'images-react',
-    'images-automatic',
     'inspector',
     'network',
     'renders',
@@ -109,7 +106,6 @@ async function checkDisabledIntegrations() {
   );
   for (const [stem, factory] of [
     ['assets', 'createAssetRegistry'],
-    ['images', 'createImageDiagnostics'],
     ['storage', 'createStorageDiagnostics'],
     ['inspector', 'createReactNativeInspector'],
     ['renders', 'createRenderObserver'],
@@ -139,13 +135,11 @@ async function checkDisabledIntegrations() {
         throw new Error('Production inspector read root');
       },
     });
-    // Images and Storage take their providers first and the connection options second.
-    const arguments_ =
-      stem === 'images' || stem === 'storage' ? [providers, config] : [config, providers];
+    // Storage takes its providers first and the connection options second.
+    const arguments_ = stem === 'storage' ? [providers, config] : [config, providers];
     const client = context.module.exports[factory](...arguments_);
     if (stem === 'renders') checkDisabledOverlay(context.module.exports);
-    if (stem === 'images' || stem === 'inspector' || stem === 'renders')
-      assert.equal(client.enabled, false);
+    if (stem === 'inspector' || stem === 'renders') assert.equal(client.enabled, false);
     else assert.equal(client.getConnectionState(), 'disabled');
     if (stem === 'inspector' || stem === 'renders') client.dispose();
     else client.disconnect();
@@ -208,16 +202,12 @@ installAndroidNetworkCapture({enabled: false, bridge: undefined, subscribe: call
 void createNetworkReporter;
 import {createReactNativeInspector} from '@bkbdev/core/inspector';
 import { createLogger, installConsoleCapture } from '@bkbdev/core';
-import { createImageDiagnostics, ImageLoadObserver } from '@bkbdev/core/images';
 import { createAssetRegistry } from '@bkbdev/core/assets';
 import { createStorageDiagnostics, createAsyncStorageProvider } from '@bkbdev/core/storage';
 const connection = {enabled: false, config: {projectId: '', token: '', app: {id: ''}}};
 const storage = createStorageDiagnostics([{provider: createAsyncStorageProvider({getAllKeys: async () => [], multiGet: async () => []}), version: 'test', enumeration: 'native-all-keys'}], connection); storage.disconnect();
 const registry = createAssetRegistry(connection);
 registry.register([{id: 'logo', name: 'logo', type: 'png', scales: [1, 2]}]); registry.disconnect();
-const images = createImageDiagnostics([], connection);
-const observer = new ImageLoadObserver(images, 'react-native-image', 'instance', 0, 1);
-observer.mount(); observer.dispose(); images.disconnect();
 const inspector = createReactNativeInspector({enabled: false, root: () => null, native: () => null}); inspector.dispose();
 const logger = createLogger({ enabled: false, config: { projectId: 'test', token: '', connection: { endpoint: 'ws://127.0.0.1:8347' }, app: { id: 'test' } } });
 installConsoleCapture({enabled: false, logger}).dispose();

@@ -122,7 +122,7 @@ app that calls `OkHttpClientProvider.setOkHttpClientFactory` itself after startu
 BKB's wrapper, and other HTTP libraries and WebSockets are not seen. The interceptor
 captures metadata at headers, never reads headers or bodies, and bridge events are capped at
 100 per second. Fresco's memory and disk caches produce no request, so repeated image loads
-are undercounted here (the Images component layer still sees them).
+are undercounted here.
 
 **Release proof.** `BKB_ANDROID_SERIAL=<serial> pnpm test:release-noop [fixture...]` builds the
 debug and release APKs of the RN 0.70 and Expo 58 fixtures and asserts: the real classes are

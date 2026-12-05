@@ -1,14 +1,14 @@
 # Standalone Electron debugger for React Native
 
 Status: active product plan, revised on 2026-11-19 at the owner's request.
-All profiling is excluded from current delivery. Assets, Images, Storage and
+All profiling is excluded from current delivery. Assets, Storage and
 Re-renders replace that roadmap. Their detailed contracts and acceptance gates are
 in [DEVELOPMENT-TOOLS.md](DEVELOPMENT-TOOLS.md).
 
 Implementation order: [IMPLEMENTATION.md](IMPLEMENTATION.md). Delivery status:
 [TODO.md](../TODO.md). Existing runtime evidence: [VALIDATION.md](VALIDATION.md).
 S7/S8 baseline records remain distinct from the subsequent desktop alignment delivery.
-Asset Explorer, retained Bundle Analysis, automatic application-JSX Images, Console,
+Asset Explorer, retained Bundle Analysis, Console,
 Native Logs and scoped Refresh have the evidence recorded by their completed tickets.
 The selected RN 0.70/iOS 18.5 Simulator binding path is verified with limited Unified
 Logging coverage. BKB-017 now verifies physical Android binding/logs on OPPO
@@ -35,7 +35,7 @@ See [Console and Native Logs](CONSOLE-NATIVE.md). The version-1
 [identity/capability registry](IDENTITY-REGISTRY.md) now supplies canonical Connections
 coverage; the selected Simulator binding path is verified; broader connection lifecycle
 work and other iOS combinations remain open.
-See [Assets baseline](ASSETS.md) and [Images baseline](IMAGES.md).
+See [Assets baseline](ASSETS.md). The Images tab was retired by [decision 0011](decisions/0011-network-images-replace-images-tab.md).
 Read-only Storage delivery and its exact limits are in [STORAGE.md](STORAGE.md).
 The optional [Re-renders observer](RENDERS.md) now proves BKB-079/080 on the three
 approved Android fixtures. Its tracking/count/diff backend does not enable profiling.
@@ -56,7 +56,7 @@ see [coverage and limits](RENDERS-ACCEPTANCE.md). S11 hardening remains open.
 | Editor and input preferences  | Middle/scroll-wheel click by default; remappable gesture and keyboard alternative; visible action; VS Code/Cursor/Windsurf/custom editor settings                                                                   |
 | Network inspector             | Requests, responses, headers, payloads, status, duration, size and errors; bounded/redacted data and actual HTTP-stack coverage                                                                                     |
 | Assets                        | Primary visual Asset Explorer with inventory, safe previews, kinds, known sizes/variants and duplicates; separate Bundle Analysis menu retains S7 module/package attribution and comparable artifact deltas         |
-| Images / image loads          | Version-compatible automatic integration where proven, visual list/details, load outcomes/duration/dimensions, repeated loads and conditional cache/progress; explicit limited wrapper fallback                     |
+| Image requests                | Shown in Network with an Image filter and image facts (decision 0011, [plan](NETWORK-IMAGES-PLAN.md)); the former Images tab is retired                                                                             |
 | Storage / keys and values     | Read-only provider/namespace/key/value inspection; AsyncStorage first and a project-defined provider contract; search, refresh and bounded text/JSON details                                                        |
 | Re-renders                    | On-device highlight boxes, observed render reasons, before/after prop/state values, component-instance counts sorted descending and source navigation                                                               |
 | Sessions and data controls    | Temporary target-scoped in-memory history, bounded retention, search, Clear, redaction and visible data loss/incomplete states                                                                                      |
@@ -75,7 +75,6 @@ universal private React API access. See the detailed tool plan.
 
 Storage's first delivery performs no edits, deletes or clears. Its AsyncStorage
 inspection provider is independent of the deferred predefined custom-log adapter.
-Image events report only the coverage proven for the installed provider/version.
 Bundle bytes are artifact analysis, not memory measurements.
 
 Diagnostic history lasts only for the running BKB session, with bounded retention
@@ -127,7 +126,7 @@ UI primitives with one token/spacing owner as specified in DESIGN.md.
   a narrow authenticated command bridge where required.
 - Asset Explorer uses explicit workspace/Metro inventory sources; optional observation
   comes from a selected runtime. Bundle Analysis retains immutable workspace/artifact
-  scope. Images, Storage and Re-renders are runtime operations. Native log/overlay
+  scope. Storage and Re-renders are runtime operations. Native log/overlay
   access additionally needs verified device and application-process identity.
 
 Compose with Community CLI/Expo Metro and Babel configurations. Development source
@@ -148,7 +147,7 @@ needed. Replace runtime identities after reload and reject stale command respons
 Metro and SDK targets stay separate until a verified binding links them.
 
 The toolbar offers Project, Metro, Device and App / runtime selection. All-device
-or all-Metro views aggregate logs only. Storage reads, image tracking, render tracking
+or all-Metro views aggregate logs only. Storage reads, render tracking
 and element selection target one runtime. Asset Explorer labels graph inventory and
 runtime observation separately. An analysis artifact retains its workspace
 and build identity without a device selection. Switching views never reassigns
@@ -189,7 +188,8 @@ without a shell. See [SOURCE-NAVIGATION.md](SOURCE-NAVIGATION.md) and the existi
 Network inspection starts with bounded JS/runtime capture and adds native HTTP-stack
 coverage only where verified. Preserve original application bodies/callbacks, avoid
 duplicate fetch/XHR records, and mark incomplete, redacted and unsupported fields.
-Image loads can occur outside fetch/XHR and get their own lifecycle instrumentation.
+Image loads can occur outside fetch/XHR; native image traffic is captured as Network rows
+(decision 0011, [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md)).
 
 The custom SDK keeps its actual [public API](../packages/sdk/README.md): createLogger,
 log, channel, table, startSpan, connection state and disconnect. Calls carry event

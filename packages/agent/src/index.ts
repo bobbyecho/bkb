@@ -179,8 +179,6 @@ async function command(command: AgentCommand): Promise<void> {
         command.endpoint,
       );
       return;
-    case 'images':
-      store.images.action(command);
       return;
     case 'renders':
       await store.renders.action(command.action);
@@ -759,7 +757,6 @@ async function closeAgent(): Promise<void> {
   store.storage.close();
   store.pluginControl.close();
   store.assetExplorer.close();
-  store.images.close();
   metro.close();
   await lan.close();
   await closeServer?.();

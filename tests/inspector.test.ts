@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InspectorGeometry, InspectorProvider, NativeBinding } from '../packages/protocol/src';
 import { SessionStore } from '../packages/agent/src/store';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import { createLogger } from '../packages/sdk/src';
 import { summarizeInspectorSelection } from '../packages/sdk/src/inspector-values';
 import { inspectNativeView } from '../packages/sdk/src/inspector-renderer';
@@ -24,7 +24,7 @@ const geometry: InspectorGeometry = {
 };
 it('routes inspector commands over the authenticated logger socket and rejects another runtime generation', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   cleanup.push(await startSdkServer(store));
   let measurements = 0;

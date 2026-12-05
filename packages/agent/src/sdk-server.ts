@@ -23,7 +23,6 @@ interface SdkSession {
   target: Target;
   authorization: SdkAuthorization;
   hasSessionProtocol: boolean;
-  hasImages: boolean;
   hasAssets: boolean;
   hasStorage: boolean;
 }
@@ -40,7 +39,6 @@ function allowedOrigin({ origin, req }: { origin: string; req: IncomingMessage }
 function createSdkTarget(project: Project, hello: ReturnType<typeof sdkHelloSchema.parse>): Target {
   const capabilities = sdkCapabilities(
     !!hello.nativeBinding,
-    !!hello.imageProviders?.length,
     !!hello.storageProviders?.length,
     !!hello.renders,
     { stateStores: !!hello.plugins?.stateStores, queryCache: !!hello.plugins?.queryCache },
@@ -87,13 +85,7 @@ function pairSdk(
   const authorization = authorize(hello);
   if (!authorization?.valid()) throw new Error('Pairing failed');
   const { project } = authorization;
-  if (
-    [
-      !!hello.assetRegistry,
-      !!hello.imageProviders?.length,
-      !!hello.storageProviders?.length,
-    ].filter(Boolean).length > 1
-  )
+  if ([!!hello.assetRegistry, !!hello.storageProviders?.length].filter(Boolean).length > 1)
     throw new Error('Use independent optional diagnostic integrations.');
   const target = createSdkTarget(project, hello);
   const send = (message: unknown): void => {
@@ -101,8 +93,6 @@ function pairSdk(
       throw new Error('SDK session authorization expired or was replaced.');
     socket.send(JSON.stringify(message));
   };
-  if (hello.imageProviders?.length) store.images.register(target, hello.imageProviders, send);
-  else store.images.disconnect(target.id, 'Runtime connection replaced');
   if (hello.assetRegistry) store.assetExplorer.register(target, hello.assetRegistry.registryId);
   else store.assetExplorer.disconnect(target.id);
   if (hello.storageProviders) store.storage.register(target, hello.storageProviders, send);
@@ -136,7 +126,6 @@ function pairSdk(
     hasSessionProtocol: hello.sessionProtocol === 1,
     project,
     target,
-    hasImages: !!hello.imageProviders?.length,
     hasAssets: !!hello.assetRegistry,
     hasStorage: !!hello.storageProviders?.length,
   };
@@ -145,7 +134,6 @@ function pairSdk(
 function releaseRuntime(store: SessionStore, targetId: string): void {
   store.nativePeers.delete(targetId);
   store.reloadPeers.delete(targetId);
-  store.images.disconnect(targetId);
   store.assetExplorer.disconnect(targetId);
   store.storage.disconnect(targetId);
   store.inspector.disconnect(targetId);
@@ -155,9 +143,9 @@ function releaseRuntime(store: SessionStore, targetId: string): void {
   store.networkBodies.dropUnfinished(targetId);
 }
 
-// Images, Storage and the asset registry connect beside the app, each as its own runtime.
+// Storage and the asset registry connect beside the app, each as its own runtime.
 function runtimeRole(target: Target): string {
-  const provided = (['storage', 'images', 'assetRegistration'] as const).filter((name) => {
+  const provided = (['storage', 'assetRegistration'] as const).filter((name) => {
     const status = target.capabilities?.[name]?.status;
     return status !== undefined && status !== 'unavailable';
   });
@@ -264,10 +252,6 @@ function receiveDiagnostic(
 ): boolean {
   if (typeof message !== 'object' || message === null) return false;
   const { target } = session;
-  if ('tool' in message && message.tool === 'images' && session.hasImages) {
-    store.images.receive(target.id, message);
-    return true;
-  }
   if (!('type' in message)) return false;
   if (message.type === 'network-body') {
     store.networkBodies.receive(target, networkBodyChunkSchema.parse(message));
@@ -305,7 +289,6 @@ function receiveDiagnostic(
   }
   if (
     (session.hasSessionProtocol && message.type === 'session-pong') ||
-    (session.hasImages && message.type === 'images-pong') ||
     (session.hasAssets && message.type === 'assets-pong') ||
     (session.hasStorage && message.type === 'storage-pong')
   ) {
@@ -404,17 +387,6 @@ function sendReady(
             },
           }
         : {}),
-      ...(hello.imageProviders?.length
-        ? {
-            imageScope: {
-              kind: 'runtime',
-              projectId: target.projectId,
-              workspaceId: target.workspaceId,
-              targetId: target.id,
-              runtimeInstanceId: target.runtimeInstanceId,
-            },
-          }
-        : {}),
     }),
   );
 }
@@ -423,16 +395,10 @@ function heartbeatFor(
   socket: WebSocket,
   session: SdkSession,
 ): ReturnType<typeof sdkHeartbeat> | undefined {
-  if (session.hasSessionProtocol || session.hasImages || session.hasAssets || session.hasStorage)
+  if (session.hasSessionProtocol || session.hasAssets || session.hasStorage)
     return sdkHeartbeat(
       socket,
-      session.hasSessionProtocol
-        ? 'session'
-        : session.hasImages
-          ? 'images'
-          : session.hasAssets
-            ? 'assets'
-            : 'storage',
+      session.hasSessionProtocol ? 'session' : session.hasAssets ? 'assets' : 'storage',
     );
   return undefined;
 }

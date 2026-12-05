@@ -21,7 +21,6 @@ export const targetCapabilitiesSchema = z.object({
   queryCache: capabilitySchema.optional(),
   refresh: capabilitySchema.optional(),
   console: capabilitySchema.optional(),
-  images: capabilitySchema.optional(),
   storage: capabilitySchema.optional(),
   assetRegistration: capabilitySchema.optional(),
   nativeBinding: capabilitySchema.optional(),

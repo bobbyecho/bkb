@@ -33,7 +33,6 @@
     "README.md",
     "assets",
     "storage",
-    "images",
     "metro-reporter.cjs",
     "metro-events.json",
     "metro-middleware.cjs",
@@ -87,25 +86,6 @@
       "import": "./dist/assets.js",
       "require": "./dist/assets.cjs"
     },
-    "./images": {
-      "types": "./dist/sdk/src/images/index.d.ts",
-      "react-native": "./dist/images.js",
-      "import": "./dist/images.js",
-      "require": "./dist/images.cjs"
-    },
-    "./images/react": {
-      "types": "./dist/sdk/src/images/react.d.ts",
-      "react-native": "./dist/images-react.js",
-      "import": "./dist/images-react.js",
-      "require": "./dist/images-react.cjs"
-    },
-    "./images/automatic": {
-      "types": "./dist/sdk/src/images/automatic.d.ts",
-      "react-native": "./dist/images-automatic.js",
-      "import": "./dist/images-automatic.js",
-      "require": "./dist/images-automatic.cjs"
-    },
-    "./images/babel": "./images/babel.cjs",
     "./metro-reporter": "./metro-reporter.cjs",
     "./inspector": {
       "types": "./dist/sdk/src/inspector-native.d.ts",

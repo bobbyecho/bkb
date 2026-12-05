@@ -11,11 +11,10 @@ import {
   MAX_DIAGNOSTIC_REQUEST_MS,
 } from './common';
 import { assetsCommandSchema, assetsResultSchema } from './assets';
-import { imagesCommandSchema, imageEventSchema } from './images';
 import { storageCommandSchema, storageResultSchema } from './storage';
 import { rendersCommandSchema, renderEventSchema } from './renders';
 
-const toolSchema = z.enum(['assets', 'images', 'storage', 'renders']);
+const toolSchema = z.enum(['assets', 'storage', 'renders']);
 const commandShape = {
   ...diagnosticEnvelopeShape,
   type: z.literal('command'),
@@ -29,12 +28,6 @@ export const diagnosticCommandSchema = z
       tool: z.literal('assets'),
       scope: artifactScopeSchema,
       command: assetsCommandSchema,
-    }),
-    z.strictObject({
-      ...commandShape,
-      tool: z.literal('images'),
-      scope: runtimeScopeSchema,
-      command: imagesCommandSchema,
     }),
     z.strictObject({
       ...commandShape,
@@ -96,16 +89,6 @@ export const diagnosticReplySchema = z.discriminatedUnion('tool', [
   }),
   z.strictObject({
     ...replyShape,
-    tool: z.literal('images'),
-    scope: runtimeScopeSchema,
-    outcome: z.union([
-      z.strictObject({ status: z.literal('ok'), result: acknowledgementSchema }),
-      failureSchema,
-      cancelledSchema,
-    ]),
-  }),
-  z.strictObject({
-    ...replyShape,
     tool: z.literal('storage'),
     scope: runtimeScopeSchema,
     outcome: z.union([
@@ -144,7 +127,6 @@ const eventShape = {
   scope: runtimeScopeSchema,
 };
 export const diagnosticEventSchema = z.discriminatedUnion('tool', [
-  z.strictObject({ ...eventShape, tool: z.literal('images'), event: imageEventSchema }),
   z.strictObject({ ...eventShape, tool: z.literal('renders'), event: renderEventSchema }),
 ]);
 

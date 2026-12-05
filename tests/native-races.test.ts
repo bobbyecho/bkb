@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { expect, it } from 'vitest';
 import { SessionStore } from '../packages/agent/src/store';
 import { NativeService } from '../packages/agent/src/native/service';
-import { imageProject, imageTarget } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 function raceHarness() {
   const store = new SessionStore();
   const workspaces = ['left', 'right'].map((id) => {
-    const project = imageProject(id);
-    const target = { ...imageTarget(id), appId: 'com.example.shared' };
+    const project = fixtureProject(id);
+    const target = { ...fixtureTarget(id), appId: 'com.example.shared' };
     store.projects.set(id, project);
     store.targets.set(target.id, target);
     return { project, target };

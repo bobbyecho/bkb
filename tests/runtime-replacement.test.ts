@@ -2,12 +2,12 @@ import { expect, it } from 'vitest';
 import { SessionStore } from '../packages/agent/src/store';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
 import { createLogger } from '../packages/sdk/src';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 
 it('keeps one app runtime per project: the newest connection replaces the older one', async () => {
   const store = new SessionStore();
   const close = await startSdkServer(store);
-  const project = imageProject('solo');
+  const project = fixtureProject('solo');
   store.projects.set(project.workspaceId, project);
   const connect = (name: string) =>
     createLogger({

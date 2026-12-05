@@ -2,6 +2,7 @@
 
 Status: owner-requested scope change; detailed replacement plan ready for verification.
 Date: 2026-11-18.
+The Images tool was retired by [decision 0011](0011-network-images-replace-images-tab.md).
 
 The owner excludes all profiling for now and requests Assets/bundle size,
 Images/image loads, Storage/key-values, and Re-renders with on-screen boxes,

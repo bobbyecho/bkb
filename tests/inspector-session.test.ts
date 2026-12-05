@@ -8,15 +8,15 @@ import type {
 } from '../packages/protocol/src';
 import { InspectorService } from '../apps/desktop/src/main/inspector-service';
 import type { InspectorNavigation } from '../apps/desktop/src/main/inspector-navigation';
-import { imageProject, imageTarget } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 const cleanup: Array<() => void> = [];
 afterEach(() => {
   cleanup.splice(0).forEach((close) => close());
   vi.useRealTimers();
 });
 function previewScope(
-  project: ReturnType<typeof imageProject>,
-  target: ReturnType<typeof imageTarget>,
+  project: ReturnType<typeof fixtureProject>,
+  target: ReturnType<typeof fixtureTarget>,
   binding: { id: string; deviceId: string },
 ): PreviewRequest {
   return {
@@ -28,7 +28,7 @@ function previewScope(
   };
 }
 function setup(navigation?: InspectorNavigation) {
-  const project = imageProject();
+  const project = fixtureProject();
   const binding = {
     id: 'binding',
     deviceId: 'android:device',
@@ -39,7 +39,7 @@ function setup(navigation?: InspectorNavigation) {
     verifiedAt: 1,
   };
   const target = {
-    ...imageTarget(),
+    ...fixtureTarget(),
     appId: binding.appId,
     binding,
     inspectorInstanceId: 'provider',

@@ -433,7 +433,7 @@
     "metro": "Real bundle HTTP error observed through public middleware in all three pinned CLIs. Client JS forwarding excluded.",
     "console": "Electron source/channel/level/search, table/span details, keyboard, pause/resume, Clear scope and native-layer separation.",
     "ui": "Both themes, 960/1440 widths, minimum 14px text, select insets, contrast and 200% zoom.",
-    "priorImagesEvidence": "compatibility/images-automatic-verification.json",
+    "priorImagesEvidence": "docs/archive/images-automatic-verification.json",
     "limits": [
       "Active runtime expiry takes up to seven seconds plus polling/tool latency.",
       "RN 0.62 probe uses the package-scoped development reload broadcast because its Metro message connection can be unavailable. This is not product Refresh.",

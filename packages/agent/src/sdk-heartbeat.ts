@@ -3,7 +3,7 @@ import type { WebSocket } from 'ws';
 
 export function sdkHeartbeat(
   socket: WebSocket,
-  kind: 'session' | 'images' | 'assets' | 'storage',
+  kind: 'session' | 'assets' | 'storage',
 ): {
   pong(input: unknown): boolean;
   close(): void;

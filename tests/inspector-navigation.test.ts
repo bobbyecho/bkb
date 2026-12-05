@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { InspectorNavigation } from '../apps/desktop/src/main/inspector-navigation';
 import { defaultNavigationPreferences } from '../packages/protocol/src';
 import type { InspectorSelection, InspectorNavigationState } from '../packages/protocol/src';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import { SessionStore } from '../packages/agent/src/store';
 const cleanup: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -23,7 +23,7 @@ async function setup() {
   await mkdir(root);
   const file = join(root, 'Source (copy).tsx');
   await writeFile(file, 'first\nsecond line\n');
-  const project = { ...imageProject(), root };
+  const project = { ...fixtureProject(), root };
   const store = new SessionStore();
   store.projects.set(project.workspaceId, project);
   const selection: InspectorSelection = {
@@ -130,7 +130,7 @@ it('keeps missing metadata and registered sibling workspaces unavailable for sou
   await writeFile(file, 'shared source\n');
   test.selection.source = { file, line: 1, column: 1 };
   expect((await test.remember()).status).toBe('available');
-  test.store.projects.set('other', { ...imageProject('other'), root: sibling });
+  test.store.projects.set('other', { ...fixtureProject('other'), root: sibling });
   expect((await test.remember()).status).toBe('unavailable');
   delete test.selection.source;
   expect((await test.remember()).status).toBe('unavailable');

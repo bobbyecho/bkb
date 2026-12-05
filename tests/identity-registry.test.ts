@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { SessionStore } from '../packages/agent/src/store';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
 import { createLogger } from '../packages/sdk/src';
-import { imageProject, imageTarget, rnImageProvider } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 import {
   identityRegistrySchema,
   sdkHelloSchema,
@@ -12,19 +12,19 @@ import {
 import type { Target, NativeBinding } from '../packages/protocol/src';
 function setup() {
   const store = new SessionStore();
-  const project = imageProject();
-  const target: Target = imageTarget();
+  const project = fixtureProject();
+  const target: Target = fixtureTarget();
   store.projects.set(project.workspaceId, project);
   store.targets.set(target.id, target);
   return { store, project, target };
 }
 it('keeps worktrees and runtime generations distinct without inferring Metro or device links', () => {
   const { store, project, target } = setup();
-  const other = imageProject('second-worktree');
+  const other = fixtureProject('second-worktree');
   project.metroEndpoints = ['http://127.0.0.1:8081'];
   other.metroEndpoints = ['http://127.0.0.1:8082'];
   store.projects.set(other.workspaceId, other);
-  store.targets.set('other', imageTarget(other.workspaceId));
+  store.targets.set('other', fixtureTarget(other.workspaceId));
   const before = store.snapshot().registry;
   expect(identityRegistrySchema.safeParse(before).success).toBe(true);
   expect(new Set(before?.runtimes.map((runtime) => runtime.runtimeId)).size).toBe(2);
@@ -96,7 +96,6 @@ it('requires a current native session, peer and connected device before publishi
 });
 it('derives provider capabilities from live registrations and makes disconnected reports unavailable', () => {
   const { store, target } = setup();
-  store.images.register(target, [rnImageProvider], () => undefined);
   store.assetExplorer.register(target, 'registry');
   target.capabilities = {
     assetRegistration: { status: 'limited', reason: 'Registered runtime subset' },
@@ -116,14 +115,11 @@ it('derives provider capabilities from live registrations and makes disconnected
     () => undefined,
   );
   const ready = store.snapshot();
-  expect(ready.targets[0]?.capabilities?.images?.status).toBe('limited');
   expect(ready.targets[0]?.capabilities?.storage?.status).toBe('limited');
   store.assetExplorer.disconnect(target.id);
   expect(store.snapshot().targets[0]?.capabilities?.assetRegistration?.status).toBe('unavailable');
-  store.images.disconnect(target.id, 'Disposed');
   store.storage.disconnect(target.id);
   const disposed = store.snapshot();
-  expect(disposed.targets[0]?.capabilities?.images?.status).toBe('unavailable');
   expect(disposed.targets[0]?.capabilities?.storage?.status).toBe('unavailable');
   target.status = 'disconnected';
   expect(
@@ -145,7 +141,7 @@ it('rejects unsupported versions, missing capability keys and cross-workspace Me
     identityRegistrySchema.safeParse({ ...registry, runtimes: [{ ...runtime, capabilities: {} }] })
       .success,
   ).toBe(false);
-  const second = imageProject('second');
+  const second = fixtureProject('second');
   store.projects.set(second.workspaceId, second);
   const both = store.snapshot().registry;
   expect(

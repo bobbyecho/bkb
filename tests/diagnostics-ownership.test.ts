@@ -6,7 +6,6 @@ import {
   diagnosticScopeKey,
   assetsSummarySchema,
   canCompareAssetMeasurements,
-  imageEventSchema,
 } from '../packages/protocol/src/diagnostics';
 import {
   artifactScope,
@@ -16,7 +15,7 @@ import {
   runtimeScope,
 } from './diagnostic-fixtures';
 
-it.each(['assets', 'images', 'storage', 'renders'] as const)(
+it.each(['assets', 'storage', 'renders'] as const)(
   'accepts a matching pending %s result',
   (tool) => {
     const request = diagnosticRequest(tool);
@@ -137,35 +136,4 @@ it('does not treat compressed totals or Hermes bytes as generated JS module attr
   const basis = assetsSummarySchema.parse(summary).measurement;
   expect(canCompareAssetMeasurements(basis, { ...basis, platform: 'ios' })).toBe(false);
   expect(canCompareAssetMeasurements(basis, { ...basis, basis: 'gzip-bytes' })).toBe(false);
-});
-
-it('requires image load identity and preserves unknown metadata as absent', () => {
-  const finished = imageEventSchema.parse({
-    kind: 'images.finished',
-    instanceId: 'image',
-    sourceRevision: 2,
-    loadId: 'load',
-    outcome: 'incomplete',
-    reason: 'Unmounted before completion.',
-  });
-  expect('encodedBytes' in finished).toBe(false);
-  expect('durationMs' in finished).toBe(false);
-  expect(
-    imageEventSchema.safeParse({
-      kind: 'images.progress',
-      instanceId: 'image',
-      sourceRevision: 2,
-      loadId: 'load',
-      loadedBytes: 11,
-      totalBytes: 10,
-    }).success,
-  ).toBe(false);
-  expect(
-    imageEventSchema.safeParse({
-      kind: 'images.finished',
-      instanceId: 'image',
-      sourceRevision: 2,
-      outcome: 'succeeded',
-    }).success,
-  ).toBe(false);
 });

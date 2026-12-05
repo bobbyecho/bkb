@@ -53,7 +53,7 @@ export function resolveConnection(options: ConnectionOptions = {}): LoggerConfig
   };
 }
 
-// Storage, Images and Assets connect beside the app as their own runtimes, named "<app> Images".
+// Storage and Assets connect beside the app as their own runtimes, named for example "<app> Assets".
 export function resolveCompanion(options: ConnectionOptions, suffix: string): LoggerConfig {
   const base = resolveConnection(options);
   return { ...base, app: { ...base.app, name: (base.app.name ?? base.app.id) + suffix } };

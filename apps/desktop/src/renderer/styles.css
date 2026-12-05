@@ -857,12 +857,6 @@ dd {
   }
 }
 
-.image-thumbnail {
-  background: var(--image-preview);
-  object-fit: contain;
-  max-width: 100%;
-}
-
 .connection-steps {
   display: grid;
   gap: var(--space-4);

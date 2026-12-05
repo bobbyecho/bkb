@@ -30,4 +30,3 @@ jobs:
       - run: pnpm test:probe-contracts
       - run: pnpm test:sdk
       - run: pnpm test:desktop
-      - run: pnpm test:images-desktop

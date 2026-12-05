@@ -3,11 +3,11 @@ import { SessionStore } from '../packages/agent/src/store';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
 import { createLogger } from '../packages/sdk/src';
 import { createRenderObserver, createRenderOverlay } from '../packages/sdk/src/renders';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import { renderHarness } from './renders-harness';
 it('routes observer controls and events through the paired SDK socket and rejects stale runtime scope', async () => {
   const store = new SessionStore(),
-    project = imageProject(),
+    project = fixtureProject(),
     test = renderHarness();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);

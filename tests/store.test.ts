@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { SessionStore } from '../packages/agent/src/store';
 import { EVENT_RETENTION as limits, eventIdentity } from '../packages/protocol/src/index';
 import type { EventScope, LogEvent } from '../packages/protocol/src/index';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 function event(id: number, workspaceId = 'workspace'): LogEvent {
   return {
     eventId: String(id),
@@ -25,7 +25,7 @@ function store(clock?: () => number, workspaces = ['workspace']) {
   const store = new SessionStore(clock);
   for (const workspaceId of workspaces) {
     store.projects.set(workspaceId, {
-      ...imageProject(),
+      ...fixtureProject(),
       id: workspaceId + ':project',
       workspaceId,
     });

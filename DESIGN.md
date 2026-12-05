@@ -166,8 +166,7 @@ navigation and image, plus the `aria-pressed` toggle state. Info is used by the
 Setup guide links in empty states. One primary per view. Disabled is one treatment
 for every variant: 45% opacity; border style does not change; a tooltip states the
 reason where the owning view knows it (Refresh today). Start/Stop pairs are one
-control whose label and variant follow the current state (Preview, Native Logs,
-Images). Loading replaces the icon slot without changing width.
+control whose label and variant follow the current state (Preview, Native Logs). Loading replaces the icon slot without changing width.
 
 ## 6. Reusable primitives: DRY and KISS
 
@@ -216,7 +215,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   device, and leaves the device panel as the developer set it; while a Build & install runs it reads
   "Building…". Build & install is a command palette and Setup action. Below 1200px the
   actions move to the first row and the selects wrap below.
-- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Images, Storage), Build (Assets) and Plugins (Re-renders, Zustand, React Query; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height), with Setup, Metro, Shortcut (opens the command palette, which lists each command with its shortcut) and
+- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Storage), Build (Assets) and Plugins (Re-renders, Zustand, React Query; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height), with Setup, Metro, Shortcut (opens the command palette, which lists each command with its shortcut) and
   Preferences at the bottom. There is no Preview entry: the device panel has its own
   toggle. Current destination marked by fill, weight and the accent marker. Cmd+B
   hides or shows it; below 1200px it becomes the compact menu. An icon rail is not
@@ -232,8 +231,8 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   aligned columns, label secondary, value mono for technical data and regular for names, all
   selectable; no " · " between facts; a long path is cut from its start so the file name and line
   stay visible, with the full path in the tooltip. Facts sit right under the bar in plugin, Metro,
-  Network, Images, Re-renders and Assets details and in the footer of a Console log. Used by
-  Console, AsyncStorage, Zustand, React Query, Network, Images, Re-renders, Assets, Asset
+  Network, Re-renders and Assets details and in the footer of a Console log. Used by
+  Console, AsyncStorage, Zustand, React Query, Network, Re-renders, Assets, Asset
   Explorer and Metro.
 - **Device panel**: a full-height column at the right edge of the window, beside the header,
   the workbench and the status bar (the header and status bar span only the remaining
@@ -307,7 +306,7 @@ menus fit the viewport, handle Escape and return focus.
   secondary; 2xx green, 3xx blue, 4xx orange, 5xx and failed requests red, pending or partial secondary.
   The word or number always carries the meaning, the colour only adds to it. The URL stays on one
   line with its full value as the title.
-- **Network, Assets, Images, Storage, Re-renders**: aligned tables, details in the
+- **Network, Assets, Storage, Re-renders**: aligned tables, details in the
   shared list/detail pane, existing data and safety rules unchanged.
 - **Zustand**: one row per store update (time, store, action, the change in one line), oldest
   first and following the newest, identical updates folded into one `×N` row. The detail is the

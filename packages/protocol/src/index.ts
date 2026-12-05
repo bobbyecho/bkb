@@ -36,7 +36,6 @@ import {
   metroOutputSchema,
 } from './native';
 export * from './native';
-import { imageProviderSchema, imageSessionSchema, imageActionSchema } from './images-workbench';
 import {
   assetRegistryHelloSchema,
   explorerActionSchema,
@@ -109,15 +108,6 @@ export const sdkHelloSchema = z.object({
   token: z.string().min(16).max(256),
   runtimeInstanceId: identifier,
   app: z.object({ id: identifier, name: identifier, version: identifier.optional() }),
-  imageProviders: z
-    .array(imageProviderSchema)
-    .max(2)
-    .refine(
-      (providers) =>
-        new Set(providers.map((provider) => provider.providerId)).size === providers.length &&
-        new Set(providers.map((provider) => provider.providerInstanceId)).size === providers.length,
-    )
-    .optional(),
   assetRegistry: assetRegistryHelloSchema.optional(),
   storageProviders: z
     .array(storageProviderSchema)
@@ -291,7 +281,6 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('refresh-devices') }),
   z.object({ type: z.literal('add-metro'), projectId: identifier, endpoint: z.url().max(2048) }),
   z.object({ type: z.literal('remove-metro'), projectId: identifier, endpoint: z.url().max(2048) }),
-  z.object({ type: z.literal('images'), ...imageActionSchema.shape }),
   z.object({ type: z.literal('asset-explorer'), action: explorerActionSchema }),
   z.object({ type: z.literal('storage'), action: storageActionSchema }),
   z.object({ type: z.literal('plugin'), action: pluginActionSchema }),
@@ -413,7 +402,6 @@ export const snapshotSchema = z.object({
   droppedEvents: z.number(),
   nativeLogs: z.array(nativeSessionSchema).max(8).optional(),
   metroOutputs: z.array(metroOutputSchema).max(8).optional(),
-  images: z.array(imageSessionSchema).max(16).default([]),
   pairingFiles: z.array(pairingFileStateSchema).max(64).optional(),
   metroProcesses: z.array(metroProcessStateSchema).max(64).optional(),
   metroServers: z.array(metroServerSchema).max(128).optional(),

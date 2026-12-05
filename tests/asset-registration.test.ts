@@ -3,12 +3,12 @@ import { WebSocket } from 'ws';
 import { createAssetRegistry } from '../packages/sdk/src/assets';
 import { startSdkServer } from '../packages/agent/src/sdk-server';
 import { SessionStore } from '../packages/agent/src/store';
-import { imageProject, imageTarget } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 
 it('delivers optional runtime assets through authenticated SDK pairing without console events', async () => {
   vi.stubGlobal('WebSocket', WebSocket);
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   const client = createAssetRegistry({
@@ -67,8 +67,8 @@ it('does not access assets or a transport when the registry is disabled', () => 
 
 it('rejects registry spoofing and fails visibly instead of silently truncating capacity', () => {
   const store = new SessionStore();
-  const project = imageProject();
-  const target = imageTarget();
+  const project = fixtureProject();
+  const target = fixtureTarget();
   store.projects.set(project.workspaceId, project);
   store.targets.set(target.id, target);
   store.assetExplorer.register(target, 'registry');

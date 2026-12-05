@@ -6,7 +6,7 @@ import { createLogger } from '../packages/sdk/src';
 import { createNetworkReporter, installNetworkCapture } from '../packages/sdk/src/network';
 import { NETWORK_BODY_GONE, NETWORK_CHANNEL, networkRows } from '../packages/protocol/src';
 import { NetworkTestXhr } from './network-harness';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 
 function readAll(store: SessionStore, workspaceId: string, targetId: string, bodyId: string) {
   let text = '';
@@ -20,8 +20,8 @@ function readAll(store: SessionStore, workspaceId: string, targetId: string, bod
 it('sends a large response body to the agent once, kept for the runtime that sent it', async () => {
   const store = new SessionStore();
   const close = await startSdkServer(store);
-  const project = imageProject('bodies');
-  const other = imageProject('other');
+  const project = fixtureProject('bodies');
+  const other = fixtureProject('other');
   store.projects.set(project.workspaceId, project);
   store.projects.set(other.workspaceId, other);
   const logger = createLogger({

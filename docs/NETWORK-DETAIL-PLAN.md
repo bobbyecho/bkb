@@ -102,7 +102,7 @@ When the app reloads (Metro reload, BKB Reload, Fast Refresh full reload: a new 
 `app` role replaces the older one of the same workspace, see `replaceOlderRuntimes` in
 packages/agent/src/sdk-server.ts), the agent clears that workspace's captured data so desktop memory
 stays small, like other debuggers: Console events of the app (sdk/runtime sources, all channels),
-Network, Images loads, Re-renders, Zustand and React Query events, the network body store entries of
+Network, Re-renders, Zustand and React Query events, the network body store entries of
 that workspace, and Native Logs of that app's device process. Owner change: the Metro bundler
 output (`metro` source) of that workspace is cleared too; nothing of that workspace's captured logs
 is kept across a reload. Use the existing clearing paths

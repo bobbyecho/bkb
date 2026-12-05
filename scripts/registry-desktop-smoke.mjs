@@ -14,7 +14,10 @@ process.env.BKB_WINDOW_MIN = '0';
 process.env.BKB_DEVICE_DISCOVERY = '0';
 const require = createRequire(import.meta.url);
 const { createLogger } = require('../packages/sdk/dist/index.cjs');
-const { createImageDiagnostics } = require('../packages/sdk/dist/images.cjs');
+const {
+  createStorageDiagnostics,
+  createAsyncStorageProvider,
+} = require('../packages/sdk/dist/storage.cjs');
 const directory = await mkdtemp(join(tmpdir(), 'bkb-registry-'));
 const root = join(directory, 'registry-app');
 await mkdir(root);
@@ -28,7 +31,7 @@ const application = await electron.launch({
   env: { ...process.env, BKB_DATA_DIR: join(directory, 'state') },
 });
 let logger;
-let images;
+let storage;
 try {
   const page = await application.firstWindow();
   await application.evaluate(({ dialog }, root) => {
@@ -52,10 +55,19 @@ try {
     ...config,
     runtimeMetadata: { platform: 'android', engine: 'hermes', workflow: 'bare' },
   });
-  // Providers first, connection options second. The Images connection is a provider runtime
+  // Providers first, connection options second. The Storage connection is a provider runtime
   // beside the app's own one, which a project keeps alone.
-  images = createImageDiagnostics(
-    [{ providerId: 'react-native-image', version: '0.70.15' }],
+  storage = createStorageDiagnostics(
+    [
+      {
+        provider: createAsyncStorageProvider({
+          getAllKeys: async () => [],
+          multiGet: async () => [],
+        }),
+        version: 'test',
+        enumeration: 'native-all-keys',
+      },
+    ],
     config,
   );
   await expect
@@ -77,14 +89,14 @@ try {
   );
   await expect(table.getByRole('row').filter({ hasText: 'Console' })).toContainText('available');
   await verifyLayouts(page, runtime);
-  images.disconnect();
+  storage.disconnect();
   await expect
     .poll(
       async () =>
         (await page.evaluate(() => window.bkb.snapshot())).registry.runtimes.find(
           (runtime) =>
             runtime.targetId !== initial.targets[0]?.id &&
-            runtime.capabilities.images.cause === 'disconnected',
+            runtime.capabilities.storage.cause === 'disconnected',
         ) !== undefined,
     )
     .toBe(true);
@@ -94,7 +106,7 @@ try {
     'Identity registry desktop passed: version/metadata, unbound origins, capability table, disconnect revocation, keyboard, themes, 14px text, select alignment and zoom.',
   );
 } finally {
-  images?.disconnect();
+  storage?.disconnect();
   logger?.disconnect();
   await application.close();
   await rm(directory, { recursive: true, force: true });

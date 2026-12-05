@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { SessionStore } from '../packages/agent/src/store';
 import type { Target } from '../packages/protocol/src/index';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 
 const target: Target = {
   id: 'w:r',
@@ -16,7 +16,7 @@ const target: Target = {
 
 function storeWithOneEvent(): SessionStore {
   const store = new SessionStore();
-  store.projects.set('w', { ...imageProject('w'), id: target.projectId });
+  store.projects.set('w', { ...fixtureProject('w'), id: target.projectId });
   store.targets.set(target.id, target);
   store.addEvent({
     eventId: 'e1',

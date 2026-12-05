@@ -3,7 +3,7 @@ import type { NativeBinding, PreviewRequest } from '../packages/protocol/src';
 import { SessionStore } from '../packages/agent/src/store';
 import { PreviewService } from '../apps/desktop/src/main/preview-service';
 import { captureCommand, pngScreen } from '../apps/desktop/src/main/preview-capture';
-import { imageProject, imageTarget } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 const cleanup: Array<() => void> = [];
 afterEach(() => {
   cleanup.splice(0).forEach((close) => close());
@@ -11,7 +11,7 @@ afterEach(() => {
 });
 function setup() {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   const binding: NativeBinding = {
     id: 'binding',
     deviceId: 'android:emulator-5554',
@@ -21,7 +21,7 @@ function setup() {
     identity: 'boot:uid:birth',
     verifiedAt: 1,
   };
-  const target = { ...imageTarget(), appId: binding.appId, binding };
+  const target = { ...fixtureTarget(), appId: binding.appId, binding };
   store.projects.set(project.workspaceId, project);
   store.targets.set(target.id, target);
   store.devices = [

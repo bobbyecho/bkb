@@ -1,5 +1,8 @@
 # Workbench shell, Plugins and SDK simplification plan
 
+Note (decision 0011, 2026-12-06): the Images tab and `@bkbdev/core/images*` described below were
+removed. This record keeps the history. See [decision 0011](decisions/0011-network-images-replace-images-tab.md).
+
 Status: **draft for owner review, revision 2, dated 2026-11-23. Nothing in this plan is
 implemented or approved for implementation.** It collects every decision made in the
 planning conversation after the Metro/Connect/Build & install work (BKB-109 through

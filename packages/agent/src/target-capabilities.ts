@@ -1,19 +1,12 @@
 import type { PluginCapability, Target } from '@bkb/protocol';
 export function sdkCapabilities(
   native: boolean,
-  images: boolean,
   storage: boolean,
   renders = false,
   plugins: Partial<Record<PluginCapability, boolean>> = {},
 ): NonNullable<Target['capabilities']> {
   return {
     console: { status: 'available', reason: 'Authenticated custom SDK events.' },
-    images: {
-      status: images ? 'limited' : 'unavailable',
-      reason: images
-        ? 'Declared provider coverage; transformed JSX or explicit wrappers only.'
-        : 'Install the optional Images integration.',
-    },
     storage: {
       status: storage ? 'limited' : 'unavailable',
       reason: storage

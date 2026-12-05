@@ -14,7 +14,6 @@ export type View =
   | 'zustand'
   | 'react-query'
   | 'assets'
-  | 'images'
   | 'storage'
   | 'project'
   | 'project-config'
@@ -28,7 +27,6 @@ export const destinationGroups: { label: string; items: { view: View; label: str
       { view: 'console', label: 'Console' },
       { view: 'native-logs', label: 'Native Logs' },
       { view: 'network', label: 'Network' },
-      { view: 'images', label: 'Images' },
       { view: 'storage', label: 'AsyncStorage' },
     ],
   },

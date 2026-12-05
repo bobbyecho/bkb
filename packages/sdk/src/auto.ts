@@ -22,7 +22,6 @@ export interface AutoNative {
   DevSettings: { reload(reason?: string): void };
   View: ComponentType<RootViewProps>;
   Platform?: { OS: string };
-  PixelRatio?: { get(): number };
   // Present for the Android debug network bridge (it is absent elsewhere).
   NativeModules?: { BKBNetwork?: AndroidNetworkBridge; SourceCode?: unknown };
   DeviceEventEmitter?: {

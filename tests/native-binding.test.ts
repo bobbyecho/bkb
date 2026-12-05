@@ -4,7 +4,7 @@ import { SessionStore } from '../packages/agent/src/store';
 import { NativeService } from '../packages/agent/src/native/service';
 import { androidProcess, androidValid } from '../packages/agent/src/native/android';
 import { handleNativeBinding } from '../packages/sdk/src/native-binding';
-import { imageProject, imageTarget } from './images-harness';
+import { fixtureProject, fixtureTarget } from './project-harness';
 import type { NativeBinding } from '../packages/protocol/src';
 const binding: NativeBinding = {
   id: 'proof',
@@ -17,8 +17,8 @@ const binding: NativeBinding = {
 };
 function setup() {
   const store = new SessionStore();
-  const project = imageProject();
-  const target = { ...imageTarget(), appId: binding.appId };
+  const project = fixtureProject();
+  const target = { ...fixtureTarget(), appId: binding.appId };
   store.projects.set(project.workspaceId, project);
   store.targets.set(target.id, target);
   store.devices = [

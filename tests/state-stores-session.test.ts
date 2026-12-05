@@ -10,7 +10,7 @@ import { STATE_STORES_CHANNEL } from '../packages/protocol/src/plugin-channels';
 import { captureLayer } from '../packages/protocol/src/capture-layer';
 import { matchesEventScope } from '../packages/protocol/src/event-scope';
 import type { BkbConfig } from '../packages/sdk/src/types';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import { resetStateStoreHub } from './zustand-harness';
 
 interface Cart {
@@ -43,7 +43,7 @@ function cartStore() {
 
 it('carries store updates from the app to the agent, before and after the logger connects', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   const cart = cartStore();
@@ -82,7 +82,7 @@ it('carries store updates from the app to the agent, before and after the logger
 
 it('keeps the channel out of Console and drops payloads that are not store updates', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   const cart = cartStore();
@@ -127,7 +127,7 @@ it('keeps the channel out of Console and drops payloads that are not store updat
 
 it('stops reporting when the logger disconnects and starts a backlog again', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   const cart = cartStore();
@@ -163,7 +163,7 @@ it('stops reporting when the logger disconnects and starts a backlog again', asy
 
 it('serves the current state of a store to the desktop through the socket', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   const cart = cartStore();
@@ -209,7 +209,7 @@ it('serves the current state of a store to the desktop through the socket', asyn
 
 it('tells the agent how many updates the app threw away before sending, plugin by plugin', async () => {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   const cart = cartStore();

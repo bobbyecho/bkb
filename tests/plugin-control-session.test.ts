@@ -9,7 +9,7 @@ import { cacheEventSchema } from '../packages/protocol/src/diagnostics/query-cac
 import { QUERY_CACHE_CHANNEL } from '../packages/protocol/src/plugin-channels';
 import type { BkbPlugin } from '../packages/sdk/src/register';
 import type { BkbConfig } from '../packages/sdk/src/types';
-import { imageProject } from './images-harness';
+import { fixtureProject } from './project-harness';
 import { libraryNamed, resetQueryCacheHub, sleep } from './react-query-harness';
 import { resetStateStoreHub } from './zustand-harness';
 
@@ -27,7 +27,7 @@ afterEach(() => {
 // An app with a tracked React Query client, connected to a real agent over a real socket.
 async function connectApp(plugin: BkbPlugin) {
   const store = new SessionStore();
-  const project = imageProject();
+  const project = fixtureProject();
   store.projects.set(project.workspaceId, project);
   const close = await startSdkServer(store);
   let fetches = 0;

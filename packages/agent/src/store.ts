@@ -16,7 +16,6 @@ import type {
   RuntimeDrops,
 } from '@bkb/protocol';
 import { buildIdentityRegistry } from './identity-registry';
-import { ImageRegistry } from './images/registry';
 import { AssetExplorer } from './assets/explorer';
 import { StorageRegistry } from './storage';
 import { NetworkBodyStore } from './network-bodies';
@@ -54,7 +53,6 @@ export class SessionStore {
     string,
     { target: Target; receive: (message: unknown) => void }
   >();
-  readonly images = new ImageRegistry();
   readonly projects = new Map<string, Project>();
   readonly targets = new Map<string, Target>();
   readonly renders = new RenderRegistry(this.targets, this.projects);
@@ -167,7 +165,6 @@ export class SessionStore {
     this.renders.removeWorkspace(workspaceId);
     this.storage.removeWorkspace(workspaceId);
     this.assetExplorer.removeWorkspace(workspaceId);
-    this.images.removeWorkspace(workspaceId);
     this.networkBodies.removeWorkspace(workspaceId);
     this.projects.delete(workspaceId);
     for (const layer of ['console', 'network'] as const)
@@ -199,7 +196,6 @@ export class SessionStore {
       nativeLogs: this.nativeLogs,
       nativePeers: this.nativePeers,
       reloadPeers: this.reloadPeers,
-      images: this.images.snapshot(),
       storage: this.storage.snapshot(),
       assetRegistrations: this.assetExplorer.runtimeTargets(),
     });
@@ -229,7 +225,6 @@ export class SessionStore {
       eventRetention: retained.retention,
       notices: [...this.notices],
       droppedEvents: retained.droppedEvents,
-      images: this.images.snapshot(),
       nativeLogs: this.nativeLogs.map((session) => ({ ...session })),
       metroOutputs: this.metroOutputs.map((output) => ({ ...output })),
       pairingFiles: [...this.pairingFiles.values()],
@@ -265,7 +260,7 @@ export class SessionStore {
 
   // The app reloaded (a new app runtime replaced the older one): nothing the workspace captured
   // before is kept. Console (app, runtime and Metro sources), Network and its full bodies,
-  // Re-renders, the plugin channels, Native Logs and image loads go through their own Clear.
+  // Re-renders, the plugin channels and Native Logs go through their own Clear.
   clearForReload(workspaceId: string): void {
     const scope = { workspaceId, targetId: 'all', deviceId: 'all', metroEndpoint: 'all' };
     this.buffer.clear({ ...scope, layer: 'console' });
@@ -273,7 +268,6 @@ export class SessionStore {
       this.buffer.clear({ ...scope, layer: 'console', channel });
     this.buffer.clear({ ...scope, layer: 'native' });
     this.networkBodies.removeWorkspace(workspaceId);
-    this.images.clearWorkspace(workspaceId);
   }
 
   runtimeLog(

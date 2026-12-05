@@ -1,8 +1,8 @@
-# Assets, Images, Storage, and Re-renders
+# Assets, Storage, and Re-renders
 
-Status: revised scope dated 2026-11-19, reconciled on 2026-11-21. Assets, Images,
+Status: revised scope dated 2026-11-19, reconciled on 2026-11-21. Assets,
 read-only Storage and Re-renders now have scoped implementation and acceptance
-records. Console/native collector and Refresh delivery is recorded in the completed
+records (Images was retired by decision 0011). Console/native collector and Refresh delivery is recorded in the completed
 alignment tickets. [S2 reconciliation](S2-RECONCILIATION.md) closes BKB-014/016 using
 existing execution evidence. BKB-017 now has physical Android binding/log proof
 on the recorded OPPO/Android 11/RN 0.70 combination.
@@ -17,7 +17,7 @@ All profiling is excluded for now: React duration/commit profiling, flamegraphs,
 CPU sampling, JS heap/allocation analysis, native process-memory metrics, and
 battery/energy recording or trace import/export. Re-render diagnostics remain in
 scope as change/count inspection, with no profiler recording or timing output.
-Image load duration and bundle byte sizes belong to the requested diagnostics.
+Bundle byte sizes belong to the requested diagnostics.
 The existing generic SDK log/table/span API remains available.
 
 Preserve the Electron monorepo and existing project/Metro/device/runtime ownership.
@@ -112,53 +112,11 @@ hashes are independently checked. Compare a changed asset/package in the same th
 approved fixture projects. Reject mismatched artifacts and verify monorepo source
 roots, source navigation, bounded parsing, cancellation, and workspace switching.
 
-## 3. Images: image loads
+## 3. Images: retired
 
-S8 implementation and verified limits: [IMAGES.md](IMAGES.md). The goals below
-retain conditional fields; unavailable native metadata is not inferred.
-
-### User workflow
-
-Open Images for the selected runtime. Show image instance/source, loading outcome,
-start/end and load duration, natural/display dimensions, component/source location,
-and repeated load count. Filter pending, succeeded, failed, and incomplete loads;
-sort by duration, repeated loads, or known encoded size. Use the shared list/detail composition, with useful safe previews. Details show
-errors and progress/cache/byte information only when the capture path provides it.
-
-Flag excessive source resolution relative to display dimensions and repeated loads
-as observations. Repeated loads do not automatically mean repeated downloads.
-Thumbnails are available from safe local/captured artifacts; inspecting an authenticated
-image must not cause the desktop to make another request to its source URL.
-
-### Collection
-
-Prefer one documented optional entry registration for safe automatic RN
-`Image`/`ImageBackground` observation, plus a separate versioned Expo Image adapter.
-Prove installed-version/import-order behavior first; the existing explicit wrappers
-remain a labelled limited fallback, not evidence of app-wide automatic capture. Compose lifecycle handlers while preserving
-the application's callbacks, refs, source selection, and error behavior. App callback
-exceptions still behave as they did before instrumentation. BKB collection failures
-must not break the application. Exclude instrumentation wrappers from re-render counts.
-
-Use instance ID, source revision, and request/load ID to separate reused views and
-source changes. Success/error/end events settle one load once. A view disappearing
-before completion is incomplete unless the provider actually reports cancellation.
-JS load events are distinct from the network inspector's HTTP transactions; images
-loaded through native pipelines must not require fetch/XHR interception.
-
-The [RN Image API](https://reactnative.dev/docs/image) and
-[Expo 58 Image API](https://docs.expo.dev/versions/v58.0.0/sdk/image/)
-have different event details. Probe their installed versions. Cache type, progress,
-encoded byte size, disk-cache behavior, and prefetch coverage are conditional.
-Unknown values remain unavailable. FastImage and other third-party image components
-are deferred until explicit adapters exist. No decoded-memory or GPU profiler is planned.
-
-### Acceptance
-
-In the existing fixtures, verify successful, failed, repeated and source-switched
-loads, local assets, cached sources where observable, list reuse and unmount-before-end.
-Check original callbacks/ref behavior, no duplicate completion, no extra HTTP requests,
-redacted source URLs, bounded thumbnails/details, and reload/context ownership.
+The Images tab was removed by [decision 0011](decisions/0011-network-images-replace-images-tab.md).
+Image requests are shown in Network ([plan](NETWORK-IMAGES-PLAN.md)); the earlier goals and
+S8 evidence are archived in [IMAGES.md](archive/IMAGES.md).
 
 ## 4. Storage: keys and values
 
@@ -287,7 +245,7 @@ checked against controlled fixture actions. Unsupported details stay visible as 
    binding. Define bounded event schemas and ownership for all four new tools.
 3. Finish logs/SDK, preview/source inspection and network foundations already in scope.
 4. Deliver Assets first: useful offline analysis without a runtime/device dependency.
-5. Deliver Images, then read-only Storage through optional development integrations.
+5. Deliver read-only Storage through an optional development integration.
 6. Deliver Re-renders after the compatible React observer and on-device overlay are
    proven. The reason/value and overlay gates cannot be substituted with a count-only UI.
 7. Run active-feature acceptance, packaging and maintainability review.
@@ -298,4 +256,4 @@ remains a compatibility target, with capability-specific gaps openly recorded.
 Expo Go remains excluded. Assets and the three runtime tools have scoped verification
 records; untested platforms/minors and S11 release gates remain separate.
 Retire the former profiling calendar estimates; estimate the replacement work after
-artifact formats, image callbacks, storage API and render-observer/overlay spikes.
+artifact formats, storage API and render-observer/overlay spikes.
