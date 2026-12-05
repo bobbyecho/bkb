@@ -196,6 +196,32 @@ memory and disk caches produce no request, so repeated image loads are undercoun
 closes early reports a little more than it consumed. The JVM tests are described in
 [NATIVE.md](NATIVE.md) (section 9).
 
+**Image library adapters.** When the debug Gradle transform inserts `BKBHooks.adapterBuilder(id,
+builder)` at the start of an image library's builder `build` (plan section 6), the adapter of that
+library adds one listener through the library's own documented listener API and reports the
+loads it sees as `image-load` items (`{kind, url, startedAt, endedAt, library: {id, version?},
+target?, decoded?, error?}`). Every adapter reaches the library by name only (a
+`java.lang.reflect.Proxy` over the library's listener interface and public getters, no compile-time
+dependency, no `setAccessible`), never changes loading, sizes, caching or requests, installs once
+per builder, keeps at most 256 in-flight loads, reports only `http` and `https` URLs and sends at
+most 200 items per second (the refused ones are counted and the count is appended to the
+adapter's status reason). A load served from a library cache made no HTTP request, so it is not
+reported where the library says so. Each adapter ends in one status: `hooked`, `degraded` or
+`not-hooked`, with a reason and the version when the detection step registered one.
+
+| Library                   | Hook                                                                             | Reports                                                                                                                                                                                                                                                                        | Status and limits                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fresco 2.5.0 and newer    | `RequestListener2` added with `ImagePipelineConfig.Builder.setRequestListener2s` | URL, real start and end, `ResizeOptions` as `target`, failure. No `decoded`: Fresco's listeners expose no decoded size. Loads whose origin extra is `memory_bitmap`, `memory_encoded`, `disk` or `local` are skipped.                                                          | `hooked`. From Fresco 3 the existing set is read with `getRequestListener2s()` and kept; before that the builder has no getter, so a `RequestListener2` the app set on the same builder is replaced (React Native sets only the older `RequestListener` set, which is left alone). Fresco before 2.5 (including RN 0.62): `not-hooked`, "Fresco < 2.5". |
+| Glide 4.9 and newer (5.x) | `GlideBuilder.addGlobalRequestListener`                                          | URL (`toStringUrl` of a `GlideUrl`), `decoded` (width, height, `allocationByteCount` of the Bitmap or BitmapDrawable), `target` from `Target.getSize` when the target answers at once, failure. Only `DataSource.REMOTE` loads. Covers expo-image and react-native-fast-image. | `hooked`. A global listener hears only the end of a load, so `startedAt` is the end minus 10 seconds, enough to overlap the HTTP row of the same load and used by the join only. Animated drawables have no `decoded`. Glide before 4.9: `not-hooked`, "Glide < 4.9".                                                                                   |
+
+Verified: JVM tests with look-alike classes that carry the real names and signatures
+(`packages/sdk/android-tests`), and on the OPPO phone (Android 11) with a throwaway stand-in for
+the Gradle plugin's `BKBHooks`: Fresco 2.5.0 on RN 0.70, Fresco 3.7.0 and Glide 5.0.5
+(expo-image) on Expo 58, each producing `image-load` items for real loads next to the HTTP events
+of the same URLs. Not verified: Fresco 2.0.0 (RN 0.62, no transform on AGP 3.5.2), Glide 4.9 to
+4.x, react-native-fast-image, apps that set their own listener on a real library builder, and the
+join on the desktop (JavaScript side). Coil and Picasso adapters follow in BKB-231.
+
 **Release proof.** `BKB_ANDROID_SERIAL=<serial> pnpm test:release-noop [fixture...]` builds the
 debug and release APKs of the RN 0.70 and Expo 58 fixtures and asserts: the real classes are
 only in debug, the release manifest has no BKB entry, the release JavaScript bundle holds no
