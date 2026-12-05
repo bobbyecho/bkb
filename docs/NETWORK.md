@@ -130,7 +130,9 @@ does depends on the build type:
 - `debug`: wraps React Native's shared `OkHttpClientFactory` so one application interceptor
   sees every request made through that client, including Fresco image loads and expo-image
   (its Glide module takes React Native's shared client; verified on Expo 58), and starts the
-  `BKBNetwork` bridge module. `@bkbdev/core/register` subscribes to it.
+  `BKBNetwork` bridge module. `@bkbdev/core/register` subscribes to it. With the Gradle plugin
+  ([below](#image-libraries-and-the-gradle-plugin-android-layer-1)) the same interceptor is also
+  on every other OkHttp client in the app.
 - `release`, `debugOptimized` and every other build type that falls back to them: an empty
   stub. No interceptor class, no provider or initializer in the merged manifest, and the
   bridge module does not exist.
@@ -185,11 +187,11 @@ event is dropped and counted; `BKBNetwork.getDroppedCount()` returns the total.
 The interceptor skips tagged requests, because the JavaScript hook already reports them with
 bodies. Everything else (image loads, native libraries on the shared client) is reported as
 `android-okhttp`. The interceptor is added to a client once, however many paths try (the shared
-factory today, a build-time hook later). Verified on the Android emulator with the RN 0.70
+factory and the build-time hook). Verified on the Android emulator with the RN 0.70
 fixture: a JavaScript `fetch` produced no native event and an `<Image>` URI produced one.
 
-**Limits.** The interceptor sees only clients built from React Native's shared factory. An
-app that calls `OkHttpClientProvider.setOkHttpClientFactory` itself after startup replaces
+**Limits.** Without the Gradle plugin the interceptor sees only clients built from React
+Native's shared factory. An app that calls `OkHttpClientProvider.setOkHttpClientFactory` itself after startup replaces
 BKB's wrapper, and other HTTP libraries and WebSockets are not seen. Fresco's and Glide's
 memory and disk caches produce no request, so repeated image loads are undercounted here.
 `bytes` counts what the application's buffered reader pulled from the body, so a reader that
@@ -197,11 +199,106 @@ closes early reports a little more than it consumed. The JVM tests are described
 [NATIVE.md](NATIVE.md) (section 9).
 
 **Release proof.** `BKB_ANDROID_SERIAL=<serial> pnpm test:release-noop [fixture...]` builds the
-debug and release APKs of the RN 0.70 and Expo 58 fixtures and asserts: the real classes are
-only in debug, the release manifest has no BKB entry, the release JavaScript bundle holds no
-BKB marker and no pairing token (when the app does not import the config itself), and the
-release app starts on a device with no BKB output. A `debugOptimized` build of the Expo
-fixture was checked by hand and carries only the stub classes.
+debug, release and (Expo 58) `debugOptimized` APKs of the RN 0.70 and Expo 58 fixtures and
+asserts: the debug APK has the real classes, the hook call in the `OkHttpClient` constructor
+and the detection asset (so the rest is not vacuous); every other variant holds only the stub
+classes of `dev.bkb` (`BKBNetworkPackage`, `BKBNetworkCapture`, `R`, `BuildConfig`), none of the
+plugin's strings (`BKBHooks`, `okHttpClientBuilder`, `adapterBuilder`, `BKBAdapters`) in any dex,
+no `bkb-native-images.json`, no BKB reference in `OkHttpClient`'s constructor (Expo's R8-minified
+release renames it, so the class and string checks cover that one), and no BKB entry in the
+merged manifest; the release JavaScript bundle holds no BKB marker and no pairing token (when
+the app does not import the config itself); and with a serial the release app starts on a device
+with no BKB output. Two environment switches exist for odd setups: `BKB_SKIP_BUNDLE=1` leaves out
+the JavaScript bundle step and its check (a git worktree that links a fixture's `node_modules`
+needs it, because Metro does not follow the links) and `BKB_GRADLE_JAVA_HOME` gives Gradle its
+own JDK while `apkanalyzer` uses `JAVA_HOME` (RN 0.70 builds on JDK 11, `apkanalyzer` needs 17).
+
+## Image libraries and the Gradle plugin (Android, layer 1)
+
+Layer 0 (above) needs no setup but only sees React Native's shared OkHttp client. Glide
+(and with it `react-native-fast-image`), Coil, Picasso and any client an app builds itself are
+reached by a debug-only Gradle plugin that rewrites a few methods in the app's debug bytecode
+([plan](NETWORK-IMAGES-PLAN.md) D4):
+
+- the constructor `okhttp3.OkHttpClient(OkHttpClient.Builder)`: adds BKB's interceptor once
+  (`BKBHooks.okHttpClientBuilder`). It is the constructor and not `Builder.build()` because Coil
+  2's default client is `new OkHttpClient()`, which never calls `build()`;
+- the `build` method of `ImagePipelineConfig.Builder` (Fresco), `GlideBuilder`,
+  `ImageLoader.Builder` (Coil 2 and 3) and `Picasso.Builder`: `BKBHooks.adapterBuilder(id,
+builder)` hands the builder to the image library adapter. Picasso 3 is not hooked.
+
+Only the build type named `debug` is transformed. `release`, `debugOptimized` and every other
+build type are untouched and carry none of it. The plugin never fails a build: a problem
+becomes one warning and the app builds without instrumentation.
+
+**Setup.**
+
+- React Native CLI: `npx @bkbdev/cli init` adds one line at the end of `android/app/build.gradle`
+  (it skips Expo and a project that pins an Android Gradle Plugin older than 7.2, and prints the
+  Kotlin form for a `build.gradle.kts`). By hand:
+
+  ```groovy
+  apply from: "../../node_modules/@bkbdev/core/android/bkb-instrument.gradle"
+  ```
+
+  Delete the line to undo it. In a monorepo the path follows where `node_modules` is installed.
+
+- Expo: nothing. `expo-module.config.json` in the package makes Expo's autolinking apply the
+  plugin to the app (`android.gradlePlugins`, and `android.name: "bkbdev_core"` so that Expo and
+  React Native include the library's folder as one project). Verified on Expo SDK 58; earlier
+  SDKs are unverified. An Expo project with the `apply from` line as well is fine: the second
+  application does nothing.
+- Off switch: `bkb.instrument=false` in `gradle.properties` (or `-Pbkb.instrument=false`).
+
+**Requirements.** Android Gradle Plugin 7.2 or newer (the `variant.instrumentation` API) and
+Gradle 7.4 or newer. On an older AGP (React Native 0.62 uses 3.5.2) the plugin prints one
+warning and skips, and the app stays at layer 0. Built and run: AGP 7.2.1 with Gradle 7.5.1 (RN
+0.70) and AGP 9.2.1 with Gradle 9.4.1 (Expo 58). AGP 7.0, 7.1 and 8.x were not built.
+
+**Detection.** For each debug variant the task `bkbNativeImages<Variant>` writes the generated
+asset `bkb-native-images.json` from the variant's resolved runtime dependencies: Fresco
+(`com.facebook.fresco:fresco`), Glide (`com.github.bumptech.glide:glide`), Coil
+(`io.coil-kt:coil*` and `io.coil-kt.coil3:coil*`), Picasso (`com.squareup.picasso:picasso`) and
+OkHttp, each with its version. The coordinates come from a provider on the resolution result, so
+nothing is resolved while the build is configured. AGP 7.3 and newer add the asset through the
+variant's `Sources.assets`; AGP 7.2 has no such API, so the task's folder is added to the
+variant's source set and the asset merge task depends on it.
+
+**Coverage.** `BKBNetwork.getCoverage()` resolves what is hooked, built from that asset,
+`Class.forName` probes and the adapter registry. `@bkbdev/core/register` calls it when native
+capture starts and again after 5 and 20 seconds (Glide and Coil only build once the app first
+loads an image) and reports one `NetworkCoverage` entry per library, named like `Fresco 2.5.0`,
+`Glide 5.0.5`, `Coil 2.0.0` or `Picasso 2.8`:
+
+| State        | Status        | Meaning                                                                                                                                       |
+| ------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hooked`     | `available`   | The adapter reported success. Picasso is `hooked` with "OkHttp level only" once the OkHttp constructor hook ran: requests, but no load facts. |
+| `degraded`   | `unverified`  | The build hook ran but the adapter failed or reported nothing; the reason says why.                                                           |
+| `not-hooked` | `unavailable` | Nothing ran for a library that is present. The reason is the fix (apply the plugin, AGP 7.2 or newer, rebuild) or "no builder built yet".     |
+
+A library is listed when the asset or a class probe finds it, never because the app might use
+it, and `hooked` is never claimed beyond what the adapter or the OkHttp hook reported. The first
+OkHttp entry says when the build-time hook is on every client, and a `Native event queue` entry
+shows the count of native events dropped because the queue was full. A native copy without
+`getCoverage` (an older package) is handled quietly: no library entries.
+
+**Delivery.** One source, two routes ([plan](NETWORK-IMAGES-PLAN.md) section 7).
+`android/bkb-network-gradle-plugin` is a Gradle plugin that Expo compiles as an included build.
+For React Native CLI, `android/bkb-instrument.jar` is built from the same source when the package
+is built (`scripts/build-gradle-plugin.mjs`, run by `pnpm build`; needs a JDK and, the first time,
+the Google and Maven Central repositories). The jar is not committed. Its manifest carries the
+package version and a hash of the plugin source, `pnpm test:sdk` fails when the jar in the packed
+archive does not match the source, and the same value is the transform's `@Input` so Gradle never
+reuses a transformed jar from an older plugin. `bkb-instrument.gradle` puts the jar on the
+project's own class loader (a separate loader makes AGP reject the transform) and applies the
+plugin.
+
+**Limits.** Libraries that bypass OkHttp (`HttpURLConnection`, Cronet, `ImageDecoder` on a raw
+stream) are not captured. Fresco, Glide and Coil caches produce no request, so cache hits have no
+row. `react-native-fast-image` and an app-owned `OkHttpClient` are reached by the constructor hook
+but were not loaded on a device. The `apply from` script relies on a method of Gradle's project
+class loader; if a future Gradle removes it the script prints a warning and nothing is
+instrumented.
 
 Native iOS HTTP, RN 0.62 native interception and Fabric/TurboModule native integration remain
 unverified. The older explicit `installAndroidNetworkCapture` API still exists for custom setups.

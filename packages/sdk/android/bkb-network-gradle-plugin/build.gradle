@@ -1,0 +1,72 @@
+// BKB's debug-only bytecode instrumentation, as a Gradle plugin. Two consumers use this one
+// source directory:
+//   - Expo: autolinking reads ../../expo-module.config.json, includes this directory as an
+//     included build and applies the plugin `bkb-network-gradle-plugin` to :app.
+//   - React Native CLI: scripts/build-gradle-plugin.mjs builds `bkb-instrument.jar` from it (the
+//     jar ships next to ../bkb-instrument.gradle, which android/app/build.gradle applies).
+// Nothing here runs in the library's own build: the autolinked Gradle project is ../build.gradle.
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
+plugins {
+  id 'java-gradle-plugin'
+}
+
+group = 'dev.bkb'
+
+// The package version plus a hash of this build file and src/. The plugin passes it to the
+// transform as an @Input (Gradle keys its cached transformed jars on the parameters, not on
+// the plugin jar), and scripts/build-gradle-plugin.mjs compares the hash with the sources to
+// prove that a shipped jar was built from them (same recipe: `sourceHash` in scripts/build-gradle-plugin.mjs).
+def sourceHash = {
+  def digest = MessageDigest.getInstance('SHA-256')
+  def files = fileTree(dir: projectDir, includes: ['build.gradle', 'src/**']).files
+  files.collect { projectDir.toPath().relativize(it.toPath()).toString().replace('\\', '/') }
+    .sort().each { name ->
+      digest.update(name.getBytes('UTF-8'))
+      digest.update((byte) 0)
+      digest.update(new File(projectDir, name).bytes)
+      digest.update((byte) 0)
+    }
+  digest.digest().encodeHex().toString().substring(0, 16)
+}
+def packageVersion = new JsonSlurper().parse(file('../../package.json')).version
+version = packageVersion + '+' + sourceHash()
+
+// A debug build of this plugin can write somewhere other than the package directory.
+if (project.hasProperty('bkbBuildDir')) buildDir = file(project.property('bkbBuildDir'))
+
+repositories {
+  google()
+  mavenCentral()
+}
+
+java {
+  sourceCompatibility = JavaVersion.VERSION_1_8
+  targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+dependencies {
+  // The transform runs inside the app build's own AGP and ASM; nothing is bundled.
+  // 7.3 is the first AGP that has `Sources.assets`; code that needs it is version-gated.
+  compileOnly 'com.android.tools.build:gradle-api:7.3.1'
+  compileOnly 'org.ow2.asm:asm:9.4'
+}
+
+gradlePlugin {
+  plugins {
+    register('bkbNetwork') {
+      id = 'bkb-network-gradle-plugin'
+      implementationClass = 'dev.bkb.instrument.BkbNetworkPlugin'
+    }
+  }
+}
+
+jar {
+  archiveFileName = 'bkb-instrument.jar'
+  preserveFileTimestamps = false
+  reproducibleFileOrder = true
+  manifest {
+    attributes('Implementation-Title': 'bkb-network-gradle-plugin', 'Implementation-Version': project.version)
+  }
+}

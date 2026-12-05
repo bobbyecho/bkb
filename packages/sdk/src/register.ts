@@ -8,6 +8,7 @@ import {
 } from './network/index';
 import type { NetworkCoverage } from './network/index';
 import { layeredNetworkSink } from './network/dedupe';
+import { mergeCoverage } from './network/native-coverage';
 import { createAsyncStorageProvider, createStorageDiagnostics } from './storage/index';
 import type { ReadOnlyStorageProvider } from './storage/index';
 import { startAssetRegistration } from './asset-registration';
@@ -16,7 +17,7 @@ import { resolveProjectConfig } from './project-config';
 import { runtimeEngine } from './runtime-engine';
 import type { BkbProjectFile } from './project-config';
 import type { AutoNative } from './auto';
-import type { BkbConfig, LoggerExtras } from './types';
+import type { BkbConfig, Logger, LoggerExtras } from './types';
 import type { ImageLoad, NetworkEvent } from '../../protocol/src/network-provider';
 
 // What the Babel plugin (`@bkbdev/core/babel`) puts in place of __BKB_REGISTRATION__ while it
@@ -135,18 +136,8 @@ function register(): void {
   );
   const logger = startBkb(native, { config, ...registration.options, inspector, extend });
   if (registration.options.console) installConsoleCapture({ enabled: true, logger });
-  if (registration.options.network) {
-    const reporter = createNetworkReporter(logger);
-    const sink = layeredNetworkSink(reporter.onEvent);
-    const capture = installNetworkCapture({ enabled: true, onEvent: sink.javascript });
-    const coverage = javascriptCoverage(capture);
-    const nativeCapture = registration.options.nativeNetwork
-      ? installNativeCapture(native, sink.native, reporter.onImageLoad)
-      : undefined;
-    reporter.reportCoverage(
-      nativeCapture ? { ...coverage, apis: [...coverage.apis, ...nativeCapture.apis] } : coverage,
-    );
-  }
+  if (registration.options.network)
+    startNetwork(logger, native, registration.options.nativeNetwork);
   const storage = registration.storage ? startStorage(config, registration.storage) : false;
   const assets = registration.assetRegistry
     ? startAssetRegistration(registration.assetRegistry.load, { config })
@@ -163,12 +154,30 @@ function register(): void {
   say('info', 'active: ' + (features.join(', ') || 'logging'));
 }
 
+// JavaScript capture, plus the native one on Android debug builds. Coverage is reported once at
+// start and again whenever the native side learns more (a lazily built image library).
+function startNetwork(logger: Logger, native: AutoNative, nativeNetwork: boolean): void {
+  const reporter = createNetworkReporter(logger);
+  const sink = layeredNetworkSink(reporter.onEvent);
+  const capture = installNetworkCapture({ enabled: true, onEvent: sink.javascript });
+  const coverage = javascriptCoverage(capture);
+  const report = (nativeApis: NetworkCoverage['apis']): void =>
+    reporter.reportCoverage(mergeCoverage(coverage, nativeApis));
+  const nativeCapture = nativeNetwork
+    ? installNativeCapture(native, sink.native, reporter.onImageLoad, (update) =>
+        report(update.apis),
+      )
+    : undefined;
+  report(nativeCapture ? nativeCapture.apis : []);
+}
+
 // Android debug builds link a native OkHttp interceptor that reports requests React Native's
 // networking module did not make (images, native libraries); the JS hook owns the others.
 function installNativeCapture(
   native: AutoNative,
   onEvent: (event: NetworkEvent) => void,
   onImageLoad: (load: ImageLoad) => void,
+  onCoverage: (coverage: NetworkCoverage) => void,
 ): NetworkCoverage | undefined {
   const bridge = native.NativeModules?.BKBNetwork;
   const emitter = native.DeviceEventEmitter;
@@ -182,6 +191,7 @@ function installNativeCapture(
     },
     onEvent,
     onImageLoad,
+    onCoverage,
   });
   return capture.status === 'installed' ? capture.coverage : undefined;
 }

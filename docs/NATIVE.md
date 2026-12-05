@@ -76,6 +76,10 @@ through a compatible native workflow and rebuild the application binary.
 
 ## 4. Android implementation
 
+- Bytecode instrumentation is a debug-only build-time tool. It rewrites a short list of named
+  methods (`BkbTargets`), never compiles against the libraries it hooks, calls only public
+  `BKBHooks` methods that catch everything, and ships no code to other build types. Its
+  build-time failures become one warning, not a failed build.
 - Use a collector-owned coroutine scope when coroutines are supported by its toolchain.
   Inject dispatchers for work that must leave the main thread. Cancel owned jobs on stop.
 - Do not use GlobalScope for resource-owning collectors or block UI/RN threads with
@@ -193,7 +197,19 @@ through a compatible native workflow and rebuild the application binary.
   of React Native 0.62 to 0.70), and with `-PokhttpVersion=4.9.2` or `5.1.0` for the others.
   The project compiles the library's debug sources except the four classes that use React
   Native (`BKBNetworkModule`, `BKBNetworkCapture`, `BKBClientInstaller`, `BKBBridgeJson`), which
-  the fixtures' debug assembly compiles. It is not part of the npm package.
+  the fixtures' debug assembly compiles; a stand-in `BKBNetworkModule` (in `src/stubs`) gives
+  `BKBHooks` its sink. It also compiles the Gradle plugin source
+  (`android/bkb-network-gradle-plugin`) and tests it on the JVM: the ASM transform runs over
+  the real `okhttp3.OkHttpClient` class and over generated builder classes (the hook call is
+  first, once, only in the named methods, and a client built with `new OkHttpClient()` gets the
+  interceptor exactly once), plus the dependency scan, the detection file and `BKBCoverage`.
+  The plugin's registration with AGP is proven by the fixtures' builds, not by this project.
+  It is not part of the npm package.
+- The Gradle plugin and its delivery (docs/NETWORK.md, "Image libraries and the Gradle plugin"):
+  the jar in the package is built from the plugin source by `pnpm build` and checked by
+  `pnpm test:sdk`; `pnpm test:release-noop` proves release and `debugOptimized` carry none of it
+  (stub classes only, no inserted-call strings, no detection asset, an untouched OkHttp
+  constructor) while debug has the hook call and the asset.
 - Exercise start/stop/reload/reconnect, cancellation, PID reuse, lost permissions,
   backgrounding, queue saturation, and simultaneous projects sharing a device.
 - Compare captured logs/network/metrics with independent ground truth. Test that

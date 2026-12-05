@@ -20,3 +20,4 @@ fixtures/*/bkb.local.json
 .pnpm-store/
 
 /packages/sdk/metro-events.json
+/packages/sdk/android/bkb-instrument.jar

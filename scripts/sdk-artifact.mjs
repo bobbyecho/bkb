@@ -2,10 +2,11 @@ import { parse } from 'acorn';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import vm from 'node:vm';
 import { readVersion } from './release/version-sync.mjs';
+import { buildGradlePlugin, expectedJarVersion } from './build-gradle-plugin.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -167,6 +168,42 @@ function packPlugin(name, artifacts) {
     { stdio: 'pipe' },
   );
 }
+// The Gradle plugin ships twice: as source for Expo (included build) and as a jar for the
+// `apply from` script of React Native CLI apps. The jar is built at pack time; the packed copy
+// must come from the plugin source as it is now, and every file the two routes need must be in
+// the archive.
+const ANDROID_PLUGIN_FILES = [
+  'expo-module.config.json',
+  'android/bkb-instrument.gradle',
+  'android/bkb-instrument.jar',
+  'android/bkb-network-gradle-plugin/build.gradle',
+  'android/bkb-network-gradle-plugin/settings.gradle',
+  'android/bkb-network-gradle-plugin/src/main/java/dev/bkb/instrument/BkbInstrumentationFactory.java',
+  'android/src/debug/java/dev/bkb/network/BKBHooks.java',
+];
+async function checkPackedGradlePlugin(installed) {
+  for (const file of ANDROID_PLUGIN_FILES)
+    assert(
+      (await readFile(join(installed, file)).catch(() => undefined)) !== undefined,
+      `Packed SDK lacks ${file}`,
+    );
+  const expo = JSON.parse(await readFile(join(installed, 'expo-module.config.json'), 'utf8'));
+  assert.equal(expo.android.name, 'bkbdev_core');
+  assert.equal(expo.android.gradlePlugins[0].sourceDir, 'android/bkb-network-gradle-plugin');
+  const manifest = execFileSync(
+    'unzip',
+    ['-p', join(installed, 'android/bkb-instrument.jar'), 'META-INF/MANIFEST.MF'],
+    { encoding: 'utf8' },
+  );
+  assert(
+    manifest.includes(`Implementation-Version: ${await expectedJarVersion()}`),
+    'The packed bkb-instrument.jar was not built from the current plugin source. Run: pnpm build',
+  );
+  const leftovers = (await readdir(join(installed, 'android/bkb-network-gradle-plugin'))).filter(
+    (entry) => entry === 'build' || entry === '.gradle',
+  );
+  assert.deepEqual(leftovers, [], 'Gradle build output was packed');
+}
 async function checkPackedDeclarations() {
   const artifacts = resolve('.bkb-local/artifacts');
   const consumer = resolve('.bkb-local/sdk-consumer');
@@ -185,6 +222,7 @@ async function checkPackedDeclarations() {
     '-C',
     installed,
   ]);
+  await checkPackedGradlePlugin(installed);
   const metadata = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
   assert.equal(metadata['react-native'], './dist/index.js');
   parse(await readFile(join(installed, metadata['react-native']), 'utf8'), {
@@ -237,9 +275,10 @@ logger.startSpan('load').end({ count: 1 });
   );
 }
 
+await buildGradlePlugin();
 await checkEmittedJavaScript();
 await checkDisabledIntegrations();
 await checkPackedDeclarations();
 console.log(
-  'SDK artifact passed: ES2015 parsing, disabled-runtime isolation, packed installation, TypeScript 3.8.3 declarations. See native probe evidence for runtime verification.',
+  'SDK artifact passed: ES2015 parsing, disabled-runtime isolation, packed installation, Gradle plugin jar built from source and packed, TypeScript 3.8.3 declarations. See native probe evidence for runtime verification.',
 );

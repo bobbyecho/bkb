@@ -45,7 +45,8 @@
     "babel.cjs",
     "bkb-data.cjs",
     "wrap.cjs",
-    "android"
+    "android",
+    "expo-module.config.json"
   ],
   "sideEffects": false,
   "exports": {
