@@ -12,12 +12,12 @@ final class BKBAdapters {
 
   private BKBAdapters() { }
 
-  // Called by BKBHooks for the inserted call. Never throws.
-  static synchronized void install(String id, Object builder) {
+  // Called by BKBHooks for the inserted call (it passes the bridge sink). Never throws.
+  static synchronized void install(String id, Object builder, BKBEventSink sink) {
     for (BKBImageAdapter adapter : ADAPTERS) {
       if (!adapter.id().equals(id)) continue;
       try {
-        record(adapter.install(builder, BKBNetworkModule.sink()));
+        record(adapter.install(builder, sink));
       } catch (Throwable error) {
         record(new BKBAdapterStatus(id, null, BKBAdapterStatus.DEGRADED, String.valueOf(error)));
       }
