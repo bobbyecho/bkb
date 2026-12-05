@@ -194,9 +194,10 @@ through a compatible native workflow and rebuild the application binary.
   The project compiles the library's debug sources except the four classes that use React
   Native (`BKBNetworkModule`, `BKBNetworkCapture`, `BKBClientInstaller`, `BKBBridgeJson`), which
   the fixtures' debug assembly compiles. It is not part of the npm package.
-- The image library adapters (`BKBFrescoAdapter`, `BKBGlideAdapter`) are tested in the same
-  project with look-alike library classes that carry the real package and method names
-  (`src/test/java/com/...`), because the real builders need an Android `Context`. They assert idempotent install, merging, the `image-load`
+- The image library adapters (`BKBFrescoAdapter`, `BKBGlideAdapter`, `BKBCoilAdapter`,
+  `BKBPicassoAdapter`) are tested in the same project with look-alike library classes that carry
+  the real package and method names (`src/test/java/com/...`, `coil`, `coil3`), because the real
+  builders need an Android `Context`. They assert idempotent install, merging, the `image-load`
   JSON, the rate cap and its drop count, bounded in-flight state, status values and that
   hostile arguments never throw. Real library versions are checked on a device (see
   [NETWORK.md](NETWORK.md), image library adapters), not by these tests.

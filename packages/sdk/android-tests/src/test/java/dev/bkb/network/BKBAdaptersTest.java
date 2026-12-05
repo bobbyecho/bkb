@@ -29,12 +29,16 @@ public class BKBAdaptersTest {
   }
 
   @Test
-  public void frescoAndGlideHaveAdapters() {
+  public void everyIdOfThePlanHasAnAdapter() {
     BKBAdapters.install("fresco", new FakeFresco.Builder37(), sink);
     BKBAdapters.install("glide", new FakeGlide.Builder(), sink);
+    BKBAdapters.install("coil", new FakeCoil.Builder(), sink);
+    BKBAdapters.install("picasso", new com.squareup.picasso.Picasso.Builder(), sink);
 
     assertEquals(BKBAdapterStatus.HOOKED, statusOf("fresco").state);
     assertEquals(BKBAdapterStatus.HOOKED, statusOf("glide").state);
+    assertEquals(BKBAdapterStatus.HOOKED, statusOf("coil").state);
+    assertEquals(BKBAdapterStatus.DEGRADED, statusOf("picasso").state);
   }
 
   @Test

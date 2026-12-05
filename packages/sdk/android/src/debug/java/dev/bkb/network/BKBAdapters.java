@@ -9,7 +9,7 @@ import java.util.List;
 final class BKBAdapters {
   private static final List<BKBImageAdapter> ADAPTERS = Collections.unmodifiableList(
       Arrays.<BKBImageAdapter>asList(
-          new BKBFrescoAdapter(), new BKBGlideAdapter()));
+          new BKBFrescoAdapter(), new BKBGlideAdapter(), new BKBCoilAdapter(), new BKBPicassoAdapter()));
   private static final List<BKBAdapterStatus> STATUSES = new ArrayList<BKBAdapterStatus>();
 
   private BKBAdapters() { }

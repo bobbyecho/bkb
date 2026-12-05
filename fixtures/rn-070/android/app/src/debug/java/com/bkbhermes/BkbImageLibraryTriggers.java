@@ -13,7 +13,8 @@ import coil.request.ImageRequest;
 import com.squareup.picasso.Picasso;
 
 // Debug only (BKB-224, owner decision O2). A few seconds after the process starts it loads one
-// image through Coil and one through Picasso, so BKB's native image capture has a client that is
+// image through Coil and one through Picasso (plus one request each that the server answers
+// with 404, for the adapters' failure reports), so BKB's native image capture has a client that is
 // neither React Native's shared one nor Fresco. It is a ContentProvider only because that is the
 // way to run code at process start from src/debug without touching the app's main sources.
 // The images come from the spike image server (scripts/spikes/network-images/image-server.mjs):
@@ -44,7 +45,9 @@ public final class BkbImageLibraryTriggers extends ContentProvider {
     try {
       ImageLoader loader = new ImageLoader.Builder(app).build();
       loader.enqueue(new ImageRequest.Builder(app).data(url("10.jpg")).build());
-      Log.i(TAG, "Coil load enqueued");
+      // The server answers 404 for a path with no image extension: the adapter's failure path.
+      loader.enqueue(new ImageRequest.Builder(app).data(url("12.missing")).build());
+      Log.i(TAG, "Coil loads enqueued");
     } catch (Throwable error) {
       Log.i(TAG, "Coil load failed to start: " + error);
     }
@@ -54,7 +57,8 @@ public final class BkbImageLibraryTriggers extends ContentProvider {
     try {
       Picasso picasso = new Picasso.Builder(app).build();
       picasso.load(url("11.webp")).fetch();
-      Log.i(TAG, "Picasso load enqueued");
+      picasso.load(url("13.missing")).fetch();
+      Log.i(TAG, "Picasso loads enqueued");
     } catch (Throwable error) {
       Log.i(TAG, "Picasso load failed to start: " + error);
     }
