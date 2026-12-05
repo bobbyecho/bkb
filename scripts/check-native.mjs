@@ -16,6 +16,8 @@ async function javaSources(directory) {
 const sources = [
   ...(await javaSources('fixtures/rn-062/android/app/src/main/java')),
   ...(await javaSources('packages/sdk/android/src')),
+  ...(await javaSources('packages/sdk/android/bkb-network-gradle-plugin/src')),
+  ...(await javaSources('packages/sdk/android-tests/src')),
 ];
 checkInspectorNative();
 execFileSync(

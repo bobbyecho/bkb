@@ -21,6 +21,11 @@ final class BKBBridgeJson {
     return payload;
   }
 
+  // One object as a bridge map (the coverage report).
+  static WritableMap map(JSONObject object) {
+    return toMap(object);
+  }
+
   private static WritableMap toMap(JSONObject object) {
     WritableMap map = Arguments.createMap();
     Iterator<String> keys = object.keys();

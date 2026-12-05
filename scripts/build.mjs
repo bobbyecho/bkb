@@ -1,11 +1,15 @@
 import { checkBundle } from './check-bundle.mjs';
 import { desktopEntries, desktopBuildOptions } from './desktop-entries.mjs';
 import { buildDarwinProcess } from './build-darwin-process.mjs';
+import { buildGradlePlugin } from './build-gradle-plugin.mjs';
 import { build } from 'esbuild';
 import { build as buildRenderer } from 'vite';
 import { chmod, mkdir, cp, readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 
+// The Android Gradle plugin jar ships in the SDK package (android/bkb-instrument.jar); it is
+// built from source here and skipped when it already matches.
+await buildGradlePlugin();
 await mkdir('apps/desktop/dist', { recursive: true });
 buildDarwinProcess('apps/desktop/dist');
 await cp('packages/protocol/src/metro-events.json', 'packages/sdk/metro-events.json');

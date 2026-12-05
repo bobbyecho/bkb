@@ -153,6 +153,20 @@ Config plugins customize generated native projects. Their introduction and APIs
 must match the SDK generation under test.
 [Config plugin introduction](https://docs.expo.dev/config-plugins/introduction/).
 
+**Android image library support needs no config plugin and no edit of the generated project.**
+`@bkbdev/core` has an `expo-module.config.json` whose `android.gradlePlugins` entry makes
+Expo's autolinking include `android/bkb-network-gradle-plugin` and apply it to the app, the way
+`expo-dev-launcher` ships its own OkHttp transform, so the debug-only bytecode instrumentation
+([NETWORK.md](NETWORK.md), "Image libraries and the Gradle plugin") works in prebuild (CNG),
+bare Expo and a development build, and survives `expo prebuild --clean`. `android.name:
+"bkbdev_core"` is required: without it Expo includes the library's folder as `:bkbdev-core` while
+React Native includes it as `:bkbdev_core` and the build fails on duplicate resources. Verified
+on Expo SDK 58 (RN 0.88.1, Gradle 9.4.1, AGP 9.2.1); whether SDKs before 58 read `gradlePlugins`
+is unverified, and on those the React Native CLI route (one `apply from` line) applies. The BKB
+transform and `expo-dev-launcher`'s coexist because BKB emits its call before it forwards a
+method's first instruction. `expo-image` does not need the plugin to be seen (its Glide module
+shares React Native's OkHttp client); the plugin lets the Glide adapter see its builder.
+
 ## 5. Monorepos and fixture isolation
 
 - Discover the application root separately from the repository/workspace root.

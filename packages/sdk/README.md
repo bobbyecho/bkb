@@ -377,6 +377,13 @@ with the supplied Java helpers and an app-owned client builder/native rebuild.
 Choose JS or native mode for the same HTTP path. See [Network inspector](../../docs/NETWORK.md)
 for setup, exact per-API coverage, native limits and recorded verification.
 
+On Android, image libraries other than React Native's own (Glide, Coil, Picasso, a custom OkHttp
+client) are reached by a debug-only Gradle plugin shipped in this package. Expo applies it by
+itself. In a React Native CLI app, `npx @bkbdev/cli init` adds one line at the end of
+`android/app/build.gradle` (it needs Android Gradle Plugin 7.2 or newer):
+`apply from: "../../node_modules/@bkbdev/core/android/bkb-instrument.gradle"`. Delete the line to
+turn it off; release builds are never touched. Details: [Network inspector](../../docs/NETWORK.md).
+
 ## Committed re-render observer
 
 `@bkbdev/core/renders` exports `createRenderObserver({enabled: __DEV__})`. Pass the

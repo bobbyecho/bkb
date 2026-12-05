@@ -8,6 +8,7 @@ import { babelStep } from './babel-step';
 import { configSteps } from './config-step';
 import type { InitContext } from './context';
 import { entryStep } from './entry-step';
+import { gradleStep } from './gradle-step';
 import { legacyToken, registerStep } from './register-step';
 import { installStep } from './install-step';
 import { readProjectInfo } from './project';
@@ -28,7 +29,7 @@ function engineLabel(info: ProjectInfo): string {
 }
 
 // `bkb init`: installs @bkbdev/core, writes bkb.config.json, adds the Babel plugin and the
-// register import. Every step is idempotent: running it again changes nothing.
+// register import and, for a React Native CLI app, one Gradle line. Every step is idempotent: running it again changes nothing.
 export async function runInit(context: InitContext): Promise<InitResult> {
   const info = await readProjectInfo(context.root);
   const resolved: InitContext = { ...context, root: info.root };
@@ -49,6 +50,7 @@ export async function runInit(context: InitContext): Promise<InitResult> {
   record(await registerStep(resolved, info, token));
   record(await babelStep(resolved, info));
   record(await entryStep(resolved, info));
+  record(await gradleStep(resolved, info));
   return {
     ok: steps.every((step) => step.status !== 'failed'),
     command: 'init',

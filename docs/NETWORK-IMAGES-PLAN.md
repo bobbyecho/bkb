@@ -65,22 +65,33 @@ proxy (not native instrumentation, needs certificates).
 - `ImagePipelineConfig$Builder.build()` (Fresco), `GlideBuilder.build(Context)` (Glide),
   `ImageLoader$Builder.build()` (Coil 2 and 3), `Picasso$Builder.build()` (Picasso).
 
-Each hook calls a static helper in BKB's library (`BKBHooks`) that returns the listener as a
-`java.lang.reflect.Proxy` over the library's own interface, so BKB's source never references
-Fresco, Glide, Coil or Picasso types and tolerates version changes. Every helper is wrapped in
-`try/catch`; a failed hook marks the adapter degraded and never breaks the app's build or run.
-The transform is limited to those class names (cheap `isInstrumentable`) to keep debug build
-time flat.
+The inserted calls are `BKBHooks.okHttpClientBuilder(builder)` (the constructor) and
+`BKBHooks.adapterBuilder(id, builder)` with `id` one of `fresco`, `glide`, `coil` or `picasso`;
+`GlideBuilder.build` is matched by name because its descriptor differs between 4.x and 5.x. The
+helpers live in BKB's library (`BKBHooks`, a public final debug class) and hand the builder to
+the adapter registry, so BKB's source never references Fresco, Glide, Coil or Picasso types and
+adapters use `java.lang.reflect.Proxy` or name-based access over the library's own interfaces.
+Every helper catches everything; a failed hook marks the adapter degraded and never breaks the
+app's build or run. The transform is limited to those class names (cheap `isInstrumentable`) to
+keep debug build time flat, passes the package version and a hash of the plugin source as an
+`@Input` parameter (Gradle keys its cached transformed jars on it), and emits its call before the
+method's first instruction so it coexists with expo-dev-launcher's transform. Picasso 3
+(`com.squareup.picasso3`) is not hooked: Picasso is OkHttp level only.
 
 **D5. Detection is two-step and reported honestly.**
 
-1. Build time: the plugin reads the variant's resolved runtime dependencies, finds known
-   artifacts and versions, and writes a debug-only asset `bkb-native-images.json`
-   (`{id, version}` per library).
-2. Run time: `Class.forName` probes confirm what is on the class path; the hook helpers set
-   `hooked` when they really run. Coverage states "detected", "hooked" or "not hooked: <reason>"
-   per library; it never claims more than was observed. A library that is present but not
-   instrumented (plugin not applied, AGP too old) is listed with the one-line fix.
+1. Build time: the plugin reads the variant's resolved runtime dependencies (a provider on the
+   resolution result, so nothing resolves while the build is configured), finds known artifacts
+   and versions, and writes a generated debug-only asset `bkb-native-images.json`
+   (`{libraries: [{id, version, artifact}], okhttp}`).
+2. Run time: `BKBNetwork.getCoverage()` combines that asset, `Class.forName` probes and the adapter
+   registry's statuses into `{libraries: [{id, version, detected, state, reason}], okhttpHooked,
+dropped}` with `state` one of `hooked`, `degraded` or `not-hooked`. `hooked` is only what an
+   adapter reported (or, for Picasso, the OkHttp constructor hook having run); a library that is
+   present but not instrumented (plugin not applied, AGP too old) is `not-hooked` with the
+   one-line fix. The JavaScript side turns each entry into a `NetworkCoverage.apis` entry such as
+   `Fresco 2.5.0` (`available`, `unavailable` or `unverified`) and reads the report again after
+   5 and 20 seconds, because Glide and Coil build lazily.
 
 **D6. No image display, and the cost of facts stays tiny.** Image facts come from the first bytes
 of the body, not from decoding. The body tap copies at most the first 64 KiB of an `image/*`
@@ -237,22 +248,32 @@ are not captured; coverage lists this gap.
 
 ## 7. Gradle delivery
 
-The plugin source ships inside the npm package under `android/` (included build). Two ways to
-attach it, decided by spike S1:
+Decided by spike S1 ([findings](NETWORK-IMAGES-SPIKE.md)): an autolinked library cannot register
+the transform on React Native CLI projects (the app project is evaluated first), so one plugin
+source ships in the package and reaches the build two ways.
 
-- Preferred, zero touch: the autolinked library's `build.gradle` waits for the app project's
-  `androidComponents` and registers the transform for the `debug` variant (same rule as the
-  stub: build type named `debug` only).
-- Fallback, one line: the CLI setup (`packages/cli` init) or an Expo config plugin adds the
-  `apply plugin` line to `android/app/build.gradle`; the config plugin covers Expo prebuild.
+- Source: `android/bkb-network-gradle-plugin` (an `AsmClassVisitorFactory`, the detection task and
+  the registration, for the build type named `debug` only).
+- React Native CLI: `android/bkb-instrument.jar`, built from that same source when the package
+  is built (`scripts/build-gradle-plugin.mjs`, run by `pnpm build`, not committed, verified in
+  the packed archive by `pnpm test:sdk`), applied by one line at the end of
+  `android/app/build.gradle`: `apply from: "../../node_modules/@bkbdev/core/android/bkb-instrument.gradle"`.
+  `packages/cli` init adds the line (idempotent; skipped for Expo and for a project that pins an
+  older AGP; delete the line to undo it).
+- Expo: `expo-module.config.json` with `android.gradlePlugins` and `android.name: "bkbdev_core"`.
+  Autolinking includes the plugin source as a build and applies it; no app edit (verified on SDK 58).
 
-AGP older than 7.2 (the RN 0.62 fixture uses 3.5.2) cannot run the instrumentation API. Those
-projects stay at L0 and coverage says "OkHttp instrumentation needs AGP 7.2 or newer". A legacy
-`Transform` implementation is not planned unless the owner asks.
+AGP older than 7.2 (the RN 0.62 fixture uses 3.5.2) cannot run the instrumentation API. The
+plugin prints one warning and skips; those projects stay at L0 and coverage lists each library
+as not hooked with the fix. A legacy `Transform` implementation is not planned unless the owner
+asks. `-Pbkb.instrument=false` (or `bkb.instrument=false` in `gradle.properties`) turns the plugin
+off.
 
-Release proof: `scripts/release-noop.mjs` is extended to assert that release and `debugOptimized`
-dex contain no `dev/bkb` classes and no inserted calls (`BKBHooks`), and that the transform did
-not run for them.
+Release proof: `scripts/release-noop.mjs` asserts that release and `debugOptimized` dex hold only
+the stub classes of `dev.bkb`, none of the inserted-call strings (`BKBHooks`, `okHttpClientBuilder`,
+`adapterBuilder`) and no detection asset, that their `OkHttpClient` constructor has no BKB
+reference, and that the debug APK has the hook call and the detection asset (so the checks are
+not vacuous).
 
 ## 8. Images tab removal (phase 1, first commit)
 

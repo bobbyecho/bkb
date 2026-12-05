@@ -5,6 +5,9 @@ import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +33,18 @@ public final class BKBNetworkModule extends ReactContextBaseJavaModule {
     @Override
     public void publish(JSONObject event) {
       QUEUE.offer(event);
+    }
+  };
+
+  private static final BKBCoverage.Probe CLASS_PROBE = new BKBCoverage.Probe() {
+    @Override
+    public boolean isPresent(String className) {
+      try {
+        Class.forName(className, false, BKBNetworkModule.class.getClassLoader());
+        return true;
+      } catch (Throwable absent) {
+        return false;
+      }
     }
   };
 
@@ -72,6 +87,19 @@ public final class BKBNetworkModule extends ReactContextBaseJavaModule {
     promise.resolve((double) QUEUE.droppedCount());
   }
 
+  // Which image libraries are present and what is hooked for each (BKBCoverage). Resolves a map
+  // `{ libraries: [{ id, version?, detected, state, reason }], okhttpHooked, okhttp?, dropped }`.
+  @ReactMethod
+  public void getCoverage(Promise promise) {
+    try {
+      promise.resolve(BKBBridgeJson.map(BKBCoverage.build(
+          readNativeImagesAsset(), BKBHooks.isOkHttpHooked(), BKBHooks.reachedAdapters(),
+          BKBAdapters.statuses(), CLASS_PROBE, QUEUE.droppedCount())));
+    } catch (Throwable error) {
+      promise.reject("bkb_coverage", String.valueOf(error));
+    }
+  }
+
   // Required by React Native's event-emitter contract; JS owns subscriptions.
   @ReactMethod
   public void addListener(String name) { }
@@ -83,6 +111,24 @@ public final class BKBNetworkModule extends ReactContextBaseJavaModule {
   public void invalidate() {
     stop();
     super.invalidate();
+  }
+
+  // The plugin's build-time detection, or null when the plugin did not run.
+  private String readNativeImagesAsset() {
+    try {
+      InputStream stream = getReactApplicationContext().getAssets().open("bkb-native-images.json");
+      try {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        byte[] chunk = new byte[2048];
+        int read;
+        while ((read = stream.read(chunk)) > 0 && bytes.size() < 65536) bytes.write(chunk, 0, read);
+        return bytes.toString("UTF-8");
+      } finally {
+        stream.close();
+      }
+    } catch (IOException missing) {
+      return null;
+    }
   }
 
   private static boolean emitBatch(List<JSONObject> batch) {

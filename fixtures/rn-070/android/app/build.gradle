@@ -316,3 +316,6 @@ def isNewArchitectureEnabled() {
     // - Set an environment variable `ORG_GRADLE_PROJECT_newArchEnabled=true`
     return project.hasProperty("newArchEnabled") && project.newArchEnabled == "true"
 }
+
+// BKB debug-only network instrumentation (docs/NETWORK.md).
+apply from: "../../node_modules/@bkbdev/core/android/bkb-instrument.gradle"

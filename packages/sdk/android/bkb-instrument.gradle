@@ -1,0 +1,25 @@
+// BKB's debug-only network instrumentation for React Native CLI apps. Apply it with one line at
+// the end of android/app/build.gradle:
+//
+//   apply from: "../../node_modules/@bkbdev/core/android/bkb-instrument.gradle"
+//
+// Expo apps do not need this: Expo's autolinking applies the same plugin from
+// expo-module.config.json. The plugin is bkb-instrument.jar, built from
+// bkb-network-gradle-plugin/ when the package is built. It only touches the build type named
+// `debug`, never fails the build (a problem becomes one warning) and needs AGP 7.2 or newer.
+//
+// The jar has to join the project's own class loader. A `buildscript { classpath }` block in an
+// applied script gets the build-level loader, which cannot see AGP's classes, and a separate
+// URLClassLoader makes AGP reject the transform ("unknown classloader").
+def bkbJar = new File(buildscript.sourceFile.parentFile, 'bkb-instrument.jar')
+try {
+  if (!bkbJar.isFile()) {
+    logger.warn('BKB: bkb-instrument.jar is missing from @bkbdev/core/android: network instrumentation is off. Reinstall @bkbdev/core.')
+  } else {
+    def bkbLoader = project.buildscript.classLoader
+    bkbLoader.addURL(bkbJar.toURI().toURL())
+    project.apply plugin: bkbLoader.loadClass('dev.bkb.instrument.BkbNetworkPlugin')
+  }
+} catch (Throwable error) {
+  logger.warn('BKB: network instrumentation is off, the plugin could not be loaded (' + error + ').')
+}

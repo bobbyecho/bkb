@@ -1,20 +1,34 @@
 // Proof that BKB's native Android library is a no-op outside the `debug` build type
-// (BKB-124, plan section 15). For each Android fixture it builds the debug and release
-// APKs (and debugOptimized when the fixture defines it) and checks:
-//   1. the real interceptor and module classes exist only in the debug APK;
-//   2. the merged manifest of the other variants has no BKB entry;
-//   3. the release JavaScript bundle holds no BKB runtime marker (and no pairing token);
-//   4. with BKB_ANDROID_SERIAL set, the release app installs, starts and logs nothing from BKB.
+// (BKB-124, plan section 15; BKB-229 for the Gradle plugin). For each Android fixture it builds
+// the debug and release APKs (and debugOptimized when the fixture defines it) and checks:
+//   1. the debug APK has the real classes, the inserted OkHttp hook call and the detection asset
+//      (so the checks below are not vacuous);
+//   2. every other variant holds only the stub classes of `dev.bkb`, none of the plugin's
+//      inserted-call strings, no detection asset, and an OkHttp constructor without BKB;
+//   3. the merged manifest of the other variants has no BKB entry;
+//   4. the release JavaScript bundle holds no BKB runtime marker (and no pairing token);
+//   5. with BKB_ANDROID_SERIAL set, the release app installs, starts and logs nothing from BKB.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const FIXTURES = {
-  'rn-070': { app: 'com.bkbhermes', activity: '.MainActivity' },
-  'expo-058': { app: 'dev.bkb.expo58', activity: '.MainActivity' },
+  'rn-070': { app: 'com.bkbhermes', activity: '.MainActivity', variants: ['debug', 'release'] },
+  'expo-058': {
+    app: 'dev.bkb.expo58',
+    activity: '.MainActivity',
+    variants: ['debug', 'release', 'debugOptimized'],
+  },
 };
-const REAL_CLASSES = ['BKBNetworkInterceptor', 'BKBNetworkModule'];
+const REAL_CLASSES = ['BKBNetworkInterceptor', 'BKBNetworkModule', 'BKBHooks'];
+// The only `dev.bkb.network` classes a non-debug APK may hold: the package registration, the
+// empty capture stub and the generated resource and build constants.
+const STUB_CLASSES = /\.(BKBNetworkPackage|BKBNetworkCapture|R(\$\w+)?|BuildConfig)$/;
+// What the Gradle plugin inserts or adds; none may appear in a non-debug dex or APK.
+const INSERTED_STRINGS = ['BKBHooks', 'okHttpClientBuilder', 'adapterBuilder', 'BKBAdapters'];
+const NATIVE_IMAGES_ASSET = 'assets/bkb-native-images.json';
+const OKHTTP_CONSTRUCTOR = '<init>(Lokhttp3/OkHttpClient$Builder;)V';
 // Text the registration and the SDK put in a bundle; none may survive a release build.
 const BUNDLE_MARKERS = [
   '__BKB_REGISTRATION__',
@@ -34,11 +48,31 @@ function apkPath(root, variant) {
   return join(root, 'android/app/build/outputs/apk', variant, `app-${variant}.apk`);
 }
 
+// BKB_SKIP_BUNDLE=1 leaves out the JavaScript bundle step and the bundle check. A git worktree
+// that links a fixture's node_modules needs it: Metro does not follow the links.
+const SKIP_BUNDLE = process.env.BKB_SKIP_BUNDLE === '1';
+
 function build(root, variants) {
   const tasks = variants.map(
     (variant) => ':app:assemble' + variant[0].toUpperCase() + variant.slice(1),
   );
-  run('./gradlew', [...tasks, '-q'], { cwd: join(root, 'android'), stdio: 'ignore' });
+  const skipped = SKIP_BUNDLE
+    ? variants
+        .filter((variant) => variant !== 'debug')
+        .flatMap((variant) => [
+          '-x',
+          ':app:bundle' + variant[0].toUpperCase() + variant.slice(1) + 'JsAndAssets',
+        ])
+    : [];
+  // The fixtures build on different JDKs (RN 0.70 on 11, Expo on 17) while apkanalyzer needs 17:
+  // BKB_GRADLE_JAVA_HOME gives Gradle its own JDK.
+  const env = { ...process.env };
+  if (process.env.BKB_GRADLE_JAVA_HOME) env.JAVA_HOME = process.env.BKB_GRADLE_JAVA_HOME;
+  run('./gradlew', [...tasks, ...skipped, '-q'], {
+    cwd: join(root, 'android'),
+    stdio: 'ignore',
+    env,
+  });
 }
 
 function dexClasses(apk) {
@@ -52,11 +86,62 @@ function checkClasses(name, variant, apk) {
   const classes = dexClasses(apk);
   const real = classes.filter((entry) => REAL_CLASSES.some((cls) => entry.includes(cls)));
   if (variant === 'debug') {
-    assert(real.length >= 2, `${name} debug: the real classes are missing, the check is vacuous`);
+    assert(real.length >= 3, `${name} debug: the real classes are missing, the check is vacuous`);
   } else {
     assert.deepEqual(real, [], `${name} ${variant}: real BKB classes in the APK`);
+    const extra = classes.filter(
+      (entry) => entry.startsWith('dev.bkb.network.') && !STUB_CLASSES.test(entry),
+    );
+    assert.deepEqual(extra, [], `${name} ${variant}: dev.bkb.network classes beyond the stubs`);
   }
   console.log(`${name} ${variant}: classes ${classes.length}, real ${real.length}`);
+}
+
+function dexFiles(apk) {
+  return run('unzip', ['-Z1', apk])
+    .split('\n')
+    .filter((entry) => /^classes\d*\.dex$/.test(entry));
+}
+
+function checkInsertedStrings(name, variant, apk) {
+  const found = new Set();
+  for (const dex of dexFiles(apk)) {
+    const bytes = execFileSync('unzip', ['-p', apk, dex], { maxBuffer: 1 << 28 });
+    for (const text of INSERTED_STRINGS) if (bytes.includes(text)) found.add(text);
+  }
+  assert.deepEqual([...found], [], `${name} ${variant}: plugin strings in the dex`);
+  const entries = run('unzip', ['-Z1', apk]).split('\n');
+  assert(!entries.includes(NATIVE_IMAGES_ASSET), `${name} ${variant}: detection asset in the APK`);
+  console.log(`${name} ${variant}: no inserted-call strings, no detection asset`);
+}
+
+// The OkHttp constructor the plugin rewrites in debug. R8 renames it in a minified build; the
+// class and string checks cover that case.
+function okHttpConstructor(apk) {
+  try {
+    return run(
+      'apkanalyzer',
+      ['dex', 'code', '--class', 'okhttp3.OkHttpClient', '--method', OKHTTP_CONSTRUCTOR, apk],
+      { stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+function checkConstructor(name, variant, apk) {
+  const code = okHttpConstructor(apk);
+  if (variant === 'debug') {
+    assert(code, `${name} debug: the OkHttp constructor is missing, the check is vacuous`);
+    assert(code.includes('BKBHooks;->okHttpClientBuilder'), `${name} debug: no inserted hook call`);
+    const asset = run('unzip', ['-p', apk, NATIVE_IMAGES_ASSET]);
+    assert(Array.isArray(JSON.parse(asset).libraries), `${name} debug: detection asset is invalid`);
+    console.log(`${name} debug: hook call and detection asset present`);
+    return;
+  }
+  if (code === undefined) return console.log(`${name} ${variant}: OkHttp constructor renamed`);
+  assert(!/BKB|dev\/bkb/i.test(code), `${name} ${variant}: BKB reference in OkHttpClient`);
+  console.log(`${name} ${variant}: OkHttp constructor has no BKB reference`);
 }
 
 function checkManifest(name, variant, apk) {
@@ -116,11 +201,18 @@ function runOnDevice(name, apk, serial) {
 
 function verify(name, serial) {
   const root = resolve('fixtures', name);
-  build(root, ['debug', 'release']);
-  checkClasses(name, 'debug', apkPath(root, 'debug'));
-  checkClasses(name, 'release', apkPath(root, 'release'));
-  checkManifest(name, 'release', apkPath(root, 'release'));
-  checkBundle(name, root, apkPath(root, 'release'));
+  const variants = FIXTURES[name].variants;
+  build(root, variants);
+  for (const variant of variants) {
+    const apk = apkPath(root, variant);
+    checkClasses(name, variant, apk);
+    checkConstructor(name, variant, apk);
+    if (variant === 'debug') continue;
+    checkInsertedStrings(name, variant, apk);
+    checkManifest(name, variant, apk);
+  }
+  if (SKIP_BUNDLE) console.log(`${name} release: bundle check skipped (BKB_SKIP_BUNDLE=1)`);
+  else checkBundle(name, root, apkPath(root, 'release'));
   if (serial) runOnDevice(name, apkPath(root, 'release'), serial);
 }
 

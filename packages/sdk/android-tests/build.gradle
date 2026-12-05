@@ -6,6 +6,10 @@
 //   cd packages/sdk/android-tests && ./gradlew test                    (OkHttp 3.12.12, as in RN 0.62 to 0.70)
 //   cd packages/sdk/android-tests && ./gradlew test -PokhttpVersion=4.9.2
 //
+// It also compiles the Gradle plugin source (android/bkb-network-gradle-plugin) and tests its
+// class transform, dependency scan and detection file on the JVM; the plugin's registration with
+// AGP is proven by the fixtures' builds (scripts/release-noop.mjs).
+//
 // This directory is not part of the npm package (`files` lists `android` only).
 plugins {
   id 'java-library'
@@ -18,6 +22,7 @@ buildDir = file("$rootDir/../../../.bkb-local/android-tests/build")
 def okhttpVersion = findProperty('okhttpVersion') ?: '3.12.12'
 
 repositories {
+  google()
   mavenCentral()
 }
 
@@ -32,13 +37,25 @@ sourceSets {
       srcDir '../android/src/debug/java'
       // These use React Native classes. Their logic is thin: the queue and the interceptor
       // hold the behaviour, and the fixtures' assembly checks that these compile.
-      exclude '**/BKBNetworkModule.java', '**/BKBNetworkCapture.java',
-          '**/BKBClientInstaller.java', '**/BKBBridgeJson.java'
+      // (The stand-in below has the module's name, so the exclusion is limited to the library.)
+      def reactNativeClasses = ['BKBNetworkModule.java', 'BKBNetworkCapture.java',
+          'BKBClientInstaller.java', 'BKBBridgeJson.java']
+      exclude { element ->
+        element.file.path.contains('/android/src/debug/') && reactNativeClasses.contains(element.name)
+      }
     }
+    // A plain-Java stand-in for the bridge module, and the Gradle plugin's own sources.
+    java.srcDir 'src/stubs/java'
+    java.srcDir '../android/bkb-network-gradle-plugin/src/main/java'
   }
 }
 
 dependencies {
+  // The plugin classes compile against Gradle and AGP; the tests load only the ones that do not
+  // need them at run time (ASM visitor, targets, dependency scan, JSON).
+  compileOnly gradleApi()
+  compileOnly 'com.android.tools.build:gradle-api:7.3.1'
+  implementation 'org.ow2.asm:asm:9.4'
   implementation "com.squareup.okhttp3:okhttp:${okhttpVersion}"
   implementation 'org.json:json:20231013'
   testImplementation 'junit:junit:4.13.2'
