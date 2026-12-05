@@ -1,9 +1,8 @@
 import { loggingEnabled } from '../environment';
-import { property, requestInfo } from './metadata';
-import { omitted } from './privacy';
+import { nativeItems } from './native-event';
 import { unverifiedApis } from './reporter';
 import type { NetworkCoverage } from './reporter';
-import type { NetworkEvent } from '../../../protocol/src/network-provider';
+import type { ImageLoad, NetworkEvent } from '../../../protocol/src/network-provider';
 export interface AndroidNetworkBridge {
   version: number;
   start(): void;
@@ -14,6 +13,8 @@ export interface AndroidNetworkCaptureOptions {
   bridge: AndroidNetworkBridge | undefined;
   subscribe: (receive: (event: unknown) => void) => () => void;
   onEvent: (event: NetworkEvent) => void;
+  // A load an image library reported. It is not a request: the desktop joins it to its row.
+  onImageLoad?: (load: ImageLoad) => void;
 }
 const owners = new WeakSet<object>();
 export function installAndroidNetworkCapture(options: AndroidNetworkCaptureOptions): {
@@ -76,17 +77,21 @@ class NativeObserver {
   }
   private receive(value: unknown): void {
     if (!this.active) return;
-    try {
-      const event = nativeEvent(value);
-      if (!event) return;
-      if (event.phase === 'start') {
-        if (this.pending.size >= 128 || this.pending.has(event.requestId)) return;
-        this.pending.set(event.requestId, event);
-      } else if (!this.pending.delete(event.requestId)) return;
-      this.options.onEvent(event);
-    } catch {
-      /* Diagnostics cannot fail native requests. */
+    for (const item of nativeItems(value)) {
+      try {
+        if (item.kind === 'image-load') this.options.onImageLoad?.(item.load);
+        else this.receiveNetwork(item.event);
+      } catch {
+        /* Diagnostics cannot fail native requests. */
+      }
     }
+  }
+  private receiveNetwork(event: NetworkEvent): void {
+    if (event.phase === 'start') {
+      if (this.pending.size >= 128 || this.pending.has(event.requestId)) return;
+      this.pending.set(event.requestId, event);
+    } else if (!this.pending.delete(event.requestId)) return;
+    this.options.onEvent(event);
   }
   dispose(): void {
     if (!this.active) return;
@@ -117,46 +122,4 @@ class NativeObserver {
       /* Preserve application cleanup. */
     }
   }
-}
-function nativeEvent(value: unknown): NetworkEvent | undefined {
-  const phase = property(value, 'phase');
-  const id = property(value, 'requestId');
-  const timestamp = property(value, 'timestamp');
-  if (
-    (phase !== 'start' && phase !== 'end') ||
-    typeof id !== 'string' ||
-    id.length > 256 ||
-    typeof timestamp !== 'number' ||
-    !Number.isFinite(timestamp)
-  )
-    return;
-  const base = {
-    ...requestInfo(property(value, 'method'), property(value, 'url')),
-    version: 1 as const,
-    requestId: id,
-    timestamp,
-    transport: 'android-okhttp' as const,
-  };
-  if (phase === 'start') return { ...base, phase };
-  const outcome = property(value, 'outcome');
-  if (outcome !== 'response' && outcome !== 'error' && outcome !== 'abort') return;
-  const status = property(value, 'status');
-  const duration = property(value, 'durationMs');
-  return {
-    ...base,
-    phase,
-    outcome,
-    boundary: outcome === 'response' ? 'headers' : 'none',
-    ...(typeof status === 'number' && Number.isInteger(status) && status >= 0 && status <= 599
-      ? { status }
-      : {}),
-    ...(typeof duration === 'number' && Number.isFinite(duration) && duration >= 0
-      ? { durationMs: duration }
-      : {}),
-    response: { headers: {}, body: omitted('Native metadata collector does not read bodies') },
-    ...{
-      responseUrl: requestInfo(undefined, property(value, 'responseUrl')).url,
-      redirected: property(value, 'redirected') === true,
-    },
-  };
 }

@@ -11,6 +11,8 @@ export { installAndroidNetworkCapture } from './android';
 export type { AndroidNetworkBridge, AndroidNetworkCaptureOptions } from './android';
 export type { NetworkBody, NetworkData } from '../../../protocol/src/network-provider';
 export type {
+  ImageDetails,
+  ImageLoad,
   NetworkEvent,
   NetworkOutcome,
   NetworkRequestInfo,

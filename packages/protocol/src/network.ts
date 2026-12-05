@@ -1,7 +1,16 @@
 import { z } from 'zod';
 import type { LogEvent, Target } from './models';
-import type { NetworkEvent } from './network-provider';
+import { attachImageLoads } from './network-image';
+import {
+  NETWORK_HEADER_NAME_MAX,
+  NETWORK_HEADER_VALUE_MAX,
+  NETWORK_MAX_HEADERS,
+  NETWORK_MAX_REDIRECTS,
+} from './network-provider';
+import type { ImageLoad, NetworkEvent, NetworkRow } from './network-provider';
+export { isImageRow } from './network-image';
 export const NETWORK_CHANNEL = 'bkb.network';
+export const IMAGE_LOAD_EVENT = 'image-load';
 const body = z.object({
   state: z.enum(['captured', 'omitted']),
   reason: z.string().max(256),
@@ -10,7 +19,36 @@ const body = z.object({
   truncated: z.boolean().optional(),
   bodyId: z.string().min(1).max(64).optional(),
 });
-const data = z.object({ headers: z.record(z.string().max(128), z.string().max(256)), body });
+const headers = z
+  .record(z.string().max(NETWORK_HEADER_NAME_MAX), z.string().max(NETWORK_HEADER_VALUE_MAX))
+  .refine((value) => Object.keys(value).length <= NETWORK_MAX_HEADERS, 'Too many headers');
+const data = z.object({ headers, body });
+const positiveInteger = z.number().int().positive().max(1000000);
+const imageSize = z.object({ width: positiveInteger, height: positiveInteger });
+export const imageDetailsSchema = z.object({
+  mime: z.string().max(128).optional(),
+  format: z
+    .enum(['jpeg', 'png', 'gif', 'webp', 'avif', 'heic', 'bmp', 'svg', 'unknown'])
+    .optional(),
+  width: positiveInteger.optional(),
+  height: positiveInteger.optional(),
+  animated: z.boolean().optional(),
+  hasAlpha: z.boolean().optional(),
+});
+// What an image library reported for one load; see `attachImageLoads` for how it is used.
+export const imageLoadSchema = z.object({
+  kind: z.literal('image-load'),
+  url: z.string().max(2048),
+  startedAt: z.number().finite(),
+  endedAt: z.number().finite(),
+  library: z.object({
+    id: z.enum(['fresco', 'glide', 'coil', 'picasso', 'other']),
+    version: z.string().max(64).optional(),
+  }),
+  target: imageSize.optional(),
+  decoded: imageSize.extend({ bytes: z.number().int().nonnegative() }).optional(),
+  error: z.string().max(512).optional(),
+});
 const base = z.object({
   version: z.literal(1),
   requestId: z.string().min(1).max(256),
@@ -19,6 +57,7 @@ const base = z.object({
   method: z.string().max(32),
   url: z.string().max(2048),
   request: data.optional(),
+  hint: z.literal('image').optional(),
 });
 export const networkEventSchema = z.discriminatedUnion('phase', [
   base.extend({ phase: z.literal('start') }),
@@ -31,6 +70,15 @@ export const networkEventSchema = z.discriminatedUnion('phase', [
     response: data.optional(),
     responseUrl: z.string().max(2048).optional(),
     redirected: z.boolean().optional(),
+    bytes: z.number().int().nonnegative().optional(),
+    ttfbMs: z.number().finite().nonnegative().optional(),
+    protocol: z.string().max(32).optional(),
+    redirects: z
+      .array(z.object({ url: z.string().max(2048), status: z.number().int().min(0).max(599) }))
+      .max(NETWORK_MAX_REDIRECTS)
+      .optional(),
+    httpCache: z.enum(['network', 'cache', 'conditional']).optional(),
+    image: imageDetailsSchema.optional(),
   }),
 ]);
 export const networkCoverageSchema = z.object({
@@ -46,18 +94,15 @@ export const networkCoverageSchema = z.object({
     .max(16),
 });
 export type NetworkCoverage = z.infer<typeof networkCoverageSchema>;
-export interface NetworkRow {
-  id: string;
-  start?: Extract<NetworkEvent, { phase: 'start' }>;
-  end?: Extract<NetworkEvent, { phase: 'end' }>;
-  latest: NetworkEvent;
-  status: string;
+export interface NetworkRows {
+  rows: NetworkRow[];
+  coverage?: NetworkCoverage;
+  // Image library reports that matched no request: cache hits, or clients without the interceptor.
+  unmatchedLoads: number;
 }
-export function networkRows(
-  events: LogEvent[],
-  target: Target,
-): { rows: NetworkRow[]; coverage?: NetworkCoverage } {
+export function networkRows(events: LogEvent[], target: Target): NetworkRows {
   const rows = new Map<string, NetworkRow>();
+  const loads: ImageLoad[] = [];
   let coverage: NetworkCoverage | undefined;
   for (const event of events) {
     if (
@@ -71,6 +116,11 @@ export function networkRows(
     if (event.name === 'coverage') {
       const parsed = networkCoverageSchema.safeParse(event.payload);
       if (parsed.success) coverage = parsed.data;
+      continue;
+    }
+    if (event.name === IMAGE_LOAD_EVENT) {
+      const load = imageLoadSchema.safeParse(event.payload);
+      if (load.success) loads.push(load.data);
       continue;
     }
     const parsed = networkEventSchema.safeParse(event.payload);
@@ -92,5 +142,10 @@ export function networkRows(
     if (!row.end && target.status !== 'connected') row.status = 'Disconnected';
     rows.set(row.id, row);
   }
-  return { rows: [...rows.values()].slice(-200).reverse(), ...(coverage ? { coverage } : {}) };
+  const unmatchedLoads = attachImageLoads([...rows.values()], loads);
+  return {
+    rows: [...rows.values()].slice(-200).reverse(),
+    unmatchedLoads,
+    ...(coverage ? { coverage } : {}),
+  };
 }

@@ -64,8 +64,9 @@ Preview limits apply before SDK transport:
 
 - URLs are kept whole (query, fragment and user information included) and capped at
   2,048 characters. Nothing is redacted: see decision 0009.
-- Headers use at most 16 names, 128 characters per name and 256 per value, values
-  included as sent (Authorization and Cookie too). Header previews are normalized
+- Headers use at most 32 names, 128 characters per name and 256 per value, values
+  included as sent (Authorization and Cookie too); one constant owns the limits for the
+  JavaScript hook, the native bridge and the wire schema. Header previews are normalized
   summaries rather than raw wire headers.
 - Request string bodies and already-materialized response text are captured whole
   (BKB-171, [plan](NETWORK-DETAIL-PLAN.md)). The event carries the first 32 KB of the
@@ -78,6 +79,14 @@ Preview limits apply before SDK transport:
   The collector never clones, reads, locks or cancels application response streams.
   An RN polyfill's already-materialized string body can be previewed; unsupported
   representations display an omission reason. XHR text is observed only at load.
+
+End events may also carry, from a native collector only: `bytes` (body bytes the app read,
+not the wire size of a compressed body), `ttfbMs` (request sent to headers), `protocol`,
+`redirects` (up to 10 hops of URL and status), `httpCache` (`network`, `cache` or
+`conditional`) and `image` (format, natural size, animation and alpha read from the first
+bytes of an image body). Both phases may carry `hint: 'image'` when the capture knew the
+request loads an image. Every one of these is absent when unknown, never zero. The wire
+version stays 1; an SDK older than the desktop simply never sends them.
 
 Fetch completes at **headers**, XHR at **load**. Duration uses the monotonic clock
 where available; this is elapsed collector time, not DNS/TLS/server breakdown.
@@ -92,6 +101,25 @@ is muted to prevent recursion. Deferred custom polyfills, cached pre-installatio
 references and asynchronously scheduled sink traffic require consumer handling.
 RN native XHR requires abort/reset before reopening a completed instance; native
 constraints and exceptions are preserved.
+
+## Image requests
+
+A row is an image row when the first of these holds ([plan](NETWORK-IMAGES-PLAN.md),
+decision D1; one function, `isImageRow` in `packages/protocol`, owns it): the capture
+marked it (`hint: 'image'`, or image details on the end event); the response
+`content-type` starts with `image/`; the request `accept` starts with `image/`; or, only
+while no response exists yet and the request names no `accept`, the URL path ends in an
+image extension. The transport does not matter, so a `fetch` that returns an image is an
+image row. Images served from a library's memory or disk cache make no request and have
+no row.
+
+An image library adapter reports a load as a separate `image-load` event on the same
+`bkb.network` channel: URL, start and end time, library (`fresco`, `glide`, `coil`,
+`picasso` or `other`, with a version), the size the image was loaded for, the decoded
+bitmap size and an error. `networkRows` attaches it to the HTTP row as `row.load` when the
+URL is exactly equal and the time spans overlap; with several candidates the earliest row
+that no other report claimed wins. A report that matches no row is dropped and counted in
+`unmatchedLoads`, returned next to `coverage`.
 
 ## Android native HTTP (automatic in debug builds)
 
@@ -110,6 +138,16 @@ An app with its own build type (for example `staging`) needs `matchingFallbacks 
 in that build type so Gradle picks the stub; without it the build stops instead of silently
 choosing the debug code. Turn the feature off with `nativeNetwork: false` in the Babel
 plugin options.
+
+**Bridge payload.** The `bkbNetwork` event carries a batch `{ "batch": [item, ...] }` of at
+most 20 items; a single item object is accepted too. An item is a network event (`phase`
+`start` or `end`, with the fields above plus `requestHeaders` and `responseHeaders` objects)
+or an adapter event (`kind: 'image-load'`). `installAndroidNetworkCapture` validates every
+field, drops what is invalid, normalizes headers like the JavaScript path and passes
+adapter events to `onImageLoad` (the reporter logs them as `image-load`). Native bodies are
+never read, so they stay omitted with the reason "Native collector does not read bodies".
+Which of these fields the Android library fills in today is described below; the contract
+is [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md) section 5.1.
 
 **Duplicate rule.** React Native's networking module tags each request with an `Integer` id.
 The interceptor skips tagged requests, because the JavaScript hook already reports them with

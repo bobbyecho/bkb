@@ -1,7 +1,7 @@
 import type { Logger } from '../types';
 import { loggerInternals } from '../logger-internals';
 import { prepareNetworkEvent } from './full-bodies';
-import type { NetworkEvent } from '../../../protocol/src/network-provider';
+import type { ImageLoad, NetworkEvent } from '../../../protocol/src/network-provider';
 export interface NetworkCoverage {
   mode: 'javascript' | 'android-okhttp';
   apis: Array<{ api: string; status: 'available' | 'unavailable' | 'unverified'; reason: string }>;
@@ -42,6 +42,7 @@ export function unverifiedApis(): NetworkCoverage['apis'] {
 }
 export function createNetworkReporter(logger: Logger): {
   onEvent: (event: NetworkEvent) => void;
+  onImageLoad: (load: ImageLoad) => void;
   reportCoverage: (coverage: NetworkCoverage) => void;
 } {
   const channel = logger.channel('bkb.network');
@@ -62,5 +63,9 @@ export function createNetworkReporter(logger: Logger): {
       internals.sendBody(body.bodyId, body.text);
     }
   };
-  return { onEvent, reportCoverage: (coverage) => channel.log('coverage', coverage) };
+  return {
+    onEvent,
+    onImageLoad: (load) => channel.log('image-load', load),
+    reportCoverage: (coverage) => channel.log('coverage', coverage),
+  };
 }

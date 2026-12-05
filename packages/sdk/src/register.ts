@@ -17,7 +17,7 @@ import { runtimeEngine } from './runtime-engine';
 import type { BkbProjectFile } from './project-config';
 import type { AutoNative } from './auto';
 import type { BkbConfig, LoggerExtras } from './types';
-import type { NetworkEvent } from '../../protocol/src/network-provider';
+import type { ImageLoad, NetworkEvent } from '../../protocol/src/network-provider';
 
 // What the Babel plugin (`@bkbdev/core/babel`) puts in place of __BKB_REGISTRATION__ while it
 // compiles a development bundle: the project's configuration, the app's react-native
@@ -141,7 +141,7 @@ function register(): void {
     const capture = installNetworkCapture({ enabled: true, onEvent: sink.javascript });
     const coverage = javascriptCoverage(capture);
     const nativeCapture = registration.options.nativeNetwork
-      ? installNativeCapture(native, sink.native)
+      ? installNativeCapture(native, sink.native, reporter.onImageLoad)
       : undefined;
     reporter.reportCoverage(
       nativeCapture ? { ...coverage, apis: [...coverage.apis, ...nativeCapture.apis] } : coverage,
@@ -168,6 +168,7 @@ function register(): void {
 function installNativeCapture(
   native: AutoNative,
   onEvent: (event: NetworkEvent) => void,
+  onImageLoad: (load: ImageLoad) => void,
 ): NetworkCoverage | undefined {
   const bridge = native.NativeModules?.BKBNetwork;
   const emitter = native.DeviceEventEmitter;
@@ -180,6 +181,7 @@ function installNativeCapture(
       return () => subscription.remove();
     },
     onEvent,
+    onImageLoad,
   });
   return capture.status === 'installed' ? capture.coverage : undefined;
 }
