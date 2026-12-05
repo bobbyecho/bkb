@@ -42,7 +42,8 @@ final class BKBLoadReporter {
       return false;
     }
     if (!admit()) return false;
-    sink.publish(load.toJson(libraryId, libraryVersion));
+    String version = libraryVersion != null ? libraryVersion : BKBLibraryVersions.version(libraryId);
+    sink.publish(load.toJson(libraryId, version));
     return true;
   }
 

@@ -1,5 +1,7 @@
 {
-  "platforms": ["android"],
+  "platforms": [
+    "android"
+  ],
   "android": {
     "name": "bkbdev_core",
     "gradlePlugins": [
@@ -8,6 +10,7 @@
         "group": "dev.bkb",
         "sourceDir": "android/bkb-network-gradle-plugin"
       }
-    ]
+    ],
+    "gradlePath": "android"
   }
 }

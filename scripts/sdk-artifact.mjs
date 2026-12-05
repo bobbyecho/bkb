@@ -189,6 +189,9 @@ async function checkPackedGradlePlugin(installed) {
     );
   const expo = JSON.parse(await readFile(join(installed, 'expo-module.config.json'), 'utf8'));
   assert.equal(expo.android.name, 'bkbdev_core');
+  // Without a gradlePath, Expo's autolinking drops the React Native package of a library that
+  // also has an expo-module.config.json, and the native module never registers.
+  assert.equal(expo.android.gradlePath, 'android');
   assert.equal(expo.android.gradlePlugins[0].sourceDir, 'android/bkb-network-gradle-plugin');
   const manifest = execFileSync(
     'unzip',

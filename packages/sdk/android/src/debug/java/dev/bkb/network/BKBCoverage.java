@@ -95,7 +95,7 @@ final class BKBCoverage {
 
   // library id (and "okhttp") -> version, from the build-time asset. A missing or unreadable
   // asset gives an empty map: presence then comes from the probes alone.
-  private static Map<String, String> assetVersions(String assetJson) {
+  static Map<String, String> assetVersions(String assetJson) {
     Map<String, String> versions = new HashMap<String, String>();
     if (assetJson == null) return versions;
     try {

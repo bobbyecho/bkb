@@ -23,14 +23,16 @@ function urlPath(url: string): string {
 }
 
 // Whether a row is an image request, decided by the first rule that holds (decision D1):
-// 1. the capture marked it: `hint: 'image'` on either event, or image details on the end event;
+// 1. the capture marked it: `hint: 'image'` on either event, image details on the end event, or
+//    an image library reported the load (a dev server may answer an image without a content type);
 // 2. the response `content-type` starts with `image/`;
 // 3. the request `accept` starts with `image/` (so an image URL that answers with an error page
 //    stays an image row);
 // 4. only while no response exists and the request names no `accept`: the URL path ends in an
 //    image extension.
 // Transport is not part of the rule: a `fetch` that returns an image is an image row.
-export function isImageRow(row: Pick<NetworkRow, 'start' | 'end' | 'latest'>): boolean {
+export function isImageRow(row: Pick<NetworkRow, 'start' | 'end' | 'latest' | 'load'>): boolean {
+  if (row.load !== undefined) return true;
   if (row.start?.hint === 'image' || row.end?.hint === 'image' || row.end?.image !== undefined)
     return true;
   if (startsWithImageType(headerValue(row.end?.response?.headers, 'content-type'))) return true;

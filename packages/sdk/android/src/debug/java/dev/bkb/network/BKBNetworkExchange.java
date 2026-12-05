@@ -73,7 +73,7 @@ final class BKBNetworkExchange implements BKBBodyTap.Listener {
     JSONObject end = endEvent();
     if (end == null) return;
     putResponseFacts(end);
-    put(end, "outcome", outcomeOf(settlement.reason));
+    put(end, "outcome", outcomeOf(settlement.reason, response));
     put(end, "durationMs", elapsedMs());
     put(end, "boundary", "load");
     put(end, "bytes", settlement.bytes);
@@ -143,8 +143,14 @@ final class BKBNetworkExchange implements BKBBodyTap.Listener {
     put(end, "responseHeaders", BKBHeaders.toJson(response.headers()));
   }
 
-  private static String outcomeOf(BKBBodyTap.Reason reason) {
+  // A library that closes an error response without reading it (Coil and Picasso do for a 404)
+  // still got an answer: the status is the fact to show, so only a 2xx or 3xx body closed early
+  // is an abort.
+  private static String outcomeOf(BKBBodyTap.Reason reason, Response answered) {
     if (reason == BKBBodyTap.Reason.COMPLETE) return "response";
+    if (reason == BKBBodyTap.Reason.CLOSED_EARLY && answered != null && answered.code() >= 400) {
+      return "response";
+    }
     return reason == BKBBodyTap.Reason.FAILED ? "error" : "abort";
   }
 

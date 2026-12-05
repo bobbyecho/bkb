@@ -44,7 +44,8 @@ public final class BkbImageLibraryTriggers extends ContentProvider {
   private static void loadThroughCoil(Context app) {
     try {
       ImageLoader loader = new ImageLoader.Builder(app).build();
-      loader.enqueue(new ImageRequest.Builder(app).data(url("10.jpg")).build());
+      loader.enqueue(
+          new ImageRequest.Builder(app).data(url("10.jpg")).addHeader("X-Bkb-Probe", "coil").build());
       // The server answers 404 for a path with no image extension: the adapter's failure path.
       loader.enqueue(new ImageRequest.Builder(app).data(url("12.missing")).build());
       Log.i(TAG, "Coil loads enqueued");

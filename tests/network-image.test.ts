@@ -135,6 +135,13 @@ describe('isImageRow', () => {
     expect(isImageRow(row({ url: 'https://h/images/list?format=.png' }))).toBe(false);
   });
 
+  it('counts a row whose load an image library reported, whatever the response says', () => {
+    const served = row({}, { response: headers({ 'cache-control': 'no-store' }) });
+    expect(isImageRow(served)).toBe(false);
+    const load = { kind: 'image-load', url: 'https://h/a', startedAt: 0, endedAt: 2 } as const;
+    expect(isImageRow({ ...served, load: { ...load, library: { id: 'fresco' } } })).toBe(true);
+  });
+
   it('does not depend on the transport', () => {
     const fetched = row(
       { transport: 'fetch' },

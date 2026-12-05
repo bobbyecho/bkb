@@ -124,6 +124,19 @@ public class BKBNetworkInterceptorFlowTest {
   }
 
   @Test
+  public void anErrorResponseClosedUnreadStillEndsAsAResponseWithItsStatus() throws Exception {
+    server.enqueue(new MockResponse().setResponseCode(404).setBody("not here"));
+    RecordingSink sink = new RecordingSink();
+    Response response = builderWith(sink).build().newCall(requestFor("/missing")).execute();
+    response.close();
+    JSONObject end = sink.phase("end");
+    assertEquals("response", end.getString("outcome"));
+    assertEquals(404, end.getInt("status"));
+    assertEquals("load", end.getString("boundary"));
+    assertEquals(1, sink.phases("end").size());
+  }
+
+  @Test
   public void exactlyOneEndEventWhateverTheReader() throws Exception {
     server.enqueue(new MockResponse().setBody("some body"));
     RecordingSink sink = new RecordingSink();

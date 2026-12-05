@@ -57,6 +57,21 @@ public class BKBLoadReporterTest {
   }
 
   @Test
+  public void aVersionRegisteredLaterFromTheBuildAssetIsUsedAtReportTime() throws Exception {
+    BKBLibraryVersions.clear();
+    BKBLoadReporter early = new BKBLoadReporter("fresco", null, sink, clock);
+
+    BKBLibraryVersions.registerFromAsset(
+        "{\"libraries\":[{\"id\":\"fresco\",\"version\":\"2.6.0\"}],\"okhttp\":\"4.9.3\"}");
+    early.report(load("https://cdn.example.com/a.jpg"));
+
+    assertEquals("2.6.0", sink.all().get(0).getJSONObject("library").getString("version"));
+    BKBLibraryVersions.registerFromAsset(null);
+    BKBLibraryVersions.registerFromAsset("not json");
+    BKBLibraryVersions.clear();
+  }
+
+  @Test
   public void aMissingLibraryVersionIsLeftOut() throws Exception {
     new BKBLoadReporter("coil", null, sink, clock).report(load("https://cdn.example.com/a.jpg"));
 

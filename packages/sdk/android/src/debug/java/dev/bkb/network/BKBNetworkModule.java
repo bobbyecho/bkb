@@ -52,6 +52,14 @@ public final class BKBNetworkModule extends ReactContextBaseJavaModule {
     super(context);
   }
 
+  // Hands the detected library versions to the adapters before the first image load, so every
+  // `image-load` item names its library version.
+  @Override
+  public void initialize() {
+    super.initialize();
+    BKBLibraryVersions.registerFromAsset(readNativeImagesAsset());
+  }
+
   static BKBEventSink sink() {
     return SINK;
   }
@@ -92,8 +100,10 @@ public final class BKBNetworkModule extends ReactContextBaseJavaModule {
   @ReactMethod
   public void getCoverage(Promise promise) {
     try {
+      String asset = readNativeImagesAsset();
+      BKBLibraryVersions.registerFromAsset(asset);
       promise.resolve(BKBBridgeJson.map(BKBCoverage.build(
-          readNativeImagesAsset(), BKBHooks.isOkHttpHooked(), BKBHooks.reachedAdapters(),
+          asset, BKBHooks.isOkHttpHooked(), BKBHooks.reachedAdapters(),
           BKBAdapters.statuses(), CLASS_PROBE, QUEUE.droppedCount())));
     } catch (Throwable error) {
       promise.reject("bkb_coverage", String.valueOf(error));
