@@ -161,6 +161,31 @@ decoded?: { width, height, bytes }, error? }`, merged by D8 into the row as
 `row.load` for the desktop. `decodedBytes` on screen is `decoded.bytes` when measured, else the
 estimate.
 
+### 5.1 Native bridge contract (Android to JS)
+
+Both the Java side (phases 4 to 7) and the JS side (phase 2) follow this. The bridge event name
+stays `bkbNetwork`. Its payload is a batch: `{ "batch": [ item, ... ] }` (at most 20 items). The JS
+parser also accepts a single item object, as the current library emits.
+
+An item is either a network event or an adapter event.
+
+Network event (JSON keys; omit what is unknown, never send zero for unknown):
+
+- common: `phase` (`start` or `end`), `requestId` (string), `timestamp` (epoch ms), `method`,
+  `url` (full, at most 2048 chars), `hint` (`image` when known at start), `requestHeaders`
+  (object of strings).
+- end only: `outcome` (`response`, `error`, `abort`), `status`, `durationMs` (request start to last
+  byte), `ttfbMs`, `bytes`, `boundary` (`headers` or `load`), `protocol`, `httpCache` (`network`,
+  `cache`, `conditional`), `redirects` (array of `{url, status}`), `responseUrl`, `redirected`,
+  `responseHeaders` (object of strings), `image` (`{mime, format, width, height, animated,
+hasAlpha}`).
+
+Adapter event: `{ "kind": "image-load", "url", "startedAt", "endedAt", "library": {"id", "version"},
+"target": {"width", "height"}, "decoded": {"width", "height", "bytes"}, "error" }`, with
+`library.id` one of `fresco`, `glide`, `coil`, `picasso`, `other`.
+
+Header objects follow the shared caps (32 names, 128 characters per name, 256 per value).
+
 Header normalization reuses `packages/sdk/src/network/privacy.ts`. The shared cap of 16 header
 names is raised to 32 for both the JS and native paths, one constant.
 
