@@ -148,6 +148,8 @@ Logs from your app's JavaScript runtime, from Metro and from your own `getLogger
 
 Requests from `fetch` and `XMLHttpRequest`, plus native networking on Android, with method, URL, status and duration. Open one to see its headers and body. Values appear as the app sent them, `Authorization` and `Cookie` included.
 
+On Android, image requests from React Native's `Image`, expo-image, Fresco, Glide, Coil and Picasso show up too. Filter them with `Image`, and open one for its format, size, decoded memory, cache state and timing. BKB shows no image preview. Debug builds only; React Native CLI projects add one Gradle line for library details and Expo SDK 58 needs nothing. See [Image requests in Network](docs/NETWORK-IMAGES.md).
+
 </details>
 
 <details>

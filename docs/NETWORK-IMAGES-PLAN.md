@@ -1,7 +1,8 @@
 # Network image capture (Android first), Image filter, Images tab removal
 
-Status: owner-approved on 2026-12-06 with the decisions in section 14. Branch to create:
-`network-images`.
+Status: implemented through phase 7, see TODO (BKB-224 to BKB-232). Owner-approved on 2026-12-06
+with the decisions in section 14. The user guide is [NETWORK-IMAGES.md](NETWORK-IMAGES.md); this
+file stays the design record and section 15 lists where the build differs from it.
 Read first: AGENTS.md, DESIGN.md, docs/ENGINEERING.md, docs/TYPESCRIPT.md, docs/NATIVE.md,
 docs/NETWORK.md, docs/NETWORK-DETAIL-PLAN.md and decision 0009 (values are shown as captured).
 
@@ -21,16 +22,16 @@ iOS native code, changes to Asset Explorer or the element inspector's image prev
 
 ## 2. What exists today (verified in the repo)
 
-| Area               | Fact                                                                                                                                                                                                      |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Android library    | `packages/sdk/android`, autolinked, real code only in `debug`. Wraps RN's `OkHttpClientFactory` so one interceptor sees RN's shared client (RN `Image`/Fresco).                                           |
-| Interceptor limits | Metadata only, ends at headers, no request or response headers, skips requests tagged with an `Integer` (the JS hook owns them), 100 events per second, one bridge emit per event.                        |
-| URL handling       | `BKBNetworkInterceptor.safeUrl` strips query, fragment and user info. This contradicts decision 0009 and breaks signed image URLs. Fixed in phase 4.                                                      |
-| Blind spots        | Clients not built from RN's factory: Glide's OkHttp integration (expo-image, react-native-fast-image), Coil, Picasso and any app-owned `OkHttpClient`. Confirm for expo-image in spike S2.                |
-| Wire               | `NetworkEvent` v1 (`packages/protocol/src/network-provider.ts`), transports `fetch`, `xhr`, `android-okhttp`.                                                                                             |
-| Desktop Network    | `Network.tsx` (status select, sort select), `NetworkDetail.tsx` with Response and Request tabs.                                                                                                           |
-| Fixtures           | RN 0.62 (AGP 3.5.2, Gradle 6.0.1, Fresco 2.0.0), RN 0.70 (AGP 7.2.1, Gradle 7.5.1, Fresco 2.5.0), Expo 58 (Gradle 9.4.1, Fresco 3.7.0, expo-image with Glide 5.0.5 and OkHttp 4.9.2). No Coil or Picasso. |
-| Next task id       | BKB-224 (TODO.md ends at BKB-223).                                                                                                                                                                        |
+| Area               | Fact                                                                                                                                                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android library    | `packages/sdk/android`, autolinked, real code only in `debug`. Wraps RN's `OkHttpClientFactory` so one interceptor sees RN's shared client (RN `Image`/Fresco).                                                                                 |
+| Interceptor limits | Metadata only, ends at headers, no request or response headers, skips requests tagged with an `Integer` (the JS hook owns them), 100 events per second, one bridge emit per event.                                                              |
+| URL handling       | `BKBNetworkInterceptor.safeUrl` strips query, fragment and user info. This contradicts decision 0009 and breaks signed image URLs. Fixed in phase 4.                                                                                            |
+| Blind spots        | Clients not built from RN's factory: Glide's OkHttp integration (expo-image, react-native-fast-image), Coil, Picasso and any app-owned `OkHttpClient`. Confirm for expo-image in spike S2.                                                      |
+| Wire               | `NetworkEvent` v1 (`packages/protocol/src/network-provider.ts`), transports `fetch`, `xhr`, `android-okhttp`.                                                                                                                                   |
+| Desktop Network    | `Network.tsx` (status select, sort select), `NetworkDetail.tsx` with Response and Request tabs.                                                                                                                                                 |
+| Fixtures           | RN 0.62 (AGP 3.5.2, Gradle 6.0.1, Fresco 2.0.0), RN 0.70 (AGP 7.2.1, Gradle 7.5.1, Fresco 2.6.0 as resolved), Expo 58 (Gradle 9.4.1, Fresco 3.7.0, expo-image with Glide 5.0.5 and OkHttp 4.9.2). Coil and Picasso came with phase 0 (BKB-224). |
+| Next task id       | BKB-224 (TODO.md ends at BKB-223).                                                                                                                                                                                                              |
 
 ## 3. Decisions in this plan
 
@@ -312,17 +313,17 @@ process in docs/RELEASE.md when the owner asks.
 
 ## 10. Phases (one commit each, no push and no MR until the owner asks)
 
-| Phase | Task id | Content                                                                                                                                         | Exit evidence                                                                                                                                |
-| ----- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | BKB-224 | Spikes S1 to S3 (below), the Coil and Picasso trigger code in the RN 0.70 fixture. Findings in `docs/NETWORK-IMAGES-SPIKE.md`. No product code. | Written answers and measurements; go or no-go on L1 wiring.                                                                                  |
-| 1     | BKB-225 | Remove the Images tab and SDK Images (section 8), decision 0011.                                                                                | typecheck, lint, format, build, vitest pass; grep finds no Images references outside archives.                                               |
-| 2     | BKB-226 | Protocol and JS SDK: schema and types (section 5), `isImageRow`, header cap, native event parsing in `android.ts`, D8 join in `networkRows`.    | Unit tests: classification order, schema bounds, native event parsing, join (match, overlap, unmatched dropped and counted).                 |
-| 3     | BKB-227 | Desktop: filter, Size column and sort, `ImageDetail`, coverage lines. Works from JS image responses and fake native events.                     | Unit tests for helpers and filter logic; owner checks the UI by hand (both themes, 200% zoom).                                               |
-| 4     | BKB-228 | Interceptor v2: full URL fix, headers, body tap, probe, event queue, caps (L0 only).                                                            | JVM tests (MockWebServer): sniffers per format, tap settles once, caps, skip rules. Gradle debug and release assembly on the three fixtures. |
-| 5     | BKB-229 | Gradle plugin: Builder injection, detection manifest, coverage, release proof.                                                                  | Instrumented bytecode test on a sample jar; debug assembly on RN 0.70 and Expo; release-noop assertions extended.                            |
-| 6     | BKB-230 | Adapters Fresco and Glide (hooks, join data, coverage, degraded states).                                                                        | Proxy-based unit tests per interface; hook presence in the built debug dex for RN 0.70 and Expo.                                             |
-| 7     | BKB-231 | Adapters Coil and Picasso, checked on the RN 0.70 fixture.                                                                                      | Same as phase 6, plus a load seen on the OPPO phone.                                                                                         |
-| 8     | BKB-232 | Docs (`NETWORK.md` and `NATIVE.md` updates, a new `docs/NETWORK-IMAGES.md`), TODO, CHANGELOG, compatibility record.                             | Docs match behaviour; limits listed.                                                                                                         |
+| Phase | Task id | Content                                                                                                                                                                       | Exit evidence                                                                                                                                |
+| ----- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | BKB-224 | Spikes S1 to S3 (below), the Coil and Picasso trigger code in the RN 0.70 fixture. Findings in `docs/NETWORK-IMAGES-SPIKE.md`. No product code.                               | Written answers and measurements; go or no-go on L1 wiring.                                                                                  |
+| 1     | BKB-225 | Remove the Images tab and SDK Images (section 8), decision 0011.                                                                                                              | typecheck, lint, format, build, vitest pass; grep finds no Images references outside archives.                                               |
+| 2     | BKB-226 | Protocol and JS SDK: schema and types (section 5), `isImageRow`, header cap, native event parsing in `android.ts`, D8 join in `networkRows`.                                  | Unit tests: classification order, schema bounds, native event parsing, join (match, overlap, unmatched dropped and counted).                 |
+| 3     | BKB-227 | Desktop: filter, Size column and sort, `ImageDetail`, coverage lines. Works from JS image responses and fake native events.                                                   | Unit tests for helpers and filter logic; owner checks the UI by hand (both themes, 200% zoom).                                               |
+| 4     | BKB-228 | Interceptor v2: full URL fix, headers, body tap, probe, event queue, caps (L0 only).                                                                                          | JVM tests (MockWebServer): sniffers per format, tap settles once, caps, skip rules. Gradle debug and release assembly on the three fixtures. |
+| 5     | BKB-229 | Gradle plugin: Builder injection, detection manifest, coverage, release proof.                                                                                                | Instrumented bytecode test on a sample jar; debug assembly on RN 0.70 and Expo; release-noop assertions extended.                            |
+| 6     | BKB-230 | Adapters Fresco and Glide (hooks, join data, coverage, degraded states).                                                                                                      | Proxy-based unit tests per interface; hook presence in the built debug dex for RN 0.70 and Expo.                                             |
+| 7     | BKB-231 | Adapters Coil and Picasso, checked on the RN 0.70 fixture.                                                                                                                    | Same as phase 6, plus a load seen on the OPPO phone.                                                                                         |
+| 8     | BKB-232 | Docs (`NETWORK.md` and `NATIVE.md` updates, a new `docs/NETWORK-IMAGES.md`), TODO, compatibility record, integrated device run. The changelog is generated by `pnpm release`. | Docs match behaviour; limits listed.                                                                                                         |
 
 Phases 2 and 3 do not wait for native work; phases 6 and 7 are independent of each other.
 Update TODO.md items with verified work only, in the Delivered / Verified / Not run format.
@@ -384,3 +385,21 @@ adapters) and the same release no-op proof apply.
 | O4  | The shared header cap goes from 16 to 32 names for JS and native.                                                                                                              |
 | O5  | The OPPO phone connected by the owner may be used for the spikes and the native phases.                                                                                        |
 | O6  | BKB does not show image previews or thumbnails: the developer can fetch the URL with curl, and image display in the desktop could hurt its performance. Removed from the plan. |
+
+## 15. Where the build differs from this plan
+
+Recorded by the integrated run on a phone (BKB-232, compatibility/network-images-verification.json).
+
+- Fresco on the RN 0.70 fixture resolves to 2.6.0, not 2.5.0 (section 2). The adapter's floor
+  stays 2.5.
+- The hook is the `OkHttpClient(OkHttpClient.Builder)` constructor (D4, spike S2), and the plugin
+  is delivered as in section 7.
+- Expo also needs `android.gradlePath: "android"` in `expo-module.config.json`. Without it
+  Expo's autolinking dropped the library's React Native package and no native event reached
+  JavaScript (found in phase 8, fixed there).
+- `image-load` items carry the library version (detected versions are registered when the
+  module initializes), which the plan assumed but no code did until phase 8.
+- An error response (4xx, 5xx) that a library closes unread ends as `response` with its status,
+  not `abort`; an image row can also be recognised by an adapter's report when the response has
+  no content type.
+- Native events are only forwarded once JavaScript listens, so requests before that are lost.

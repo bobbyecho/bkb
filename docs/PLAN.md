@@ -31,6 +31,9 @@ BKB-041–043 add bounded headers/materialized text previews, elapsed timing, th
 Network list/detail workbench and an optional verified Android OkHttp metadata path.
 Per-API coverage keeps native iOS and unverified Expo APIs explicit; stream bodies
 are never read for previews. See [Network](NETWORK.md) for the recorded limits.
+Native image requests on Android (RN `<Image>`, expo-image, Fresco, Glide, Coil, Picasso)
+appear as Network rows with an Image filter and image facts: see
+[Image requests in Network](NETWORK-IMAGES.md), built through BKB-224 to BKB-232.
 See [Console and Native Logs](CONSOLE-NATIVE.md). The version-1
 [identity/capability registry](IDENTITY-REGISTRY.md) now supplies canonical Connections
 coverage; the selected Simulator binding path is verified; broader connection lifecycle
@@ -189,7 +192,8 @@ Network inspection starts with bounded JS/runtime capture and adds native HTTP-s
 coverage only where verified. Preserve original application bodies/callbacks, avoid
 duplicate fetch/XHR records, and mark incomplete, redacted and unsupported fields.
 Image loads can occur outside fetch/XHR; native image traffic is captured as Network rows
-(decision 0011, [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md)).
+(decision 0011, [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md), user guide
+[NETWORK-IMAGES.md](NETWORK-IMAGES.md)). Android only so far; iOS native capture is not started.
 
 The custom SDK keeps its actual [public API](../packages/sdk/README.md): createLogger,
 log, channel, table, startSpan, connection state and disconnect. Calls carry event

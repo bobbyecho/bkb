@@ -26,6 +26,11 @@ three approved fixtures, with SDK/source/configuration hashes. This is bundler
 evidence; optional registration delivery is covered by the authenticated Node SDK
 harness and Electron bridge test. It adds no native-runtime or full-range claim.
 
+[network-images-verification.json](network-images-verification.json) records the BKB-232
+integrated run of native image capture on an OPPO phone (Android 11) for the RN 0.70 and Expo 58
+fixtures, with detected library versions, observed values, the defects it found and an explicit
+list of what did not run. RN 0.62 was built only, and iOS is not started.
+
 Run `node scripts/inventory.mjs` with network access to refresh the inventory.
 Review the resulting version changes before changing the supported target range.
 The script reads npm package metadata and Expo package archives. Older Expo RN

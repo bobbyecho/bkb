@@ -217,6 +217,14 @@ through a compatible native workflow and rebuild the application binary.
   `pnpm test:sdk`; `pnpm test:release-noop` proves release and `debugOptimized` carry none of it
   (stub classes only, no inserted-call strings, no detection asset, an untouched OkHttp
   constructor) while debug has the hook call and the asset.
+- Image capture end to end on a device, without Electron: install the fixture's debug build
+  with the current packed SDK, then
+  `BKB_ANDROID_SERIAL=<serial> node scripts/network-images-probe.mjs <rn-070|expo-058>` starts a
+  headless agent, the fixture's Metro and an image server, collects the `bkb.network` events and
+  `node scripts/network-images-report.mjs <events.json>` runs the protocol's `networkRows` over
+  them (rows with their facts, `row.load`, `unmatchedLoads`, coverage). It needs the debug
+  APK's own image cache cleared between runs (the probe clears the app data), because a cache
+  hit makes no request. Results are in `compatibility/network-images-verification.json`.
 - Exercise start/stop/reload/reconnect, cancellation, PID reuse, lost permissions,
   backgrounding, queue saturation, and simultaneous projects sharing a device.
 - Compare captured logs/network/metrics with independent ground truth. Test that

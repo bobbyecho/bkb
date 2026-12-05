@@ -3,7 +3,8 @@
 BKB-040 through BKB-043 provide an optional SDK collector and the Electron Network
 workbench. Select a project, Metro binding, device and one app/runtime. Network uses
 that exact runtime's authenticated SDK events; desktop selection never assigns the
-origin of an incoming request.
+origin of an incoming request. Image requests, their facts and the Android library adapters
+have their own guide: [NETWORK-IMAGES.md](NETWORK-IMAGES.md).
 
 ## Setup
 
@@ -167,8 +168,9 @@ is [NETWORK-IMAGES-PLAN.md](NETWORK-IMAGES-PLAN.md) section 5.1.
   `Content-Type` starts with `image/`.
 - A body tap (`BKBBodyTap`) wraps the response body. It forwards every read, counts the bytes
   handed to the application's reader and settles once: at the last byte, when the application
-  closes the body or when a read fails (`outcome` `response`, `abort` or `error`). The end event
-  is sent then, with `boundary: load`, `durationMs` from request start to that moment and
+  closes the body or when a read fails (`outcome` `response`, `abort` or `error`; a 4xx or 5xx
+  body closed unread, as Coil and Picasso do for a 404, still ends as `response` with its
+  status). The end event is sent then, with `boundary: load`, `durationMs` from request start to that moment and
   `bytes`. Bodies of `HEAD` requests, `101` responses, `text/event-stream`, empty bodies and
   failed requests are not tapped: their end event comes with the headers (`boundary: headers`).
   If the wrapper cannot be built the application gets the untouched response.
@@ -190,8 +192,9 @@ bodies. Everything else (image loads, native libraries on the shared client) is 
 factory and the build-time hook). Verified on the Android emulator with the RN 0.70
 fixture: a JavaScript `fetch` produced no native event and an `<Image>` URI produced one.
 
-**Limits.** Without the Gradle plugin the interceptor sees only clients built from React
-Native's shared factory. An app that calls `OkHttpClientProvider.setOkHttpClientFactory` itself after startup replaces
+**Limits.** Native events are forwarded once the app's JavaScript listens, so requests made
+before that are not reported. Without the Gradle plugin the interceptor sees only clients built
+from React Native's shared factory. An app that calls `OkHttpClientProvider.setOkHttpClientFactory` itself after startup replaces
 BKB's wrapper, and other HTTP libraries and WebSockets are not seen. Fresco's and Glide's
 memory and disk caches produce no request, so repeated image loads are undercounted here.
 `bytes` counts what the application's buffered reader pulled from the body, so a reader that
@@ -220,12 +223,14 @@ reported where the library says so. Each adapter ends in one status: `hooked`, `
 | Picasso 2.x               | `Picasso.Builder.listener`                                                       | Failures only (`onImageLoadFailed`: URL, error); `startedAt` is the end minus 10 seconds.                                                                                                                                                                                      | `degraded` by design, "Picasso: failures reported, OkHttp level for the rest": Picasso has no documented hook for the source of a successful load. The builder takes one listener and throws `IllegalStateException` on a second; when the app set its own, BKB does not replace it and reports "Picasso: OkHttp level only (the app set its own listener)". |
 
 Verified: JVM tests with look-alike classes that carry the real names and signatures
-(`packages/sdk/android-tests`), and on the OPPO phone (Android 11) with a throwaway stand-in for
-the Gradle plugin's `BKBHooks`: Fresco 2.5.0 on RN 0.70, Coil 2.0.0 and Picasso 2.8 on RN 0.70,
-Fresco 3.7.0 and Glide 5.0.5 (expo-image) on Expo 58, each producing `image-load` items for real
-loads next to the HTTP events of the same URLs. Not verified: Fresco 2.0.0 (RN 0.62, no
-transform on AGP 3.5.2), Glide 4.9 to 4.x, Coil 3, Picasso 3, react-native-fast-image, apps that
-set their own listener on a real library builder, and the join on the desktop (JavaScript side).
+(`packages/sdk/android-tests`), and on the OPPO phone (Android 11) with the real Gradle plugin,
+adapters and JavaScript side together (BKB-232, headless agent, no desktop): Fresco 2.6.0 (the
+version RN 0.70.15 resolves), Coil 2.0.0 and Picasso 2.8 on the RN 0.70 fixture, Fresco 3.7.0 and
+Glide 5.0.5 (expo-image) on Expo 58, each producing `image-load` items for real loads that
+`networkRows` attached to the HTTP rows of the same URLs (`unmatchedLoads` 0). Not verified:
+Fresco 2.0.0 (RN 0.62, no transform on AGP 3.5.2), Fresco 2.5.0 exactly, Glide 4.9 to 4.x, Coil
+3, Picasso 3, react-native-fast-image, apps that set their own listener on a real library
+builder, and the desktop screens (the owner checks them by hand).
 
 **Release proof.** `BKB_ANDROID_SERIAL=<serial> pnpm test:release-noop [fixture...]` builds the
 debug, release and (Expo 58) `debugOptimized` APKs of the RN 0.70 and Expo 58 fixtures and
@@ -274,8 +279,11 @@ becomes one warning and the app builds without instrumentation.
 
 - Expo: nothing. `expo-module.config.json` in the package makes Expo's autolinking apply the
   plugin to the app (`android.gradlePlugins`, and `android.name: "bkbdev_core"` so that Expo and
-  React Native include the library's folder as one project). Verified on Expo SDK 58; earlier
-  SDKs are unverified. An Expo project with the `apply from` line as well is fine: the second
+  React Native include the library's folder as one project). `android.gradlePath: "android"` is
+  required as well: without it Expo's autolinking treats the package as an Expo module and
+  leaves its React Native package (`BKBNetworkPackage`) out of the generated `PackageList`, so
+  `NativeModules.BKBNetwork` is null and no native event or coverage reaches JavaScript. Verified
+  on Expo SDK 58; earlier SDKs are unverified. An Expo project with the `apply from` line as well is fine: the second
   application does nothing.
 - Off switch: `bkb.instrument=false` in `gradle.properties` (or `-Pbkb.instrument=false`).
 
@@ -337,14 +345,15 @@ unverified. The older explicit `installAndroidNetworkCapture` API still exists f
 The Network coverage disclosure reports availability per API. The Connections
 registry projects this as runtime-reported limited coverage, never full HTTP coverage.
 
-| API                               | Execution evidence                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------- |
-| Global fetch/XHR                  | Android RN 0.62.3/JSC, RN 0.70.15/Hermes and Expo 58.0.26/RN 0.88.1 development build |
-| Configured Android OkHttp clients | RN 0.70.15 debug fixture; metadata-only mode                                          |
-| Imported `expo/fetch`             | Unverified; not covered merely because global fetch works                             |
-| Expo FileSystem, Expo Image       | Unverified; their native paths are not inferred from fetch/XHR                        |
-| Native iOS/custom HTTP clients    | Unverified                                                                            |
-| Expo Go                           | Unsupported                                                                           |
+| API                               | Execution evidence                                                                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Global fetch/XHR                  | Android RN 0.62.3/JSC, RN 0.70.15/Hermes and Expo 58.0.26/RN 0.88.1 development build                                             |
+| Configured Android OkHttp clients | RN 0.70.15 and Expo 58 debug fixtures on an OPPO phone, see [NETWORK-IMAGES.md](NETWORK-IMAGES.md)                                |
+| Imported `expo/fetch`             | Unverified; not covered merely because global fetch works                                                                         |
+| Expo Image                        | Expo 58.0.26 development build: native rows with image facts, joined to the Glide adapter's load (BKB-232). Other SDKs unverified |
+| Expo FileSystem                   | Unverified; its native path is not inferred from fetch/XHR                                                                        |
+| Native iOS/custom HTTP clients    | Unverified                                                                                                                        |
+| Expo Go                           | Unsupported                                                                                                                       |
 
 Missing/unknown bridge versions are unavailable. Cached references and APIs that
 bypass global hooks remain explicit gaps. Three fixtures do not verify every RN
@@ -391,4 +400,9 @@ filters, disconnection, independent clear, pause, both themes and 200% zoom.
 `BKB_ANDROID_SERIAL=... pnpm test:network-native <fixture>` reuses the three approved
 fixtures and checks the automatic JavaScript capture (RN 0.70 and Expo 58 verified; the native
 layer is covered by `pnpm test:release-noop` and the duplicate rule's unit tests).
-Evidence and limits are recorded in `compatibility/network-inspector-verification.json`.
+`BKB_ANDROID_SERIAL=... node scripts/network-images-probe.mjs <fixture>` runs the image path
+without Electron: a headless agent, the fixture's Metro and an image server drive an installed
+debug build, and `node scripts/network-images-report.mjs <events.json>` prints what
+`networkRows` makes of the received events. Evidence and limits are recorded in
+`compatibility/network-inspector-verification.json` and, for images,
+`compatibility/network-images-verification.json`.

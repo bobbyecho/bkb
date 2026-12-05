@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-06",
+  "tickets": ["BKB-224", "BKB-228", "BKB-229", "BKB-230", "BKB-231", "BKB-232"],
+  "status": "Image capture in Network ran end to end on a physical Android phone for RN 0.70 and Expo 58 (headless agent, no desktop). RN 0.62 was built but not run on a device. iOS is not started.",
+  "method": {
+    "summary": "A headless BKB agent (no Electron), the fixture's Metro and an image server ran on the Mac. The fixture's debug APK, built with the current packed @bkbdev/core, ran on the phone. The agent's bkb.network events were saved and the protocol's own networkRows function was run over them. The app data was cleared before each run because a library cache hit makes no request.",
+    "commands": [
+      "BKB_ANDROID_SERIAL=<serial> node scripts/network-images-probe.mjs <rn-070|expo-058>",
+      "node scripts/network-images-report.mjs <events.json>"
+    ],
+    "evidence": ".bkb-local/evidence/network-images/<fixture>/<run>/ (events.json, metro.log, logcat.txt; local, not committed)",
+    "sdk": "bkbdev-core-1.3.0.tgz sha256 fe2a8381163e22cb806d83d098dc46622a4d040b098e3d44836ec2fa6c96e019 (packed from the BKB-232 working tree, extracted into each fixture's node_modules)"
+  },
+  "device": {
+    "phone": "OPPO CPH2239, Android 11, arm64-v8a, USB",
+    "emulator": "emulator-5554 (Android 16): an rn-062 install and run was attempted and abandoned, see notRun"
+  },
+  "runs": [
+    {
+      "fixture": "rn-070",
+      "reactNative": "0.70.15",
+      "engine": "hermes",
+      "platform": "oppo-phone",
+      "build": "JDK 11, Gradle 7.5.1, AGP 7.2.1, apply-from line present, apk sha256 c863f07d8558fd09c9bb6f671a5dcd9af1423f48484d36b161752439f46b2cef",
+      "detected": {
+        "fresco": "2.6.0",
+        "coil": "2.0.0",
+        "picasso": "2.8",
+        "okhttp": "4.9.3"
+      },
+      "evidence": ".bkb-local/evidence/network-images/rn-070/1796506276451",
+      "counts": {
+        "nativeRows": 16,
+        "javascriptRows": 3,
+        "rowsWithLibraryLoad": 15,
+        "unmatchedLoads": 0,
+        "duplicatesOfJavascriptRequests": 0
+      },
+      "observed": [
+        "RN <Image> (Fresco) loads of http://127.0.0.1:8099/remote.png?token=fixture-secret and four list images: the whole URL with its query, status 200, response headers (6), bytes 216594, ttfbMs about 35, durationMs about 48 with boundary load, protocol http/1.1, httpCache network, hint image, image {png, 400 x 300, animated false, alpha false}, row.load library fresco 2.6.0.",
+        "Image.prefetch of a JPEG, PNG, WebP and GIF (unique query each): formats jpeg 1200 x 900, png 400 x 300, webp 1200 x 900, gif 240 x 180 with matching byte counts (170131, 216594, 81944, 18660). The GIF was a single frame, so animated true was not exercised.",
+        "Image.getSizeWithHeaders with X-Bkb-Probe: the request header is in the event (request headers present).",
+        "Coil 2.0.0 (debug trigger, with an X-Bkb-Probe header): jpeg 1200 x 900, row.load coil 2.0.0 with decoded 1200 x 900 and 4,377,600 bytes and the request header present; its 404 request ends as status 404 with row.load.error 'HTTP 404: Not Found'.",
+        "Picasso 2.8: the WebP request is a row with image facts and no row.load (Picasso reports failures only, by design); its 404 request ends as status 404 with row.load.error 'HTTP 404'.",
+        "A JavaScript fetch of /img/20.jpg and of a text URL produced only the JavaScript-hook event (transport fetch, boundary headers): no native duplicate. Binary body: no size.",
+        "Coverage through the real bridge (getCoverage) and the JavaScript side: 'Fresco 2.6.0' available ('Fresco < 3: a RequestListener2 set by the app on this builder is replaced'), 'Coil 2.0.0' available ('Hooked.'), 'Picasso 2.8' unverified ('Picasso: failures reported, OkHttp level for the rest'), plus 'Android configured OkHttp clients' available with 'OkHttp 4.9.3'."
+      ]
+    },
+    {
+      "fixture": "expo-058",
+      "expo": "58.0.26",
+      "reactNative": "0.88.1",
+      "engine": "hermes",
+      "platform": "oppo-phone",
+      "build": "JDK 17, Gradle 9.4.1, AGP 9.2.1, prebuild (CNG), no app edit, apk sha256 bcd0320adde8158363fa808eb862fac47b4b102f4ea72ff561a2461d3f1f3c86",
+      "detected": {
+        "fresco": "3.7.0",
+        "glide": "5.0.5",
+        "okhttp": "4.9.2"
+      },
+      "evidence": ".bkb-local/evidence/network-images/expo-058/1796506195114",
+      "counts": {
+        "nativeRows": 13,
+        "javascriptRows": 2,
+        "rowsWithLibraryLoad": 13,
+        "unmatchedLoads": 0,
+        "duplicatesOfJavascriptRequests": 0
+      },
+      "observed": [
+        "expo-image (Glide 5.0.5): /expo.png?token=fixture-secret is a native row with the whole URL, png 400 x 300, bytes 216594, boundary load, and row.load glide 5.0.5 with target 48 x 48 and decoded 64 x 48, 12,288 bytes; the Glide start time is the 10 second look-back and the join still attached it.",
+        "RN <Image> (Fresco 3.7.0): the scenario images, the four formats from Image.prefetch and a Metro asset (image/png, 28 x 28, alpha true) are rows with row.load fresco 3.7.0.",
+        "JavaScript fetch: JavaScript-hook events only.",
+        "Coverage: 'Fresco 3.7.0' available ('Hooked.'), 'Glide 5.0.5' available ('Hooked.'), OkHttp 4.9.2."
+      ],
+      "defectFound": "Before the fix, NativeModules.BKBNetwork was null on Expo: with expo-module.config.json and no android.gradlePath Expo's autolinking left BKBNetworkPackage out of PackageList, so no native event and no coverage arrived. Fixed by android.gradlePath: 'android'; packed-artifact check added."
+    },
+    {
+      "fixture": "rn-070",
+      "variant": "plugin line removed (same fixture, temporary edit, restored)",
+      "platform": "oppo-phone",
+      "evidence": ".bkb-local/evidence/network-images/rn-070/1796505250172",
+      "counts": {
+        "nativeRows": 12,
+        "javascriptRows": 3,
+        "rowsWithLibraryLoad": 0
+      },
+      "observed": [
+        "The build has no bkb-native-images.json and no hook.",
+        "RN <Image> rows (shared client, layer 0) still have the whole URL, facts and formats; the Coil and Picasso triggers produced no row (their clients are not React Native's).",
+        "Coverage: 'Fresco', 'Coil' and 'Picasso' are unavailable (native not-hooked) with the reason 'The BKB Gradle plugin did not run. React Native CLI: run `npx @bkbdev/cli init` or add `apply from: ...` ... then rebuild. Expo: rebuild the development client.', without versions.",
+        "A Metro asset row has no image facts and, with no content type and no adapter report, is not an image row."
+      ]
+    },
+    {
+      "fixture": "rn-070",
+      "variant": "second run without clearing the app data (cache hits)",
+      "platform": "oppo-phone",
+      "evidence": ".bkb-local/evidence/network-images/rn-070/1796505170039",
+      "observed": [
+        "The ImageScenario images were served from Fresco's disk cache: no request, no row and no unmatched load (the adapter skips disk origins). Only the unique-query loads produced rows."
+      ]
+    },
+    {
+      "fixture": "rn-062",
+      "reactNative": "0.62.3",
+      "platform": "build only",
+      "observed": [
+        "assembleDebug with -x stripDebugDebugSymbols and an SDK view without the NDK builds (Gradle 6.0.1, AGP 3.5.2). The plugin prints one warning: 'BKB: network instrumentation is off, it needs Android Gradle Plugin 7.2 or newer ...' and instruments nothing."
+      ]
+    }
+  ],
+  "defectsFixedInThisTask": [
+    "Expo: native module never registered (android.gradlePath missing).",
+    "image-load items carried no library version (detected versions were read only by getCoverage).",
+    "A 4xx or 5xx response closed unread by the library (Coil, Picasso) ended as abort instead of response with its status.",
+    "A row joined to an adapter report was not an image row when the response had no content type (Metro assets)."
+  ],
+  "notRun": [
+    "RN 0.62 on a device or emulator. The phone's Play Protect blocks the app ('built for an older version of Android') and an emulator run was abandoned; the emulator is shared with other apps, so it was left alone.",
+    "Request headers on JavaScript image fetches and the Size of JavaScript image fetches (binary bodies are never read).",
+    "An animated GIF or WebP, AVIF, HEIC, BMP and SVG on a device (covered by JVM tests only).",
+    "Fresco 2.0.0 and exactly 2.5.0, Glide 4.9 to 4.x, Coil 1, Coil 3, Picasso 3, react-native-fast-image.",
+    "An app that sets its own listener on a real Fresco, Coil or Picasso builder.",
+    "AGP 7.0, 7.1, 7.3 to 8.x, Gradle other than 6.0.1, 7.5.1 and 9.4.1, Expo SDKs before 58, Kotlin DSL build files, product flavours.",
+    "Release builds on a device and pnpm test:release-noop (not repeated; the fixes touch debug sources and the Expo module config only).",
+    "The desktop screens (filter, Size column, facts block, coverage lines): the owner checks them by hand; desktop smokes and e2e were not run by the owner's choice.",
+    "Image loads on iOS, and a real feed with many images beyond the earlier S3 measurement."
+  ],
+  "limits": [
+    "Native events are forwarded once JavaScript listens: requests before that are lost (seen when the Coil and Picasso triggers fired before Metro had finished bundling).",
+    "A library cache hit makes no request and has no row.",
+    "The Gradle plugin needs AGP 7.2 or newer; the phone and fixtures were AGP 7.2.1 and 9.2.1 only.",
+    "Expo SDKs before 58 are unverified for the gradlePlugins and gradlePath entries.",
+    "The release containing the Images tab removal is the major 2.0.0 (owner decision O1); the owner cuts it with docs/RELEASE.md."
+  ]
+}

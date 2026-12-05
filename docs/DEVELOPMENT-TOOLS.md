@@ -115,8 +115,9 @@ roots, source navigation, bounded parsing, cancellation, and workspace switching
 ## 3. Images: retired
 
 The Images tab was removed by [decision 0011](decisions/0011-network-images-replace-images-tab.md).
-Image requests are shown in Network ([plan](NETWORK-IMAGES-PLAN.md)); the earlier goals and
-S8 evidence are archived in [IMAGES.md](archive/IMAGES.md).
+Image requests are shown in Network ([guide](NETWORK-IMAGES.md), [plan](NETWORK-IMAGES-PLAN.md)):
+an Image filter, a Size column and image facts per request, with no image preview. The earlier
+goals and S8 evidence are archived in [IMAGES.md](archive/IMAGES.md).
 
 ## 4. Storage: keys and values
 
