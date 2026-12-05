@@ -1,41 +1,19 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { networkRows } from '@bkb/protocol';
 import type { LogEvent, Target, NetworkRow } from '@bkb/protocol';
+import { NetworkCoverage } from './NetworkCoverage';
 import { NetworkDetail } from './NetworkDetail';
-import { methodTone, statusTone } from './network-tone';
+import { NetworkTable } from './NetworkTable';
+import { NetworkToolbar } from './NetworkToolbar';
+import { DEFAULT_NETWORK_FILTER, countKinds, filterRows } from './network-filter';
+import type { NetworkFilter } from './network-filter';
 import { Button } from './ui/Button';
-import { SelectField } from './ui/Fields';
 import { EmptyState } from './ui/EmptyState';
 import { DetailUnavailable } from './ui/DetailPanel';
-import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { InspectionPane } from './ui/InspectionPane';
 import type { DetailControls } from './ui/InspectionPane';
-import { InlineDetailRow } from './ui/InlineDetail';
-import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
 import { FollowTail } from './ui/FollowTail';
 import type { CapturePause } from './use-capture-pause';
-
-interface NetworkFilter {
-  query: string;
-  status: 'all' | 'errors';
-  sort: 'chronological' | 'slowest';
-}
-
-function filterRows(rows: NetworkRow[], filter: NetworkFilter): NetworkRow[] {
-  const query = filter.query.toLowerCase();
-  const matching = rows.filter((row) => {
-    const event = row.start ?? row.latest;
-    return (
-      (event.method + ' ' + event.url).toLowerCase().includes(query) &&
-      (filter.status === 'all' ||
-        (row.end && (row.end.outcome !== 'response' || (row.end.status ?? 0) >= 400)))
-    );
-  });
-  if (filter.sort === 'slowest')
-    return matching.sort((a, b) => (b.end?.durationMs ?? -1) - (a.end?.durationMs ?? -1));
-  // networkRows lists the newest first; the list reads oldest to newest and follows the end.
-  return matching.reverse();
-}
 
 export function Network({
   target,
@@ -48,13 +26,11 @@ export function Network({
   clear: () => void;
   pause: CapturePause;
 }): React.JSX.Element {
-  const [filter, setFilter] = useState<NetworkFilter>({
-    query: '',
-    status: 'all',
-    sort: 'chronological',
-  });
+  const [filter, setFilter] = useState<NetworkFilter>(DEFAULT_NETWORK_FILTER);
   const [selectedId, select] = useState('');
-  const result = target ? networkRows(events, target) : { rows: [] };
+  const result = target
+    ? networkRows(events, target)
+    : { rows: [], coverage: undefined, unmatchedLoads: 0 };
   const rows = filterRows(result.rows, filter);
   const selected = rows.find((row) => row.id === selectedId);
   const change = (next: Partial<NetworkFilter>): void => {
@@ -63,9 +39,11 @@ export function Network({
   };
   return (
     <section className="ui-tool-view network-view" aria-label="Network">
+      <NetworkCoverage coverage={result.coverage} unmatchedLoads={result.unmatchedLoads} />
       <NetworkToolbar
         filter={filter}
         change={change}
+        counts={countKinds(result.rows)}
         pause={pause}
         canClear={!!target && !!result.rows.length}
         clear={() => {
@@ -77,7 +55,7 @@ export function Network({
         <NetworkEmpty
           filtered={!!result.rows.length}
           paused={pause.paused}
-          reset={() => change({ query: '', status: 'all' })}
+          reset={() => change({ query: '', status: 'all', kind: 'all' })}
         />
       ) : (
         <NetworkInspection
@@ -146,62 +124,6 @@ function NetworkInspection({
   );
 }
 
-function NetworkToolbar({
-  filter,
-  change,
-  pause,
-  canClear,
-  clear,
-}: {
-  pause: CapturePause;
-  filter: NetworkFilter;
-  change: (next: Partial<NetworkFilter>) => void;
-  canClear: boolean;
-  clear: () => void;
-}): React.JSX.Element {
-  return (
-    <Toolbar
-      search={{
-        value: filter.query,
-        onChange: (query) => change({ query }),
-        label: 'Search requests',
-        title: 'Filter by method or URL',
-      }}
-      selectCount={2}
-      selects={
-        <>
-          <SelectField
-            aria-label="Request status"
-            value={filter.status}
-            onChange={(event) =>
-              change({ status: event.target.value === 'errors' ? 'errors' : 'all' })
-            }
-          >
-            <option value="all">All requests</option>
-            <option value="errors">Errors and failures</option>
-          </SelectField>
-          <SelectField
-            aria-label="Sort requests"
-            value={filter.sort}
-            onChange={(event) =>
-              change({ sort: event.target.value === 'slowest' ? 'slowest' : 'chronological' })
-            }
-          >
-            <option value="chronological">Oldest first</option>
-            <option value="slowest">Slowest first</option>
-          </SelectField>
-        </>
-      }
-      actions={
-        <>
-          <PauseButton paused={pause.paused} onToggle={pause.toggle} />
-          <ClearButton label="Clear requests" disabled={!canClear} onClick={clear} />
-        </>
-      }
-    />
-  );
-}
-
 function NetworkEmpty({
   filtered,
   paused,
@@ -218,7 +140,7 @@ function NetworkEmpty({
         title="No matching requests"
         actions={<Button onClick={reset}>Clear search and filters</Button>}
       >
-        Nothing in this view matches the search or the status filter.
+        Nothing in this view matches the search or the filters.
       </EmptyState>
     );
   return (
@@ -227,67 +149,5 @@ function NetworkEmpty({
         ? 'Capture is paused. Press the play button to see new requests.'
         : 'Requests the app makes show up here as they happen.'}
     </EmptyState>
-  );
-}
-function NetworkTable({
-  rows,
-  selectedId,
-  select,
-  detail,
-}: {
-  rows: NetworkRow[];
-  selectedId: string;
-  select: (id: string) => void;
-  detail: (() => React.JSX.Element) | undefined;
-}): React.JSX.Element {
-  return (
-    <DataTable
-      caption="Network requests"
-      headers={['Method', 'URL', 'Status', 'Duration']}
-      layout="request"
-    >
-      {rows.map((row) => {
-        const event = row.start ?? row.latest;
-        return (
-          <Fragment key={row.id}>
-            <SelectableTableRow selected={selectedId === row.id}>
-              <td>
-                <span className={'ui-tone ui-tone--' + methodTone(event.method)}>
-                  {event.method}
-                </span>
-              </td>
-              <td className="ui-table-action-cell">
-                <TableAction
-                  data-inspection-key={row.id}
-                  selected={selectedId === row.id}
-                  aria-label={event.method + ' ' + event.url}
-                  onClick={() => select(row.id)}
-                >
-                  <span className="code ui-wrap">{event.url}</span>
-                </TableAction>
-              </td>
-              <td>
-                <span className={'ui-tone ui-tone--' + statusTone(row)}>{row.status}</span>
-              </td>
-              <td>
-                {row.end?.durationMs === undefined
-                  ? 'Unavailable'
-                  : row.end.durationMs.toFixed(1) + ' ms'}
-              </td>
-            </SelectableTableRow>
-            {detail && selectedId === row.id && (
-              <InlineDetailRow colSpan={4} close={() => select(row.id)}>
-                {detail()}
-              </InlineDetailRow>
-            )}
-          </Fragment>
-        );
-      })}
-      {!rows.length && (
-        <tr>
-          <td colSpan={4}>No requests match the filter.</td>
-        </tr>
-      )}
-    </DataTable>
   );
 }

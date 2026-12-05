@@ -301,7 +301,12 @@ menus fit the viewport, handle Escape and return focus.
   switching modes is instant, and "Inspection cancelled" shows briefly when Inspect is left.
   The screenshot preview keeps the ancestry list with dimmed host views and per-node source, props as key/value rows,
   "Search logs for <file>" and "Re-renders" cross-links. See [ELEMENT-INSPECTOR.md](docs/ELEMENT-INSPECTOR.md).
-- **Network**: Method, URL, Status and Duration columns (the `request` DataTable layout). The method and
+- **Network**: Method, URL, Status, Size and Duration columns (the `request` DataTable layout; a
+  size BKB does not know reads Unavailable). The toolbar has a request type SegmentedControl
+  (`All | Fetch/XHR | Image`, each with its count) in the Toolbar's `segments` slot: between the
+  search and the selects on a wide pane, a row of its own on a narrow one. An image request
+  shows a facts block (`DetailFacts`) above the Response and Request tabs and no preview of the
+  image. The method and
   the status code are `ui-tone` text: GET green, POST orange, PUT and PATCH blue, DELETE red, others
   secondary; 2xx green, 3xx blue, 4xx orange, 5xx and failed requests red, pending or partial secondary.
   The word or number always carries the meaning, the colour only adds to it. The URL stays on one

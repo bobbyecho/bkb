@@ -1,3 +1,4 @@
+import { isImageRow } from '@bkb/protocol';
 import type { NetworkRow, Target } from '@bkb/protocol';
 import { DetailPanel } from './ui/DetailPanel';
 import type { PanelControls } from './ui/DetailPanel';
@@ -5,10 +6,12 @@ import { ActionMenu } from './ui/ActionMenu';
 import { methodTone, statusTone } from './network-tone';
 import { NetworkSummary } from './NetworkSummary';
 import { NetworkExchange } from './NetworkExchange';
+import { NetworkImageFacts } from './NetworkImageFacts';
 import { useNetworkCopy } from './use-network-bodies';
 
 // The detail of one request: the bar (method, status, Copy as, close), the summary that stays in
-// view, then the Response and Request tabs whose body box scrolls on its own.
+// view, the facts of an image request, then the Response and Request tabs whose body box scrolls
+// on its own.
 export function NetworkDetail({
   row,
   target,
@@ -20,6 +23,7 @@ export function NetworkDetail({
 }): React.JSX.Element {
   const event = row.start ?? row.latest;
   const actions = useNetworkCopy(target, row);
+  const image = isImageRow(row);
   return (
     <DetailPanel
       label="Request details"
@@ -50,7 +54,8 @@ export function NetworkDetail({
       fill
     >
       <NetworkSummary row={row} />
-      <NetworkExchange key={row.id} row={row} actions={actions} />
+      {image && <NetworkImageFacts row={row} />}
+      <NetworkExchange key={row.id} row={row} actions={actions} image={image} />
     </DetailPanel>
   );
 }

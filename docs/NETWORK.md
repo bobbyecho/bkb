@@ -192,9 +192,24 @@ minor, native iOS, physical devices, historical Expo SDK or arbitrary client bui
 
 ## Desktop behavior
 
-Network provides a request table and shared responsive list/detail pane, URL/method
-filter, HTTP error/failure filter, newest/slowest sorting, Pause/Resume view, and
-Clear network history. Pause freezes only the view; application capture continues.
+Network provides a request table (Method, URL, Status, Size, Duration) and shared responsive
+list/detail pane, URL/method filter, a request type control (`All | Fetch/XHR | Image`, with
+counts over all rows), HTTP error/failure filter, oldest/slowest/largest sorting, Pause/Resume
+view, and Clear network history. Fetch/XHR means transport `fetch` or `xhr` (an image fetched
+with `fetch` stays in it); Image is `isImageRow`; a row can be in both. Size is the response
+body size when known (text bodies), else the bytes a native collector counted, else
+Unavailable; it is what the app read, not the wire size.
+
+An image row's detail adds a facts block above the Response and Request tabs: format, natural
+size, animation and alpha when known, file size, decoded memory (the library's measurement, or
+an estimate of width x height x 4 bytes, labelled as one), Shown at and the oversize ratio when
+an image library reported the target size, library, how the HTTP cache served it, the cache
+policy from the response headers, protocol, redirects, time to headers and time to last byte.
+Each number says what it measures; unknown values read Unavailable, never zero. The Body area
+says "Binary image, not shown": BKB shows no image preview or thumbnail, and the full URL in
+the header is there for curl. Above the toolbar, one line per detected image library
+(from the coverage entries that name Fresco, Glide, Coil or Picasso) and the count of library
+reports that matched no request are shown when there are any. Pause freezes only the view; application capture continues.
 Clear removes only the selected runtime's Network requests and preserves coverage,
 Console, Native Logs and other runtimes. History remains in bounded temporary
 agent memory and expires/evicts with the existing event buffer. There is no export

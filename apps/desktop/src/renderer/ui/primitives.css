@@ -536,7 +536,7 @@
 }
 
 .ui-table--request {
-  min-inline-size: 36rem;
+  min-inline-size: 42rem;
 }
 .ui-table--request th:first-child {
   inline-size: 7rem;
@@ -545,6 +545,9 @@
   inline-size: 7rem;
 }
 .ui-table--request th:nth-child(4) {
+  inline-size: 7rem;
+}
+.ui-table--request th:nth-child(5) {
   inline-size: 8rem;
 }
 

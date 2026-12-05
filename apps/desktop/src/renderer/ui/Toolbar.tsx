@@ -4,9 +4,12 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 
 // One compact toolbar for list tools: search and the end actions always sit together; the
-// selects share the row on a wide pane and fill the width below it (see .ui-toolbar).
+// selects share the row on a wide pane and fill the width below it (see .ui-toolbar). A
+// segmented control that chooses what the list shows goes in `segments`, between the search and
+// the selects, and gets a row of its own on a narrow pane.
 export function Toolbar({
   search,
+  segments,
   selects,
   selectCount = 0,
   actions,
@@ -19,6 +22,7 @@ export function Toolbar({
     title?: string;
     maxLength?: number;
   };
+  segments?: ReactNode;
   selects?: ReactNode;
   selectCount?: number;
   actions?: ReactNode;
@@ -39,6 +43,7 @@ export function Toolbar({
         value={search.value}
         onChange={(event) => search.onChange(event.target.value)}
       />
+      {segments && <div className="ui-toolbar__segments">{segments}</div>}
       {selectCount > 0 && <div className="ui-toolbar__selects">{selects}</div>}
       {actions && <div className="ui-toolbar__actions">{actions}</div>}
     </div>

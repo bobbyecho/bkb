@@ -11,6 +11,8 @@ const OUTCOME_SENTENCES: Record<string, string> = {
 interface Fact {
   label: string;
   value: string;
+  // What the number measures, as a tooltip.
+  title?: string;
 }
 
 function summaryFacts(row: NetworkRow): Fact[] {
@@ -22,6 +24,7 @@ function summaryFacts(row: NetworkRow): Fact[] {
     {
       label: 'Duration',
       value: end?.durationMs === undefined ? 'Waiting' : end.durationMs.toFixed(1) + ' ms',
+      title: 'Elapsed time as the collector measured it, not a DNS, TLS and server split.',
     },
     { label: 'Time', value: new Date(event.timestamp).toLocaleTimeString() },
     { label: 'Transport', value: event.transport },
@@ -45,7 +48,7 @@ export function NetworkSummary({ row }: { row: NetworkRow }): React.JSX.Element 
         {summaryFacts(row).map((fact) => (
           <div key={fact.label} className="network-facts__item">
             <dt>{fact.label}</dt>
-            <dd>{fact.value}</dd>
+            <dd title={fact.title}>{fact.value}</dd>
           </div>
         ))}
       </dl>

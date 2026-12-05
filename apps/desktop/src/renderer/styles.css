@@ -360,6 +360,14 @@ nav {
   grid-area: search;
   min-inline-size: 0;
 }
+.ui-toolbar:has(.ui-toolbar__segments) {
+  grid-template-columns: minmax(200px, 1fr) auto auto auto;
+  grid-template-areas: 'search segments selects actions';
+}
+.ui-toolbar__segments {
+  grid-area: segments;
+  min-inline-size: 0;
+}
 .ui-toolbar__selects {
   grid-area: selects;
   display: grid;
@@ -382,6 +390,15 @@ nav {
   align-items: center;
   gap: var(--space-2);
 }
+/* With a segmented control the one row needs more width: the selects move under the search. */
+@container (max-width: 1100px) {
+  .ui-toolbar:has(.ui-toolbar__segments) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'search actions'
+      'segments selects';
+  }
+}
 @container (max-width: 900px) {
   .ui-toolbar:has(.ui-toolbar__selects) {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -391,6 +408,20 @@ nav {
   }
   .ui-toolbar__selects {
     grid-template-columns: repeat(var(--select-count), minmax(0, 1fr));
+  }
+  .ui-toolbar:has(.ui-toolbar__segments) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'search actions'
+      'segments segments'
+      'selects selects';
+  }
+  /* The segments share the row's width instead of leaving a gap beside them. */
+  .ui-toolbar__segments .ui-segmented {
+    display: flex;
+  }
+  .ui-toolbar__segments .ui-segmented__option {
+    flex: 1;
   }
 }
 @container (max-width: 519px) {
@@ -2018,6 +2049,10 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   user-select: text;
+}
+.network-image-note {
+  margin-inline-start: var(--space-2);
+  color: var(--secondary);
 }
 .network-summary__line,
 .network-exchange__line,

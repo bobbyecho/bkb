@@ -19,9 +19,12 @@ function HeaderList({ data }: { data: NetworkData | undefined }): React.JSX.Elem
 export function NetworkExchange({
   row,
   actions,
+  image,
 }: {
   row: NetworkRow;
   actions: NetworkCopy;
+  // The request loads an image: its response body is binary and BKB does not show it.
+  image: boolean;
 }): React.JSX.Element {
   const [side, setSide] = useState<Side>('response');
   const event = row.start ?? row.latest;
@@ -46,13 +49,17 @@ export function NetworkExchange({
         ) : (
           <>
             <HeaderList data={data} />
-            <NetworkBodyView
-              key={side}
-              label={side}
-              body={data?.body}
-              contentType={data?.headers['content-type'] ?? ''}
-              copyBody={actions.copyBody}
-            />
+            {side === 'response' && image && data?.body.state !== 'captured' ? (
+              <p className="network-body__line">Binary image, not shown</p>
+            ) : (
+              <NetworkBodyView
+                key={side}
+                label={side}
+                body={data?.body}
+                contentType={data?.headers['content-type'] ?? ''}
+                copyBody={actions.copyBody}
+              />
+            )}
           </>
         )}
       </div>

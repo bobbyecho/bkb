@@ -164,7 +164,13 @@ async function selectRuntime(page, project, client) {
 // Method and status are separate, coloured columns; there is no Transport column.
 async function verifyRequestTones(page, server) {
   const table = page.getByRole('table', { name: 'Network requests' });
-  await expect(table.getByRole('columnheader')).toHaveText(['Method', 'URL', 'Status', 'Duration']);
+  await expect(table.getByRole('columnheader')).toHaveText([
+    'Method',
+    'URL',
+    'Status',
+    'Size',
+    'Duration',
+  ]);
   const row = (path) =>
     table.getByRole('row').filter({
       has: page.getByRole('button', { name: 'GET ' + server.endpoint + path, exact: true }),
