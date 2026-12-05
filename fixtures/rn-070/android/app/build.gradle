@@ -269,6 +269,11 @@ dependencies {
         exclude group:'com.facebook.flipper'
     }
 
+    // Debug-only image libraries that BKB's native image capture is checked against
+    // (BkbImageLibraryTriggers in src/debug loads one image through each).
+    debugImplementation("io.coil-kt:coil:2.0.0")
+    debugImplementation("com.squareup.picasso:picasso:2.8")
+
     if (enableHermes) {
         //noinspection GradleDynamicVersion
         implementation("com.facebook.react:hermes-engine:+") { // From node_modules

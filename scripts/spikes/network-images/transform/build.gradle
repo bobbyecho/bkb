@@ -1,0 +1,26 @@
+// THROWAWAY SPIKE (BKB-224). Builds the prototype class transform as a plain jar.
+// Run: ./gradlew jar   ->   build/libs/bkb-instrument.jar
+plugins {
+  id 'java-library'
+}
+
+repositories {
+  google()
+  mavenCentral()
+}
+
+java {
+  sourceCompatibility = JavaVersion.VERSION_1_8
+  targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+dependencies {
+  // The transform runs inside the app build's AGP; nothing is bundled into the jar.
+  compileOnly gradleApi()
+  compileOnly 'com.android.tools.build:gradle-api:7.2.1'
+  compileOnly 'org.ow2.asm:asm:9.4'
+}
+
+jar {
+  archiveFileName = 'bkb-instrument.jar'
+}

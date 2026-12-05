@@ -1,0 +1,24 @@
+// THROWAWAY SPIKE (BKB-224). Applied to the APP project (one line in app/build.gradle).
+// Registers the class transform for the `debug` variant only.
+//
+// A script plugin's `buildscript { classpath }` cannot see the AGP classes (Gradle gives it the
+// build-level class loader, not the project's), so the transform jar is loaded here by a child
+// of the loader that owns `androidComponents`.
+def components = project.extensions.findByName('androidComponents')
+if (components == null) {
+  logger.warn('BKB: androidComponents is missing (AGP older than 7.0): no OkHttp instrumentation.')
+} else {
+  def jar = new File(buildscript.sourceFile.parentFile, 'bkb-instrument.jar')
+  def loader = project.buildscript.classLoader
+  loader.addURL(jar.toURI().toURL())
+  def factory = loader.loadClass('dev.bkb.instrument.BkbInstrumentationFactory')
+  def scope = loader.loadClass('com.android.build.api.instrumentation.InstrumentationScope')
+  def frames = loader.loadClass('com.android.build.api.instrumentation.FramesComputationMode')
+  components.onVariants(components.selector().withBuildType('debug')) { variant ->
+    variant.instrumentation.transformClassesWith(factory, scope.ALL) { params ->
+      params.version.set(jar.length() + '-' + jar.lastModified())
+    }
+    variant.instrumentation.setAsmFramesComputationMode(frames.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
+    println "BKBSPIKE transform registered for " + variant.name
+  }
+}

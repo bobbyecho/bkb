@@ -187,6 +187,13 @@ through a compatible native workflow and rebuild the application binary.
   its default function-length metric matches BKB policy.
 - Build and execute relevant legacy/modern fixtures. Verify native package installation
   without modifying unrelated host-app dependency versions.
+- Android capture logic that needs no Android class (image probe, body tap, event queue,
+  interceptor) has JVM unit tests in `packages/sdk/android-tests`, run against real OkHttp and
+  MockWebServer: `cd packages/sdk/android-tests && ./gradlew test` (OkHttp 3.12.12, the version
+  of React Native 0.62 to 0.70), and with `-PokhttpVersion=4.9.2` or `5.1.0` for the others.
+  The project compiles the library's debug sources except the four classes that use React
+  Native (`BKBNetworkModule`, `BKBNetworkCapture`, `BKBClientInstaller`, `BKBBridgeJson`), which
+  the fixtures' debug assembly compiles. It is not part of the npm package.
 - Exercise start/stop/reload/reconnect, cancellation, PID reuse, lost permissions,
   backgrounding, queue saturation, and simultaneous projects sharing a device.
 - Compare captured logs/network/metrics with independent ground truth. Test that

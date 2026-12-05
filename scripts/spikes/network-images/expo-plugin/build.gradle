@@ -1,0 +1,39 @@
+// THROWAWAY SPIKE (BKB-224). Gradle plugin form of the transform, for Expo's
+// `expo-module.config.json` `gradlePlugins` mechanism (autolinking includes this directory as
+// an included build, puts it on the root buildscript classpath and applies it to :app).
+plugins {
+  id 'java-gradle-plugin'
+}
+
+group = 'dev.bkb'
+
+repositories {
+  google()
+  mavenCentral()
+}
+
+java {
+  sourceCompatibility = JavaVersion.VERSION_1_8
+  targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+sourceSets {
+  main {
+    // The class transform is shared with the apply-from variant.
+    java.srcDir '../transform/src/main/java'
+  }
+}
+
+dependencies {
+  compileOnly 'com.android.tools.build:gradle-api:7.2.1'
+  compileOnly 'org.ow2.asm:asm:9.4'
+}
+
+gradlePlugin {
+  plugins {
+    register('bkbNetwork') {
+      id = 'bkb-network-gradle-plugin'
+      implementationClass = 'dev.bkb.instrument.BkbNetworkPlugin'
+    }
+  }
+}
