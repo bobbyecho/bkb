@@ -1,54 +1,30 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {Image, ImageBackground, Text, View} from 'react-native';
-import {createLogger} from '@bkbdev/core';
-import {createImageDiagnostics} from '@bkbdev/core/images';
-import {createTrackedImage} from '@bkbdev/core/images/react';
-// Only the scenario's own endpoint comes from the file; the connection itself is automatic.
+import React, {useEffect, useState} from 'react';
+import {Image, Text, View} from 'react-native';
+// Only the scenario's own endpoint comes from the file; it is off unless the file sets it.
 import configuration from './bkb.config.json';
 
-const enabled = __DEV__ && Boolean(configuration.imageScenario);
-const diagnostics = createImageDiagnostics([
-  {providerId: 'react-native-image', version: '0.62.3', platform: 'android'},
-
-], {enabled});
-const TrackedImage = createTrackedImage(Image, diagnostics);
-const TrackedBackground = createTrackedImage(ImageBackground, diagnostics);
-
-const logger = createLogger();
-const callbacks = {started: 0, succeeded: 0, failed: 0, ended: 0};
+// Plain image loads for checking Network's Image rows: no BKB code is involved.
+const endpoint = __DEV__ && configuration.imageScenario && configuration.imageScenario.endpoint;
 const local = require('react-native/Libraries/LogBox/UI/LogBoxImages/close.png');
-const sourceLocation = {file: 'ImageScenario.js', line: 1, column: 1};
-function imageProps(source) {
-  return {source, style: {width: 24, height: 24}, bkbSource: sourceLocation,
-    onLoadStart: () => {callbacks.started++;}, onLoad: () => {callbacks.succeeded++;},
-    onError: () => {callbacks.failed++;}, onLoadEnd: () => {callbacks.ended++;}};
+const size = {width: 24, height: 24};
+function uri(path) {
+  return {uri: endpoint + path};
 }
-function uri(path) {return {uri: configuration.imageScenario.endpoint + path};}
 export default function ImageScenario() {
   const [stage, setStage] = useState(0);
-  const reference = useRef(null);
   useEffect(() => {
-    if (!enabled) return undefined;
-    const timers = [];
-    const wait = setInterval(() => {
-      if (!diagnostics.active('react-native-image') ) return;
-      clearInterval(wait);
-      for (let next = 1; next <= 9; next++) timers.push(setTimeout(() => setStage(next), (next - 1) * 1200));
-      timers.push(setTimeout(() => logger.channel('image-fixture').log('images-scenario-complete', {callbacks, refObserved: Boolean(reference.current)}), 10000));
-    }, 100);
-    return () => {clearInterval(wait); timers.forEach(clearTimeout);};
+    if (!endpoint) return undefined;
+    const timers = [1, 2, 3, 4].map(next => setTimeout(() => setStage(next), next * 1500));
+    return () => timers.forEach(clearTimeout);
   }, []);
-  if (!enabled || !stage) return null;
-  return <View accessibilityLabel="Image scenario">
-    <Text>Image scenario stage {stage}</Text>
-    {stage === 1 && <TrackedBackground {...imageProps(local)}><Text>Local</Text></TrackedBackground>}
-    {(stage === 2 || stage === 3) && <TrackedImage key={stage} ref={reference} {...imageProps(uri('/remote.png?token=fixture-secret'))} />}
-    {(stage === 2 || stage === 3) && <Image key={'control-' + stage} source={uri('/control.png')} style={{width: 24, height: 24}} />}
-    {stage === 4 && <TrackedImage {...imageProps(uri('/missing.png'))} />}
-    {(stage === 5 || stage === 6) && <TrackedImage {...imageProps(uri(stage === 5 ? '/slow.png?case=switch' : '/replacement.png'))} />}
-    {stage === 7 && [0, 1, 2, 3].map(index => <TrackedImage key={index} {...imageProps(uri('/list/' + index + '.png'))} />)}
-    {stage === 8 && <TrackedImage {...imageProps(uri('/slow.png?case=unmount'))} />}
-    {stage === 9 && <TrackedImage ref={reference} {...imageProps(local)} />}
-
-  </View>;
+  if (!endpoint || !stage) return null;
+  return (
+    <View accessibilityLabel="Image scenario">
+      <Text>Image scenario stage {stage}</Text>
+      {stage === 1 && <Image source={local} style={size} />}
+      {stage === 2 && <Image source={uri('/remote.png?token=fixture-secret')} style={size} />}
+      {stage === 3 && <Image source={uri('/missing.png')} style={size} />}
+      {stage === 4 && [0, 1, 2, 3].map(index => <Image key={index} source={uri('/list/' + index + '.png')} style={size} />)}
+    </View>
+  );
 }

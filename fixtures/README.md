@@ -148,30 +148,13 @@ preferences. This is a fixture-only probe, not the desktop inspector panel or a
 published debug SDK. The custom logging SDK is unchanged. See
 [scope, source contract, and reproduction](../docs/ANDROID-INSPECTOR-PROBE.md).
 
-## Images native acceptance
+## Image scenario
 
-The existing fixtures now include an opt-in ImageScenario using the packed SDK.
-The normal disabled example does not enable it. The Images probe temporarily enables
-that scenario, restores the original private setup, and starts a controlled HTTP
-image server. It compares tracked and plain component request counts, callback counts,
-refs, local/remote/error/repeated/list/source-change/unmount outcomes, Expo cache hits
-and JS reload ownership. It records exact SDK/scenario/agent hashes and rejects a
-stale installed image SDK. RN Android normalized progress is excluded from bytes.
-
-```sh
-BKB_ANDROID_SERIAL=<chosen-serial> pnpm test:images-native rn-070
-BKB_ANDROID_SERIAL=<chosen-serial> pnpm test:images-native expo-058
-BKB_ANDROID_SERIAL=<chosen-serial> pnpm test:images-native rn-062
-```
-
-The probe locates each fixture's Node through its pinned `.nvmrc` in the local nvm
-installation. SDK archive installation and native APK building remain explicit setup.
-Expo adds expo-image 58.0.18 and requires rebuilding the app-specific APK; native
-autolinking resolves it without replacing Metro/Babel configuration. See
-[Images setup/limits](../docs/IMAGES.md) and
-[recorded Android evidence](../compatibility/images-verification.json). These results
-are separate from the earlier generic native and inspector probes.
-
+Each fixture includes an opt-in `ImageScenario` that loads a few plain images (local, remote
+with a query string, a 404 and a short list; Expo also loads one through `expo-image`). It uses
+no BKB code, so it only produces traffic for Network's Image rows. It stays off unless
+`bkb.config.json` has `imageScenario.endpoint`, the base URL of an image server such as
+`scripts/network-fixture-server.mjs`.
 
 ## iOS Simulator binding
 
