@@ -79,7 +79,7 @@ export function bodySize(body: NetworkBody): number {
   return utf8Size(typeof body.value === 'string' ? body.value : JSON.stringify(body.value));
 }
 
-// Chrome's units, used by Network: powers of 1000 and `kB`, one decimal below 100 and none from
+// Chrome's units, used everywhere BKB shows a size: powers of 1000 and `kB`, one decimal below 100 and none from
 // there (0.0 kB, 25.5 kB, 789 kB, 2.1 MB).
 export function formatBytes(bytes: number): string {
   if (bytes < 1000) return bytes + ' B';
@@ -91,24 +91,6 @@ export function formatBytes(bytes: number): string {
     unit++;
   }
   return (value < 99.95 ? value.toFixed(1) : String(Math.round(value))) + ' ' + units[unit];
-}
-
-// Powers of 1024 and `KB`, with no trailing `.0`. Assets and the Console keep these units; they
-// do not follow Network's.
-export function formatBinaryBytes(bytes: number): string {
-  if (bytes < 1024) return bytes + ' B';
-  const units = ['KB', 'MB', 'GB'];
-  let value = bytes / 1024;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return (
-    (value < 10 ? value.toFixed(1).replace(/\.0$/, '') : String(Math.round(value))) +
-    ' ' +
-    units[unit]
-  );
 }
 
 // Reads a full body from the agent part by part and joins the parts.

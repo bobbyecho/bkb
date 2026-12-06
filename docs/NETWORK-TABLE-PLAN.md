@@ -205,9 +205,9 @@ place under its row.
 
 - Q1 (keep Method), Q3 (red failed rows) and the `fetch` / `xhr` Type values were approved as
   recommended.
-- Q2: `formatBytes` (Network, image facts, body sizes) now writes Chrome's units. Assets and the
-  Console share the same helper file, were not part of the request and keep powers of 1024 and
-  `KB` under the new name `formatBinaryBytes`.
+- Q2: `formatBytes` writes Chrome's units everywhere BKB shows a size (Network, image facts, body
+  sizes, Assets and the Console). A first build kept powers of 1024 and `KB` for Assets and the
+  Console under `formatBinaryBytes`; the owner then asked for one unit, and that function is gone.
 - `formatDuration`, the size and time cells and `networkCells(row)` (everything one table row
   shows) live in `network-cell.ts`, not in `network-body.ts`, so the table is tested as a pure
   function. The planned render test was dropped: the tests project has no DOM types, and no

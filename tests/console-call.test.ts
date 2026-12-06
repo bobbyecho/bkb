@@ -53,7 +53,7 @@ describe('console arguments', () => {
       [3, 'Value', 'null'],
       [4, 'Text', 'x'.repeat(2048)],
     ]);
-    expect(args[3]?.size).toBe('2 KB');
+    expect(args[3]?.size).toBe('2.0 kB');
   });
 
   it('copies the arguments joined like a console prints them', () => {
@@ -110,7 +110,7 @@ describe('long console arguments in the detail', () => {
     const value = preview('{"a":1,', 8300, 'json');
     const full = new Map([[value.bodyId, '{"a":1,"b":[2,3]}']]);
     const [argument] = consoleArguments([value], full);
-    expect(argument).toMatchObject({ kind: 'JSON', size: '8.1 KB' });
+    expect(argument).toMatchObject({ kind: 'JSON', size: '8.3 kB' });
     expect(argument?.text).toBe(JSON.stringify({ a: 1, b: [2, 3] }, null, 2));
     expect(argument?.cut).toBeUndefined();
   });
@@ -134,7 +134,7 @@ describe('long console arguments in the detail', () => {
     const [argument] = consoleArguments([value]);
     expect(argument?.text).toBe('{"a": [1, 2');
     expect(argument && cutNotice(argument, 'large')).toBe(
-      'Showing the first 11 B of 2.1 MB. Copy argument 1 copies all.',
+      'Showing the first 11 B of 2.2 MB. Copy argument 1 copies all.',
     );
   });
 });
