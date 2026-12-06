@@ -16,6 +16,8 @@ export async function drainNativeStreams(): Promise<void> {
   await Promise.race([wait(), new Promise<void>((resolve) => setTimeout(resolve, 500))]);
 }
 const DEFAULT_TIMEOUT_MS = 5000;
+// An Android package or Apple bundle identifier; safe to pass to a device shell.
+export const NATIVE_APP_ID = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_-]*)+$/;
 
 // A command the timeout killed has no stderr, so Node's own message names only the command.
 function timedOut(error: unknown): error is { killed: true; signal: 'SIGTERM' } {
@@ -49,7 +51,7 @@ export async function inspectNativeProcess(
   if (device.platform === 'ios' && device.kind !== 'simulator')
     throw new Error('Physical iOS devices are unavailable for this collector.');
   if (device.status !== 'connected') throw new Error('Select an authorized, connected device.');
-  if (!/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_-]*)+$/.test(appId))
+  if (!NATIVE_APP_ID.test(appId))
     throw new Error('The SDK application ID is not a native package/bundle ID.');
   const process =
     device.platform === 'android'
