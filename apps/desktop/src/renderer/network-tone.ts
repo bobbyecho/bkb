@@ -48,3 +48,16 @@ export function statusLabel(row: NetworkRow): string {
       : (OUTCOME_LABELS[end.outcome] ?? end.outcome);
   return row.start ? label : label + ' (partial)';
 }
+
+const OUTCOME_SENTENCES: Record<string, string> = {
+  error: 'The request failed before a response arrived.',
+  abort: 'The app aborted the request.',
+  timeout: 'The request timed out.',
+  interrupted: 'The request was interrupted before it finished (the app reloaded or closed).',
+};
+
+// One sentence for a request that did not complete, or undefined when it did.
+export function outcomeSentence(row: NetworkRow): string | undefined {
+  const outcome = row.end?.outcome;
+  return outcome === undefined ? undefined : OUTCOME_SENTENCES[outcome];
+}

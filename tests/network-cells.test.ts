@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, sizeCell, timeCell } from '../apps/desktop/src/renderer/network-cell';
+import {
+  formatDuration,
+  networkCells,
+  sizeCell,
+  timeCell,
+} from '../apps/desktop/src/renderer/network-cell';
 import { requestName } from '../apps/desktop/src/renderer/network-name';
 import { requestType } from '../apps/desktop/src/renderer/network-type';
 import { statusLabel } from '../apps/desktop/src/renderer/network-tone';
@@ -143,5 +148,62 @@ describe('size and time cells', () => {
       end: { outcome: 'response', status: 200, response: { body: { size: 0 } } },
     });
     expect(sizeCell(text).text).toBe('0 B');
+  });
+});
+
+describe('a table row', () => {
+  const full = (shape: RowShape & { method?: string; url?: string }) => {
+    const base = row(shape) as unknown as { start?: Record<string, unknown> };
+    if (base.start)
+      Object.assign(base.start, {
+        method: shape.method ?? 'GET',
+        url: shape.url ?? 'https://api.test/v2/outlets?page=1',
+      });
+    return base as unknown as NetworkRow;
+  };
+
+  it('collects the cells of a response, a failure and a pending request', () => {
+    const ok = networkCells(
+      full({ end: { outcome: 'response', status: 200, bytes: 3400, durationMs: 36.4 } }),
+    );
+    expect([ok.name, ok.method, ok.status.text, ok.type, ok.size.text, ok.time.text]).toEqual([
+      'outlets?page=1',
+      'GET',
+      '200',
+      'xhr',
+      '3.4 kB',
+      '36 ms',
+    ]);
+    expect(ok.url).toBe('https://api.test/v2/outlets?page=1');
+    const bad = networkCells(
+      full({
+        method: 'POST',
+        url: 'https://auth.test/auth/v2/login',
+        end: { outcome: 'error', durationMs: 20_046 },
+      }),
+    );
+    expect([bad.name, bad.method, bad.status.text, bad.size.text, bad.time.text]).toEqual([
+      'login',
+      'POST',
+      '(failed)',
+      '-',
+      '20.05 s',
+    ]);
+    expect(bad.status.title).toBe('The request failed before a response arrived.');
+    const pending = networkCells(full({ transport: 'fetch' }));
+    expect([pending.status.text, pending.type, pending.size.text, pending.time.text]).toEqual([
+      '(pending)',
+      'fetch',
+      '',
+      'Pending',
+    ]);
+  });
+
+  it('marks a request that failed or got an error status, and nothing else', () => {
+    const failed = (end?: Record<string, unknown>) => networkCells(full(end ? { end } : {})).failed;
+    expect(failed({ outcome: 'error' })).toBe(true);
+    expect(failed({ outcome: 'response', status: 404 })).toBe(true);
+    expect(failed({ outcome: 'response', status: 304 })).toBe(false);
+    expect(failed()).toBe(false);
   });
 });

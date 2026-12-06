@@ -24,9 +24,10 @@ response exists yet and the request names no `Accept`, the URL path ends in an i
 The transport does not matter.
 
 **Table.** `Size` is the response body size when known, else the bytes the native layer counted,
-else `Unavailable`. It is what the app read, not the wire size of a compressed body. `Largest
-first` sorts by it, unknown sizes last. `Duration` on a native image row runs from the request
-start to the last body byte; on a JavaScript `fetch` it ends at the headers.
+else `-`. It is what the app read, not the wire size of a compressed body. `Largest
+first` sorts by it, unknown sizes last. `Time` on a native image row runs from the request
+start to the last body byte; on a JavaScript `fetch` it ends at the headers. `Type` of a native
+image row is its format (`png`, `jpeg`, `webp`).
 
 **Detail.** An image row shows a facts block above the Response and Request tabs. Every value
 says what it measures and an unknown one reads `Unavailable`, never zero.

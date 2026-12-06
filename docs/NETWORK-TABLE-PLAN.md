@@ -1,6 +1,7 @@
 # Network table in the style of Chrome DevTools
 
-Status: proposed 2026-12-06, waiting for owner approval. Task ids start at BKB-233.
+Status: approved 2026-12-06 and built as BKB-233 to BKB-235 (see section 8 for where the build
+differs). Task ids start at BKB-233.
 Scope: the request list (the table) of the desktop Network tool. Nothing here changes capture,
 the wire protocol or the detail panel.
 
@@ -199,3 +200,21 @@ place under its row.
   never shows two sizes. Alternative: change only the table.
 - **Q3: Failed row colour.** Recommendation: colour the Name and the Status red for failed rows,
   as Chrome does. Alternative: keep only the Status cell coloured, as now.
+
+## 8. Decisions and where the build differs
+
+- Q1 (keep Method), Q3 (red failed rows) and the `fetch` / `xhr` Type values were approved as
+  recommended.
+- Q2: `formatBytes` (Network, image facts, body sizes) now writes Chrome's units. Assets and the
+  Console share the same helper file, were not part of the request and keep powers of 1024 and
+  `KB` under the new name `formatBinaryBytes`.
+- `formatDuration`, the size and time cells and `networkCells(row)` (everything one table row
+  shows) live in `network-cell.ts`, not in `network-body.ts`, so the table is tested as a pure
+  function. The planned render test was dropped: the tests project has no DOM types, and no
+  existing test renders a DOM component.
+- `outcomeSentence` moved from `NetworkSummary` to `network-tone.ts` so the Status tooltip and the
+  detail summary say the same sentence. The image facts block keeps its own time format
+  (`88.0 ms`).
+- A 204 with an empty body reads `0 B` (Chrome's `0.0 kB` counts header bytes BKB does not see).
+- `min-inline-size` of the table stays 42rem: the fixed Method, Status, Type, Size and Time
+  columns take 33rem, leaving Name 9rem at the narrowest.

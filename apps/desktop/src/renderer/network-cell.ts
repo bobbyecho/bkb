@@ -1,6 +1,10 @@
 import type { NetworkRow } from '@bkb/protocol';
 import { formatBytes } from './network-body';
-import { rowSizeBytes } from './network-filter';
+import { isFailure, rowSizeBytes } from './network-filter';
+import { requestName } from './network-name';
+import type { Tone } from './network-tone';
+import { outcomeSentence, statusLabel, statusTone } from './network-tone';
+import { requestType } from './network-type';
 
 export interface Cell {
   text: string;
@@ -44,5 +48,34 @@ export function timeCell(row: NetworkRow): Cell {
   return {
     text: formatDuration(end.durationMs),
     title: 'Elapsed time as the collector measured it, not a DNS, TLS and server split.',
+  };
+}
+
+export interface NetworkCells {
+  // The whole URL: the tooltip of the name and the accessible name of the row's button.
+  url: string;
+  method: string;
+  name: string;
+  status: Cell & { tone: Tone };
+  type: string;
+  size: Cell;
+  time: Cell;
+  // The row is drawn in the error colour (a failed request or a 4xx or 5xx status).
+  failed: boolean;
+}
+
+// Everything one row of the Network table shows.
+export function networkCells(row: NetworkRow): NetworkCells {
+  const event = row.start ?? row.latest;
+  const title = outcomeSentence(row);
+  return {
+    url: event.url,
+    method: event.method,
+    name: requestName(event.url),
+    status: { text: statusLabel(row), tone: statusTone(row), ...(title ? { title } : {}) },
+    type: requestType(row),
+    size: sizeCell(row),
+    time: timeCell(row),
+    failed: !!row.end && isFailure(row),
   };
 }

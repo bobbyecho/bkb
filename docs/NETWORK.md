@@ -361,13 +361,23 @@ minor, native iOS, physical devices, historical Expo SDK or arbitrary client bui
 
 ## Desktop behavior
 
-Network provides a request table (Method, URL, Status, Size, Duration) and shared responsive
+Network provides a request table in the style of Chrome's Network panel (Name, Method, Status,
+Type, Size, Time; no Initiator, see [the table plan](NETWORK-TABLE-PLAN.md)) and shared responsive
 list/detail pane, URL/method filter, a request type control (`All | Fetch/XHR | Image`, with
 counts over all rows), HTTP error/failure filter, oldest/slowest/largest sorting, Pause/Resume
 view, and Clear network history. Fetch/XHR means transport `fetch` or `xhr` (an image fetched
 with `fetch` stays in it); Image is `isImageRow`; a row can be in both. Size is the response
-body size when known (text bodies), else the bytes a native collector counted, else
-Unavailable; it is what the app read, not the wire size.
+body size when known (text bodies), else the bytes a native collector counted, else `-`; it is
+what the app read, not the wire size, and is written in Chrome's units (powers of 1000, `kB`).
+
+Cell values follow Chrome. Name is the last path segment with the query, cut with an ellipsis (the
+host for an empty path, the first 20 characters of a `data:` URL); the whole URL is the tooltip.
+Status is the number, or `(failed)`, `(timed out)`, `(canceled)`, `(interrupted)`, `(pending)` or
+`(disconnected)`, with the reason as tooltip. Type is `fetch` or `xhr` for a request the app's
+JavaScript made, and for a native request the image format (`png`, `webp`) or the MIME subtype
+(`json`). Size reads `(disk cache)` for an answer from the HTTP cache. Time is whole milliseconds
+under a second, then `1.04 s`, then minutes; a request still running reads `Pending`. A failed
+request, or one with a 4xx or 5xx status, has its name drawn in the error colour.
 
 An image row's detail adds a facts block above the Response and Request tabs: format, natural
 size, animation and alpha when known, file size, decoded memory (the library's measurement, or
