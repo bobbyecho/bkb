@@ -1,7 +1,7 @@
 import { CONSOLE_CAPTURE_CHANNEL } from '@bkb/protocol';
 import { LOG_VALUE_LOAD_BYTES, LOG_VALUE_MARKER, isLogValuePreview } from '@bkb/protocol';
 import type { JsonValue, LogEvent, LogValuePreview } from '@bkb/protocol';
-import { formatBytes, utf8Size } from './network-body';
+import { formatBinaryBytes, utf8Size } from './network-body';
 
 // What the app wrote in one console call, argument by argument, the way a console prints it.
 export interface ConsoleArgument {
@@ -68,7 +68,7 @@ function describeText(text: string, position: number, size?: number): ConsoleArg
     position,
     kind: parsed === undefined ? 'Text' : 'JSON',
     text: shown,
-    size: formatBytes(size ?? utf8Size(shown)),
+    size: formatBinaryBytes(size ?? utf8Size(shown)),
   };
 }
 
@@ -86,17 +86,17 @@ function describeArgument(
       position,
       kind: value[LOG_VALUE_MARKER] === 'json' || parsed !== undefined ? 'JSON' : 'Text',
       text: parsed === undefined ? value.preview : JSON.stringify(parsed, null, 2),
-      size: formatBytes(value.size),
+      size: formatBinaryBytes(value.size),
       cut: value,
     };
   }
   if (typeof value === 'string') return describeText(value, position);
   if (value !== null && typeof value === 'object') {
     const text = JSON.stringify(value, null, 2);
-    return { position, kind: 'JSON', text, size: formatBytes(utf8Size(text)) };
+    return { position, kind: 'JSON', text, size: formatBinaryBytes(utf8Size(text)) };
   }
   const text = String(value);
-  return { position, kind: 'Value', text, size: formatBytes(utf8Size(text)) };
+  return { position, kind: 'Value', text, size: formatBinaryBytes(utf8Size(text)) };
 }
 
 // `full` holds the full texts read so far, by the id the event's previews carry.
@@ -126,7 +126,7 @@ export function cutNotice(
   reason = '',
 ): string | undefined {
   if (!argument.cut) return undefined;
-  const start = `Showing the first ${formatBytes(utf8Size(argument.cut.preview))} of ${argument.size}.`;
+  const start = `Showing the first ${formatBinaryBytes(utf8Size(argument.cut.preview))} of ${argument.size}.`;
   if (state === 'loading') return `Loading the full value. ${start}`;
   if (state === 'gone')
     return `The full value is no longer kept (evicted or the app reloaded). ${start}`;

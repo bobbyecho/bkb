@@ -27,3 +27,24 @@ export function statusTone(row: NetworkRow): Tone {
   if (status >= 300) return 'info';
   return status >= 200 ? 'success' : 'neutral';
 }
+
+const OUTCOME_LABELS: Record<string, string> = {
+  error: '(failed)',
+  timeout: '(timed out)',
+  abort: '(canceled)',
+  interrupted: '(interrupted)',
+};
+
+// The Status column, as Chrome writes it: the number of a response, and a word in parentheses
+// for a request with no status. A row whose start is no longer kept says so.
+export function statusLabel(row: NetworkRow): string {
+  const end = row.end;
+  if (!end) return row.status === 'Disconnected' ? '(disconnected)' : '(pending)';
+  const label =
+    end.outcome === 'response'
+      ? end.status === undefined
+        ? '(unknown)'
+        : String(end.status)
+      : (OUTCOME_LABELS[end.outcome] ?? end.outcome);
+  return row.start ? label : label + ' (partial)';
+}

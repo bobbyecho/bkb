@@ -38,11 +38,7 @@ function facts(row: NetworkRow): Record<string, string> {
 
 describe('byte and time formatting', () => {
   it('formats sizes the way the body box does and lifetimes in whole units', () => {
-    expect([512, 182 * 1024, 4.1 * 1024 * 1024].map(formatBytes)).toEqual([
-      '512 B',
-      '182 KB',
-      '4.1 MB',
-    ]);
+    expect([512, 182_000, 4_100_000].map(formatBytes)).toEqual(['512 B', '182 kB', '4.1 MB']);
     expect([30, 90, 600, 3600, 7200, 172800].map(formatSeconds)).toEqual([
       '30 s',
       '90 s',
@@ -100,14 +96,14 @@ describe('image fact rows', () => {
 
   it('shows file facts, the decoded estimate and no Shown at without an adapter report', () => {
     const rows = facts(
-      imageRow({ image, bytes: 182 * 1024, ttfbMs: 88, durationMs: 212, protocol: 'h2' }),
+      imageRow({ image, bytes: 182_000, ttfbMs: 88, durationMs: 212, protocol: 'h2' }),
     );
     expect(rows).toMatchObject({
       Format: 'JPEG',
       'Natural size': '1200 x 900 px',
       Animated: 'No',
-      'File size': '182 KB',
-      'Decoded in memory': '~4.1 MB',
+      'File size': '182 kB',
+      'Decoded in memory': '~4.3 MB',
       Protocol: 'h2',
       'Time to headers': '88.0 ms',
       'Time to last byte': '212.0 ms',
@@ -126,7 +122,7 @@ describe('image fact rows', () => {
     expect(facts(row)).toMatchObject({
       'Shown at': '400 x 300 px',
       Oversize: '3x',
-      'Decoded in memory': '469 KB',
+      'Decoded in memory': '480 kB',
       Library: 'Glide 5.0.5',
     });
     expect(list.find((fact) => fact.label === 'Decoded in memory')?.note).toBe('measured by Glide');
