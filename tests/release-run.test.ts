@@ -252,6 +252,7 @@ describe('a release', () => {
     expect(w.calls.filter((call) => call.startsWith('npm'))).toEqual([
       'npm bkbdev-plugin-zustand-1.0.0.tgz latest',
       'npm bkbdev-plugin-react-query-1.0.0.tgz latest',
+      'npm bkbdev-plugin-sqlite-1.0.0.tgz latest',
       'npm bkbdev-cli-1.0.0.tgz latest',
     ]);
     expect(w.calls).not.toContain('push v1.0.0');

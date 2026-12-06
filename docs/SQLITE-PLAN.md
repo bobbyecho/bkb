@@ -214,5 +214,5 @@ in the other plugins. Bounded like the other plugin channels.
   `sqlite` is also a target capability, so the sidebar shows the check or Setup.
 - **`node:sqlite`** runs without a flag in Electron 45.3.3's utility process (Node 24.22.3,
   SQLite 3.54.1).
-- **Not yet published**: `@bkbdev/plugin-sqlite` is in the build, pack and version-sync scripts
-  but not in `scripts/release/publish.mjs`; adding it is the owner's call at release.
+- **Publishing**: `@bkbdev/plugin-sqlite` is in the build, pack, version-sync and publish lists
+  (owner, 2026-12-07); it goes out with the next release.

@@ -171,6 +171,13 @@ Every Zustand store update with the action behind it and the values it moved. Th
 </details>
 
 <details>
+<summary>SQLite: tables and every statement</summary>
+
+The app's databases with their tables and rows, and a query log of every statement with its parameters, duration and error, both updating as the app writes. List `@bkbdev/plugin-sqlite` in `bkbPlugins`; it finds expo-sqlite, op-sqlite or react-native-sqlite-storage by itself. For another SQLite library, Tables still reads the database files of Android debug builds and the iOS Simulator. [Details](docs/PLUGINS.md).
+
+</details>
+
+<details>
 <summary>Storage: read what your app has saved</summary>
 
 A read-only view of AsyncStorage keys and values, and of any storage provider you register. BKB never writes to your storage.

@@ -7,6 +7,7 @@ const PUBLISHED = [
   ['packages/plugins/renders', '@bkbdev/plugin-renders'],
   ['packages/plugins/zustand', '@bkbdev/plugin-zustand'],
   ['packages/plugins/react-query', '@bkbdev/plugin-react-query'],
+  ['packages/plugins/sqlite', '@bkbdev/plugin-sqlite'],
 ] as const;
 
 const read = (path: string): string => readFileSync(path, 'utf8');

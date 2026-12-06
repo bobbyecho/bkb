@@ -10,6 +10,7 @@ export const PUBLISHED = [
   { dir: 'packages/plugins/renders', name: '@bkbdev/plugin-renders' },
   { dir: 'packages/plugins/zustand', name: '@bkbdev/plugin-zustand' },
   { dir: 'packages/plugins/react-query', name: '@bkbdev/plugin-react-query' },
+  { dir: 'packages/plugins/sqlite', name: '@bkbdev/plugin-sqlite' },
   { dir: 'packages/cli', name: '@bkbdev/cli' },
 ];
 
