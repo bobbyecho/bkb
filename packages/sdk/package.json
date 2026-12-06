@@ -45,6 +45,7 @@
     "babel.cjs",
     "bkb-data.cjs",
     "wrap.cjs",
+    "packages.cjs",
     "android",
     "expo-module.config.json"
   ],

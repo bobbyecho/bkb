@@ -28,6 +28,9 @@ export interface BkbRegistration {
   config: BkbProjectFile | null;
   native: AutoNative;
   plugins: unknown[];
+  // Libraries the listed plugins declare (`bkb.sqlite` in their package.json) that the project
+  // has installed. Absent in a registration made by an older Babel plugin.
+  libraries?: DetectedLibrary[];
   // AsyncStorage when the project has it installed; loaded lazily so a missing native module
   // cannot break app start.
   storage: { load: () => unknown; version: string } | null;
@@ -44,10 +47,22 @@ export interface BkbRegistration {
 
 export type { PluginProvider } from './types';
 
+// A library the Babel plugin found for a BKB plugin. `load` requires it only when called.
+export interface DetectedLibrary {
+  package: string;
+  version: string;
+  load: () => unknown;
+}
+
 // A BKB plugin package's entry: logger settings it contributes before the logger exists.
 export interface BkbPlugin {
   name: string;
-  extend?: (context: { config: BkbConfig; native: AutoNative }) => LoggerExtras;
+  // `libraries` is missing when the plugin runs on a core older than the SQLite plugin.
+  extend?: (context: {
+    config: BkbConfig;
+    native: AutoNative;
+    libraries?: DetectedLibrary[];
+  }) => LoggerExtras;
 }
 
 declare const __BKB_REGISTRATION__: BkbRegistration | null | undefined;
@@ -130,8 +145,10 @@ function register(): void {
   const plugins = pluginsOf(registration);
   const engine = runtimeEngine();
   const inspector = registration.options.inspector && engine === 'hermes';
+  const libraries = registration.libraries ?? [];
   const extend = plugins.reduce<LoggerExtras>(
-    (merged, plugin) => mergeExtras(merged, plugin.extend ? plugin.extend({ config, native }) : {}),
+    (merged, plugin) =>
+      mergeExtras(merged, plugin.extend ? plugin.extend({ config, native, libraries }) : {}),
     { runtimeMetadata: { engine } },
   );
   const logger = startBkb(native, { config, ...registration.options, inspector, extend });

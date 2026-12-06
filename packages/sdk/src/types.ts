@@ -24,8 +24,8 @@ export interface PluginProvider {
   capability: PluginCapability;
   instanceId: string;
   subscribe: (listener: (event: unknown) => void) => () => void;
-  // Answers a request from BKB with a result that fits one frame; a provider without it takes
-  // no requests. Whatever it throws is reported as a refusal.
+  // Answers a request from BKB with a result that fits one frame, or a promise of one; a provider
+  // without it takes no requests. Whatever it throws or rejects with is reported as a refusal.
   handleCommand?: (command: unknown) => unknown;
   // How many events the plugin kept for BKB and then lost before the logger took them.
   droppedCount?: () => number;
