@@ -9,6 +9,7 @@ import {
   networkBodyLimitSchema,
   networkBodyRequestSchema,
   pluginActionSchema,
+  sqliteFileActionSchema,
 } from '@bkb/protocol';
 import { refreshRequestSchema } from '@bkb/protocol';
 import { registerCollectorIpc } from './collector-ipc';
@@ -56,6 +57,9 @@ export function registerIpc(
   handle('bkb:snapshot', () => agent.request({ type: 'snapshot' }));
   handle('bkb:storage', (input) => agent.requestStorage(storageActionSchema.parse(input)));
   handle('bkb:plugin', (input) => agent.requestPlugin(pluginActionSchema.parse(input)));
+  handle('bkb:sqlite-files', (input) =>
+    agent.requestSqliteFiles(sqliteFileActionSchema.parse(input)),
+  );
   handle('bkb:network-body', (input) =>
     agent.requestNetworkBody(networkBodyRequestSchema.parse(input)),
   );

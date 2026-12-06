@@ -1,4 +1,5 @@
 import { inspectionFrameSchema, inspectorResultSchema, pluginResultSchema } from '@bkb/protocol';
+import { sqliteResultSchema } from '@bkb/protocol/diagnostics';
 import { previewFrameSchema } from '@bkb/protocol';
 import { logSourceResultSchema } from '@bkb/protocol';
 import { explorerResultSchema, explorerPreviewSchema } from '@bkb/protocol/asset-explorer';
@@ -163,6 +164,8 @@ const api: DesktopApi = {
     storageResultSchema.parse(await ipcRenderer.invoke('bkb:storage', action)),
   pluginRequest: async (action) =>
     pluginResultSchema.parse(await ipcRenderer.invoke('bkb:plugin', action)),
+  sqliteFiles: async (action) =>
+    sqliteResultSchema.nullable().parse(await ipcRenderer.invoke('bkb:sqlite-files', action)),
   assetExplorer: {
     entry: async (workspaceId) =>
       z

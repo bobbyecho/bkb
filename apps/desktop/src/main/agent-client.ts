@@ -11,6 +11,8 @@ import type {
   NetworkBodyRequest,
   PluginAction,
   PluginResult,
+  SqliteFileAction,
+  SqliteResult,
 } from '@bkb/protocol';
 import type { ExplorerAction, ExplorerResult } from '@bkb/protocol/asset-explorer';
 import type { StorageAction, StorageResult } from '@bkb/protocol/storage-workbench';
@@ -24,6 +26,7 @@ type AgentResponse = {
   assetExplorer?: ExplorerResult;
   storage?: StorageResult;
   plugin?: PluginResult;
+  sqliteFiles?: SqliteResult;
   inspector?: InspectorGeometry | InspectorSelection;
 };
 
@@ -105,6 +108,12 @@ export class AgentClient {
     return response.plugin;
   }
 
+  // Watch, unwatch and clear answer with nothing; reads answer with their result.
+  async requestSqliteFiles(action: SqliteFileAction): Promise<SqliteResult | null> {
+    const response = await this.exchange({ type: 'sqlite-files', action });
+    return response.sqliteFiles ?? null;
+  }
+
   async inspect(action: InspectorAction): Promise<InspectorGeometry | InspectorSelection> {
     const response = await this.exchange({ type: 'inspector', action });
     if (!response.inspector) throw new Error('Agent returned no inspector result.');
@@ -172,6 +181,7 @@ export class AgentClient {
         ...(reply.data.assetExplorer ? { assetExplorer: reply.data.assetExplorer } : {}),
         ...(reply.data.storage ? { storage: reply.data.storage } : {}),
         ...(reply.data.plugin ? { plugin: reply.data.plugin } : {}),
+        ...(reply.data.sqliteFiles ? { sqliteFiles: reply.data.sqliteFiles } : {}),
         ...(reply.data.inspector ? { inspector: reply.data.inspector } : {}),
       });
     else request.reject(new Error('Agent returned an invalid snapshot.'));
