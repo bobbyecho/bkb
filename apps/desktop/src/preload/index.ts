@@ -47,6 +47,10 @@ const liveFrameSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 const liveInspectionSchema = z.strictObject({ id: z.uuid(), width: size, height: size });
+const agentStoppedSchema = z
+  .strictObject({ exitCode: z.number().int().nullable(), log: z.string().max(8000) })
+  .nullable();
+
 const unit = z.number().finite();
 const liveHoverSchema = z.strictObject({
   name: z.string().max(128),
@@ -197,6 +201,8 @@ const api: DesktopApi = {
     await ipcRenderer.invoke('bkb:shortcut-capture', { owner, enabled });
   },
   snapshot: () => snapshot('bkb:snapshot'),
+  agentStopped: async () => agentStoppedSchema.parse(await ipcRenderer.invoke('bkb:agent-stopped')),
+  restartAgent: () => snapshot('bkb:restart-agent'),
   addProject,
   removeProject: (workspaceId) => snapshot('bkb:remove-project', workspaceId),
   refreshDevices: () => snapshot('bkb:refresh-devices'),

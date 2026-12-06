@@ -63,20 +63,31 @@ export class SqliteFileSession {
   ) {}
 
   async start(): Promise<void> {
+    await this.attempt();
+    if (this.stopped) return;
+    // Lists again on a timer; it also retries a sandbox that failed to open (adb busy, the
+    // emulator still starting), so one bad moment does not leave the tool unavailable.
+    this.relist = setInterval(() => void this.guarded(() => this.attempt()), RELIST_MS);
+    this.relist.unref();
+  }
+
+  private async attempt(): Promise<void> {
     try {
-      this.source = await this.sandbox();
+      this.source ??= await this.sandbox();
+      // The watch can end while the sandbox opens (StrictMode mounts the tool twice in
+      // development); a stopped session must not create its folder again.
+      if (this.stopped) return;
       await mkdir(this.directory, { recursive: true });
       await this.sync();
     } catch (error) {
-      if (this.stopped) return;
+      // A failed listing after a good one keeps the last copies; the next one tries again.
+      if (this.stopped || this.status === 'ready') return;
+      const reason = reasonFor(error);
+      if (this.status === 'unavailable' && this.reason === reason) return;
       this.status = 'unavailable';
-      this.reason = reasonFor(error);
+      this.reason = reason;
       this.changed();
-      return;
     }
-    if (this.stopped) return;
-    this.relist = setInterval(() => void this.guarded(() => this.sync()), RELIST_MS);
-    this.relist.unref();
   }
 
   state(): SqliteFilesState {
@@ -134,6 +145,7 @@ export class SqliteFileSession {
       const fileId = fileIdOf(entry.path);
       seen.add(fileId);
       if (this.files.has(fileId)) continue;
+      if (this.stopped) return;
       this.files.set(fileId, this.tracked(fileId, entry));
       if (entry.header) await this.copy(fileId);
       changed = true;
@@ -195,7 +207,7 @@ export class SqliteFileSession {
 
   private async copy(fileId: string): Promise<void> {
     const tracked = this.files.get(fileId);
-    if (!tracked) return;
+    if (!tracked || this.stopped) return;
     const { file } = tracked;
     try {
       const destination = copyPathFor(this.directory, fileId);

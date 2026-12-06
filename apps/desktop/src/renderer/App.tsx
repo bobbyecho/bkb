@@ -19,6 +19,7 @@ import { Button, IconButton } from './ui/Button';
 import { Logo } from './ui/Logo';
 import { Icon } from './ui/Icon';
 import { ConnectButton } from './ConnectButton';
+import { AgentStopped } from './AgentStopped';
 import { useConnect } from './use-connect';
 import type { Connect } from './use-connect';
 import { buildApp } from './launch-target';
@@ -81,7 +82,7 @@ export function App(): React.JSX.Element {
   const shell = useRef<HTMLDivElement>(null);
   const inputs = { agent, selection, refresh, panel, select, toggle, metro, launch };
   const commands = useShellCommands(inputs);
-  if (!agent.snapshot) return <Startup error={agent.error} />;
+  if (!agent.snapshot) return <Startup error={agent.error} run={agent.run} />;
   const { run, report, error } = agent;
   const snapshot = agent.snapshot;
   const tools = { snapshot, selection, run, report, metro, launch };
@@ -485,13 +486,23 @@ function PresentationStatus(): React.JSX.Element | null {
   return error ? <StatusNote role="status">{error}</StatusNote> : null;
 }
 
-function Startup({ error }: { error: string }): React.JSX.Element {
+function Startup({
+  error,
+  run,
+}: {
+  error: string;
+  run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
+}): React.JSX.Element {
   return (
-    <main className="startup">
+    <main className={error ? 'startup startup--stopped' : 'startup'}>
       <h1>
         <Logo className="wordmark" />
       </h1>
-      <p role="status">{error || 'Starting the local debugging agent…'}</p>
+      {error ? (
+        <AgentStopped run={run} />
+      ) : (
+        <p role="status">Starting the local debugging agent…</p>
+      )}
     </main>
   );
 }

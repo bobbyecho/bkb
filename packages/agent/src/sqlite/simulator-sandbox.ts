@@ -59,8 +59,18 @@ function watchFolders(folders: string[], check: () => void): () => void {
     timer = setTimeout(check, WATCH_SETTLE_MS);
   };
   const watchers: FSWatcher[] = [];
+  // A watched folder that disappears (app data cleared, app removed) emits `error`; unhandled,
+  // it would stop the agent. The watcher closes and the session's next listing catches up.
+  const watchFolder = (folder: string): FSWatcher => {
+    const watcher = watch(folder, { persistent: false }, settle);
+    watcher.on('error', () => {
+      watcher.close();
+      settle();
+    });
+    return watcher;
+  };
   try {
-    for (const folder of folders) watchers.push(watch(folder, { persistent: false }, settle));
+    for (const folder of folders) watchers.push(watchFolder(folder));
   } catch {
     for (const watcher of watchers) watcher.close();
     const poll = setInterval(check, FALLBACK_POLL_MS);

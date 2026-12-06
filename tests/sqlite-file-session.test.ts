@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import type { DatabaseSync } from 'node:sqlite';
 import { sqliteFilesStateSchema } from '../packages/protocol/src/sqlite-files';
+import { writeStreamTo } from '../packages/agent/src/sqlite/android-sandbox';
+import { RELIST_MS } from '../packages/agent/src/sqlite/file-session';
 import { SqliteFiles } from '../packages/agent/src/sqlite/files';
 import { containerSandbox } from '../packages/agent/src/sqlite/simulator-sandbox';
 import type { NativeBinding } from '../packages/protocol/src';
@@ -60,6 +63,10 @@ beforeEach(() => {
       const source = containerSandbox(sandbox.path);
       return Promise.resolve({
         ...source,
+        // Streamed like Android's `adb exec-out run-as cat`, where an unhandled write error
+        // used to stop the agent.
+        copy: (path, destination) =>
+          writeStreamTo(createReadStream(join(sandbox.path, path)), destination),
         watch: (_paths, onChange) => {
           check = onChange;
           return () => undefined;
@@ -164,4 +171,50 @@ it('refuses a request for another runtime and explains an app without a device',
   await files.action({ scope: scope(), operation: 'watch' });
   await expect.poll(() => state()?.status).toBe('unavailable');
   expect(state()?.reason).toBe('BKB has not matched this app to its device yet.');
+});
+
+it('survives the tool mounting twice: a watch that ends while it copies never writes again', async () => {
+  // StrictMode in development sends watch, unwatch and watch at once.
+  await files.action({ scope: scope(), operation: 'watch' });
+  await files.action({ scope: scope(), operation: 'unwatch' });
+  await files.action({ scope: scope(), operation: 'watch' });
+  await ready();
+  expect(state()?.files[0]?.readable).toBe(true);
+  const copyRoot = (files as unknown as { root: string }).root;
+  await expect.poll(() => readdirSync(copyRoot)).toHaveLength(1);
+});
+
+it('rejects a copy whose folder is gone instead of stopping the agent', async () => {
+  const missing = join(sandbox.path, 'deleted-folder', 'copy.db');
+  await expect(writeStreamTo(Readable.from(['bytes']), missing)).rejects.toThrow(/ENOENT/);
+  const kept = join(sandbox.path, 'copy.db');
+  await writeStreamTo(Readable.from(['abc', 'def']), kept);
+  expect(readFileSync(kept, 'utf8')).toBe('abcdef');
+});
+
+it('tries the sandbox again after a failed first attempt instead of staying unavailable', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  try {
+    let attempts = 0;
+    const retrying = new SqliteFiles(
+      new Map([[target.id, target]]),
+      new Map([[project.workspaceId, project]]),
+      (): Device[] => [],
+      changed,
+      () => {
+        attempts += 1;
+        if (attempts === 1) return Promise.reject(new Error('adb: device offline'));
+        return Promise.resolve(containerSandbox(sandbox.path));
+      },
+    );
+    await retrying.action({ scope: scope(), operation: 'watch' });
+    await expect.poll(() => retrying.snapshot()[0]?.status).toBe('unavailable');
+    expect(retrying.snapshot()[0]?.reason).toBe('adb: device offline');
+    await vi.advanceTimersByTimeAsync(RELIST_MS);
+    await expect.poll(() => retrying.snapshot()[0]?.status).toBe('ready');
+    expect(retrying.snapshot()[0]?.files[0]?.readable).toBe(true);
+    retrying.close();
+  } finally {
+    vi.useRealTimers();
+  }
 });

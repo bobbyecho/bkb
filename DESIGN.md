@@ -28,7 +28,10 @@ destination. Refresh reloads selected development app/Metro clients, never BKB's
 renderer.
 
 All geometry stays axis-aligned. No gradients, glows, hard offset shadows, die-cut
-edges, texture, decorative illustrations or nested card stacks. Captured app images
+edges, texture, decorative illustrations or nested card stacks. One exception (owner request,
+2026-12-07): the "agent stopped" screen shows a small line drawing of an unplugged connector,
+drawn with the icon stroke in the secondary text colour and the gap in the danger colour, through
+`EmptyState`'s `art` slot; no other screen has an illustration. Captured app images
 and inspected assets keep their actual colours and proportions.
 
 Profiling and user-facing diagnostic export remain excluded. History is temporary

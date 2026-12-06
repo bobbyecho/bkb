@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createWriteStream } from 'node:fs';
+import type { Readable } from 'node:stream';
 import { androidSerial } from '../native/android';
 import { NATIVE_APP_ID } from '../native/platform';
 import type { RunNative } from '../native/types';
@@ -49,23 +50,46 @@ export function parseStamps(output: string, paths: string[]): Map<string, FileSt
   return stamps;
 }
 
-function copyThroughRunAs(serial: string, appId: string, path: string, to: string): Promise<void> {
+// Writes `stream` to the file `to`. A file that cannot be written (its folder was deleted
+// because the watch ended meanwhile) rejects: an unhandled stream error would stop the agent.
+export function writeStreamTo(stream: Readable, to: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const command = `run-as ${appId} cat ${deviceQuote(path)}`;
-    const child = spawn('adb', ['-s', serial, 'exec-out', command], {
-      shell: false,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
     const file = createWriteStream(to);
-    child.stdout.pipe(file);
+    let failed = false;
+    // Kept for every later error too, so none of them is ever unhandled.
+    const fail = (error: Error): void => {
+      if (failed) return;
+      failed = true;
+      stream.unpipe(file);
+      stream.resume();
+      file.destroy();
+      reject(error);
+    };
+    file.on('error', fail);
+    stream.on('error', fail);
+    file.once('finish', () => resolve());
+    stream.pipe(file);
+  });
+}
+
+function copyThroughRunAs(serial: string, appId: string, path: string, to: string): Promise<void> {
+  const command = `run-as ${appId} cat ${deviceQuote(path)}`;
+  const child = spawn('adb', ['-s', serial, 'exec-out', command], {
+    shell: false,
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  const exited = new Promise<void>((resolve, reject) => {
     child.once('error', () => reject(new Error('adb is not available.')));
     child.once('close', (code) => {
-      file.end(() => {
-        if (code === 0) resolve();
-        else reject(new Error('adb could not copy the file from the app sandbox.'));
-      });
+      if (code === 0) resolve();
+      else reject(new Error('adb could not copy the file from the app sandbox.'));
     });
   });
+  const written = writeStreamTo(child.stdout, to).catch((error: unknown) => {
+    child.kill();
+    throw error;
+  });
+  return Promise.all([exited, written]).then(() => undefined);
 }
 
 export function androidSandbox(deviceId: string, appId: string, run: RunNative): SandboxSource {

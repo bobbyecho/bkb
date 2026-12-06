@@ -30,48 +30,91 @@ type AgentResponse = {
   inspector?: InspectorGeometry | InspectorSelection;
 };
 
+function isReady(message: unknown): boolean {
+  return (
+    typeof message === 'object' && message !== null && 'type' in message && message.type === 'ready'
+  );
+}
+
 type PendingRequest = {
   resolve: (response: AgentResponse) => void;
   reject: (error: Error) => void;
   timer: ReturnType<typeof setTimeout>;
 };
 
+// Output the agent printed last, kept so the stopped screen can say why it stopped.
+const LOG_CHARACTERS = 8000;
+
+export interface AgentFailure {
+  exitCode: number | null;
+  log: string;
+}
+
 export class AgentClient {
-  private readonly process: UtilityProcess;
+  private process!: UtilityProcess;
   private stopped = false;
+  private failure: AgentFailure | undefined;
   private readonly pending = new Map<string, PendingRequest>();
-  readonly ready: Promise<void>;
+  ready!: Promise<void>;
   onEvents: () => void = () => undefined;
 
-  constructor(directory: string) {
-    this.process = utilityProcess.fork(join(__dirname, 'agent.cjs'), [directory], {
+  constructor(private readonly directory: string) {
+    this.start();
+  }
+
+  // Starts a new agent after the last one stopped. The same client stays in every IPC handler.
+  async restart(): Promise<void> {
+    if (!this.stopped) return;
+    this.start();
+    await this.ready;
+  }
+
+  // Why the agent stopped, or undefined while it runs.
+  stoppedBecause(): AgentFailure | undefined {
+    return this.stopped ? this.failure : undefined;
+  }
+
+  private start(): void {
+    this.stopped = false;
+    this.failure = undefined;
+    let log = '';
+    const keep = (chunk: Buffer): void => {
+      log = (log + chunk.toString('utf8')).slice(-LOG_CHARACTERS);
+    };
+    const child = utilityProcess.fork(join(__dirname, 'agent.cjs'), [this.directory], {
       serviceName: 'BKB Agent',
       stdio: 'pipe',
     });
+    // Both pipes are read, so a chatty agent never blocks on a full pipe.
+    child.stdout?.on('data', keep);
+    child.stderr?.on('data', keep);
+    this.process = child;
     this.ready = new Promise((resolve, reject) => {
       const deadline = setTimeout(() => reject(new Error('Agent startup timed out.')), 10000);
-      this.process.on('message', (message: unknown) => {
-        if (
-          typeof message === 'object' &&
-          message !== null &&
-          'type' in message &&
-          message.type === 'ready'
-        ) {
+      child.on('message', (message: unknown) => {
+        if (isReady(message)) {
           clearTimeout(deadline);
           resolve();
         } else this.receive(message);
       });
-      this.process.once('exit', () => {
+      child.once('exit', (exitCode) => {
         this.stopped = true;
+        this.failure = { exitCode, log };
         clearTimeout(deadline);
         reject(new Error('Agent stopped.'));
-        for (const request of this.pending.values()) {
-          clearTimeout(request.timer);
-          request.reject(new Error('Agent stopped.'));
-        }
-        this.pending.clear();
+        this.rejectPending();
       });
     });
+    // A failed start is reported through `ready` to whoever awaits it, never as unhandled.
+    this.ready.catch(() => undefined);
+  }
+
+  private rejectPending(): void {
+    for (const request of this.pending.values()) {
+      clearTimeout(request.timer);
+      request.reject(new Error('Agent stopped.'));
+    }
+    this.pending.clear();
   }
 
   async request(command: AgentCommand): Promise<AgentSnapshot> {
@@ -121,9 +164,9 @@ export class AgentClient {
   }
 
   private async exchange(command: AgentCommand): Promise<AgentResponse> {
-    if (this.stopped) throw new Error('Agent stopped. Restart BKB to reconnect.');
+    if (this.stopped) throw new Error('Agent stopped.');
     await this.ready;
-    if (this.stopped) throw new Error('Agent stopped. Restart BKB to reconnect.');
+    if (this.stopped) throw new Error('Agent stopped.');
     if (this.pending.size >= 64) throw new Error('Too many agent requests are pending.');
     const id = randomUUID();
     return new Promise((resolve, reject) => {

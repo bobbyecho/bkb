@@ -55,6 +55,12 @@ export function registerIpc(
     agent.request({ type: 'lan-pairing', action: lanPairingActionSchema.parse(input) }),
   );
   handle('bkb:snapshot', () => agent.request({ type: 'snapshot' }));
+  // The stopped screen: why the agent stopped, and Restart, which starts a new one.
+  handle('bkb:agent-stopped', () => agent.stoppedBecause() ?? null);
+  handle('bkb:restart-agent', async () => {
+    await agent.restart();
+    return agent.request({ type: 'snapshot' });
+  });
   handle('bkb:storage', (input) => agent.requestStorage(storageActionSchema.parse(input)));
   handle('bkb:plugin', (input) => agent.requestPlugin(pluginActionSchema.parse(input)));
   handle('bkb:sqlite-files', (input) =>

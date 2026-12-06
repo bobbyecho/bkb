@@ -223,6 +223,10 @@ export interface DesktopApi {
   chooseEditorExecutable(): Promise<string | null>;
   setShortcutCapture(owner: string, enabled: boolean): Promise<void>;
   snapshot(): Promise<AgentSnapshot>;
+  // Why the local agent stopped (its exit code and last output), or null while it runs.
+  agentStopped(): Promise<{ exitCode: number | null; log: string } | null>;
+  // Starts the local agent again after it stopped, and answers with its first snapshot.
+  restartAgent(): Promise<AgentSnapshot>;
   addProject(): Promise<AgentSnapshot | null>;
   removeProject(projectId: string): Promise<AgentSnapshot>;
   refreshDevices(): Promise<AgentSnapshot>;

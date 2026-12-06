@@ -87,6 +87,32 @@ pre {
   gap: var(--space-4);
   padding: var(--space-16);
 }
+/* The stopped screen fills the window under the logo and centres its panel. */
+.startup--stopped {
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+}
+.agent-stopped__art {
+  color: var(--secondary);
+}
+.agent-stopped__gap {
+  color: var(--danger);
+}
+.agent-stopped__failure {
+  color: var(--danger);
+}
+/* The exit code and the agent's last output, as it printed them. */
+.agent-stopped__log {
+  margin: 0;
+  max-block-size: 16rem;
+  overflow: auto;
+  padding: var(--space-3) var(--gutter);
+  font-family: var(--font-mono);
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
 .app-shell {
   position: relative;
   block-size: 100dvh;
