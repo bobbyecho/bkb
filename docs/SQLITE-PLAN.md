@@ -190,3 +190,29 @@ in the other plugins. Bounded like the other plugin channels.
   insert shows in the query log and in Tables within two seconds; a SQLCipher database through
   expo-sqlite is readable; an in-memory database is readable; Clear deletes the copies.
 - Not claimed without evidence: other library versions, physical iPhones, RN 0.62.
+
+## 11. What was built, and where it differs from this plan (2026-12-07)
+
+- **op-sqlite is wrapped at the call site.** Metro turns op-sqlite's re-exported `open` into a
+  getter that cannot be replaced, so the plugin declares a `bkb.wrap` rule for `open` and
+  `openAsync` (as Zustand does for `create`) and patches each returned connection. An `open` in a
+  library or through a namespace import is not seen; `trackOpSqlite(db)` covers it. op-sqlite is
+  detected but never loaded by the plugin.
+- **react-native-sqlite-storage** is patched in `lib/sqlite.core.js` (`open`, `addStatement`,
+  `run`), which both its callback and promise styles go through; its own `SELECT 1` for lock-free
+  transactions is not reported.
+- **expo-sqlite transactions** are reported through their `BEGIN`, `COMMIT` and `ROLLBACK`
+  statements; an exclusive transaction shows as its own short connection, because expo-sqlite
+  opens one.
+- **Reads use `sqlite_master`**, not `sqlite_schema`: Android's system SQLite under
+  react-native-sqlite-storage can be older than 3.33.
+- **`read-schema` says when it was cut** (`truncated`), and the desktop names it under the
+  database.
+- **Plugin replies may be asynchronous**: the SDK's plugin control channel waits for a promise.
+- **The file fallback has its own agent command** (`sqlite-files`: watch, unwatch, clear,
+  read-schema, read-rows) and a `sqliteFiles` snapshot field (`packages/protocol/src/sqlite-files.ts`);
+  `sqlite` is also a target capability, so the sidebar shows the check or Setup.
+- **`node:sqlite`** runs without a flag in Electron 45.3.3's utility process (Node 24.22.3,
+  SQLite 3.54.1).
+- **Not yet published**: `@bkbdev/plugin-sqlite` is in the build, pack and version-sync scripts
+  but not in `scripts/release/publish.mjs`; adding it is the owner's call at release.

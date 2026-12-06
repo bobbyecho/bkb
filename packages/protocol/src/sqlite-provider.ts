@@ -94,7 +94,8 @@ export type SqliteCommand =
 export type SqliteResult =
   | { outcome: 'done' }
   | { outcome: 'refused'; reason: string }
-  | { outcome: 'schema'; tables: SqliteTable[] }
+  // `truncated`: tables beyond what one reply holds were left out (they come in name order).
+  | { outcome: 'schema'; tables: SqliteTable[]; truncated: boolean }
   | {
       outcome: 'rows';
       columns: string[];

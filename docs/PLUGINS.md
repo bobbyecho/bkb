@@ -11,6 +11,7 @@ it is [0008](decisions/0008-state-plugins.md); the plan, with what changed along
 | [`@bkbdev/plugin-renders`](../packages/plugins/renders)         | Re-renders          | Committed renders per component and what caused them          |
 | [`@bkbdev/plugin-zustand`](../packages/plugins/zustand)         | Zustand             | Every store update, the action behind it and the values moved |
 | [`@bkbdev/plugin-react-query`](../packages/plugins/react-query) | React Query         | The query cache now, a timeline, and Refetch and Invalidate   |
+| [`@bkbdev/plugin-sqlite`](../packages/plugins/sqlite)           | SQLite              | The app's databases and their rows, and every statement       |
 
 ## Turn one on
 
@@ -43,6 +44,15 @@ tools get nothing: no wrapper, no token, no plugin code.
 - **Not seen.** Stores or clients created inside a library, through a namespace import
   (`Z.create`) or in `node_modules`. Call `trackStore(store)` or `trackQueryClient(client)`
   yourself for those; both come from the plugin package.
+
+- **SQLite.** The plugin declares the SQLite libraries it knows under `bkb.sqlite`
+  (`expo-sqlite` 14 and later, `@op-engineering/op-sqlite` 9 and later,
+  `react-native-sqlite-storage` 5 and later). The Babel plugin finds each installed one from the
+  project root and hands it to the plugin, which patches it: expo-sqlite's `SQLiteDatabase` and
+  `SQLiteStatement` prototypes, react-native-sqlite-storage's `lib/sqlite.core.js`. op-sqlite's
+  `open` cannot be replaced on the module (Metro turns its re-export into a fixed getter), so your
+  `open(...)` and `openAsync(...)` calls are wrapped like Zustand's `create`; for an `open` inside
+  a library or through a namespace import, call `trackOpSqlite(db)` yourself.
 
 Each plugin package declares its wrapping rules in its own `package.json` under `bkb.wrap`; the
 Babel plugin reads them from the project root, so the pnpm layout works.
@@ -83,6 +93,21 @@ the plugins, and the app checks them again before it acts:
 
 Refetch is sent with `cancelRefetch: false`, so a second click never restarts a running fetch.
 Invalidating a query nothing uses only marks it stale; the sentence under the buttons says so.
+
+**SQLite.** Tables lists every database the app has open, read through the app's own connection
+(so SQLCipher and in-memory databases work), and every SQLite file BKB finds in the app's sandbox
+for a library without an adapter (Android debug builds through `run-as` under `files`,
+`databases` and `no_backup`; the iOS Simulator's data container), read from a copy the agent
+makes with its `-wal` and `-shm` and never writes. A file named like a database without the
+SQLite header is listed as not readable. Rows come 100 at a time. Reads through the app run only
+statements the plugin builds (`sqlite_master`, `PRAGMA table_info`, `PRAGMA index_list`,
+`count(*)`, a paged `SELECT *`), share the app's connection (they can wait behind it and see an
+open transaction's rows) and are cut to one frame with a next offset; a table list that does not
+fit says so. A write the app makes refreshes the open table, and a changed file is copied again
+(polled once per second on Android, watched on the Simulator) while the tool is open. Copies are
+deleted on Clear, when the app disconnects and when BKB quits. Query log shows every statement an
+adapter saw; for a library without an adapter it says so, and Tables still reads its files. See
+[SQLITE-PLAN.md](SQLITE-PLAN.md).
 
 ## What is hidden, and what is bounded
 
@@ -128,7 +153,8 @@ A plugin has three parts and each has one owner.
    the plugin publishes through `createEventHub` (from `@bkbdev/core/plugin`, which also holds
    early events until BKB listens) are sent by the logger on the plugin's reserved channel.
    `handleCommand` is optional: it answers requests from the desktop with a result that fits
-   one frame, and whatever it throws is reported as a refusal.
+   one frame, and whatever it throws is reported as a refusal. It may return a promise; a
+   rejection is reported as a refusal too.
 3. **The protocol and the desktop.** Add the capability and channel to `plugin-channels.ts`,
    the capability name to `identity.ts` and `native.ts`, a payload schema in
    `diagnostics/` registered in `plugin-payloads.ts` (the agent drops payloads that do not

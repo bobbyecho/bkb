@@ -115,7 +115,11 @@ export const sqliteCommandSchema = z.discriminatedUnion('operation', [
 export const sqliteResultSchema = z.discriminatedUnion('outcome', [
   z.strictObject({ outcome: z.literal('done') }),
   z.strictObject({ outcome: z.literal('refused'), reason: z.string().max(256) }),
-  z.strictObject({ outcome: z.literal('schema'), tables: z.array(sqliteTableSchema).max(512) }),
+  z.strictObject({
+    outcome: z.literal('schema'),
+    tables: z.array(sqliteTableSchema).max(512),
+    truncated: z.boolean(),
+  }),
   z.strictObject({
     outcome: z.literal('rows'),
     columns: z.array(z.string().max(256)).max(512),

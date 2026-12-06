@@ -203,6 +203,8 @@ function groupNote(database: SqliteDatabase, schema: SchemaState | undefined): s
   if (!schema || schema.status === 'loading') return 'Reading tables…';
   if (schema.status === 'failed') return schema.reason;
   if (!schema.tables.length) return 'No tables.';
+  if (schema.truncated)
+    return 'The first ' + schema.tables.length + ' tables, in name order; the rest did not fit.';
   return undefined;
 }
 

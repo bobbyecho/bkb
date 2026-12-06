@@ -62,7 +62,11 @@ export class SqliteFiles {
     const session = this.sessions.get(target.id)?.session;
     if (!session) return { outcome: 'refused', reason: 'Open the SQLite tool first.' };
     if (action.operation === 'read-schema')
-      return session.read(action.fileId, (db) => ({ outcome: 'schema', tables: readSchema(db) }));
+      return session.read(action.fileId, (db) => ({
+        outcome: 'schema',
+        tables: readSchema(db),
+        truncated: false,
+      }));
     return session.read(action.fileId, (db) =>
       readRows(db, action.table, action.offset, action.limit),
     );

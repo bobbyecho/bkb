@@ -85,18 +85,19 @@ async function describeTable(connection: ConnectionHandle, row: NamedRow): Promi
 }
 
 // Tables and views with their columns, indexes and row counts, in name order. A reply that
-// would not fit one frame keeps the tables that fit.
+// would not fit one frame keeps the tables that fit and says so.
 export async function readSchema(connection: ConnectionHandle): Promise<SqliteResult> {
   const listed = records(await connection.read(listTablesStatement(MAX_TABLES)));
   const tables: SqliteTable[] = [];
-  let size = JSON.stringify({ outcome: 'schema', tables: [] }).length;
+  let size = JSON.stringify({ outcome: 'schema', tables: [], truncated: false }).length;
   for (const row of listed) {
     const table = await describeTable(connection, row);
     size += JSON.stringify(table).length + (tables.length ? 1 : 0);
     if (size > MAX_PLUGIN_RESULT_CHARACTERS) break;
     tables.push(table);
   }
-  return { outcome: 'schema', tables };
+  const truncated = tables.length < listed.length || listed.length >= MAX_TABLES;
+  return { outcome: 'schema', tables, truncated };
 }
 
 function encodeRow(row: unknown[], width: number, limit: number): SqliteCell[] {

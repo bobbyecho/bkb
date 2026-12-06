@@ -215,7 +215,7 @@ Target 1440 x 900; also verify 1280 x 800, 1760 x 1100 and 200% zoom (narrow lay
   device, and leaves the device panel as the developer set it; while a Build & install runs it reads
   "Building…". Build & install is a command palette and Setup action. Below 1200px the
   actions move to the first row and the selects wrap below.
-- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Storage), Build (Assets) and Plugins (Re-renders, Zustand, React Query; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height), with Setup, Metro, Shortcut (opens the command palette, which lists each command with its shortcut) and
+- **Sidebar**: 208px, grouped as Runtime (Console, Native Logs, Network, Storage), Build (Assets) and Plugins (Re-renders, Zustand, React Query, SQLite; a check when the app reports it, "Setup" when it does not, the latter as plain secondary text so every row keeps the Runtime rows' 36px height), with Setup, Metro, Shortcut (opens the command palette, which lists each command with its shortcut) and
   Preferences at the bottom. There is no Preview entry: the device panel has its own
   toggle. Current destination marked by fill, weight and the accent marker. Cmd+B
   hides or shows it; below 1200px it becomes the compact menu. An icon rail is not
@@ -329,6 +329,20 @@ menus fit the viewport, handle Escape and return focus.
   the `timeline` DataTable layout. The empty states of both plugin tools reuse the storage icon:
   state and cache are data stores, and the icon set has five names that this redesign does not
   extend.
+- **SQLite**: a Tables | Query log control in the Toolbar's `segments` slot, then Pause (it holds
+  the view while capture continues, "Pause updates") and the red Clear (history, a plugin resync
+  and fresh file copies). Tables puts the databases beside the chosen table: a DataTable with one
+  DataTableGroup per database, labelled with its source "(app)" or "(file)", whose rows are the
+  tables with their row counts, and a line with the reason under a database that cannot be read or
+  whose table list was cut. The table side has a PanelHeader (table name, rows, where it is read
+  from) with a Rows | Schema control. Rows are pages of 100 with "Load more rows" and a detail of
+  the row's columns as a KeyValueList; Schema is DetailFacts, then Columns and Indexes tables.
+  Below 720px the list sits above the table with a bounded height. Query log is the `timeline`
+  DataTable (Time, Connection, Operation, Statement on one line, Duration, Rows), failed statements
+  in `--danger`, and the detail has the facts, the error, the statement with Copy and the
+  parameters. Empty states use the storage icon: no app, looking for databases, no database found,
+  cannot read the files (reason), query log not available for `<library>`. See
+  [SQLITE-PLAN.md](docs/SQLITE-PLAN.md).
 - **Setup** (sidebar label; view id `connections`): a progress bar with "N of M required steps
   done" (optional steps do not count), then checklist rows for Project, Config, Tools, App, Device and
   Metro, each with a status marker, a Done/To do/Optional badge and its actions. The first step still

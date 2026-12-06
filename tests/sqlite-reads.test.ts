@@ -184,3 +184,23 @@ it('reads writes and transaction boundaries from the statement text', () => {
   expect(transactionStep('ROLLBACK TO sp1')).toBeNull();
   expect(transactionStep('SELECT 1')).toBeNull();
 });
+
+it('says when the schema of a large database did not fit one reply', async () => {
+  const columns = Array.from({ length: 40 }, (_, index) => 'column_' + index + ' TEXT').join(', ');
+  const tables = Array.from(
+    { length: 30 },
+    (_, index) => `CREATE TABLE table_${String(index).padStart(2, '0')} (${columns});`,
+  ).join('\n');
+  const small = sqliteConnection(memoryDatabase('CREATE TABLE todos (id INTEGER)'));
+  const large = sqliteConnection(memoryDatabase(tables));
+  const read = (connectionId: string) =>
+    handleSqliteCommand({ operation: 'read-schema', connectionId });
+  expect(expectResult(await read(small.connectionId))).toMatchObject({ truncated: false });
+  const cut = expectResult(await read(large.connectionId));
+  expect(cut).toMatchObject({ outcome: 'schema', truncated: true });
+  expect(JSON.stringify(cut).length).toBeLessThanOrEqual(MAX_PLUGIN_RESULT_CHARACTERS);
+  if (cut.outcome === 'schema') {
+    expect(cut.tables.length).toBeGreaterThan(0);
+    expect(cut.tables.length).toBeLessThan(30);
+  }
+});

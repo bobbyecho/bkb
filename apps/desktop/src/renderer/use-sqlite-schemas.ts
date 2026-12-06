@@ -6,11 +6,12 @@ import { operationError } from './use-agent';
 
 export type SchemaState =
   | { status: 'loading' }
-  | { status: 'ready'; tables: SqliteTable[] }
+  | { status: 'ready'; tables: SqliteTable[]; truncated: boolean }
   | { status: 'failed'; reason: string };
 
 function schemaState(result: SqliteResult): SchemaState {
-  if (result.outcome === 'schema') return { status: 'ready', tables: result.tables };
+  if (result.outcome === 'schema')
+    return { status: 'ready', tables: result.tables, truncated: result.truncated };
   if (result.outcome === 'refused') return { status: 'failed', reason: result.reason };
   return { status: 'failed', reason: 'The app answered with something other than a schema.' };
 }
