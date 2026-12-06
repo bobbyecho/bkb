@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from 'react';
 import { TextField } from './Fields';
 import { Button } from './Button';
 import { Icon } from './Icon';
-import { InfoPopover } from './InfoPopover';
 
 // One compact toolbar for list tools: search and the end actions always sit together; the
 // selects share the row on a wide pane and fill the width below it (see .ui-toolbar). A
@@ -123,25 +122,5 @@ export function OrderButton({
     >
       <Icon name={newestFirst ? 'order-up' : 'order-down'} size={20} />
     </Button>
-  );
-}
-
-// Secondary facts about what the list can and cannot show, behind an info button.
-export function ToolbarInfo({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}): React.JSX.Element {
-  return (
-    <InfoPopover
-      title={title}
-      size="default"
-      className="ui-toolbar__button ui-toolbar__button--icon"
-      label={<Icon name="info" size={20} />}
-    >
-      {children}
-    </InfoPopover>
   );
 }

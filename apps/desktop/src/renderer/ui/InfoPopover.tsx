@@ -8,27 +8,15 @@ export function InfoPopover({
   label,
   title,
   children,
-  size = 'compact',
-  className,
 }: {
   label: ReactNode;
   title: string;
   children: ReactNode;
-  // A toolbar trigger matches the toolbar's other buttons.
-  size?: 'compact' | 'default';
-  className?: string;
 }): React.JSX.Element {
   const id = useId();
   return (
     <>
-      <Button
-        size={size}
-        variant="ghost"
-        className={className}
-        popoverTarget={id}
-        title={title}
-        aria-label={title}
-      >
+      <Button size="compact" variant="ghost" popoverTarget={id} title={title}>
         {label}
       </Button>
       <div id={id} className="ui-popover" popover="auto" role="dialog" aria-label={title}>

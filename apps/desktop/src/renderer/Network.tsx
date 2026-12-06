@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { networkRows } from '@bkb/protocol';
 import type { LogEvent, Target, NetworkRow } from '@bkb/protocol';
-import { CoverageNotes, coverageNotes } from './NetworkCoverage';
 import { NetworkDetail } from './NetworkDetail';
 import { NetworkTable } from './NetworkTable';
 import { NetworkToolbar } from './NetworkToolbar';
@@ -18,21 +17,12 @@ import { StatusNote } from './ui/StatusNote';
 import type { CapturePause } from './use-capture-pause';
 
 // The app's requests for the selected runtime, without the ones React Native's developer tools
-// send to Metro, and what the toolbar's info button says about capture.
-function listedRequests(
-  events: LogEvent[],
-  target: Target | undefined,
-): { rows: NetworkRow[]; notes: string[] } {
-  if (!target) return { rows: [], notes: [] };
-  const result = networkRows(events, target);
-  const rows = result.rows.filter((row) => !isDevServerRow(row, target.bundleOrigin));
-  const notes = coverageNotes({
-    coverage: result.coverage,
-    unmatchedLoads: result.unmatchedLoads,
-    devServerRequests: result.rows.length - rows.length,
-    bundleOrigin: target.bundleOrigin,
-  });
-  return { rows, notes };
+// send to Metro.
+function listedRequests(events: LogEvent[], target: Target | undefined): NetworkRow[] {
+  if (!target) return [];
+  return networkRows(events, target).rows.filter(
+    (row) => !isDevServerRow(row, target.bundleOrigin),
+  );
 }
 
 export function Network({
@@ -52,7 +42,7 @@ export function Network({
   const [filter, setFilter] = useState<NetworkFilter>(DEFAULT_NETWORK_FILTER);
   const [selectedId, select] = useState('');
   const listed = listedRequests(events, target);
-  const rows = filterRows(listed.rows, filter);
+  const rows = filterRows(listed, filter);
   const change = (next: Partial<NetworkFilter>): void => {
     setFilter((previous) => ({ ...previous, ...next }));
     select('');
@@ -63,23 +53,22 @@ export function Network({
       <NetworkToolbar
         filter={filter}
         change={change}
-        counts={countKinds(listed.rows)}
-        coverage={listed.notes.length ? <CoverageNotes notes={listed.notes} /> : null}
+        counts={countKinds(listed)}
         pause={pause}
-        canClear={!!target && !!listed.rows.length}
+        canClear={!!target && !!listed.length}
         clear={() => {
           select('');
           clear();
         }}
       />
-      {target && !running && listed.rows.length > 0 && (
+      {target && !running && listed.length > 0 && (
         <StatusNote role="status">
           The app is not running. These requests are from its last run.
         </StatusNote>
       )}
       {!target || !rows.length ? (
         <NetworkEmpty
-          state={emptyState(target, listed.rows.length > 0)}
+          state={emptyState(target, listed.length > 0)}
           paused={pause.paused}
           connect={connect}
           reset={() => change({ query: '', kind: 'all' })}

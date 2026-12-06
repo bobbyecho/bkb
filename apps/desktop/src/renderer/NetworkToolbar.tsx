@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
 import { SegmentedControl } from './ui/SegmentedControl';
-import { ClearButton, OrderButton, PauseButton, Toolbar, ToolbarInfo } from './ui/Toolbar';
+import { ClearButton, OrderButton, PauseButton, Toolbar } from './ui/Toolbar';
 import type { NetworkFilter, NetworkKind } from './network-filter';
 import type { CapturePause } from './use-capture-pause';
 
@@ -14,7 +13,6 @@ export function NetworkToolbar({
   filter,
   change,
   counts,
-  coverage,
   pause,
   canClear,
   clear,
@@ -23,8 +21,6 @@ export function NetworkToolbar({
   change: (next: Partial<NetworkFilter>) => void;
   // Rows each type segment would show, from every listed row.
   counts: Record<NetworkKind, number>;
-  // What capture reaches (image libraries, hidden Metro requests), behind the info button.
-  coverage: ReactNode;
   pause: CapturePause;
   canClear: boolean;
   clear: () => void;
@@ -52,7 +48,6 @@ export function NetworkToolbar({
       }
       actions={
         <>
-          {coverage && <ToolbarInfo title="What Network captures">{coverage}</ToolbarInfo>}
           <OrderButton
             newestFirst={newestFirst}
             onToggle={() => change({ order: newestFirst ? 'oldest-first' : 'newest-first' })}

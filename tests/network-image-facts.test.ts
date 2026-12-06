@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adapterCoverage,
   cachePolicySummary,
   estimateDecodedBytes,
   formatSeconds,
@@ -159,21 +158,5 @@ describe('image fact rows', () => {
       Redirects: '301 https://cdn/old.jpg',
       'Time to headers': '40.0 ms',
     });
-  });
-});
-
-describe('adapter coverage lines', () => {
-  it('keeps the entries that name an image library', () => {
-    const apis = [
-      { api: 'global fetch', reason: 'a' },
-      { api: 'Fresco 2.5.0', reason: 'hooked' },
-      { api: 'glide 5.0.5', reason: 'detected, OkHttp level only' },
-      { api: 'Custom HTTP clients', reason: 'b' },
-    ];
-    expect(adapterCoverage(apis).map((entry) => entry.api)).toEqual([
-      'Fresco 2.5.0',
-      'glide 5.0.5',
-    ]);
-    expect(adapterCoverage(undefined)).toEqual([]);
   });
 });

@@ -364,14 +364,15 @@ minor, native iOS, physical devices, historical Expo SDK or arbitrary client bui
 Network provides a request table in the style of Chrome's Network panel (Name, Method, Status,
 Type, Size, Time; no Initiator, see [the table plan](NETWORK-TABLE-PLAN.md)) and shared responsive
 list/detail pane, URL/method filter, a request type control (`All | Fetch/XHR | Image`, with
-counts over all listed rows), an info button with what capture reaches (image library coverage,
-unmatched library loads, hidden Metro requests), an Oldest first / Newest first toggle (oldest
+counts over all listed rows), an Oldest first / Newest first toggle (oldest
 first is the default and follows the newest request), Pause/Resume view, and Clear network
 history. Requests to the Metro the app loaded its bundle from (`bundleOrigin`) are not listed,
 except its `/assets/` paths: React Native's developer tools send them (LogBox's `/symbolicate`),
 not the app. Beside an open detail the table keeps only Name and Status. With no app selected, or
 a stopped app without requests, the empty state says so and offers Connect; a stopped app's
-requests stay listed under a one-line note. Fetch/XHR means transport `fetch` or `xhr` (an image fetched
+requests stay listed under a one-line note. The desktop does not show the image library coverage
+entries or the unmatched library load count (owner decision, 2026-12-06); `networkRows` still
+returns them. Fetch/XHR means transport `fetch` or `xhr` (an image fetched
 with `fetch` stays in it); Image is `isImageRow`; a row can be in both. Size is the response
 body size when known (text bodies), else the bytes a native collector counted, else `-`; it is
 what the app read, not the wire size, and is written in Chrome's units (powers of 1000, `kB`).

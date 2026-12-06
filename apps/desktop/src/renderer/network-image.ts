@@ -248,13 +248,3 @@ export function imageFactRows(row: NetworkRow): ImageFactRow[] {
   rows.push(...transferRows(row), ...timingRows(row));
   return rows;
 }
-
-const ADAPTER_NAME = /^(fresco|glide|coil|picasso)\b/i;
-
-// The coverage entries that describe an image library adapter ("Fresco 2.5.0", "Glide 5.0.5"),
-// matched by the library name the entry starts with.
-export function adapterCoverage<T extends { api: string; reason: string }>(
-  entries: T[] | undefined,
-): T[] {
-  return (entries ?? []).filter((entry) => ADAPTER_NAME.test(entry.api));
-}

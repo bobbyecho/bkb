@@ -52,10 +52,10 @@ The Body area says "Binary image, not shown". Request and response headers are l
 sees them: the request headers are the ones the app (or the library) set, because OkHttp adds
 `Host` and similar later. Values are shown as sent, `Authorization` included (decision 0009).
 
-**Coverage lines.** Above the table, one line per image library the SDK detected, for example
-`Fresco 2.6.0: Hooked.` or `Coil 2.0.0: Hooked.`, and a line with the number of library reports
-that matched no request. Those are loads served from a library cache (no request exists) or from
-a client without BKB's interceptor; they are counted, never shown as rows.
+**Coverage.** The SDK reports one coverage entry per image library it detected, for example
+`Fresco 2.6.0: Hooked.`, and `networkRows` counts the library reports that matched no request
+(loads served from a library cache, or from a client without BKB's interceptor). The desktop shows
+neither (owner decision, 2026-12-06), and those loads never become rows.
 
 ## Setup
 
@@ -154,7 +154,9 @@ the join only. Two loads of one URL at the same moment can swap their library de
 
 ## Troubleshooting
 
-Coverage lines are behind the info button at the end of the Network toolbar.
+The desktop does not show the coverage lines (owner decision, 2026-12-06). The SDK still sends
+them as the `coverage` event on the `bkb.network` channel; the reasons below are what those
+entries say.
 
 - **No rows, or no image rows, for an app that loads images.** Check, in this order: a debug
   build; the image was not already cached (clear the app data or add a unique query); the library
