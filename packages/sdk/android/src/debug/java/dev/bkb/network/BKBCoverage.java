@@ -57,14 +57,14 @@ final class BKBCoverage {
       if (!present) continue;
       seen.put(id, Boolean.TRUE);
       String version = versions.get(id) != null ? versions.get(id) : status == null ? null : status.version;
-      libraries.put(entry(id, version, state(id, "true".equals(library[2]), okHttpHooked, reached.contains(id), status)));
+      libraries.put(entry(id, version, state("true".equals(library[2]), okHttpHooked, reached.contains(id), status)));
     }
     return new JSONObject().put("libraries", libraries).put("okhttpHooked", okHttpHooked)
         .put("okhttp", versions.get("okhttp")).put("dropped", dropped);
   }
 
   private static String[] state(
-      String id, boolean okHttpLevel, boolean okHttpHooked, boolean reached,
+      boolean okHttpLevel, boolean okHttpHooked, boolean reached,
       BKBAdapterStatus status) {
     if (status != null) return new String[] {status.state, bounded(status.reason)};
     if (okHttpLevel) {
@@ -77,7 +77,8 @@ final class BKBCoverage {
     }
     if (okHttpHooked) {
       return new String[] {BKBAdapterStatus.NOT_HOOKED,
-          "No " + id + " builder has been built in this run yet. Load an image to hook it."};
+          "The library has not built its loader in this run yet. It is hooked when the app first"
+              + " loads an image with it."};
     }
     return new String[] {BKBAdapterStatus.NOT_HOOKED, FIX};
   }

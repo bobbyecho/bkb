@@ -1,3 +1,4 @@
+import { NETWORK_ERROR_MAX } from '../../../protocol/src/network-provider';
 import type { NetworkRequestInfo } from '../../../protocol/src/network-provider';
 import { bodyPreview, headerPreview } from './privacy';
 import { property, ownValue } from './property';
@@ -68,5 +69,17 @@ export function aborted(error: unknown, signal: unknown): boolean {
     return property(error, 'name') === 'AbortError' || property(signal, 'aborted') === true;
   } catch {
     return false;
+  }
+}
+// The failure message of a thrown value or a rejected promise (`Network request failed`), cut to
+// NETWORK_ERROR_MAX characters; undefined when there is none.
+export function failureMessage(error: unknown): string | undefined {
+  try {
+    const message = typeof error === 'string' ? error : property(error, 'message');
+    return typeof message === 'string' && message.trim()
+      ? message.trim().slice(0, NETWORK_ERROR_MAX)
+      : undefined;
+  } catch {
+    return;
   }
 }

@@ -26,7 +26,8 @@ export function NetworkExchange({
   // The request loads an image: its response body is binary and BKB does not show it.
   image: boolean;
 }): React.JSX.Element {
-  const [side, setSide] = useState<Side>('response');
+  // A request without a response opens on what it sent: the Response tab would be empty.
+  const [side, setSide] = useState<Side>(row.end?.outcome === 'response' ? 'response' : 'request');
   const event = row.start ?? row.latest;
   const data = side === 'response' ? row.end?.response : event.request;
   const query = side === 'request' ? queryParameters(event.url) : [];

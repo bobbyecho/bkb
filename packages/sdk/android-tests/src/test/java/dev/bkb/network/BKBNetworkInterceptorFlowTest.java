@@ -89,6 +89,7 @@ public class BKBNetworkInterceptorFlowTest {
       assertEquals("error", end.getString("outcome"));
       assertEquals("headers", end.getString("boundary"));
       assertFalse(end.has("status"));
+      assertTrue(end.getString("error").length() > 0);
     }
   }
 

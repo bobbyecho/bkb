@@ -305,8 +305,13 @@ menus fit the viewport, handle Escape and return focus.
   (the `request` DataTable layout; Name is one line cut with `ui-truncate` and the whole URL is
   its tooltip; a size BKB does not know reads `-`; a failed row draws its name in `--danger`).
   The toolbar has a request type SegmentedControl
-  (`All | Fetch/XHR | Image`, each with its count) in the Toolbar's `segments` slot: between the
-  search and the selects on a wide pane, a row of its own on a narrow one. An image request
+  (`All | Fetch/XHR | Image`, each with its count) in the Toolbar's `segments` slot, and no selects:
+  search, segments and actions share one row down to 900px, below which the segments take a row of
+  their own. The actions are an info button (`ToolbarInfo`: image library coverage, unmatched loads,
+  hidden Metro requests; nothing about capture sits on the primary surface), the Oldest first /
+  Newest first toggle (`OrderButton`, an arrow icon, `aria-pressed` for newest first), Pause and the
+  red Clear requests. Beside an open detail the table keeps Name and Status only. Without an app,
+  or with a stopped app and no requests, the empty state says so and offers Connect. An image request
   shows a facts block (`DetailFacts`) above the Response and Request tabs and no preview of the
   image. The method and
   the status code are `ui-tone` text: GET green, POST orange, PUT and PATCH blue, DELETE red, others

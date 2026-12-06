@@ -78,7 +78,7 @@ public class BKBCoverageTest {
     assertEquals("degraded", library(coverage, "fresco").getString("state"));
     JSONObject glide = library(coverage, "glide");
     assertEquals("not-hooked", glide.getString("state"));
-    assertTrue(glide.getString("reason").contains("Load an image"));
+    assertTrue(glide.getString("reason").contains("first loads an image"));
   }
 
   @Test

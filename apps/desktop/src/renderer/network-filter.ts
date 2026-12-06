@@ -2,21 +2,33 @@ import { isImageRow } from '@bkb/protocol';
 import type { NetworkRow } from '@bkb/protocol';
 
 export type NetworkKind = 'all' | 'fetch' | 'image';
-export type NetworkSort = 'chronological' | 'slowest' | 'largest';
+// Oldest first reads like a log and follows the newest request; it is the default.
+export type NetworkOrder = 'oldest-first' | 'newest-first';
 
 export interface NetworkFilter {
   query: string;
-  status: 'all' | 'errors';
   kind: NetworkKind;
-  sort: NetworkSort;
+  order: NetworkOrder;
 }
 
 export const DEFAULT_NETWORK_FILTER: NetworkFilter = {
   query: '',
-  status: 'all',
   kind: 'all',
-  sort: 'chronological',
+  order: 'oldest-first',
 };
+
+// Requests to the Metro the app loaded its bundle from, other than its assets: React Native's
+// developer tools make them (LogBox's `/symbolicate`, `/logs`, `/open-stack-frame`), not the app.
+// Assets stay, because `<Image source={require(…)}>` loads them from Metro in a development build.
+export function isDevServerRow(row: NetworkRow, bundleOrigin: string | undefined): boolean {
+  if (!bundleOrigin) return false;
+  try {
+    const url = new URL((row.start ?? row.latest).url);
+    return url.origin === new URL(bundleOrigin).origin && !url.pathname.startsWith('/assets/');
+  } catch {
+    return false;
+  }
+}
 
 // Fetch/XHR is the transport the app's JavaScript used, as in Chrome's Network panel: an image
 // fetched through `fetch` stays in it. Native requests (OkHttp) belong to All and, when they
@@ -26,8 +38,8 @@ export function isFetchRow(row: NetworkRow): boolean {
   return transport === 'fetch' || transport === 'xhr';
 }
 
-// What each type segment would show, counted over every row the runtime reported: the search,
-// the status filter and the sort do not change these numbers.
+// What each type segment would show, counted over every listed row: the search and the order do
+// not change these numbers.
 export function countKinds(rows: NetworkRow[]): Record<NetworkKind, number> {
   const counts: Record<NetworkKind, number> = { all: rows.length, fetch: 0, image: 0 };
   for (const row of rows) {
@@ -58,18 +70,12 @@ function matchesFilter(row: NetworkRow, filter: NetworkFilter): boolean {
   const event = row.start ?? row.latest;
   return (
     (event.method + ' ' + event.url).toLowerCase().includes(filter.query.toLowerCase()) &&
-    (filter.status === 'all' || isFailure(row)) &&
     matchesKind(row, filter.kind)
   );
 }
 
-// `rows` come newest first. Chronological lists read oldest to newest, the other sorts put the
-// largest value first and rows without a value last.
+// `rows` come newest first.
 export function filterRows(rows: NetworkRow[], filter: NetworkFilter): NetworkRow[] {
   const matching = rows.filter((row) => matchesFilter(row, filter));
-  if (filter.sort === 'slowest')
-    return matching.sort((a, b) => (b.end?.durationMs ?? -1) - (a.end?.durationMs ?? -1));
-  if (filter.sort === 'largest')
-    return matching.sort((a, b) => (rowSizeBytes(b) ?? -1) - (rowSizeBytes(a) ?? -1));
-  return matching.reverse();
+  return filter.order === 'oldest-first' ? matching.reverse() : matching;
 }

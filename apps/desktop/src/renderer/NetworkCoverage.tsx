@@ -1,8 +1,7 @@
-import type { NetworkCoverage as Coverage } from '@bkb/protocol';
+import type { NetworkCoverage } from '@bkb/protocol';
 import { adapterCoverage } from './network-image';
-import { StatusNote } from './ui/StatusNote';
 
-function unmatchedMessage(count: number): string {
+function unmatchedNote(count: number): string {
   return (
     count +
     (count === 1 ? ' image load' : ' image loads') +
@@ -12,28 +11,48 @@ function unmatchedMessage(count: number): string {
   );
 }
 
-// What the app reported about how far image capture reaches: one line per image library the
-// SDK detected (as the library entry says it, for example hooked or OkHttp level only) and
-// the count of library reports that matched no request.
-export function NetworkCoverage({
+function devServerNote(count: number, origin: string): string {
+  return (
+    count +
+    (count === 1 ? ' request' : ' requests') +
+    ' to Metro (' +
+    origin +
+    ') ' +
+    (count === 1 ? 'is' : 'are') +
+    ' not listed: React Native’s developer tools made ' +
+    (count === 1 ? 'it' : 'them') +
+    ', not the app. Assets loaded from Metro stay in the list.'
+  );
+}
+
+// What capture reaches, for the toolbar's info button: one line per image library the SDK
+// detected (as the library entry says it, for example hooked or OkHttp level only), the library
+// reports that matched no request and the Metro requests left out of the list. Empty when there
+// is nothing to say.
+export function coverageNotes({
   coverage,
   unmatchedLoads,
+  devServerRequests,
+  bundleOrigin,
 }: {
-  coverage: Coverage | undefined;
+  coverage: NetworkCoverage | undefined;
   unmatchedLoads: number;
-}): React.JSX.Element | null {
-  const adapters = adapterCoverage(coverage?.apis);
-  if (!adapters.length && !unmatchedLoads) return null;
+  devServerRequests: number;
+  bundleOrigin: string | undefined;
+}): string[] {
+  const notes = adapterCoverage(coverage?.apis).map((entry) => entry.api + ': ' + entry.reason);
+  if (unmatchedLoads > 0) notes.push(unmatchedNote(unmatchedLoads));
+  if (devServerRequests > 0 && bundleOrigin)
+    notes.push(devServerNote(devServerRequests, bundleOrigin));
+  return notes;
+}
+
+export function CoverageNotes({ notes }: { notes: string[] }): React.JSX.Element {
   return (
     <>
-      {adapters.map((entry) => (
-        <StatusNote key={entry.api} role="status">
-          {entry.api}: {entry.reason}
-        </StatusNote>
+      {notes.map((note) => (
+        <p key={note}>{note}</p>
       ))}
-      {unmatchedLoads > 0 && (
-        <StatusNote role="status">{unmatchedMessage(unmatchedLoads)}</StatusNote>
-      )}
     </>
   );
 }

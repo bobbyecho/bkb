@@ -3,6 +3,7 @@ import {
   DEFAULT_NETWORK_FILTER,
   countKinds,
   filterRows,
+  isDevServerRow,
   isFetchRow,
   rowSizeBytes,
 } from '../apps/desktop/src/renderer/network-filter';
@@ -83,33 +84,52 @@ describe('request type filter', () => {
     expect(ids({ kind: 'all' })).toHaveLength(5);
   });
 
-  it('counts every segment over all rows, whatever the search or the status filter say', () => {
+  it('counts every segment over all rows, whatever the search says', () => {
     expect(countKinds(rows)).toEqual({ all: 5, fetch: 3, image: 2 });
     expect(countKinds([])).toEqual({ all: 0, fetch: 0, image: 0 });
   });
 
-  it('combines the type with the search and the status filter', () => {
+  it('combines the type with the search', () => {
     expect(ids({ kind: 'image', query: 'native' })).toEqual(['native-image']);
-    expect(ids({ kind: 'fetch', status: 'errors' })).toEqual(['failed']);
-    expect(ids({ kind: 'image', status: 'errors' })).toEqual([]);
+    expect(ids({ kind: 'fetch', query: 'nothing matches' })).toEqual([]);
   });
 });
 
-describe('size and sorting', () => {
+describe('Metro requests', () => {
+  const origin = 'http://10.0.2.2:8081';
+  const at = (url: string): NetworkRow => row({ id: url, url });
+
+  it('hides what the developer tools send to Metro and keeps its assets and other hosts', () => {
+    expect(isDevServerRow(at(origin + '/symbolicate'), origin)).toBe(true);
+    expect(isDevServerRow(at(origin + '/logs'), origin)).toBe(true);
+    expect(isDevServerRow(at(origin + '/assets/src/logo.png?platform=android'), origin)).toBe(
+      false,
+    );
+    expect(isDevServerRow(at('http://10.0.2.2:9000/symbolicate'), origin)).toBe(false);
+    expect(isDevServerRow(at('https://api.example.com/login'), origin)).toBe(false);
+  });
+
+  it('hides nothing without a bundle origin or for a URL it cannot read', () => {
+    expect(isDevServerRow(at(origin + '/symbolicate'), undefined)).toBe(false);
+    expect(isDevServerRow(at('[unavailable]'), origin)).toBe(false);
+  });
+});
+
+describe('size and order', () => {
   it('reads the response body size first and the native byte count second, never zero', () => {
     expect(rowSizeBytes(rows[1] as NetworkRow)).toBe(400);
     expect(rowSizeBytes(rows[2] as NetworkRow)).toBe(9000);
     expect(rowSizeBytes(rows[0] as NetworkRow)).toBeUndefined();
   });
 
-  it('lists the largest first with unknown sizes last, and keeps the other sorts', () => {
-    expect(ids({ sort: 'largest' }).slice(0, 3)).toEqual([
+  it('lists oldest first by default and newest first on request', () => {
+    expect(ids({})).toEqual(['json', 'fetched-image', 'native-image', 'native-other', 'failed']);
+    expect(ids({ order: 'newest-first' })).toEqual([
+      'failed',
+      'native-other',
       'native-image',
       'fetched-image',
-      'failed',
+      'json',
     ]);
-    expect(ids({ sort: 'largest' }).slice(3).sort()).toEqual(['json', 'native-other']);
-    expect(ids({ sort: 'slowest' })[0]).toBe('fetched-image');
-    expect(ids({})).toEqual(['json', 'fetched-image', 'native-image', 'native-other', 'failed']);
   });
 });

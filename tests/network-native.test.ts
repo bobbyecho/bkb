@@ -111,6 +111,15 @@ describe('native bridge payload, older and partial items', () => {
     expect(native.events[1]).not.toHaveProperty('responseUrl');
   });
 
+  it('keeps the failure message of a failed request and passes the wire schema', () => {
+    const native = bridge();
+    native.send(start);
+    native.send({ ...end, outcome: 'error', status: undefined, error: 'x'.repeat(600) });
+    const failed = native.events[1];
+    expect(failed).toMatchObject({ phase: 'end', outcome: 'error', error: 'x'.repeat(512) });
+    expect(networkEventSchema.safeParse(failed).success).toBe(true);
+  });
+
   it('forwards image-load items and drops invalid ones', () => {
     const native = bridge();
     const good = {

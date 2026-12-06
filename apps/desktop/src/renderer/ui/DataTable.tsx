@@ -14,7 +14,8 @@ export function DataTable({
   // `fit`: columns that fit a narrow detail pane without scrolling sideways (value diffs, headers).
   // `timeline`: short leading columns (time, source, kind) and one wide last column.
   // `request`: a wide name column that cuts long names, then short method, status, type, size and time.
-  layout?: 'source' | 'equal' | 'details' | 'timeline' | 'fit' | 'request';
+  // `request-condensed`: the name and status of `request`, beside an open detail pane.
+  layout?: 'source' | 'equal' | 'details' | 'timeline' | 'fit' | 'request' | 'request-condensed';
   // Column names kept for screen readers but not drawn (an actions column of icon buttons).
   hiddenHeaders?: string[];
 }): React.JSX.Element {

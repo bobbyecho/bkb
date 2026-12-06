@@ -206,7 +206,6 @@ async function inspectRequests(page, server) {
     name: 'network',
     pane: 'Network',
   });
-  await page.getByLabel('Request status', { exact: true }).selectOption('errors');
   await expect(
     page.getByRole('button', { name: 'GET ' + server.endpoint + '/error', exact: true }),
   ).toBeVisible();
@@ -214,8 +213,11 @@ async function inspectRequests(page, server) {
     page.getByRole('button', { name: 'GET ' + server.endpoint + '/fail', exact: true }),
   ).toBeVisible();
   await verifyRequestTones(page, server);
-  await page.getByLabel('Request status', { exact: true }).selectOption('all');
-  await page.getByLabel('Sort requests', { exact: true }).selectOption('slowest');
+  await page.getByRole('button', { name: 'Newest first', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Newest first', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.getByLabel('Search requests', { exact: true }).fill('/redirect');
   await page
     .getByRole('button', { name: 'GET ' + server.endpoint + '/redirect', exact: true })

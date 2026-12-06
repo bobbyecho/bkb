@@ -11,11 +11,11 @@ import {
 import type { NetworkBodyRequest } from '../packages/protocol/src';
 
 describe('network detail helpers', () => {
-  it('splits the address from the query and decodes the parameters in order', () => {
+  it('keeps the scheme, splits the address from the query and decodes the parameters in order', () => {
     const url =
       'https://localhost:9090/v1/outlets/15?startDate=2026-11-25T00%3A00&q=a+b&q=c&flag#top';
     expect(splitUrl(url)).toEqual({
-      address: 'localhost:9090/v1/outlets/15',
+      address: 'https://localhost:9090/v1/outlets/15',
       query: '?startDate=2026-11-25T00%3A00&q=a+b&q=c&flag#top',
     });
     expect(queryParameters(url)).toEqual([

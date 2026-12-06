@@ -24,8 +24,7 @@ response exists yet and the request names no `Accept`, the URL path ends in an i
 The transport does not matter.
 
 **Table.** `Size` is the response body size when known, else the bytes the native layer counted,
-else `-`. It is what the app read, not the wire size of a compressed body. `Largest
-first` sorts by it, unknown sizes last. `Time` on a native image row runs from the request
+else `-`. It is what the app read, not the wire size of a compressed body. `Time` on a native image row runs from the request
 start to the last body byte; on a JavaScript `fetch` it ends at the headers. `Type` of a native
 image row is its format (`png`, `jpeg`, `webp`).
 
@@ -155,13 +154,16 @@ the join only. Two loads of one URL at the same moment can swap their library de
 
 ## Troubleshooting
 
+Coverage lines are behind the info button at the end of the Network toolbar.
+
 - **No rows, or no image rows, for an app that loads images.** Check, in this order: a debug
   build; the image was not already cached (clear the app data or add a unique query); the library
   goes through OkHttp; the app's JavaScript had started; `nativeNetwork` is not `false`.
 - **A coverage line says "The BKB Gradle plugin did not run".** Add the `apply from` line (or run
   `npx @bkbdev/cli init`), check the Android Gradle Plugin is 7.2 or newer, then rebuild the debug
   app. On Expo, rebuild the development client.
-- **A line says no builder has been built yet.** Glide and Coil build on first use: load an image.
+- **A line says the library has not built its loader yet.** Glide and Coil build on first use:
+  load an image.
 - **A line says "OkHttp level only".** That is the library's limit (Coil 3, Picasso 3, Picasso 2
   with its own listener), not a setup problem.
 - **A row's `Library` is missing but the row exists.** The load was not reported by an adapter:

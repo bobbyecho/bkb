@@ -1,6 +1,6 @@
 import { property, requestInfo } from './metadata';
 import { headerPreview, omitted } from './privacy';
-import { NETWORK_MAX_REDIRECTS } from '../../../protocol/src/network-provider';
+import { NETWORK_ERROR_MAX, NETWORK_MAX_REDIRECTS } from '../../../protocol/src/network-provider';
 import type {
   HttpCacheState,
   ImageDetails,
@@ -138,6 +138,8 @@ function nativeEnd(
   const redirects = nativeRedirects(property(value, 'redirects'));
   const responseHeaders = property(value, 'responseHeaders');
   const image = nativeImage(property(value, 'image'));
+  const error =
+    outcome === 'response' ? undefined : text(property(value, 'error'), NETWORK_ERROR_MAX);
   return {
     ...base,
     phase: 'end',
@@ -151,6 +153,7 @@ function nativeEnd(
     ...(httpCache ? { httpCache } : {}),
     ...(redirects.length ? { redirects } : {}),
     ...(image ? { image } : {}),
+    ...(error ? { error } : {}),
     response: {
       headers: plainObject(responseHeaders) ? headerPreview(responseHeaders) : {},
       body: omitted(NATIVE_BODY_REASON),

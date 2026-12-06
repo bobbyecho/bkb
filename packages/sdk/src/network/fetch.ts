@@ -1,5 +1,5 @@
 import type { NetworkSession } from './session';
-import { fetchInfo, property, responseStatus, aborted } from './metadata';
+import { aborted, failureMessage, fetchInfo, property, responseStatus } from './metadata';
 import { callable, patch } from './patch';
 export function installFetch(target: object, session: NetworkSession): (() => void) | undefined {
   const original = property(target, 'fetch');
@@ -13,7 +13,7 @@ export function installFetch(target: object, session: NetworkSession): (() => vo
     try {
       result = Reflect.apply(original, this, args);
     } catch (error) {
-      session.finish(record, 'error');
+      session.fail(record, 'error', failureMessage(error));
       throw error;
     } finally {
       session.fetchDepth--;
@@ -28,7 +28,7 @@ export function installFetch(target: object, session: NetworkSession): (() => vo
             return response;
           },
           (error: unknown) => {
-            session.finish(record, aborted(error, signal) ? 'abort' : 'error');
+            session.fail(record, aborted(error, signal) ? 'abort' : 'error', failureMessage(error));
             throw error;
           },
         ]);

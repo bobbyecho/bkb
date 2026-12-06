@@ -54,11 +54,20 @@ export class NetworkSession {
       return;
     }
   }
+  // Ends a request that got no response, with the platform's reason when it gave one.
+  fail(
+    record: RequestRecord | undefined,
+    outcome: Exclude<NetworkOutcome, 'response'>,
+    error: string | undefined,
+  ): void {
+    this.finish(record, outcome, undefined, undefined, error);
+  }
   finish(
     record: RequestRecord | undefined,
     outcome: NetworkOutcome,
     status?: number,
     response?: unknown,
+    error?: string,
   ): void {
     if (!record || record.settled) return;
     record.settled = true;
@@ -83,6 +92,7 @@ export class NetworkSession {
         boundary:
           outcome !== 'response' ? 'none' : record.transport === 'fetch' ? 'headers' : 'load',
         ...(status === undefined ? {} : { status }),
+        ...(error === undefined ? {} : { error }),
         ...(response === undefined
           ? {}
           : {

@@ -5,6 +5,7 @@ import {
   NETWORK_HEADER_NAME_MAX,
   NETWORK_HEADER_VALUE_MAX,
   NETWORK_MAX_HEADERS,
+  NETWORK_ERROR_MAX,
   NETWORK_MAX_REDIRECTS,
 } from './network-provider';
 import type { ImageLoad, NetworkEvent, NetworkRow } from './network-provider';
@@ -79,6 +80,7 @@ export const networkEventSchema = z.discriminatedUnion('phase', [
       .optional(),
     httpCache: z.enum(['network', 'cache', 'conditional']).optional(),
     image: imageDetailsSchema.optional(),
+    error: z.string().max(NETWORK_ERROR_MAX).optional(),
   }),
 ]);
 export const networkCoverageSchema = z.object({

@@ -37,10 +37,10 @@ public final class BKBNetworkInterceptor implements Interceptor {
     try {
       response = chain.proceed(request);
     } catch (IOException error) {
-      exchange.failed(chain.call().isCanceled());
+      exchange.failed(chain.call().isCanceled(), error);
       throw error;
     } catch (RuntimeException error) {
-      exchange.failed(chain.call().isCanceled());
+      exchange.failed(chain.call().isCanceled(), error);
       throw error;
     }
     return exchange.attach(response);

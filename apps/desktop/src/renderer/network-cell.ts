@@ -3,7 +3,7 @@ import { formatBytes } from './network-body';
 import { isFailure, rowSizeBytes } from './network-filter';
 import { requestName } from './network-name';
 import type { Tone } from './network-tone';
-import { outcomeSentence, statusLabel, statusTone } from './network-tone';
+import { outcomeTooltip, statusLabel, statusTone } from './network-tone';
 import { requestType } from './network-type';
 
 export interface Cell {
@@ -67,7 +67,7 @@ export interface NetworkCells {
 // Everything one row of the Network table shows.
 export function networkCells(row: NetworkRow): NetworkCells {
   const event = row.start ?? row.latest;
-  const title = outcomeSentence(row);
+  const title = outcomeTooltip(row);
   return {
     url: event.url,
     method: event.method,
