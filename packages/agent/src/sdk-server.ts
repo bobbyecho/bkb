@@ -41,7 +41,11 @@ function createSdkTarget(project: Project, hello: ReturnType<typeof sdkHelloSche
     !!hello.nativeBinding,
     !!hello.storageProviders?.length,
     !!hello.renders,
-    { stateStores: !!hello.plugins?.stateStores, queryCache: !!hello.plugins?.queryCache },
+    {
+      stateStores: !!hello.plugins?.stateStores,
+      queryCache: !!hello.plugins?.queryCache,
+      sqlite: !!hello.plugins?.sqlite,
+    },
   );
   capabilities.assetRegistration = {
     status: hello.assetRegistry ? 'limited' : 'unavailable',
@@ -139,6 +143,7 @@ function releaseRuntime(store: SessionStore, targetId: string): void {
   store.inspector.disconnect(targetId);
   store.renders.disconnect(targetId);
   store.pluginControl.disconnect(targetId);
+  void store.sqliteFiles.disconnect(targetId);
   store.forgetClientDrops(targetId);
   store.networkBodies.dropUnfinished(targetId);
 }

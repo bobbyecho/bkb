@@ -20,6 +20,8 @@ import type { StorageAction, StorageResult } from './storage-workbench';
 import type { PluginCapability } from './plugin-channels';
 import type { PluginAction, PluginResult } from './plugin-control';
 import type { PluginSourceSelection } from './plugin-source-selection';
+import type { SqliteFileAction, SqliteFilesState } from './sqlite-files';
+import type { SqliteResult } from './sqlite-provider';
 import type { NetworkBodyReply, NetworkBodyRequest } from './network-bodies';
 import type { SdkEvent, RuntimeMetadata } from './wire';
 import type { BuildSettings, ProjectSettings } from './project-settings';
@@ -124,6 +126,8 @@ export interface AgentSnapshot {
   metroProcesses?: MetroProcessState[] | undefined;
   metroServers?: MetroServer[] | undefined;
   appBuilds?: AppBuildState[] | undefined;
+  // Database files the SQLite tool lists for each app while it is open.
+  sqliteFiles?: SqliteFilesState[] | undefined;
   // Resolved device tool paths; absent entries were not found.
   tools?: { adb?: string | undefined; xcrun?: string | undefined } | undefined;
 }
@@ -211,6 +215,8 @@ export interface DesktopApi {
   storage(action: StorageAction): Promise<StorageResult>;
   // Asks a plugin in the selected app to do something (refetch a query, read its data).
   pluginRequest(action: PluginAction): Promise<PluginResult>;
+  // The SQLite file fallback: watch an app's sandbox, read a copied database, clear the copies.
+  sqliteFiles(action: SqliteFileAction): Promise<SqliteResult | null>;
   assetExplorer: AssetExplorerApi;
   getNavigationSettings(): Promise<NavigationSettingsState>;
   saveNavigationSettings(preferences: NavigationPreferences): Promise<NavigationPreferences>;

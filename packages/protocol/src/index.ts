@@ -6,6 +6,9 @@ export * from './plugin-control';
 export * from './state-store-rows';
 export * from './query-cache-view';
 export * from './sqlite-provider';
+import { sqliteFileActionSchema, sqliteFilesStateSchema } from './sqlite-files';
+export * from './sqlite-files';
+import { sqliteResultSchema } from './diagnostics/sqlite';
 export * from './plugin-source';
 export * from './plugin-source-selection';
 export * from './render-rows';
@@ -285,6 +288,7 @@ export const agentCommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('asset-explorer'), action: explorerActionSchema }),
   z.object({ type: z.literal('storage'), action: storageActionSchema }),
   z.object({ type: z.literal('plugin'), action: pluginActionSchema }),
+  z.object({ type: z.literal('sqlite-files'), action: sqliteFileActionSchema }),
   z.object({ type: z.literal('network-body'), request: networkBodyRequestSchema }),
   z.object({ type: z.literal('network-body-limit'), megabytes: networkBodyLimitSchema }),
   z.object({ type: z.literal('native-action'), ...nativeActionSchema.shape }),
@@ -314,6 +318,7 @@ export const agentReplySchema = z.discriminatedUnion('ok', [
     assetExplorer: explorerResultSchema.optional(),
     storage: storageResultSchema.optional(),
     plugin: pluginResultSchema.optional(),
+    sqliteFiles: sqliteResultSchema.optional(),
     inspector: inspectorDataSchema.optional(),
     networkBody: networkBodyReplySchema.optional(),
     configText: z.string().optional(),
@@ -407,6 +412,7 @@ export const snapshotSchema = z.object({
   metroProcesses: z.array(metroProcessStateSchema).max(64).optional(),
   metroServers: z.array(metroServerSchema).max(128).optional(),
   appBuilds: z.array(appBuildStateSchema).max(64).optional(),
+  sqliteFiles: z.array(sqliteFilesStateSchema).max(64).optional(),
   tools: z
     .object({ adb: z.string().max(4096).optional(), xcrun: z.string().max(4096).optional() })
     .optional(),

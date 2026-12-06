@@ -19,6 +19,7 @@ export const targetCapabilitiesSchema = z.object({
   reRenders: capabilitySchema.optional(),
   stateStores: capabilitySchema.optional(),
   queryCache: capabilitySchema.optional(),
+  sqlite: capabilitySchema.optional(),
   refresh: capabilitySchema.optional(),
   console: capabilitySchema.optional(),
   storage: capabilitySchema.optional(),

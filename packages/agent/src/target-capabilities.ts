@@ -40,5 +40,11 @@ export function sdkCapabilities(
         ? 'React Query plugin registered; cache events arrive on a reserved channel.'
         : 'Install @bkbdev/plugin-react-query and list it in the Babel plugin options.',
     },
+    sqlite: {
+      status: plugins.sqlite ? 'available' : 'unavailable',
+      reason: plugins.sqlite
+        ? 'SQLite plugin registered; database events arrive on a reserved channel.'
+        : 'Install @bkbdev/plugin-sqlite and list it in the Babel plugin options.',
+    },
   };
 }
