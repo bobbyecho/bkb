@@ -406,6 +406,7 @@ function AppHeader({
         {!panel.visible && <HeaderDeviceActions launch={launch} refresh={refresh} />}
         {panel.enabled && (
           <IconButton
+            size="compact"
             label={panel.visible ? 'Hide device panel' : 'Show device panel'}
             aria-pressed={panel.visible}
             aria-controls="device-dock"
@@ -556,7 +557,13 @@ function WorkspaceContent({
         />
       )}
       {toolView && (
-        <RuntimeTools view={toolView} snapshot={snapshot} selection={selection} run={run} />
+        <RuntimeTools
+          view={toolView}
+          snapshot={snapshot}
+          selection={selection}
+          run={run}
+          connect={<ConnectButton connect={launch} />}
+        />
       )}
       {view === 'assets' && (
         <AssetsView snapshot={snapshot} selection={selection} launch={launch} />

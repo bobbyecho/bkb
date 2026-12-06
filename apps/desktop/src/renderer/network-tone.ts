@@ -61,3 +61,12 @@ export function outcomeSentence(row: NetworkRow): string | undefined {
   const outcome = row.end?.outcome;
   return outcome === undefined ? undefined : OUTCOME_SENTENCES[outcome];
 }
+
+// The sentence and, on its own line, the platform's reason (`Unable to resolve host "…"`) when
+// the app reported one.
+export function outcomeTooltip(row: NetworkRow): string | undefined {
+  const sentence = outcomeSentence(row);
+  const reason = row.end?.error;
+  if (!sentence) return undefined;
+  return reason ? sentence + '\n' + reason : sentence;
+}

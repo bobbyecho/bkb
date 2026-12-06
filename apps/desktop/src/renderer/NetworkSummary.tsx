@@ -2,6 +2,7 @@ import type { NetworkRow } from '@bkb/protocol';
 import { splitUrl } from './network-body';
 import { formatDuration } from './network-cell';
 import { outcomeSentence } from './network-tone';
+import { formatLogTime } from './log-stream';
 
 interface Fact {
   label: string;
@@ -10,24 +11,35 @@ interface Fact {
   title?: string;
 }
 
+const CAPTURE_LABELS: Record<NetworkRow['latest']['transport'], string> = {
+  fetch: 'JavaScript fetch',
+  xhr: 'JavaScript XHR',
+  'android-okhttp': 'Native (OkHttp)',
+};
+
 function summaryFacts(row: NetworkRow): Fact[] {
   const event = row.start ?? row.latest;
   const end = row.end;
   // How far BKB followed the response (headers for fetch, load for XHR) is not shown: it is
-  // the normal state of each transport, and a request that failed says why below.
+  // the normal state of each capture layer, and a request that failed says why below.
   return [
     {
       label: 'Duration',
       value: end?.durationMs === undefined ? 'Waiting' : formatDuration(end.durationMs),
       title: 'Elapsed time as the collector measured it, not a DNS, TLS and server split.',
     },
-    { label: 'Time', value: new Date(event.timestamp).toLocaleTimeString() },
-    { label: 'Transport', value: event.transport },
+    { label: 'Time', value: formatLogTime(event.timestamp) },
+    {
+      label: 'Captured by',
+      value: CAPTURE_LABELS[event.transport],
+      title: 'The layer of the app that reported this request, not the network protocol.',
+    },
   ];
 }
 
 // What stays in view above the tabs: the address, the query on its own line, the timing facts,
-// the final address after a redirect and one sentence when the request did not complete.
+// the final address after a redirect and, when the request did not complete, one sentence and
+// the platform's reason as the app reported it.
 export function NetworkSummary({ row }: { row: NetworkRow }): React.JSX.Element {
   const event = row.start ?? row.latest;
   const { address, query } = splitUrl(event.url);
@@ -53,6 +65,9 @@ export function NetworkSummary({ row }: { row: NetworkRow }): React.JSX.Element 
         </p>
       )}
       {failure && <p className="network-summary__failure">{failure}</p>}
+      {failure && end?.error && (
+        <p className="network-summary__failure network-summary__reason code">{end.error}</p>
+      )}
       {!end && (
         <p className="network-summary__line">
           {row.status === 'Disconnected'

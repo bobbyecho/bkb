@@ -59,10 +59,13 @@ final class BKBNetworkExchange implements BKBBodyTap.Listener {
     }
   }
 
-  void failed(boolean canceled) {
+  // The exception's message says why the request failed (for example "Unable to resolve host"),
+  // cut to the 512 characters the JavaScript side keeps.
+  void failed(boolean canceled, Throwable error) {
     JSONObject end = endEvent();
     if (end == null) return;
     put(end, "outcome", canceled ? "abort" : "error");
+    put(end, "error", failureMessage(error));
     put(end, "durationMs", elapsedMs());
     put(end, "boundary", "headers");
     sink.publish(end);
@@ -181,6 +184,14 @@ final class BKBNetworkExchange implements BKBBodyTap.Listener {
 
   private double elapsedMs() {
     return (System.nanoTime() - startedNanos) / 1000000.0;
+  }
+
+  static String failureMessage(Throwable error) {
+    String message = error == null ? null : error.getMessage();
+    if (message == null || message.trim().isEmpty())
+      return error == null ? null : error.getClass().getSimpleName();
+    String trimmed = message.trim();
+    return trimmed.length() > 512 ? trimmed.substring(0, 512) : trimmed;
   }
 
   static void put(JSONObject object, String key, Object value) {

@@ -10,6 +10,8 @@ export const NETWORK_BODY_FRAME_BYTES = 192 * 1024;
 export const NETWORK_MAX_HEADERS = 32;
 export const NETWORK_HEADER_NAME_MAX = 128;
 export const NETWORK_HEADER_VALUE_MAX = 256;
+// Characters kept from the platform's failure message of a request.
+export const NETWORK_ERROR_MAX = 512;
 // Redirect hops one native event may list.
 export const NETWORK_MAX_REDIRECTS = 10;
 // A captured text body carries its first 32 KB as `value` (raw text, not parsed). When the full
@@ -78,6 +80,9 @@ export type NetworkEvent = NetworkRequestInfo & {
         redirects?: NetworkRedirect[] | undefined;
         httpCache?: HttpCacheState | undefined;
         image?: ImageDetails | undefined;
+        // Why a request without a response failed, as the platform said it (for example
+        // `Unable to resolve host "api.example.com"`). At most NETWORK_ERROR_MAX characters.
+        error?: string | undefined;
       }
   );
 export type ImageLibraryId = 'fresco' | 'glide' | 'coil' | 'picasso' | 'other';

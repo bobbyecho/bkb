@@ -364,8 +364,14 @@ minor, native iOS, physical devices, historical Expo SDK or arbitrary client bui
 Network provides a request table in the style of Chrome's Network panel (Name, Method, Status,
 Type, Size, Time; no Initiator, see [the table plan](NETWORK-TABLE-PLAN.md)) and shared responsive
 list/detail pane, URL/method filter, a request type control (`All | Fetch/XHR | Image`, with
-counts over all rows), HTTP error/failure filter, oldest/slowest/largest sorting, Pause/Resume
-view, and Clear network history. Fetch/XHR means transport `fetch` or `xhr` (an image fetched
+counts over all listed rows), an info button with what capture reaches (image library coverage,
+unmatched library loads, hidden Metro requests), an Oldest first / Newest first toggle (oldest
+first is the default and follows the newest request), Pause/Resume view, and Clear network
+history. Requests to the Metro the app loaded its bundle from (`bundleOrigin`) are not listed,
+except its `/assets/` paths: React Native's developer tools send them (LogBox's `/symbolicate`),
+not the app. Beside an open detail the table keeps only Name and Status. With no app selected, or
+a stopped app without requests, the empty state says so and offers Connect; a stopped app's
+requests stay listed under a one-line note. Fetch/XHR means transport `fetch` or `xhr` (an image fetched
 with `fetch` stays in it); Image is `isImageRow`; a row can be in both. Size is the response
 body size when known (text bodies), else the bytes a native collector counted, else `-`; it is
 what the app read, not the wire size, and is written in Chrome's units (powers of 1000, `kB`).
@@ -373,7 +379,16 @@ what the app read, not the wire size, and is written in Chrome's units (powers o
 Cell values follow Chrome. Name is the last path segment with the query, cut with an ellipsis (the
 host for an empty path, the first 20 characters of a `data:` URL); the whole URL is the tooltip.
 Status is the number, or `(failed)`, `(timed out)`, `(canceled)`, `(interrupted)`, `(pending)` or
-`(disconnected)`, with the reason as tooltip. Type is `fetch` or `xhr` for a request the app's
+`(disconnected)`, with the reason as tooltip. A failed request carries the platform's message when
+the app reported one (end event `error`, at most 512 characters): React Native's XMLHttpRequest
+puts it in `responseText` (`Unable to resolve host "…"`), a rejected `fetch` gives its message
+(`Network request failed`) and OkHttp gives the exception message. The detail shows it under the
+failure sentence, and a request without a response opens on its Request tab.
+
+The detail shows the whole address with its scheme (`https://host/path`; the query on its own
+line) and the facts Duration, Time (`HH:MM:SS.mmm`) and Captured by: `JavaScript fetch`,
+`JavaScript XHR` or `Native (OkHttp)`, the layer that reported the request, not the network
+protocol (the HTTP version of a native request is its Protocol fact). Type is `fetch` or `xhr` for a request the app's
 JavaScript made, and for a native request the image format (`png`, `webp`) or the MIME subtype
 (`json`). Size reads `(disk cache)` for an answer from the HTTP cache. Time is whole milliseconds
 under a second, then `1.04 s`, then minutes; a request still running reads `Pending`. A failed

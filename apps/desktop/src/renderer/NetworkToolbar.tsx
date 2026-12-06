@@ -1,7 +1,7 @@
-import { SelectField } from './ui/Fields';
+import type { ReactNode } from 'react';
 import { SegmentedControl } from './ui/SegmentedControl';
-import { ClearButton, PauseButton, Toolbar } from './ui/Toolbar';
-import type { NetworkFilter, NetworkKind, NetworkSort } from './network-filter';
+import { ClearButton, OrderButton, PauseButton, Toolbar, ToolbarInfo } from './ui/Toolbar';
+import type { NetworkFilter, NetworkKind } from './network-filter';
 import type { CapturePause } from './use-capture-pause';
 
 const KIND_LABELS: Array<{ value: NetworkKind; label: string; title: string }> = [
@@ -10,32 +10,26 @@ const KIND_LABELS: Array<{ value: NetworkKind; label: string; title: string }> =
   { value: 'image', label: 'Image', title: 'Requests that load an image' },
 ];
 
-const SORTS: Array<{ value: NetworkSort; label: string }> = [
-  { value: 'chronological', label: 'Oldest first' },
-  { value: 'slowest', label: 'Slowest first' },
-  { value: 'largest', label: 'Largest first' },
-];
-
-function sortOf(value: string): NetworkSort {
-  return SORTS.find((sort) => sort.value === value)?.value ?? 'chronological';
-}
-
 export function NetworkToolbar({
   filter,
   change,
   counts,
+  coverage,
   pause,
   canClear,
   clear,
 }: {
   filter: NetworkFilter;
   change: (next: Partial<NetworkFilter>) => void;
-  // Rows each type segment would show, from every row the runtime reported.
+  // Rows each type segment would show, from every listed row.
   counts: Record<NetworkKind, number>;
+  // What capture reaches (image libraries, hidden Metro requests), behind the info button.
+  coverage: ReactNode;
   pause: CapturePause;
   canClear: boolean;
   clear: () => void;
 }): React.JSX.Element {
+  const newestFirst = filter.order === 'newest-first';
   return (
     <Toolbar
       search={{
@@ -56,34 +50,13 @@ export function NetworkToolbar({
           onChange={(kind) => change({ kind })}
         />
       }
-      selectCount={2}
-      selects={
-        <>
-          <SelectField
-            aria-label="Request status"
-            value={filter.status}
-            onChange={(event) =>
-              change({ status: event.target.value === 'errors' ? 'errors' : 'all' })
-            }
-          >
-            <option value="all">All requests</option>
-            <option value="errors">Errors and failures</option>
-          </SelectField>
-          <SelectField
-            aria-label="Sort requests"
-            value={filter.sort}
-            onChange={(event) => change({ sort: sortOf(event.target.value) })}
-          >
-            {SORTS.map((sort) => (
-              <option key={sort.value} value={sort.value}>
-                {sort.label}
-              </option>
-            ))}
-          </SelectField>
-        </>
-      }
       actions={
         <>
+          {coverage && <ToolbarInfo title="What Network captures">{coverage}</ToolbarInfo>}
+          <OrderButton
+            newestFirst={newestFirst}
+            onToggle={() => change({ order: newestFirst ? 'oldest-first' : 'newest-first' })}
+          />
           <PauseButton paused={pause.paused} onToggle={pause.toggle} />
           <ClearButton label="Clear requests" disabled={!canClear} onClick={clear} />
         </>

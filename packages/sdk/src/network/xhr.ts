@@ -1,6 +1,6 @@
 import type { NetworkSession, RequestRecord } from './session';
 import type { NetworkRequestInfo } from '../../../protocol/src/network-provider';
-import { property, fetchInfo, responseStatus } from './metadata';
+import { failureMessage, property, fetchInfo, responseStatus } from './metadata';
 import { callable, patch } from './patch';
 import type { Callable } from './patch';
 import { headerPreview, bodyPreview } from './privacy';
@@ -64,7 +64,7 @@ class XhrCapture {
     try {
       return Reflect.apply(original, xhr, args);
     } catch (error) {
-      this.session.finish(state.record, 'error');
+      this.session.fail(state.record, 'error', failureMessage(error));
       throw error;
     }
   }
@@ -103,7 +103,6 @@ class XhrCapture {
       const add = property(xhr, 'addEventListener');
       if (!callable(add) || !callable(remove)) return;
       const outcomes = {
-        load: 'response',
         error: 'error',
         abort: 'abort',
         timeout: 'timeout',
@@ -117,11 +116,14 @@ class XhrCapture {
             (ready(xhr) !== 4 && ready(xhr) !== 0)
           )
             return;
-          this.session.finish(
+          if (type === 'load') {
+            this.session.finish(state.record, 'response', responseStatus(xhr), xhr);
+            return;
+          }
+          this.session.fail(
             state.record,
             outcomes[type],
-            type === 'load' ? responseStatus(xhr) : undefined,
-            type === 'load' ? xhr : undefined,
+            type === 'error' || type === 'timeout' ? platformError(xhr) : undefined,
           );
         };
         listeners.push({ type, receive });
@@ -145,6 +147,18 @@ class XhrCapture {
       };
     }
     return result;
+  }
+}
+// React Native's XMLHttpRequest puts the native failure message in `responseText` when a request
+// fails or times out (`Unable to resolve host "…"`); a browser leaves it empty. The getter throws
+// for a binary `responseType`, so only a text one is read.
+function platformError(xhr: unknown): string | undefined {
+  try {
+    const type = property(xhr, 'responseType');
+    if (type !== '' && type !== 'text') return;
+    return failureMessage(property(xhr, 'responseText'));
+  } catch {
+    return;
   }
 }
 function ready(xhr: unknown): unknown {

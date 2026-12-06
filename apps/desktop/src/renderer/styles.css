@@ -364,6 +364,11 @@ nav {
   grid-template-columns: minmax(200px, 1fr) auto auto auto;
   grid-template-areas: 'search segments selects actions';
 }
+/* Segments without selects (Network) keep one row down to a narrow pane. */
+.ui-toolbar:has(.ui-toolbar__segments):not(:has(.ui-toolbar__selects)) {
+  grid-template-columns: minmax(200px, 1fr) auto auto;
+  grid-template-areas: 'search segments actions';
+}
 .ui-toolbar__segments {
   grid-area: segments;
   min-inline-size: 0;
@@ -376,6 +381,8 @@ nav {
 }
 .ui-toolbar__actions {
   grid-area: actions;
+  /* The column is shared with the selects on a narrow pane; the buttons end at the edge. */
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -415,6 +422,12 @@ nav {
       'search actions'
       'segments segments'
       'selects selects';
+  }
+  .ui-toolbar:has(.ui-toolbar__segments):not(:has(.ui-toolbar__selects)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'search actions'
+      'segments segments';
   }
   /* The segments share the row's width instead of leaving a gap beside them. */
   .ui-toolbar__segments .ui-segmented {
@@ -2063,6 +2076,11 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
 .network-summary__failure {
   margin: 0;
   color: var(--danger);
+}
+/* The platform's message is copied into searches and bug reports. */
+.network-summary__reason {
+  overflow-wrap: anywhere;
+  user-select: text;
 }
 .network-exchange {
   display: flex;

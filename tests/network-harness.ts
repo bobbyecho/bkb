@@ -5,6 +5,7 @@ export class NetworkTestXhr extends EventTarget {
   sent = false;
   body: unknown;
   url: unknown;
+  responseType = '';
   responseText = '';
   requestHeaders: Record<string, string> = {};
   responseHeaders = 'Content-Type: application/json\r\nSet-Cookie: private=value';
@@ -40,9 +41,11 @@ export class NetworkTestXhr extends EventTarget {
     this.dispatchEvent(new Event('load'));
     this.dispatchEvent(new Event('loadend'));
   }
-  fail(type: 'error' | 'timeout'): void {
+  // React Native puts the native failure message in responseText; a browser leaves it empty.
+  fail(type: 'error' | 'timeout', message = ''): void {
     this.readyState = 4;
     this.status = 0;
+    this.responseText = message;
     this.dispatchEvent(new Event(type));
     this.dispatchEvent(new Event('loadend'));
   }

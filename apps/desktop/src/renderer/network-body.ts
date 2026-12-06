@@ -5,13 +5,12 @@ export interface KeyValue {
   value: string;
 }
 
-// The address without its scheme (host and path, the part a reader looks for) and the query
-// string with its fragment, shown on a line of its own.
+// The address with its scheme (whether a request went over http or https matters when Android
+// blocks cleartext traffic) and the query string with its fragment, shown on a line of its own.
 export function splitUrl(url: string): { address: string; query: string } {
-  const withoutScheme = url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
-  const start = withoutScheme.search(/[?#]/);
-  if (start < 0) return { address: withoutScheme, query: '' };
-  return { address: withoutScheme.slice(0, start), query: withoutScheme.slice(start) };
+  const start = url.search(/[?#]/);
+  if (start < 0) return { address: url, query: '' };
+  return { address: url.slice(0, start), query: url.slice(start) };
 }
 
 function decode(text: string): string {

@@ -53,6 +53,28 @@ it('preserves native fetch failures and classifies cancellation with the origina
   );
   expect(test.events.at(-1)).toMatchObject({ outcome: 'abort' });
 });
+it('reports why a request failed: the XHR responseText of React Native and the fetch rejection', async () => {
+  const test = setup(() => Promise.reject(new TypeError('Network request failed')));
+  const xhr = new test.Xhr();
+  xhr.open('POST', 'https://api.example.com/login');
+  xhr.send('{}');
+  xhr.fail(
+    'error',
+    'Unable to resolve host "api.example.com": No address associated with hostname',
+  );
+  const binary = new test.Xhr();
+  binary.responseType = 'arraybuffer';
+  binary.open('GET', 'https://api.example.com/file');
+  binary.send();
+  binary.fail('timeout', 'not read for a binary response type');
+  await expect(test.target.fetch?.('https://api.example.com/items')).rejects.toThrow(TypeError);
+  const ends = test.events.filter((event) => event.phase === 'end');
+  expect(ends.map((event) => [event.outcome, event.error])).toEqual([
+    ['error', 'Unable to resolve host "api.example.com": No address associated with hostname'],
+    ['timeout', undefined],
+    ['error', 'Network request failed'],
+  ]);
+});
 it('captures one lifecycle for fetch implemented with synchronous XHR creation', async () => {
   let request: NetworkTestXhr | undefined;
   const test = setup(

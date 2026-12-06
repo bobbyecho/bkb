@@ -557,8 +557,15 @@
 .ui-table--request th:nth-child(6) {
   inline-size: 6rem;
 }
+.ui-table--request-condensed th:first-child {
+  inline-size: auto;
+}
+.ui-table--request-condensed th:nth-child(2) {
+  inline-size: 8rem;
+}
 /* A failed request reads red in its name, as in Chrome; a selected row keeps its own colours. */
-.ui-table--request tr[data-failed='true']:not([data-selected='true']) .ui-table-action {
+.ui-table--request tr[data-failed='true']:not([data-selected='true']) .ui-table-action,
+.ui-table--request-condensed tr[data-failed='true']:not([data-selected='true']) .ui-table-action {
   color: var(--danger);
 }
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { AgentSnapshot, Target } from '@bkb/protocol';
 import type { useSelection } from './use-selection';
 import { matchesSelectedMetro } from './selection-filters';
@@ -16,11 +17,14 @@ export function RuntimeTools({
   snapshot,
   selection,
   run,
+  connect,
 }: {
   view: 'storage' | 'network' | 'renders' | 'zustand' | 'react-query';
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
+  // The header's Connect button, for tools that offer it while no app runs.
+  connect: ReactNode;
 }): React.JSX.Element {
   const targets = selectedTargets(snapshot, selection);
   const key = runtimeScopeKey(selection);
@@ -64,6 +68,7 @@ export function RuntimeTools({
         events={snapshot.events}
         clear={() => void clearHistory(NETWORK_CHANNEL)}
         pause={networkPause}
+        connect={connect}
       />
     );
   return (
