@@ -538,31 +538,42 @@
 .ui-table--request {
   min-inline-size: 42rem;
 }
+/* Name takes what the short columns leave, and cuts a long name instead of wrapping it. */
 .ui-table--request th:first-child {
-  inline-size: 7rem;
+  inline-size: auto;
+}
+.ui-table--request th:nth-child(2) {
+  inline-size: 5.5rem;
 }
 .ui-table--request th:nth-child(3) {
-  inline-size: 7rem;
+  inline-size: 8rem;
 }
 .ui-table--request th:nth-child(4) {
-  inline-size: 7rem;
+  inline-size: 5.5rem;
 }
 .ui-table--request th:nth-child(5) {
   inline-size: 8rem;
 }
+.ui-table--request th:nth-child(6) {
+  inline-size: 6rem;
+}
+/* A failed request reads red in its name, as in Chrome; a selected row keeps its own colours. */
+.ui-table--request tr[data-failed='true']:not([data-selected='true']) .ui-table-action {
+  color: var(--danger);
+}
 
-/* A long value wraps over as many lines as it needs, so none of it is cut. */
-.ui-wrap {
+/* One line cut with an ellipsis; the full text is the cell's tooltip. */
+.ui-truncate {
   display: block;
   inline-size: 100%;
-  overflow-wrap: anywhere;
-  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-align: start;
 }
-.ui-table-action:has(.ui-wrap) {
-  block-size: auto;
+.ui-table-action:has(.ui-truncate) {
   inline-size: 100%;
-  padding-block: var(--space-2);
+  min-inline-size: 0;
 }
 
 /* Text that names its meaning and adds a tone: an HTTP method, a status code. */

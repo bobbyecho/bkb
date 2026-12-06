@@ -3,7 +3,7 @@ import type { NetworkRow, Target } from '@bkb/protocol';
 import { DetailPanel } from './ui/DetailPanel';
 import type { PanelControls } from './ui/DetailPanel';
 import { ActionMenu } from './ui/ActionMenu';
-import { methodTone, statusTone } from './network-tone';
+import { methodTone, statusLabel, statusTone } from './network-tone';
 import { NetworkSummary } from './NetworkSummary';
 import { NetworkExchange } from './NetworkExchange';
 import { NetworkImageFacts } from './NetworkImageFacts';
@@ -28,7 +28,7 @@ export function NetworkDetail({
     <DetailPanel
       label="Request details"
       lead={<span className={'ui-tone ui-tone--' + methodTone(event.method)}>{event.method}</span>}
-      badge={<span className={'ui-tone ui-tone--' + statusTone(row)}>{row.status}</span>}
+      badge={<span className={'ui-tone ui-tone--' + statusTone(row)}>{statusLabel(row)}</span>}
       actions={
         <ActionMenu
           label="Copy request as"

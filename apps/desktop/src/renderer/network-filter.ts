@@ -49,7 +49,8 @@ function matchesKind(row: NetworkRow, kind: NetworkKind): boolean {
   return kind === 'image' ? isImageRow(row) : true;
 }
 
-function isFailure(row: NetworkRow): boolean {
+// A request that failed or got an error status (4xx, 5xx), which Chrome draws in red.
+export function isFailure(row: NetworkRow): boolean {
   return !!row.end && (row.end.outcome !== 'response' || (row.end.status ?? 0) >= 400);
 }
 

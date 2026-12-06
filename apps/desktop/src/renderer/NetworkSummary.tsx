@@ -1,12 +1,7 @@
 import type { NetworkRow } from '@bkb/protocol';
 import { splitUrl } from './network-body';
-
-const OUTCOME_SENTENCES: Record<string, string> = {
-  error: 'The request failed before a response arrived.',
-  abort: 'The app aborted the request.',
-  timeout: 'The request timed out.',
-  interrupted: 'The request was interrupted before it finished (the app reloaded or closed).',
-};
+import { formatDuration } from './network-cell';
+import { outcomeSentence } from './network-tone';
 
 interface Fact {
   label: string;
@@ -23,7 +18,7 @@ function summaryFacts(row: NetworkRow): Fact[] {
   return [
     {
       label: 'Duration',
-      value: end?.durationMs === undefined ? 'Waiting' : end.durationMs.toFixed(1) + ' ms',
+      value: end?.durationMs === undefined ? 'Waiting' : formatDuration(end.durationMs),
       title: 'Elapsed time as the collector measured it, not a DNS, TLS and server split.',
     },
     { label: 'Time', value: new Date(event.timestamp).toLocaleTimeString() },
@@ -37,7 +32,7 @@ export function NetworkSummary({ row }: { row: NetworkRow }): React.JSX.Element 
   const event = row.start ?? row.latest;
   const { address, query } = splitUrl(event.url);
   const end = row.end;
-  const failure = end && end.outcome !== 'response' ? OUTCOME_SENTENCES[end.outcome] : undefined;
+  const failure = outcomeSentence(row);
   return (
     <div className="network-summary">
       <div className="network-url">

@@ -54,10 +54,24 @@ describe('network detail helpers', () => {
     expect(isJsonBody({ state: 'omitted', reason: 'No body' }, 'application/json')).toBe(false);
   });
 
-  it('formats sizes in B, KB and MB', () => {
-    expect(formatBytes(512)).toBe('512 B');
-    expect(formatBytes(32 * 1024)).toBe('32 KB');
-    expect(formatBytes(2.1 * 1024 * 1024)).toBe('2.1 MB');
+  it('formats sizes like Chrome: powers of 1000, one decimal below 100', () => {
+    expect([0, 512, 999, 1000, 1300, 25_500, 99_949, 99_950, 789_000].map(formatBytes)).toEqual([
+      '0 B',
+      '512 B',
+      '999 B',
+      '1.0 kB',
+      '1.3 kB',
+      '25.5 kB',
+      '99.9 kB',
+      '100 kB',
+      '789 kB',
+    ]);
+    expect([999_499, 999_500, 2_100_000, 14_550_000_000].map(formatBytes)).toEqual([
+      '999 kB',
+      '1.0 MB',
+      '2.1 MB',
+      '14.6 GB',
+    ]);
   });
 
   it('reads a full body part by part', async () => {

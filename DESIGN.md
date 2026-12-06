@@ -301,8 +301,10 @@ menus fit the viewport, handle Escape and return focus.
   switching modes is instant, and "Inspection cancelled" shows briefly when Inspect is left.
   The screenshot preview keeps the ancestry list with dimmed host views and per-node source, props as key/value rows,
   "Search logs for <file>" and "Re-renders" cross-links. See [ELEMENT-INSPECTOR.md](docs/ELEMENT-INSPECTOR.md).
-- **Network**: Method, URL, Status, Size and Duration columns (the `request` DataTable layout; a
-  size BKB does not know reads Unavailable). The toolbar has a request type SegmentedControl
+- **Network**: Name, Method, Status, Type, Size and Time columns as in Chrome's Network panel
+  (the `request` DataTable layout; Name is one line cut with `ui-truncate` and the whole URL is
+  its tooltip; a size BKB does not know reads `-`; a failed row draws its name in `--danger`).
+  The toolbar has a request type SegmentedControl
   (`All | Fetch/XHR | Image`, each with its count) in the Toolbar's `segments` slot: between the
   search and the selects on a wide pane, a row of its own on a narrow one. An image request
   shows a facts block (`DetailFacts`) above the Response and Request tabs and no preview of the

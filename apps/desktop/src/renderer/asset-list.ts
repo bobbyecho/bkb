@@ -1,5 +1,5 @@
 import type { ExplorerEntry } from '@bkb/protocol/asset-explorer';
-import { formatBytes } from './network-body';
+import { formatBinaryBytes } from './network-body';
 
 // What the Assets view shows: its search, filters, page and selected asset.
 export interface ExplorerPresentation {
@@ -15,7 +15,7 @@ export interface ExplorerPresentation {
 // Bytes in the largest fitting unit (B, KB, MB), keeping the sign of a difference.
 export function bytesLabel(bytes: number | undefined): string {
   if (bytes === undefined) return 'Unavailable';
-  return (bytes < 0 ? '-' : '') + formatBytes(Math.abs(bytes));
+  return (bytes < 0 ? '-' : '') + formatBinaryBytes(Math.abs(bytes));
 }
 
 // The file extensions present in the bundle, for the File type filter.
