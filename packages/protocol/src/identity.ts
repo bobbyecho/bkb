@@ -29,6 +29,7 @@ export const runtimeCapabilityNames = [
   'reRenders',
   'stateStores',
   'queryCache',
+  'sqlite',
 ] as const;
 export const registryCapabilitySchema = capabilitySchema.extend({
   reason: z.string().min(1).max(512),

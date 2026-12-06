@@ -2292,3 +2292,48 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
 .config-diff__line[data-kind='removed'] {
   color: var(--danger);
 }
+
+/* SQLite: the databases and their tables beside the chosen table's rows or schema. On a narrow
+   pane the list sits above the table and keeps a bounded height. */
+.sqlite-tables {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+  flex: 1;
+  min-block-size: 0;
+}
+.sqlite-tables__list {
+  min-block-size: 0;
+  overflow: auto;
+  border-inline-end: var(--border-thin) solid var(--divider);
+}
+.sqlite-tables__content {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.sqlite-tables__note {
+  color: var(--secondary);
+  white-space: normal;
+}
+.sqlite-rows__more {
+  padding: var(--space-3) var(--log-inset);
+}
+.sqlite-schema {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding-block-end: var(--space-4);
+  overflow: auto;
+}
+@container (max-width: 720px) {
+  .sqlite-tables {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sqlite-tables__list {
+    max-block-size: 16rem;
+    border-inline-end: none;
+    border-block-end: var(--border-thin) solid var(--divider);
+  }
+}

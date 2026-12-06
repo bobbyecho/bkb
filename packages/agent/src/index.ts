@@ -187,6 +187,7 @@ async function command(command: AgentCommand): Promise<void> {
     case 'inspector':
     case 'storage':
     case 'plugin':
+    case 'sqlite-files':
     case 'network-body':
     case 'config-text':
       return;
@@ -230,6 +231,10 @@ async function receive(message: unknown): Promise<void> {
       request.data.command.type === 'plugin'
         ? await store.pluginControl.request(request.data.command.action)
         : undefined;
+    const sqliteFiles =
+      request.data.command.type === 'sqlite-files'
+        ? await store.sqliteFiles.action(request.data.command.action)
+        : undefined;
     const inspector =
       request.data.command.type === 'inspector'
         ? await store.inspector.request(request.data.command.action)
@@ -244,6 +249,7 @@ async function receive(message: unknown): Promise<void> {
       assetExplorer,
       storage,
       plugin,
+      sqliteFiles,
       inspector,
     });
     if (request.data.command.type === 'shutdown') process.exit(0);
@@ -278,6 +284,7 @@ async function start(): Promise<void> {
       request.success &&
       (request.data.command.type === 'storage' ||
         request.data.command.type === 'plugin' ||
+        request.data.command.type === 'sqlite-files' ||
         request.data.command.type === 'network-body' ||
         request.data.command.type === 'native-action' ||
         request.data.command.type === 'refresh' ||
@@ -756,6 +763,7 @@ async function closeAgent(): Promise<void> {
   store.inspector.close();
   store.storage.close();
   store.pluginControl.close();
+  store.sqliteFiles.close();
   store.assetExplorer.close();
   metro.close();
   await lan.close();

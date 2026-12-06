@@ -1,4 +1,12 @@
-import type { QueryCommand, QueryResult, StateCommand, StateResult, Target } from '@bkb/protocol';
+import type {
+  QueryCommand,
+  QueryResult,
+  SqliteCommand,
+  SqliteResult,
+  StateCommand,
+  StateResult,
+  Target,
+} from '@bkb/protocol';
 
 // What a request for a value comes back as: the value, or the reason there is none.
 export type DataReply = QueryResult | StateResult;
@@ -40,5 +48,19 @@ export async function sendStateCommand(
     command,
   });
   if (reply.capability !== 'stateStores') throw new Error('The app answered for another plugin.');
+  return reply.result;
+}
+
+// Asks the SQLite plugin for a resync, a database's schema or a page of rows.
+export async function sendSqliteCommand(
+  target: Target,
+  command: SqliteCommand,
+): Promise<SqliteResult> {
+  const reply = await window.bkb.pluginRequest({
+    capability: 'sqlite',
+    ...scopeOf(target),
+    command,
+  });
+  if (reply.capability !== 'sqlite') throw new Error('The app answered for another plugin.');
   return reply.result;
 }

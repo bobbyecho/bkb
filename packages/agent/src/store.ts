@@ -19,6 +19,7 @@ import { buildIdentityRegistry } from './identity-registry';
 import { AssetExplorer } from './assets/explorer';
 import { StorageRegistry } from './storage';
 import { NetworkBodyStore } from './network-bodies';
+import { SqliteFiles } from './sqlite/files';
 import { randomUUID } from 'node:crypto';
 import type {
   AgentSnapshot,
@@ -61,6 +62,12 @@ export class SessionStore {
   readonly assetExplorer = new AssetExplorer(this.projects, this.targets);
   readonly storage = new StorageRegistry(this.projects, this.targets);
   readonly networkBodies = new NetworkBodyStore();
+  readonly sqliteFiles = new SqliteFiles(
+    this.targets,
+    this.projects,
+    () => this.devices,
+    () => this.onEvents(),
+  );
   readonly nativePeers = new Map<
     string,
     { target: Target; project: Project; send: (message: unknown) => void }
@@ -174,6 +181,7 @@ export class SessionStore {
       if (target.workspaceId === workspaceId) {
         this.renders.disconnect(id);
         this.pluginControl.disconnect(id);
+        void this.sqliteFiles.disconnect(id);
         this.forgetClientDrops(id);
         this.inspector.disconnect(id);
         this.nativePeers.delete(id);
@@ -243,6 +251,7 @@ export class SessionStore {
         devices: this.devices,
       }),
       appBuilds: [...this.appBuilds.values()],
+      sqliteFiles: this.sqliteFiles.snapshot(),
       tools: { ...this.tools },
     };
   }

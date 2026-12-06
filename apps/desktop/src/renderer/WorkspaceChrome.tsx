@@ -13,6 +13,7 @@ export type View =
   | 'renders'
   | 'zustand'
   | 'react-query'
+  | 'sqlite'
   | 'assets'
   | 'storage'
   | 'project'
@@ -40,6 +41,7 @@ export const destinationGroups: { label: string; items: { view: View; label: str
       { view: 'renders', label: 'Re-renders' },
       { view: 'zustand', label: 'Zustand' },
       { view: 'react-query', label: 'React Query' },
+      { view: 'sqlite', label: 'SQLite' },
     ],
   },
 ];
