@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { diagnosticIdSchema } from './diagnostics/common';
 import { PLUGIN_CAPABILITIES } from './plugin-channels';
+import { sqliteCommandSchema, sqliteResultSchema } from './diagnostics/sqlite';
 
 // What the desktop can ask a plugin in the app. React Query takes requests (refetch or invalidate
-// one query, read its data, resend its rows) and Zustand one (read a store's state).
+// one query, read its data, resend its rows), Zustand one (read a store's state) and SQLite reads
+// (schema, a page of rows, resend its snapshot).
 
 const queryTarget = {
   clientId: diagnosticIdSchema,
@@ -51,11 +53,13 @@ const scope = {
 export const pluginActionSchema = z.discriminatedUnion('capability', [
   z.strictObject({ capability: z.literal('queryCache'), ...scope, command: queryCommandSchema }),
   z.strictObject({ capability: z.literal('stateStores'), ...scope, command: stateCommandSchema }),
+  z.strictObject({ capability: z.literal('sqlite'), ...scope, command: sqliteCommandSchema }),
 ]);
 
 export const pluginResultSchema = z.discriminatedUnion('capability', [
   z.strictObject({ capability: z.literal('queryCache'), result: queryResultSchema }),
   z.strictObject({ capability: z.literal('stateStores'), result: stateResultSchema }),
+  z.strictObject({ capability: z.literal('sqlite'), result: sqliteResultSchema }),
 ]);
 
 // What a plugin sends back over the wire, before its result is checked for the capability.

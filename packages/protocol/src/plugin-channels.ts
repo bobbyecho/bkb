@@ -1,15 +1,17 @@
 // The plugins that report events to the desktop, and the reserved channel each one uses. The
 // reserved `bkb.` channels carry structured events that Console never shows. This file has no
 // dependencies so the SDK can import it.
-export const PLUGIN_CAPABILITIES = ['stateStores', 'queryCache'] as const;
+export const PLUGIN_CAPABILITIES = ['stateStores', 'queryCache', 'sqlite'] as const;
 export type PluginCapability = (typeof PLUGIN_CAPABILITIES)[number];
 
 export const PLUGIN_CHANNELS: Record<PluginCapability, string> = {
   stateStores: 'bkb.state-stores',
   queryCache: 'bkb.query-cache',
+  sqlite: 'bkb.sqlite',
 };
 export const STATE_STORES_CHANNEL = PLUGIN_CHANNELS.stateStores;
 export const QUERY_CACHE_CHANNEL = PLUGIN_CHANNELS.queryCache;
+export const SQLITE_CHANNEL = PLUGIN_CHANNELS.sqlite;
 
 export function pluginOfChannel(channel: string): PluginCapability | undefined {
   return PLUGIN_CAPABILITIES.find((capability) => PLUGIN_CHANNELS[capability] === channel);

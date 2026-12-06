@@ -54,13 +54,14 @@ see [coverage and limits](RENDERS-ACCEPTANCE.md). S11 hardening remains open.
 | Connections                   | Multi-project, independent multi-Metro endpoints, device/app/runtime selection, explicit identity and pairing, reconnect and disconnected states                                                                    |
 | Native Logs                   | Separate native application log tool with Android Logcat and iOS Unified Logging labels; verified app/process ownership and restart handling                                                                        |
 | Console                       | JavaScript runtime, Metro/Expo bundler output and generic custom SDK events; source/channel/level filters, structured payloads, table/span details, pause, Clear and permitted copy; evolves the existing Logs view |
-| Generic custom SDK logs       | Manual log/channel/table/span APIs; user-supplied events for any library; no predefined Redux/SQLite/AsyncStorage logging adapters                                                                                  |
+| Generic custom SDK logs       | Manual log/channel/table/span APIs; user-supplied events for any library; no predefined Redux/AsyncStorage logging adapters (SQLite: see the SQLite plugin row)                                                     |
 | Preview and element inspector | Android/iOS Simulator preview, Paper/Fabric selection, hierarchy/props, source metadata and source navigation where available; Hermes apps only (decision 0010)                                                     |
 | Editor and input preferences  | Middle/scroll-wheel click by default; remappable gesture and keyboard alternative; visible action; VS Code/Cursor/Windsurf/custom editor settings                                                                   |
 | Network inspector             | Requests, responses, headers, payloads, status, duration, size and errors; bounded/redacted data and actual HTTP-stack coverage                                                                                     |
 | Assets                        | Primary visual Asset Explorer with inventory, safe previews, kinds, known sizes/variants and duplicates; separate Bundle Analysis menu retains S7 module/package attribution and comparable artifact deltas         |
 | Image requests                | Shown in Network with an Image filter and image facts (decision 0011, [plan](NETWORK-IMAGES-PLAN.md)); the former Images tab is retired                                                                             |
 | Storage / keys and values     | Read-only provider/namespace/key/value inspection; AsyncStorage first and a project-defined provider contract; search, refresh and bounded text/JSON details                                                        |
+| SQLite plugin                 | `@bkbdev/plugin-sqlite` (decision 0012, [plan](SQLITE-PLAN.md)): Tables and a query log through expo-sqlite, op-sqlite and react-native-sqlite-storage adapters; database file fallback for other libraries         |
 | Re-renders                    | On-device highlight boxes, observed render reasons, before/after prop/state values, component-instance counts sorted descending and source navigation                                                               |
 | Sessions and data controls    | Temporary target-scoped in-memory history, bounded retention, search, Clear, redaction and visible data loss/incomplete states                                                                                      |
 | Application preferences       | Graphite Light/Dark with System mode; Geist Sans/Geist Mono; minimum 14px text, keyboard/focus and saved preferences                                                                                                |
@@ -102,7 +103,7 @@ Adopting Buoy does not add AI/MCP, account/cloud services, production capture,
 image failure simulations, cache mutation or image re-encoding to this delivery.
 
 Other deferred work: predefined library logging adapters, storage mutation and
-predefined MMKV/SQLite/secure-storage providers, request mocking/TLS proxies,
+predefined MMKV/secure-storage providers, request mocking/TLS proxies,
 APK/IPA/native-library size analysis, cloud build orchestration, a built-in code
 editor, Windows/Linux desktop packages, and full physical-iOS preview mirroring.
 Expo Go has no implementation or partial-support path.
