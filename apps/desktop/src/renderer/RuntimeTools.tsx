@@ -8,8 +8,15 @@ import { useCapturePause } from './use-capture-pause';
 import { ReRenders } from './ReRenders';
 import { ReactQuery } from './ReactQuery';
 import { Zustand } from './Zustand';
+import { Sqlite } from './Sqlite';
+import { sqliteFilesFor } from './sqlite-model';
 import { pluginDrops } from './plugin-drops';
-import { QUERY_CACHE_CHANNEL, RENDERS_CHANNEL, STATE_STORES_CHANNEL } from '@bkb/protocol';
+import {
+  QUERY_CACHE_CHANNEL,
+  RENDERS_CHANNEL,
+  SQLITE_CHANNEL,
+  STATE_STORES_CHANNEL,
+} from '@bkb/protocol';
 import { NETWORK_CHANNEL } from '@bkb/protocol';
 
 export function RuntimeTools({
@@ -19,7 +26,7 @@ export function RuntimeTools({
   run,
   connect,
 }: {
-  view: 'storage' | 'network' | 'renders' | 'zustand' | 'react-query';
+  view: 'storage' | 'network' | 'renders' | 'zustand' | 'react-query' | 'sqlite';
   snapshot: AgentSnapshot;
   selection: ReturnType<typeof useSelection>;
   run: (operation: () => Promise<AgentSnapshot | null>) => Promise<void>;
@@ -58,6 +65,18 @@ export function RuntimeTools({
         snapshot={snapshot}
         target={targets[0]}
         clearHistory={clearHistory}
+      />
+    );
+  if (view === 'sqlite')
+    return (
+      <Sqlite
+        key={key + ':' + targets[0]?.runtimeInstanceId}
+        target={targets[0]}
+        events={snapshot.events}
+        files={sqliteFilesFor(snapshot.sqliteFiles, targets[0])}
+        clear={() => clearHistory(SQLITE_CHANNEL)}
+        dropped={pluginDrops(snapshot, targets[0], 'sqlite')}
+        connect={connect}
       />
     );
   if (view === 'network')

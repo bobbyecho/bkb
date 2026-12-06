@@ -9,7 +9,7 @@ export type PluginState = 'active' | 'setup' | 'unknown';
 export function pluginState(
   snapshot: AgentSnapshot,
   workspaceId: string,
-  capability: 'reRenders' | 'stateStores' | 'queryCache',
+  capability: 'reRenders' | 'stateStores' | 'queryCache' | 'sqlite',
 ): PluginState {
   const live = snapshot.targets.filter(
     (target) =>

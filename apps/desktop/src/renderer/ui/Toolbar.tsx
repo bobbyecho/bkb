@@ -75,17 +75,20 @@ export function ClearButton({
   );
 }
 
-// Pause stops capture so nothing more is kept; Play starts it again.
+// Pause stops capture so nothing more is kept; Play starts it again. A tool that keeps
+// capturing and only holds its view still names what it pauses (`updates`).
 export function PauseButton({
   paused,
   disabled = false,
   onToggle,
+  pauses = 'capture',
 }: {
   paused: boolean;
   disabled?: boolean;
   onToggle: () => void;
+  pauses?: 'capture' | 'updates';
 }): React.JSX.Element {
-  const label = paused ? 'Resume capture' : 'Pause capture';
+  const label = (paused ? 'Resume ' : 'Pause ') + pauses;
   return (
     <Button
       // Solid dark when the button offers Play, outlined while capturing (it offers Pause).
