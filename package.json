@@ -20,7 +20,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . && depcruise --config .dependency-cruiser.cjs apps/desktop/src packages && node scripts/check-native.mjs",
-    "typecheck": "tsc -p tsconfig.node.json && tsc -p apps/desktop/tsconfig.electron.json && tsc -p apps/desktop/tsconfig.renderer.json && tsc -p packages/sdk/tsconfig.json && tsc -p packages/cli/tsconfig.json && tsc -p packages/plugins/renders/tsconfig.json && tsc -p packages/plugins/zustand/tsconfig.json && tsc -p packages/plugins/react-query/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p apps/desktop/tsconfig.electron.json && tsc -p apps/desktop/tsconfig.renderer.json && tsc -p packages/sdk/tsconfig.json && tsc -p packages/cli/tsconfig.json && tsc -p packages/plugins/renders/tsconfig.json && tsc -p packages/plugins/zustand/tsconfig.json && tsc -p packages/plugins/react-query/tsconfig.json && tsc -p packages/plugins/sqlite/tsconfig.json",
     "test": "vitest run",
     "schema:config": "BKB_UPDATE_SCHEMA=1 vitest run tests/config-schema.test.ts",
     "test:desktop": "node scripts/desktop-smoke.mjs",

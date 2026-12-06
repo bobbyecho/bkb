@@ -1,36 +1,15 @@
 'use strict';
-const { existsSync, readFileSync } = require('node:fs');
-const { resolve, isAbsolute, dirname, join } = require('node:path');
+const { resolve, isAbsolute } = require('node:path');
 const sourceMetadata = require('./inspector/babel.cjs');
 const createWrapper = require('./wrap.cjs');
 const { configSource } = require('./bkb-data.cjs');
+const { metroEntry, installed, pluginLibraries } = require('./packages.cjs');
 const { pluginRules } = createWrapper;
 
 const MARKER = '__BKB_REGISTRATION__';
 const REGISTER_FILE = /[\\/]@bkbdev[\\/]core[\\/]dist[\\/]register\.c?js$/;
 const DEFAULT_CONFIG = 'bkb.config.json';
 const ASYNC_STORAGE = '@react-native-async-storage/async-storage';
-
-// The file Metro loads for a package: its `react-native` entry when it names one, else `main`.
-function metroEntry(root, name) {
-  const manifestPath = require.resolve(name + '/package.json', { paths: [root] });
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  const field =
-    typeof manifest['react-native'] === 'string' ? manifest['react-native'] : manifest.main;
-  const base = join(dirname(manifestPath), field || 'index.js');
-  const found = ['', '.js', '.ts', '.tsx', '/index.js'].map((tail) => base + tail).find(existsSync);
-  return { entry: found || require.resolve(name, { paths: [root] }), version: manifest.version };
-}
-
-// A package the project has installed, or null. Detection reads the installed package, so a
-// library that is only listed but not installed is ignored.
-function installed(root, name) {
-  try {
-    return metroEntry(root, name);
-  } catch {
-    return null;
-  }
-}
 
 // The module that bundled image files register themselves with. React Native 0.80+ exposes
 // it as `react-native/asset-registry`; older versions keep it under Libraries/Image.
@@ -52,6 +31,19 @@ function quoted(value) {
   return JSON.stringify(value);
 }
 
+// A module the app loads only when the SDK asks for it, so a library whose native part is
+// missing cannot break app start. Without an entry, `load` returns null.
+function lazyModule(found) {
+  return (
+    '{ load: function () { return ' +
+    (found.entry ? 'require(' + quoted(found.entry) + ')' : 'null') +
+    '; }, version: ' +
+    quoted(found.version) +
+    (found.package ? ', package: ' + quoted(found.package) : '') +
+    ' }'
+  );
+}
+
 // Absolute paths, resolved from the project root: a package manager with an isolated layout
 // (pnpm) does not let `@bkbdev/core` see the app's react-native or the BKB plugin packages.
 function registrationSource(root, options) {
@@ -59,6 +51,7 @@ function registrationSource(root, options) {
   const native = require.resolve('react-native', { paths: [root] });
   // The file Metro would load, not Node's CJS entry: Metro before 0.7x cannot load `.cjs`.
   const plugins = (options.bkbPlugins || []).map((name) => metroEntry(root, name).entry);
+  const libraries = pluginLibraries(root, options.bkbPlugins || []);
   const storage = options.storage === false ? null : installed(root, ASYNC_STORAGE);
   const registry = options.assets === false ? null : assetRegistryEntry(root);
   const switches = {
@@ -75,14 +68,10 @@ function registrationSource(root, options) {
     quoted(native) +
     '), plugins: [' +
     plugins.map((path) => 'require(' + quoted(path) + ')').join(', ') +
+    '], libraries: [' +
+    libraries.map(lazyModule).join(', ') +
     '], storage: ' +
-    (storage
-      ? '{ load: function () { return require(' +
-        quoted(storage.entry) +
-        '); }, version: ' +
-        quoted(storage.version) +
-        ' }'
-      : 'null') +
+    (storage ? lazyModule(storage) : 'null') +
     ', assetRegistry: ' +
     (registry ? '{ load: function () { return require(' + quoted(registry) + '); } }' : 'null') +
     ', options: ' +

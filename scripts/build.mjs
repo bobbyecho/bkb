@@ -50,47 +50,21 @@ for (const format of ['esm', 'cjs']) {
     sourcemap: true,
   });
 }
-for (const format of ['esm', 'cjs']) {
-  await build({
-    entryPoints: { index: 'packages/plugins/renders/src/index.ts' },
-    outdir: 'packages/plugins/renders/dist',
-    outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
-    // The plugin loads the installed @bkbdev/core at run time.
-    external: ['react', 'react-native', '@bkbdev/core', '@bkbdev/core/*'],
-    bundle: true,
-    platform: 'neutral',
-    format,
-    target: 'es2015',
-    sourcemap: true,
-  });
-}
-for (const format of ['esm', 'cjs']) {
-  await build({
-    entryPoints: { index: 'packages/plugins/zustand/src/index.ts' },
-    outdir: 'packages/plugins/zustand/dist',
-    outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
-    // The plugin loads the installed @bkbdev/core at run time.
-    external: ['react', 'react-native', '@bkbdev/core', '@bkbdev/core/*'],
-    bundle: true,
-    platform: 'neutral',
-    format,
-    target: 'es2015',
-    sourcemap: true,
-  });
-}
-for (const format of ['esm', 'cjs']) {
-  await build({
-    entryPoints: { index: 'packages/plugins/react-query/src/index.ts' },
-    outdir: 'packages/plugins/react-query/dist',
-    outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
-    // The plugin loads the installed @bkbdev/core at run time.
-    external: ['react', 'react-native', '@bkbdev/core', '@bkbdev/core/*'],
-    bundle: true,
-    platform: 'neutral',
-    format,
-    target: 'es2015',
-    sourcemap: true,
-  });
+for (const plugin of ['renders', 'zustand', 'react-query', 'sqlite']) {
+  for (const format of ['esm', 'cjs']) {
+    await build({
+      entryPoints: { index: `packages/plugins/${plugin}/src/index.ts` },
+      outdir: `packages/plugins/${plugin}/dist`,
+      outExtension: { '.js': format === 'esm' ? '.js' : '.cjs' },
+      // The plugin loads the installed @bkbdev/core at run time.
+      external: ['react', 'react-native', '@bkbdev/core', '@bkbdev/core/*'],
+      bundle: true,
+      platform: 'neutral',
+      format,
+      target: 'es2015',
+      sourcemap: true,
+    });
+  }
 }
 // The command-line tool runs on Node 14 (the oldest fixture's Node), so it is one CJS file
 // with its dependencies bundled in.

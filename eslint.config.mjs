@@ -103,6 +103,7 @@ export default tseslint.config(
           './packages/plugins/renders/tsconfig.json',
           './packages/plugins/zustand/tsconfig.json',
           './packages/plugins/react-query/tsconfig.json',
+          './packages/plugins/sqlite/tsconfig.json',
           './packages/cli/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,

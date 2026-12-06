@@ -15,6 +15,7 @@ const MANIFESTS = [
   'packages/plugins/renders/package.json',
   'packages/plugins/zustand/package.json',
   'packages/plugins/react-query/package.json',
+  'packages/plugins/sqlite/package.json',
 ];
 const PODSPEC = 'packages/sdk/inspector/BKBInspector.podspec';
 // Fixtures install packed archives whose file names carry the version.

@@ -11,6 +11,14 @@ function refusal(reason: string): { outcome: 'refused'; reason: string } {
   return { outcome: 'refused', reason };
 }
 
+function couldNotHandle(): { outcome: 'refused'; reason: string } {
+  return refusal('The plugin could not handle the request.');
+}
+
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return value instanceof Promise;
+}
+
 // The result as JSON text, or undefined when it cannot be encoded (a cycle, a bigint).
 function encoded(result: unknown): string | undefined {
   try {
@@ -53,10 +61,22 @@ export class PluginControlChannel implements TransportExtension {
     const provider = this.providers.find(
       (candidate) => candidate.capability === capability && !!candidate.handleCommand,
     );
-    const result = provider
-      ? this.run(provider, read(message, 'command'))
-      : refusal('This app does not take requests for that plugin.');
-    this.reply(requestId, provider ? provider.capability : this.capabilityOf(capability), result);
+    if (!provider) {
+      this.reply(
+        requestId,
+        this.capabilityOf(capability),
+        refusal('This app does not take requests for that plugin.'),
+      );
+      return;
+    }
+    const result = this.run(provider, read(message, 'command'));
+    // A plugin that reads asynchronously (SQLite) answers with a promise.
+    if (isThenable(result))
+      result.then(
+        (settled) => this.reply(requestId, provider.capability, settled),
+        () => this.reply(requestId, provider.capability, couldNotHandle()),
+      );
+    else this.reply(requestId, provider.capability, result);
   }
 
   disconnected(): void {
@@ -67,7 +87,7 @@ export class PluginControlChannel implements TransportExtension {
     try {
       return provider.handleCommand ? provider.handleCommand(command) : refusal('Not supported.');
     } catch {
-      return refusal('The plugin could not handle the request.');
+      return couldNotHandle();
     }
   }
 

@@ -29,6 +29,7 @@ const packages = [
     `bkbdev-plugin-react-query-${version}.tgz`,
     '@bkbdev/plugin-react-query',
   ],
+  ['packages/plugins/sqlite', `bkbdev-plugin-sqlite-${version}.tgz`, '@bkbdev/plugin-sqlite'],
 ];
 
 function run(command, args, options = {}) {

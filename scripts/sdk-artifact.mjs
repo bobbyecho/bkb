@@ -217,7 +217,8 @@ async function checkPackedDeclarations() {
     stdio: 'pipe',
   });
   // The plugins ship beside the core archive; fixtures install what they list.
-  for (const plugin of ['renders', 'zustand', 'react-query']) packPlugin(plugin, artifacts);
+  for (const plugin of ['renders', 'zustand', 'react-query', 'sqlite'])
+    packPlugin(plugin, artifacts);
   execFileSync('tar', [
     '-xzf',
     join(artifacts, `bkbdev-core-${await readVersion()}.tgz`),

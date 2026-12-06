@@ -1,0 +1,78 @@
+{
+  "name": "@bkbdev/plugin-sqlite",
+  "version": "1.3.0",
+  "description": "BKB SQLite plugin: tables and a query log for @bkbdev/core.",
+  "license": "MIT",
+  "author": "Bobby Echo Prasetyo",
+  "homepage": "https://github.com/bobbyecho/bkb#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bobbyecho/bkb.git",
+    "directory": "packages/plugins/sqlite"
+  },
+  "bugs": {
+    "url": "https://github.com/bobbyecho/bkb/issues"
+  },
+  "keywords": [
+    "react-native",
+    "sqlite",
+    "expo-sqlite",
+    "op-sqlite",
+    "debugging"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "react-native": "./dist/index.js",
+  "types": "./index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "index.d.ts",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "react-native": "./dist/index.js",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "bkb": {
+    "sqlite": [
+      {
+        "package": "expo-sqlite"
+      },
+      {
+        "package": "@op-engineering/op-sqlite",
+        "load": false
+      },
+      {
+        "package": "react-native-sqlite-storage",
+        "module": "lib/sqlite.core.js"
+      }
+    ],
+    "wrap": [
+      {
+        "tracker": "trackOpSqlite",
+        "from": [
+          "@op-engineering/op-sqlite"
+        ],
+        "imports": [
+          "open",
+          "openAsync"
+        ],
+        "form": "call"
+      }
+    ]
+  },
+  "peerDependencies": {
+    "@bkbdev/core": "^1.3.0"
+  }
+}
