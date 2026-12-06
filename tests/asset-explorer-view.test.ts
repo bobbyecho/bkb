@@ -52,11 +52,11 @@ describe('the Assets list', () => {
     expect(fileTypes(entries)).toEqual(['png', 'ttf']);
   });
 
-  it('shows sizes in B, KB or MB', () => {
+  it('shows sizes in B, kB or MB', () => {
     expect(bytesLabel(900)).toBe('900 B');
-    expect(bytesLabel(40_000)).toBe('39 KB');
-    expect(bytesLabel(3 * 1024 * 1024)).toBe('3 MB');
-    expect(bytesLabel(-2048)).toBe('-2 KB');
+    expect(bytesLabel(40_000)).toBe('40.0 kB');
+    expect(bytesLabel(3 * 1024 * 1024)).toBe('3.1 MB');
+    expect(bytesLabel(-2048)).toBe('-2.0 kB');
     expect(bytesLabel(undefined)).toBe('Unavailable');
   });
 });
