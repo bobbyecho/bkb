@@ -604,6 +604,124 @@
   color: var(--secondary);
 }
 
+/* Rows of a database table: each column as wide as its values, one line per cell, scrolling
+   sideways; the column names stay in view while the rows scroll. The table scroll region is the
+   list's scroller, so the sticky header has something to stick to. It is also the size container:
+   its content box leaves out the vertical scrollbar, so an accordion of 100cqi fits exactly and
+   opening one never scrolls the table sideways. */
+.ui-inspection-list:has(> .ui-table-scroll > .ui-table--grid) {
+  overflow: hidden;
+}
+.ui-inspection-list > .ui-table-scroll:has(> .ui-table--grid) {
+  flex: 1;
+  min-block-size: 0;
+  container-type: inline-size;
+}
+.ui-table--grid {
+  inline-size: max-content;
+  min-inline-size: 100%;
+  table-layout: auto;
+}
+.ui-table--grid th:first-child {
+  inline-size: auto;
+}
+.ui-table--grid :is(th, td) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* The first cell keeps the header's inset; its row button adds none, so every column starts
+   where its name does. */
+.ui-table--grid td:first-child > .ui-table-action {
+  padding-inline: 0;
+}
+.ui-table--grid thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+/* The accordion's cell has no inset: the first-column inset would push the pane-wide accordion
+   past the right edge, and opening it would scroll the rows sideways to show it. */
+.ui-table--grid .ui-inline-detail > td {
+  padding: 0;
+}
+/* An accordion detail under a row stays as wide as the pane while the table scrolls sideways, and
+   scrolls into view below the sticky column names, not under them. */
+.ui-table--grid .event-inline {
+  position: sticky;
+  inset-inline-start: 0;
+  inline-size: 100cqi;
+  white-space: normal;
+  scroll-margin-block-start: calc(var(--line-small) + 2 * var(--space-2) + var(--border-thin));
+}
+/* A schema: the column name takes the rest; type, not null, key and default stay on one line. */
+.ui-table--columns {
+  min-inline-size: 32rem;
+}
+.ui-table--columns th:first-child {
+  inline-size: auto;
+}
+.ui-table--columns th:nth-child(2) {
+  inline-size: 9rem;
+}
+.ui-table--columns th:nth-child(3) {
+  inline-size: 45%;
+}
+.ui-table--columns :is(th, td):not(:last-child) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* Names with a short count at the end, as wide as the pane and no wider. */
+.ui-table--outline {
+  min-inline-size: 0;
+}
+.ui-table--outline th:first-child {
+  inline-size: auto;
+}
+.ui-table--outline th:nth-child(2) {
+  inline-size: 5rem;
+}
+.ui-table--outline :is(th, td):nth-child(2) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+/* A statement log: time, database and operation, the statement taking the rest, duration and
+   rows; one line per cell, the full statement in the tooltip and the detail. */
+.ui-table--statements {
+  min-inline-size: 44rem;
+}
+.ui-table--statements th:nth-child(1) {
+  inline-size: 9.5rem;
+}
+.ui-table--statements th:nth-child(2) {
+  inline-size: 11rem;
+}
+.ui-table--statements th:nth-child(3) {
+  inline-size: 7rem;
+}
+.ui-table--statements th:nth-child(4) {
+  inline-size: auto;
+}
+.ui-table--statements th:nth-child(5) {
+  inline-size: 6.5rem;
+}
+.ui-table--statements th:nth-child(6) {
+  inline-size: 5rem;
+}
+.ui-table--statements :is(th, td) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* A detail opened in place under a row reads like the side detail, not like a cell. */
+.ui-table--statements .ui-inline-detail td {
+  overflow: visible;
+  white-space: normal;
+  text-align: start;
+}
 .ui-table--details th:first-child {
   inline-size: 28%;
 }
@@ -988,6 +1106,10 @@
 }
 
 .ui-table .ui-table-group th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
   padding-block: var(--space-1);
   background: var(--hover);
   color: var(--secondary);

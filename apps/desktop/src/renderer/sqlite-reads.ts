@@ -25,7 +25,7 @@ async function fileRead(action: SqliteFileAction): Promise<SqliteResult> {
 
 export function readerFor(target: Target, database: SqliteDatabase): SqliteReader {
   if (database.source === 'app') {
-    const { connectionId } = database;
+    const connectionId = database.connectionIds[0] ?? '';
     return {
       schema: () => sendSqliteCommand(target, { operation: 'read-schema', connectionId }),
       rows: (table, offset) =>

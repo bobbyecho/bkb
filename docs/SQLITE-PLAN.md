@@ -144,17 +144,51 @@ in the other plugins. Bounded like the other plugin channels.
 
 ## 8. Desktop tool
 
+Revised on 2026-12-07 after the owner's review of the first build (screen recordings); BKB-249 and
+BKB-250 carry it out.
+
 - **Sidebar.** "SQLite" in the Plugins group, with a check or "Setup"; Setup installs and lists
   `@bkbdev/plugin-sqlite`.
 - **Toolbar.** A `Tables | Query log` SegmentedControl (as React Query's `Queries | Timeline`),
-  search, Pause and Clear.
-- **Tables.** Databases and their tables with row counts beside a DataTable of rows in pages; a
-  row opens its columns as key and value in the detail; the schema (columns, types, keys,
-  indexes) has its own view. Each database says where it is read from (app or file); a database
-  that cannot be read is listed with its reason.
-- **Query log.** Time, connection, operation, statement on one line, duration, rows; failed
-  statements in the error colour; the detail has the full statement, parameters, result counts
-  and the error.
+  the search of the current view (tables in Tables, statements in Query log), Pause and Clear.
+- **Which databases.** Only the app's own. Databases Android libraries keep for themselves
+  (Firebase datatransport and measurement, WorkManager, AsyncStorage, expo-updates) are neither
+  copied nor listed; AsyncStorage has its own tool. Tables SQLite, Android and Room keep for
+  themselves (`android_metadata`, `room_master_table`, `sqlite_sequence`, `sqlite_stat*`) are not
+  listed. Where a database is read from (the app's connection or a file copy) is not shown: a
+  database is named by its file name, never its path. An app that opens one file through several
+  connections gets one entry, read through the first and refreshed by a write on any of them;
+  in-memory databases stay separate.
+- **Tables, list.** Each database by file name with its tables and row counts; the toolbar search
+  filters this list.
+- **Tables, content.** One slim bar: a row search on the left (separate from the table search,
+  inside the rows container) and `Rows | Schema` on the right. No table title and no sentence
+  about the row count, the path or the source: the selected table in the list says which table it
+  is. Switching between Rows and Schema keeps the rows already read, and `Rows | Schema` stays at
+  the right edge in both views.
+- **Schema.** The columns in declared order: name, declared type (`Any` when none) and only the
+  constraints a column has, as badges (Primary key, with its position in a composite key; Not
+  null; Default with its value). Then the indexes, SQLite's own `sqlite_autoindex_*` marked
+  Automatic. No Kind or Rows facts: the list shows the row count. A line appears only for a view
+  or a table without rowid.
+- **Rows.** No row-number column; a click anywhere on a row selects it. Columns are as wide as
+  their values: text is never cut, except a value longer than about 60 characters (JSON, long
+  strings), which is cut with an ellipsis and shown whole in its tooltip and in the detail.
+  Every column is left-aligned, numbers and the first column included; `NULL` is muted so it differs from the text "NULL", and the column
+  names stay in view while the rows scroll. All pages load by themselves, up to 1,000 rows (a
+  note says when a table has more); there is no "Load more" button. The row search matches free
+  text in any column and `column:value` tokens (`awb_status_name:ANT`), over the rows read.
+- **Row detail.** The same pattern as Network and Console: on a wide pane the detail opens beside
+  the rows in a `DetailPanel`; on a narrow pane it opens in place under its row (an accordion),
+  so the rows stay on screen, with no separate page and no Back button. The detail lists every
+  column with its whole value, separators running edge to edge as in Network; long column names
+  wrap at word boundaries. Opening the accordion never moves the table: it neither scrolls the
+  rows sideways nor slides under the sticky column names.
+- **Query log.** Time (one line, with milliseconds), Database (file name), Operation, Statement
+  (the rest of the width, one line), Duration and Rows, all left-aligned (rows returned for a read, rows changed for
+  a write, `-` when the library did not say); failed statements in the error colour. The detail
+  follows the same wide and narrow behaviour as the rows and has the facts, the full statement
+  with Copy, the parameters and the error.
 - **States.** No app connected; plugin not installed (Setup); no database found; a database that
   cannot be read (with the reason); query log not available for the detected library. All use
   `EmptyState` or `StatusNote`; no illustration (DESIGN.md section 1).
@@ -176,7 +210,9 @@ in the other plugins. Bounded like the other plugin channels.
    the Tables view.
 7. **BKB-245 Query log.** The Query log view, the write-triggered refresh, the "not available"
    states.
-8. **BKB-246 documentation and checks.** `docs/PLUGINS.md`, `docs/PLAN.md`, DESIGN.md section 8,
+8. **BKB-249 Tables redesign** and **BKB-250 Query log tidy-up**: section 8 as revised on
+   2026-12-07.
+9. **BKB-246 documentation and checks.** `docs/PLUGINS.md`, `docs/PLAN.md`, DESIGN.md section 8,
    a compatibility record.
 
 ## 10. Verification

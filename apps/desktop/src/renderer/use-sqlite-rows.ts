@@ -1,61 +1,66 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Target } from '@bkb/protocol';
+import { useEffect, useRef, useState } from 'react';
+import type { SqliteCell, Target } from '@bkb/protocol';
 import { readerFor } from './sqlite-reads';
-import { page, reread } from './sqlite-pages';
-import type { RowsState } from './sqlite-pages';
+import { readRows } from './sqlite-pages';
 import type { SqliteDatabase } from './sqlite-model';
 import { operationError } from './use-agent';
 
-function failed(failure: unknown): RowsState {
-  return { status: 'failed', reason: operationError(failure) };
-}
+// Rows read by themselves before the tool stops and says the table has more.
+export const SQLITE_ROW_CAP = 1000;
 
-// The rows of one table in pages of SQLITE_PAGE_ROWS, following `nextOffset`.
+export type RowsState =
+  | { status: 'loading' }
+  | { status: 'failed'; reason: string }
+  | {
+      status: 'ready';
+      columns: string[];
+      rows: SqliteCell[][];
+      more: boolean;
+      // More pages are still being read.
+      reading: boolean;
+    };
+
+// The rows of one table, every page up to SQLITE_ROW_CAP. The first read shows each page as it
+// arrives; a refresh keeps the rows on screen until the new ones are complete, so the selection
+// and the scroll position stay.
 export function useSqliteRows(
   target: Target | undefined,
   database: SqliteDatabase | undefined,
   table: string,
   refresh: string,
-): { state: RowsState; loadMore: () => void } {
+): RowsState {
   const [state, setState] = useState<RowsState>({ status: 'loading' });
   const generation = useRef(0);
-  const shown = useRef(0);
   const source = target && database ? readerFor(target, database) : undefined;
   const reader = useRef(source);
   reader.current = source;
   const identity = database?.id + ':' + table;
-  const apply = useCallback((run: number, next: RowsState) => {
-    if (run !== generation.current) return;
-    if (next.status === 'ready') shown.current = next.rows.length;
-    setState(next);
-  }, []);
-  useEffect(() => {
-    shown.current = 0;
-    setState({ status: 'loading' });
-  }, [identity]);
+  const shown = useRef('');
   useEffect(() => {
     const current = reader.current;
     if (!current || !table) return;
     const run = ++generation.current;
-    reread(current, table, shown.current).then(
-      (next) => apply(run, next),
-      (failure: unknown) => apply(run, failed(failure)),
+    const cancelled = (): boolean => run !== generation.current;
+    const first = shown.current !== identity;
+    if (first) setState({ status: 'loading' });
+    readRows(
+      current,
+      table,
+      SQLITE_ROW_CAP,
+      (read) => {
+        if (first && !cancelled()) setState({ status: 'ready', ...read, reading: true });
+      },
+      cancelled,
+    ).then(
+      (read) => {
+        if (cancelled()) return;
+        shown.current = identity;
+        setState({ status: 'ready', ...read, reading: false });
+      },
+      (failure: unknown) => {
+        if (!cancelled()) setState({ status: 'failed', reason: operationError(failure) });
+      },
     );
-  }, [identity, table, refresh, apply]);
-  const loadMore = (): void => {
-    const current = reader.current;
-    if (!current || state.status !== 'ready' || state.nextOffset === null) return;
-    const run = ++generation.current;
-    const before = state;
-    page(current, table, state.nextOffset).then(
-      (result) =>
-        apply(run, {
-          ...before,
-          rows: [...before.rows, ...result.rows],
-          nextOffset: result.nextOffset,
-        }),
-      (failure: unknown) => apply(run, failed(failure)),
-    );
-  };
-  return { state, loadMore };
+  }, [identity, table, refresh]);
+  return state;
 }

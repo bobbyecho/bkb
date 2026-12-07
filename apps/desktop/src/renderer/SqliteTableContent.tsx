@@ -1,37 +1,105 @@
-import { useState } from 'react';
-import type { SqliteCell, SqliteTable, Target } from '@bkb/protocol';
+import { Fragment, useState } from 'react';
+import type { SqliteCell, SqliteColumn, SqliteTable, Target } from '@bkb/protocol';
 import { Button } from './ui/Button';
 import { DataTable, SelectableTableRow, TableAction } from './ui/DataTable';
 import { DetailFacts } from './ui/DetailFacts';
 import { DetailPanel, DetailUnavailable } from './ui/DetailPanel';
 import { EmptyState } from './ui/EmptyState';
+import { InlineDetailRow } from './ui/InlineDetail';
 import { InspectionPane } from './ui/InspectionPane';
 import type { DetailControls } from './ui/InspectionPane';
-import { KeyValueList } from './ui/KeyValueList';
-import { PanelSection } from './ui/Layout';
+import { StatusBadge } from './ui/StatusBadge';
 import { StatusNote } from './ui/StatusNote';
 import type { SqliteDatabase } from './sqlite-model';
-import { cellText, rowEntries } from './sqlite-rows';
-import { useSqliteRows } from './use-sqlite-rows';
+import { cellDetail, cellText, isLongCell, matchesRow } from './sqlite-rows';
+import { SQLITE_ROW_CAP, useSqliteRows } from './use-sqlite-rows';
+import type { RowsState } from './use-sqlite-rows';
 
-// The rows of one table, a page at a time; a row opens its columns as name and value. The rows
-// are read again when the app writes through this connection or the file's copy changes, and
-// the selection and scroll position stay where they were.
+interface ShownRow {
+  index: number;
+  cells: SqliteCell[];
+}
+
+// The rows of one table, every page read by itself up to SQLITE_ROW_CAP; the row search filters
+// what was read. A row's detail opens beside the rows on a wide pane and under its row on a narrow
+// one, as in Network. The rows are read again when the app writes or the file's copy changes, and
+// the selection and scroll position stay.
 export function SqliteRows({
   target,
   database,
   table,
   refresh,
+  search,
+  resetSearch,
 }: {
   target: Target;
   database: SqliteDatabase;
   table: SqliteTable;
   refresh: string;
+  search: string;
+  resetSearch: () => void;
 }): React.JSX.Element {
-  const { state, loadMore } = useSqliteRows(target, database, table.name, refresh);
+  const state = useSqliteRows(target, database, table.name, refresh);
   const [selected, select] = useState(-1);
+  const shown =
+    state.status === 'ready'
+      ? state.rows
+          .map((cells, index) => ({ index, cells }))
+          .filter((row) => matchesRow(state.columns, row.cells, search))
+      : [];
+  if (state.status !== 'ready' || !shown.length)
+    return <RowsEmpty state={state} table={table.name} resetSearch={resetSearch} />;
+  const row = state.rows[selected];
+  const close = (): void => select(-1);
+  const detail = (controls: DetailControls): React.JSX.Element =>
+    row ? (
+      <RowDetail index={selected} columns={state.columns} row={row} controls={controls} />
+    ) : (
+      <DetailUnavailable
+        label="Row"
+        message="This row is no longer in the table."
+        controls={controls}
+      />
+    );
+  return (
+    <InspectionPane
+      scope={'sqlite-rows:' + target.id + ':' + database.id + ':' + table.name}
+      label={table.name + ' rows'}
+      selectedId={row ? String(selected) : ''}
+      close={close}
+      inline
+      list={({ wide }) => (
+        <>
+          <RowsTable
+            table={table.name}
+            columns={state.columns}
+            rows={shown}
+            selected={selected}
+            // Choosing the open row of the accordion closes it again.
+            select={(index) => select(!wide && index === selected ? -1 : index)}
+            detail={wide ? undefined : () => detail({ close, wide: true, label: 'Rows' })}
+          />
+          <RowsNote read={state.rows.length} reading={state.reading} more={state.more} />
+        </>
+      )}
+      detail={detail}
+    />
+  );
+}
+
+// Why there is no row to show: still reading, a failed read, an empty table or a search that
+// matches nothing.
+function RowsEmpty({
+  state,
+  table,
+  resetSearch,
+}: {
+  state: RowsState;
+  table: string;
+  resetSearch: () => void;
+}): React.JSX.Element {
   if (state.status === 'loading')
-    return <StatusNote role="status">Reading rows of {table.name}…</StatusNote>;
+    return <StatusNote role="status">Reading rows of {table}…</StatusNote>;
   if (state.status === 'failed')
     return (
       <EmptyState icon="storage" title="Cannot read this table">
@@ -41,51 +109,58 @@ export function SqliteRows({
   if (!state.rows.length)
     return (
       <EmptyState icon="storage" title="No rows">
-        {table.name} is empty.
+        {table} is empty.
       </EmptyState>
     );
-  const row = state.rows[selected];
   return (
-    <InspectionPane
-      scope={'sqlite-rows:' + target.id + ':' + database.id + ':' + table.name}
-      label={table.name + ' rows'}
-      selectedId={row ? String(selected) : ''}
-      close={() => select(-1)}
-      list={
-        <>
-          <RowsTable
-            table={table.name}
-            columns={state.columns}
-            rows={state.rows}
-            selected={selected}
-            select={select}
-          />
-          {state.nextOffset !== null && (
-            <div className="sqlite-rows__more">
-              <Button onClick={loadMore}>Load more rows</Button>
-            </div>
-          )}
-        </>
-      }
-      detail={(controls) =>
-        row ? (
-          <RowDetail
-            table={table.name}
-            index={selected}
-            columns={state.columns}
-            row={row}
-            controls={controls}
-          />
-        ) : (
-          <DetailUnavailable
-            label="Row"
-            message="This row is no longer in the table."
-            controls={controls}
-          />
-        )
-      }
-    />
+    <EmptyState
+      icon="search"
+      title="No matching rows"
+      actions={<Button onClick={resetSearch}>Clear search</Button>}
+    >
+      No row read so far matches the search.
+    </EmptyState>
   );
+}
+
+function RowsNote({
+  read,
+  reading,
+  more,
+}: {
+  read: number;
+  reading: boolean;
+  more: boolean;
+}): React.JSX.Element | null {
+  if (reading)
+    return (
+      <StatusNote role="status">
+        Reading more rows… {read.toLocaleString('en-US')} so far.
+      </StatusNote>
+    );
+  if (more)
+    return (
+      <StatusNote role="status">
+        The first {SQLITE_ROW_CAP.toLocaleString('en-US')} rows; the table has more.
+      </StatusNote>
+    );
+  return null;
+}
+
+function Cell({ cell }: { cell: SqliteCell }): React.JSX.Element {
+  const text = cellText(cell);
+  if (cell === null) return <span className="sqlite-cell--null">NULL</span>;
+  if (!isLongCell(cell)) return <>{text}</>;
+  return (
+    <span className="sqlite-cell--long" title={text}>
+      {text}
+    </span>
+  );
+}
+
+// Every column reads from the left, the first one included; its cell holds the row's button.
+function cellClass(position: number): string {
+  return position === 0 ? 'code ui-table-action-cell' : 'code';
 }
 
 function RowsTable({
@@ -94,45 +169,57 @@ function RowsTable({
   rows,
   selected,
   select,
+  detail,
 }: {
   table: string;
   columns: string[];
-  rows: SqliteCell[][];
+  rows: ShownRow[];
   selected: number;
   select: (index: number) => void;
+  detail: (() => React.JSX.Element) | undefined;
 }): React.JSX.Element {
   return (
-    <DataTable caption={'Rows of ' + table} headers={['#', ...columns]}>
-      {rows.map((row, index) => (
-        <SelectableTableRow key={index} selected={selected === index}>
-          <td className="ui-table-action-cell">
-            <TableAction
-              data-inspection-key={String(index)}
-              selected={selected === index}
-              onClick={() => select(index)}
-            >
-              <span className="code">{index + 1}</span>
-            </TableAction>
-          </td>
-          {columns.map((column, cell) => (
-            <td key={column} className="code ui-truncate" title={cellText(row[cell] ?? null)}>
-              {cellText(row[cell] ?? null)}
-            </td>
-          ))}
-        </SelectableTableRow>
+    <DataTable caption={'Rows of ' + table} headers={columns} layout="grid">
+      {rows.map(({ index, cells }) => (
+        <Fragment key={index}>
+          <SelectableTableRow selected={selected === index}>
+            {columns.map((column, position) => {
+              const cell = cells[position] ?? null;
+              return (
+                <td key={column} className={cellClass(position)}>
+                  {position === 0 ? (
+                    <TableAction
+                      data-inspection-key={String(index)}
+                      selected={selected === index}
+                      aria-label={'Row ' + (index + 1)}
+                      onClick={() => select(index)}
+                    >
+                      <Cell cell={cell} />
+                    </TableAction>
+                  ) : (
+                    <Cell cell={cell} />
+                  )}
+                </td>
+              );
+            })}
+          </SelectableTableRow>
+          {detail && selected === index && (
+            <InlineDetailRow colSpan={columns.length} close={() => select(index)}>
+              {detail()}
+            </InlineDetailRow>
+          )}
+        </Fragment>
       ))}
     </DataTable>
   );
 }
 
 function RowDetail({
-  table,
   index,
   columns,
   row,
   controls,
 }: {
-  table: string;
   index: number;
   columns: string[];
   row: SqliteCell[];
@@ -141,44 +228,53 @@ function RowDetail({
   return (
     <DetailPanel
       label="Row"
-      lead={<span className="code">{table + ' row ' + (index + 1)}</span>}
+      lead={<span className="code">{'Row ' + (index + 1)}</span>}
       controls={controls}
       tone="plain"
     >
-      <PanelSection>
-        <KeyValueList label="Columns" entries={rowEntries(columns, row)} />
-      </PanelSection>
+      <DetailFacts
+        label="Columns"
+        flush
+        longLabels
+        facts={columns.map((column, position) => ({
+          label: column,
+          value: cellDetail(row[position] ?? null),
+          mono: true,
+        }))}
+      />
     </DetailPanel>
   );
 }
 
-// The columns with their types and keys, and the indexes, of one table.
+// One table's columns in their declared order, each with its type and only the constraints it
+// has, then its indexes. The row count is already in the list beside it.
 export function SqliteSchema({ table }: { table: SqliteTable }): React.JSX.Element {
+  const keyColumns = table.columns.filter((column) => column.primaryKey > 0).length;
   return (
     <div className="sqlite-schema">
-      <DetailFacts
-        label="Table facts"
-        facts={[
-          { label: 'Kind', value: table.type === 'view' ? 'View' : 'Table' },
-          { label: 'Row id', value: table.withoutRowid ? 'WITHOUT ROWID' : 'rowid', mono: true },
-          {
-            label: 'Rows',
-            value: table.rowCount === null ? '-' : String(table.rowCount),
-            mono: true,
-          },
-        ]}
-      />
+      {(table.type === 'view' || table.withoutRowid) && (
+        <StatusNote>
+          {table.type === 'view'
+            ? 'A view: its rows come from a query and cannot be changed directly.'
+            : 'Stored without rowid, ordered by its primary key.'}
+        </StatusNote>
+      )}
       <DataTable
         caption={'Columns of ' + table.name}
-        headers={['Column', 'Type', 'Not null', 'Primary key', 'Default']}
+        headers={['Column', 'Type', 'Constraints']}
+        layout="columns"
       >
         {table.columns.map((column) => (
           <tr key={column.name}>
-            <td className="code">{column.name}</td>
-            <td className="code">{column.type || '-'}</td>
-            <td>{column.notNull ? 'Yes' : 'No'}</td>
-            <td>{column.primaryKey ? 'Yes, position ' + column.primaryKey : 'No'}</td>
-            <td className="code">{column.defaultValue ?? '-'}</td>
+            <td className="code" title={column.name}>
+              {column.name}
+            </td>
+            <td className="code">
+              {column.type || <span className="sqlite-cell--null">Any</span>}
+            </td>
+            <td>
+              <ColumnConstraints column={column} keyColumns={keyColumns} />
+            </td>
           </tr>
         ))}
       </DataTable>
@@ -186,15 +282,54 @@ export function SqliteSchema({ table }: { table: SqliteTable }): React.JSX.Eleme
         {table.indexes.length ? (
           table.indexes.map((name) => (
             <tr key={name}>
-              <td className="code">{name}</td>
+              <td>
+                <span className="sqlite-schema__index">
+                  <span className="code" title={name}>
+                    {name}
+                  </span>
+                  {AUTOMATIC_INDEX.test(name) && (
+                    <StatusBadge title="SQLite made this index for a UNIQUE or PRIMARY KEY constraint.">
+                      Automatic
+                    </StatusBadge>
+                  )}
+                </span>
+              </td>
             </tr>
           ))
         ) : (
           <tr>
-            <td>No indexes.</td>
+            <td className="sqlite-cell--null">No indexes.</td>
           </tr>
         )}
       </DataTable>
     </div>
+  );
+}
+
+// SQLite names the indexes it makes for a UNIQUE or PRIMARY KEY constraint this way.
+const AUTOMATIC_INDEX = /^sqlite_autoindex_/;
+
+// Badges for what a column has; a column with none (nullable, no default, not a key) shows none.
+function ColumnConstraints({
+  column,
+  keyColumns,
+}: {
+  column: SqliteColumn;
+  keyColumns: number;
+}): React.JSX.Element {
+  return (
+    <span className="sqlite-schema__constraints">
+      {column.primaryKey > 0 && (
+        <StatusBadge tone="success">
+          {keyColumns > 1 ? 'Primary key ' + column.primaryKey : 'Primary key'}
+        </StatusBadge>
+      )}
+      {column.notNull && <StatusBadge>Not null</StatusBadge>}
+      {column.defaultValue !== null && (
+        <StatusBadge title={column.defaultValue}>
+          Default <span className="code sqlite-schema__value">{column.defaultValue}</span>
+        </StatusBadge>
+      )}
+    </span>
   );
 }

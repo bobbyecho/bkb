@@ -673,6 +673,13 @@ nav {
 .ui-detail-facts + .detail-content > .ui-section:first-child {
   border-block-start: 0;
 }
+.ui-detail-facts--long-labels {
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+}
+/* A name longer than its column (no spaces to wrap at) breaks; values such as ids break too. */
+.ui-detail-facts--long-labels :is(dt, dd) {
+  overflow-wrap: anywhere;
+}
 .ui-detail-facts__row {
   display: contents;
 }
@@ -2327,9 +2334,11 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   flex: 1;
   min-block-size: 0;
 }
+/* The list scrolls down only; long names are cut and shown whole in their tooltip. */
 .sqlite-tables__list {
   min-block-size: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   border-inline-end: var(--border-thin) solid var(--divider);
 }
 .sqlite-tables__content {
@@ -2342,8 +2351,43 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   color: var(--secondary);
   white-space: normal;
 }
-.sqlite-rows__more {
+/* The row search and Rows | Schema, in one slim bar over the table. */
+.sqlite-rows-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   padding: var(--space-3) var(--log-inset);
+  border-block-end: var(--border-thin) solid var(--divider);
+}
+.sqlite-rows-bar__search {
+  flex: 1;
+  max-inline-size: 28rem;
+}
+/* Rows | Schema stays at the right edge, also in Schema, where the row search is gone. */
+.sqlite-rows-bar > :last-child {
+  margin-inline-start: auto;
+}
+.sqlite-tables__view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.sqlite-tables__view[hidden] {
+  display: none;
+}
+/* A cell value: NULL muted so it differs from the text "NULL", and only a long value (JSON, long
+   text) cut, whole in its tooltip and the row detail. */
+.sqlite-cell--null {
+  color: var(--muted);
+}
+.sqlite-cell--long {
+  display: inline-block;
+  max-inline-size: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
 }
 .sqlite-schema {
   display: grid;
@@ -2351,6 +2395,33 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   gap: var(--space-4);
   padding-block-end: var(--space-4);
   overflow: auto;
+}
+.sqlite-schema__constraints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.sqlite-schema__constraints .ui-badge {
+  max-inline-size: 100%;
+}
+/* A default value that is long (an expression) is cut; the badge's tooltip has it whole. */
+.sqlite-schema__value {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sqlite-schema__index {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.sqlite-schema__index > .code {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @container (max-width: 720px) {
   .sqlite-tables {

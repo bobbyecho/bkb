@@ -6,7 +6,7 @@ import { SQLITE_FILE_LIMIT } from '@bkb/protocol';
 import type { SqliteFile, SqliteFilesState, SqliteResult } from '@bkb/protocol';
 import { companions, copyDatabase, copyPathFor, signatureOf } from './copy';
 import type { SandboxEntry, SandboxSource } from './copy';
-import { hasSqliteHeader, looksLikeDatabase } from './header';
+import { hasSqliteHeader, isLibraryDatabase, looksLikeDatabase } from './header';
 import { openCopy } from './read';
 
 // The database files of one app while its SQLite tool is open: found in the sandbox, copied into
@@ -37,9 +37,11 @@ export function reasonFor(error: unknown): string {
   return message.slice(0, REASON_CHARACTERS);
 }
 
-// The files worth listing: those with the SQLite header, and those named like a database.
+// The files worth listing: those with the SQLite header, and those named like a database, but not
+// the databases Android libraries keep for themselves.
 export function candidatesOf(entries: SandboxEntry[]): Array<SandboxEntry & { header: boolean }> {
   return entries
+    .filter((entry) => !isLibraryDatabase(basename(entry.path)))
     .map((entry) => ({ ...entry, header: hasSqliteHeader(entry.head) }))
     .filter((entry) => entry.header || looksLikeDatabase(basename(entry.path)))
     .slice(0, SQLITE_FILE_LIMIT);

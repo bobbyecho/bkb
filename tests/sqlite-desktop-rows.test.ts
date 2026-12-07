@@ -3,6 +3,8 @@ import {
   cellDetail,
   cellText,
   durationText,
+  isLongCell,
+  matchesRow,
   matchesStatement,
   oneLine,
   operationOf,
@@ -11,7 +13,7 @@ import {
   rowsText,
 } from '../apps/desktop/src/renderer/sqlite-rows';
 import type { StatementEntry, StatementRecord } from '../apps/desktop/src/renderer/sqlite-model';
-import { reread } from '../apps/desktop/src/renderer/sqlite-pages';
+import { readRows } from '../apps/desktop/src/renderer/sqlite-pages';
 
 const record = (patch: Partial<StatementRecord> = {}): StatementRecord => ({
   connectionId: 'c1',
@@ -39,7 +41,9 @@ it('reads a statement row on one line', () => {
   expect(durationText(12.6)).toBe('13 ms');
   expect(durationText(null)).toBe('-');
   expect(rowsText(record())).toBe('3');
-  expect(rowsText(record({ rows: null, changes: 2 }))).toBe('2');
+  expect(rowsText(record({ rows: null, changes: 2, write: true }))).toBe('2');
+  // A read's "changes" is left over from the last write and is not shown.
+  expect(rowsText(record({ rows: null, changes: 0, write: false }))).toBe('-');
   expect(rowsText(record({ rows: null }))).toBe('-');
 });
 
@@ -83,27 +87,57 @@ it('shows parameters as the app previewed them', () => {
   expect(paramsText({ status: 'omitted', reason: 'Too large.' })).toBe('Too large.');
 });
 
-it('reads again every page already shown, so a refresh keeps the rows the reader scrolled to', async () => {
+it('reads every page by itself, small pages of a wide table included, up to the cap', async () => {
   const offsets: number[] = [];
+  // A wide table: only 9 rows fit one reply, 12 rows in all.
   const reader = {
     schema: () => Promise.reject(new Error('unused')),
     rows: (_table: string, offset: number) => {
       offsets.push(offset);
-      const rows = Array.from({ length: offset < 200 ? 100 : 20 }, (_, index) => [offset + index]);
+      const rows = Array.from({ length: Math.min(9, 12 - offset) }, (_, index) => [offset + index]);
+      const next = offset + rows.length;
       return Promise.resolve({
         outcome: 'rows' as const,
         columns: ['id'],
         rows,
         offset,
-        nextOffset: offset < 200 ? offset + 100 : null,
+        nextOffset: next < 12 ? next : null,
       });
     },
   };
-  const state = await reread(reader, 'todos', 150);
-  expect(offsets).toEqual([0, 100]);
-  expect(state).toMatchObject({ status: 'ready', nextOffset: 200 });
-  if (state.status === 'ready') expect(state.rows).toHaveLength(200);
+  const pages: number[] = [];
+  const all = await readRows(
+    reader,
+    'deliveries',
+    1000,
+    (read) => pages.push(read.rows.length),
+    () => false,
+  );
+  expect(offsets).toEqual([0, 9]);
+  expect(pages).toEqual([9]);
+  expect(all).toMatchObject({ more: false });
+  expect(all.rows).toHaveLength(12);
   offsets.length = 0;
-  await reread(reader, 'todos', 0);
-  expect(offsets).toEqual([0]);
+  const capped = await readRows(
+    reader,
+    'deliveries',
+    10,
+    () => undefined,
+    () => false,
+  );
+  expect(capped.rows).toHaveLength(10);
+  expect(capped.more).toBe(true);
+});
+
+it('finds rows by free words in any column and by column:value in one column', () => {
+  const columns = ['awb_id', 'awb_status_name', 'note'];
+  const row = [2042028332, { kind: 'text' as const, value: 'ANT', length: 3 }, null];
+  expect(matchesRow(columns, row, '')).toBe(true);
+  expect(matchesRow(columns, row, 'ant')).toBe(true);
+  expect(matchesRow(columns, row, 'AWB_STATUS_NAME:ant 2042')).toBe(true);
+  expect(matchesRow(columns, row, 'awb_id:ant')).toBe(false);
+  expect(matchesRow(columns, row, 'note:null')).toBe(true);
+  expect(matchesRow(columns, row, 'missing')).toBe(false);
+  expect(isLongCell({ kind: 'text', value: 'x'.repeat(61), length: 61 })).toBe(true);
+  expect(isLongCell({ kind: 'text', value: 'Paket Double', length: 12 })).toBe(false);
 });

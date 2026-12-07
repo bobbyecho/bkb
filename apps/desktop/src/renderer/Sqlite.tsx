@@ -48,6 +48,12 @@ export function Sqlite({
   const runtime = target && connected ? target : undefined;
   const watchKey = runtime ? runtime.id + '\n' + runtime.runtimeInstanceId : '';
   useEffect(() => (runtime ? watchFiles(runtime) : undefined), [watchKey]);
+  // The open connections come from retained events, which a busy app's other events can push
+  // out of the bounded history before the tool opens (connections usually open at start-up).
+  // Asking for the plugin's snapshot on open makes the list complete either way.
+  useEffect(() => {
+    if (runtime) void sendSqliteCommand(runtime, { operation: 'resync' }).catch(() => undefined);
+  }, [watchKey]);
   const live = target ? sqliteModel(events, target) : undefined;
   const model = live && frozen ? pausedModel(live, frozen) : live;
   const shownFiles = frozen ? frozen.files : files;

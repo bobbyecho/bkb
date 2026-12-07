@@ -332,20 +332,21 @@ menus fit the viewport, handle Escape and return focus.
   the `timeline` DataTable layout. The empty states of both plugin tools reuse the storage icon:
   state and cache are data stores, and the icon set has five names that this redesign does not
   extend.
-- **SQLite**: a Tables | Query log control in the Toolbar's `segments` slot, then Pause (it holds
-  the view while capture continues, "Pause updates") and the red Clear (history, a plugin resync
-  and fresh file copies). Tables puts the databases beside the chosen table: a DataTable with one
-  DataTableGroup per database, labelled with its source "(app)" or "(file)", whose rows are the
-  tables with their row counts, and a line with the reason under a database that cannot be read or
-  whose table list was cut. The table side has a PanelHeader (table name, rows, where it is read
-  from) with a Rows | Schema control. Rows are pages of 100 with "Load more rows" and a detail of
-  the row's columns as a KeyValueList; Schema is DetailFacts, then Columns and Indexes tables.
-  Below 720px the list sits above the table with a bounded height. Query log is the `timeline`
-  DataTable (Time, Connection, Operation, Statement on one line, Duration, Rows), failed statements
-  in `--danger`, and the detail has the facts, the error, the statement with Copy and the
-  parameters. Empty states use the storage icon: no app, looking for databases, no database found,
-  cannot read the files (reason), query log not available for `<library>`. See
-  [SQLITE-PLAN.md](docs/SQLITE-PLAN.md).
+- **SQLite**: a Tables | Query log control in the Toolbar's `segments` slot, the view's search
+  (tables or statements), Pause ("Pause updates") and the red Clear. Only the app's databases are
+  listed, each by file name, never by path or source; databases Android libraries keep and
+  internal tables (`android_metadata`, `room_master_table`, `sqlite_sequence`) are not shown. The
+  list is the `outline` DataTable (one DataTableGroup per database, tables with row counts). The
+  table side has one slim bar, its own row search (words or `column:value`) and Rows | Schema, and
+  no title or sentence above the rows. Rows are the `grid` DataTable: no row-number column,
+  columns as wide as their values, only values over about 60 characters cut, every column left-aligned (the first like the rest),
+  `NULL` muted, column names sticky; pages load by themselves up to 1,000 rows. Rows | Schema stays at the bar's right edge in both views. Schema is the `columns` DataTable
+  (Column, Type, Constraints as badges: Primary key, Not null, Default) and an Index table that
+  marks SQLite's automatic indexes; no Kind or Rows facts (the list has the count). Query log is the `statements` DataTable (Time, Database
+  by file name, Operation, Statement taking the rest, Duration, Rows). In both, a row's detail is a
+  DetailPanel beside the list on a wide pane and opens in place under its row on a narrow one, as in
+  Network; a row's columns are flush DetailFacts with `longLabels`, separators edge to edge. Empty states use the storage icon.
+  See [SQLITE-PLAN.md](docs/SQLITE-PLAN.md).
 - **Setup** (sidebar label; view id `connections`): a progress bar with "N of M required steps
   done" (optional steps do not count), then checklist rows for Project, Config, Tools, App, Device and
   Metro, each with a status marker, a Done/To do/Optional badge and its actions. The first step still

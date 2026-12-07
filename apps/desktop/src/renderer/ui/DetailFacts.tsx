@@ -15,17 +15,25 @@ export function DetailFacts({
   facts,
   label,
   flush = false,
+  longLabels = false,
 }: {
   facts: DetailFact[];
   label?: string;
   // Separators across the whole pane, ignoring the pane's own padding (see --detail-inset).
   flush?: boolean;
+  // Labels that are data, such as column names: the label column grows to fit them, up to
+  // nearly half the pane, instead of the short fixed width of fact names.
+  longLabels?: boolean;
 }): React.JSX.Element {
+  const className = [
+    'ui-detail-facts',
+    flush ? 'ui-detail-facts--flush' : '',
+    longLabels ? 'ui-detail-facts--long-labels' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <dl
-      className={flush ? 'ui-detail-facts ui-detail-facts--flush' : 'ui-detail-facts'}
-      aria-label={label}
-    >
+    <dl className={className} aria-label={label}>
       {facts.map((fact) => (
         <div key={fact.label} className="ui-detail-facts__row">
           <dt>{fact.label}</dt>

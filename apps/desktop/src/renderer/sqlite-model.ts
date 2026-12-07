@@ -87,40 +87,73 @@ export function queryLogUnavailable(model: SqliteModel): string | undefined {
   );
 }
 
+// `name` is the database's file name: an app connection reports its full path, a file its name,
+// and the developer only needs the name (docs/SQLITE-PLAN.md section 8). An app database holds
+// every open connection to its file (an app may open one file more than once); it is read
+// through the first.
 export type SqliteDatabase =
-  | { id: string; source: 'app'; name: string; library: string; connectionId: string }
+  | { id: string; source: 'app'; name: string; library: string; connectionIds: string[] }
   | { id: string; source: 'file'; name: string; file: SqliteFile };
 
-function baseName(path: string): string {
+// Tables SQLite, Android and Room keep for themselves; they are never listed.
+const INTERNAL_TABLES = /^(android_metadata|room_master_table|sqlite_sequence|sqlite_stat\d)$/;
+
+export function isInternalTable(name: string): boolean {
+  return INTERNAL_TABLES.test(name);
+}
+
+export function baseName(path: string): string {
   return path.split(/[\\/]/).at(-1) ?? path;
 }
 
-// The databases to list: each open app connection, then each file the agent found that no app
-// connection already shows (a file open through an adapter is shown once, through the app).
+// In-memory and temporary databases are private to their connection, so two of them are never
+// the same database.
+function databaseKey(connection: SqliteConnection): string {
+  const shared = connection.name !== '' && !connection.name.startsWith(':memory:');
+  return shared ? 'app:' + connection.name : 'app:' + connection.connectionId;
+}
+
+// One entry per file the app has open, however many connections it opened to it.
+function appDatabases(connections: SqliteConnection[]): SqliteDatabase[] {
+  const byFile = new Map<string, Extract<SqliteDatabase, { source: 'app' }>>();
+  for (const connection of connections) {
+    const id = databaseKey(connection);
+    const known = byFile.get(id);
+    if (known) known.connectionIds.push(connection.connectionId);
+    else
+      byFile.set(id, {
+        id,
+        source: 'app',
+        name: baseName(connection.name),
+        library: connection.library,
+        connectionIds: [connection.connectionId],
+      });
+  }
+  return [...byFile.values()];
+}
+
+// The databases to list: each file the app has open, then each file the agent found that the app
+// does not already show (a file open through an adapter is shown once, through the app).
 export function sqliteDatabases(
   model: SqliteModel,
   files: SqliteFilesState | undefined,
 ): SqliteDatabase[] {
-  const fromApp: SqliteDatabase[] = model.connections.map((connection) => ({
-    id: 'app:' + connection.connectionId,
-    source: 'app',
-    name: connection.name,
-    library: connection.library,
-    connectionId: connection.connectionId,
-  }));
-  const appNames = new Set(model.connections.map((connection) => baseName(connection.name)));
+  const fromApp = appDatabases(model.connections);
+  const appNames = new Set(fromApp.map((database) => database.name));
   const fromFiles: SqliteDatabase[] = (files?.files ?? [])
     .filter((file) => !appNames.has(file.name))
     .map((file) => ({ id: 'file:' + file.fileId, source: 'file', name: file.name, file }));
-  return [...fromApp, ...fromFiles];
+  // By name, so a database keeps its place when the app opens it and its source changes.
+  return [...fromApp, ...fromFiles].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // What makes a database's tables worth reading again: the newest write the app made through
-// that connection, or the file's copy revision.
+// any of its connections, or the file's copy revision.
 export function refreshKey(model: SqliteModel, database: SqliteDatabase): string {
   if (database.source === 'file') return 'revision:' + database.file.revision;
   const writes = model.statements.filter(
-    (entry) => entry.statement.connectionId === database.connectionId && entry.statement.write,
+    (entry) =>
+      entry.statement.write && database.connectionIds.includes(entry.statement.connectionId),
   );
   return 'write:' + (writes.at(-1)?.id ?? 'none');
 }

@@ -63,6 +63,19 @@ it('keeps headed files and database-named files, at most 64', () => {
   ]);
 });
 
+it('neither copies nor lists the databases Android libraries keep for themselves', () => {
+  const entry = (path: string) => ({ path, bytes: 4096, head: HEADER });
+  const candidates = candidatesOf([
+    entry('files/SQLite/delivery.db'),
+    entry('databases/com.google.android.datatransport.events'),
+    entry('databases/AsyncStorage'),
+    entry('no_backup/androidx.work.workdb'),
+    entry('databases/google_app_measurement_local.db'),
+    entry('files/.expo-internal/expo-v4.db'),
+  ]);
+  expect(candidates.map((candidate) => candidate.path)).toEqual(['files/SQLite/delivery.db']);
+});
+
 // A source over plain bytes whose database "changes" during the first `busy` copies.
 function changingSource(busy: number): SandboxSource & { copies: number } {
   let modified = 1;

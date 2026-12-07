@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import {
+  isInternalTable,
   queryLogUnavailable,
   refreshKey,
   sqliteDatabases,
@@ -127,6 +128,68 @@ it('lists app connections first and a file once when the app already shows it', 
     ['app', 'app.db'],
     ['file', 'legacy.db'],
   ]);
+});
+
+it('names every database by its file name and lists them by name, whatever their source', () => {
+  const model = sqliteModel(
+    [
+      event({
+        kind: 'snapshot',
+        timestamp: 1,
+        libraries: [{ package: 'expo-sqlite', version: '57.0.2', adapter: true }],
+        connections: [
+          {
+            connectionId: 'c1',
+            library: 'expo-sqlite',
+            name: '/data/data/com.example/files/SQLite/delivery.db',
+          },
+        ],
+      }),
+    ],
+    target,
+  );
+  const listed = sqliteDatabases(
+    model,
+    files(['offline-queue.db', 'delivery.db', 'master-data.db']),
+  );
+  expect(listed.map((database) => [database.name, database.source])).toEqual([
+    ['delivery.db', 'app'],
+    ['master-data.db', 'file'],
+    ['offline-queue.db', 'file'],
+  ]);
+});
+
+it('shows a file the app opened twice once, and refreshes it for a write on either connection', () => {
+  const path = '/data/data/com.example/files/SQLite/offline-queue.db';
+  const opened = [
+    snapshot(),
+    event({ kind: 'connection-opened', timestamp: 2, connection: connection('q1', path) }),
+    event({ kind: 'connection-opened', timestamp: 3, connection: connection('q2', path) }),
+    event({ kind: 'connection-opened', timestamp: 4, connection: connection('m1', ':memory:') }),
+    event({ kind: 'connection-opened', timestamp: 5, connection: connection('m2', ':memory:') }),
+  ];
+  const model = sqliteModel(opened, target);
+  const listed = sqliteDatabases(model, files(['offline-queue.db']));
+  expect(listed.map((database) => [database.name, database.source])).toEqual([
+    [':memory:', 'app'],
+    [':memory:', 'app'],
+    ['app.db', 'app'],
+    ['offline-queue.db', 'app'],
+  ]);
+  const queue = listed[3];
+  if (queue?.source !== 'app') throw new Error('expected an app database');
+  expect(queue.connectionIds).toEqual(['q1', 'q2']);
+  const written = sqliteModel([...opened, statement('s1', true, 'q2')], target);
+  expect(refreshKey(written, queue)).not.toBe(refreshKey(model, queue));
+});
+
+it('treats the bookkeeping tables of SQLite, Android and Room as internal, not app tables', () => {
+  expect(
+    ['android_metadata', 'room_master_table', 'sqlite_sequence', 'sqlite_stat1'].every(
+      isInternalTable,
+    ),
+  ).toBe(true);
+  expect(['reasons', '__drizzle_migrations', 'sqlite_users'].some(isInternalTable)).toBe(false);
 });
 
 it('refreshes a database for a write on its own connection, not for reads or other connections', () => {

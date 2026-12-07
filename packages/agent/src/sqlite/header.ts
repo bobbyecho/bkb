@@ -15,6 +15,21 @@ export function isCompanionFile(name: string): boolean {
   return COMPANION_SUFFIXES.some((suffix) => name.endsWith(suffix));
 }
 
+// Databases Android libraries keep for themselves, not the app: Firebase's transport queue and
+// measurement store, WorkManager, AsyncStorage (it has its own tool) and expo-updates. They are
+// neither copied nor listed (docs/SQLITE-PLAN.md section 8).
+const LIBRARY_DATABASES = [
+  /^com\.google\.android\.datatransport\.events$/,
+  /^google_app_measurement(_local)?\.db$/,
+  /^androidx\.work\.workdb$/,
+  /^(AsyncStorage|RKStorage)$/,
+  /^expo-v\d+\.db$/,
+];
+
+export function isLibraryDatabase(name: string): boolean {
+  return LIBRARY_DATABASES.some((pattern) => pattern.test(name));
+}
+
 // A name that suggests a database; without the header it is listed as not readable.
 export function looksLikeDatabase(name: string): boolean {
   return DATABASE_NAME.test(name);

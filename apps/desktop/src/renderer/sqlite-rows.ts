@@ -19,15 +19,17 @@ export function durationText(durationMs: number | null): string {
   return (durationMs < 10 ? durationMs.toFixed(1) : Math.round(durationMs).toString()) + ' ms';
 }
 
-// Rows a statement returned, else the rows it changed.
+// Rows a read returned, or rows a write changed; '-' when the library did not say. A read's
+// "changes" is what SQLite left from the last write, so it is never shown for a read.
 export function rowsText(statement: StatementRecord): string {
-  if (statement.rows !== null) return String(statement.rows);
-  if (statement.changes !== null) return String(statement.changes);
-  return '-';
+  const count = statement.write ? statement.changes : statement.rows;
+  return count === null ? '-' : String(count);
 }
 
+// The database a statement ran on, by file name (the connection reports its full path).
 export function connectionName(entry: StatementEntry): string {
-  return entry.connection?.name ?? entry.statement.connectionId;
+  const name = entry.connection?.name;
+  return name ? (name.split(/[\\/]/).at(-1) ?? name) : entry.statement.connectionId;
 }
 
 export function matchesStatement(entry: StatementEntry, query: string): boolean {
@@ -51,6 +53,29 @@ export function cellText(cell: SqliteCell): string {
   if (cell.kind === 'integer') return cell.value;
   if (cell.kind === 'blob') return `BLOB, ${cell.bytes} bytes`;
   return cell.length > cell.value.length ? cell.value + '…' : cell.value;
+}
+
+// Values longer than this (JSON, long strings) are cut in the rows table; everything else is
+// shown whole, so a column is as wide as its values.
+const LONG_CELL_CHARACTERS = 60;
+
+export function isLongCell(cell: SqliteCell): boolean {
+  return cellText(cell).length > LONG_CELL_CHARACTERS;
+}
+
+// The row search: free words match any column, `column:value` matches that column only (the
+// column name without regard to case). Every term must match.
+export function matchesRow(columns: string[], cells: SqliteCell[], query: string): boolean {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return true;
+  const texts = cells.map((cell) => cellText(cell).toLowerCase());
+  const named = new Map(columns.map((column, index) => [column.toLowerCase(), index]));
+  return terms.every((term) => {
+    const colon = term.indexOf(':');
+    const index = colon > 0 ? named.get(term.slice(0, colon)) : undefined;
+    if (index !== undefined) return (texts[index] ?? '').includes(term.slice(colon + 1));
+    return texts.some((text) => text.includes(term));
+  });
 }
 
 // A cell in the row detail, saying what was cut and how long it really is.

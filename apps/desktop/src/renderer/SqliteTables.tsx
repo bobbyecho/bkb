@@ -2,9 +2,9 @@ import { useState } from 'react';
 import type { SqliteFilesState, SqliteTable, Target } from '@bkb/protocol';
 import { DataTable, DataTableGroup, SelectableTableRow, TableAction } from './ui/DataTable';
 import { EmptyState } from './ui/EmptyState';
-import { PanelHeader } from './ui/Layout';
+import { TextField } from './ui/Fields';
 import { SegmentedControl } from './ui/SegmentedControl';
-import { refreshKey, sqliteDatabases } from './sqlite-model';
+import { isInternalTable, refreshKey, sqliteDatabases } from './sqlite-model';
 import type { SqliteDatabase, SqliteModel } from './sqlite-model';
 import { useSqliteSchemas } from './use-sqlite-schemas';
 import type { SchemaState } from './use-sqlite-schemas';
@@ -15,8 +15,8 @@ interface Selection {
   table: string;
 }
 
-// Databases with their tables and row counts beside the rows (or the schema) of the chosen
-// table. Each database says where it is read from; one that cannot be read gives the reason.
+// The app's databases with their tables and row counts beside the rows (or the schema) of the
+// chosen table. The toolbar search filters the list; the rows have a search of their own.
 export function SqliteTables({
   target,
   model,
@@ -29,18 +29,15 @@ export function SqliteTables({
   query: string;
 }): React.JSX.Element {
   const [chosen, choose] = useState<Selection | undefined>();
-  const [mode, setMode] = useState<'rows' | 'schema'>('rows');
   const databases = sqliteDatabases(model, files);
   const keys = new Map(databases.map((database) => [database.id, refreshKey(model, database)]));
   const schemas = useSqliteSchemas(target, databases, keys);
   if (!databases.length) return <NoDatabase model={model} files={files} />;
   const selection = chosen ?? firstTable(databases, schemas);
   const database = databases.find((candidate) => candidate.id === selection?.databaseId);
-  const schema = database ? schemas.get(database.id) : undefined;
-  const table =
-    schema?.status === 'ready'
-      ? schema.tables.find((candidate) => candidate.name === selection?.table)
-      : undefined;
+  const table = visibleTables(database ? schemas.get(database.id) : undefined).find(
+    (candidate) => candidate.name === selection?.table,
+  );
   return (
     <div className="sqlite-tables">
       <DatabaseList
@@ -52,19 +49,13 @@ export function SqliteTables({
       />
       <div className="sqlite-tables__content">
         {database && table ? (
-          <>
-            <TableHeader database={database} table={table} mode={mode} setMode={setMode} />
-            {mode === 'rows' ? (
-              <SqliteRows
-                target={target}
-                database={database}
-                table={table}
-                refresh={keys.get(database.id) ?? ''}
-              />
-            ) : (
-              <SqliteSchema table={table} />
-            )}
-          </>
+          <TableContent
+            key={database.id + '\n' + table.name}
+            target={target}
+            database={database}
+            table={table}
+            refresh={keys.get(database.id) ?? ''}
+          />
         ) : (
           <EmptyState icon="storage" title="Choose a table">
             Pick a table on the left to see its rows and schema.
@@ -75,13 +66,74 @@ export function SqliteTables({
   );
 }
 
+// One slim bar (the row search and Rows | Schema) over the chosen view. Both views stay mounted,
+// so going to Schema and back keeps the rows already read.
+function TableContent({
+  target,
+  database,
+  table,
+  refresh,
+}: {
+  target: Target;
+  database: SqliteDatabase;
+  table: SqliteTable;
+  refresh: string;
+}): React.JSX.Element {
+  const [mode, setMode] = useState<'rows' | 'schema'>('rows');
+  const [search, setSearch] = useState('');
+  return (
+    <>
+      <div className="sqlite-rows-bar">
+        {mode === 'rows' && (
+          <TextField
+            type="search"
+            className="sqlite-rows-bar__search"
+            aria-label="Search rows"
+            title="Words match any column; column:value matches one column"
+            placeholder="Search rows, or column:value"
+            maxLength={512}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        )}
+        <SegmentedControl
+          label="Table view"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'rows', label: 'Rows' },
+            { value: 'schema', label: 'Schema' },
+          ]}
+        />
+      </div>
+      <div className="sqlite-tables__view" hidden={mode !== 'rows'}>
+        <SqliteRows
+          target={target}
+          database={database}
+          table={table}
+          refresh={refresh}
+          search={search}
+          resetSearch={() => setSearch('')}
+        />
+      </div>
+      {mode === 'schema' && <SqliteSchema table={table} />}
+    </>
+  );
+}
+
+// The tables worth listing: everything but what SQLite, Android and Room keep for themselves.
+function visibleTables(schema: SchemaState | undefined): SqliteTable[] {
+  return schema?.status === 'ready'
+    ? schema.tables.filter((table) => !isInternalTable(table.name))
+    : [];
+}
+
 function firstTable(
   databases: SqliteDatabase[],
   schemas: Map<string, SchemaState>,
 ): Selection | undefined {
   for (const database of databases) {
-    const schema = schemas.get(database.id);
-    const table = schema?.status === 'ready' ? schema.tables[0] : undefined;
+    const table = visibleTables(schemas.get(database.id))[0];
     if (table) return { databaseId: database.id, table: table.name };
   }
   return undefined;
@@ -113,10 +165,6 @@ function NoDatabase({
   );
 }
 
-function sourceLabel(database: SqliteDatabase): string {
-  return database.name + (database.source === 'app' ? ' (app)' : ' (file)');
-}
-
 function DatabaseList({
   databases,
   schemas,
@@ -133,7 +181,7 @@ function DatabaseList({
   const needle = query.trim().toLowerCase();
   return (
     <div className="sqlite-tables__list">
-      <DataTable caption="Databases and tables" headers={['Table', 'Rows']}>
+      <DataTable caption="Databases and tables" headers={['Table', 'Rows']} layout="outline">
         {databases.map((database) => (
           <DatabaseGroup
             key={database.id}
@@ -165,10 +213,10 @@ function DatabaseGroup({
   choose: (selection: Selection) => void;
 }): React.JSX.Element {
   const note = groupNote(database, schema);
-  const tables = schema?.status === 'ready' ? schema.tables.filter(matches) : [];
+  const tables = visibleTables(schema).filter(matches);
   return (
     <>
-      <DataTableGroup label={sourceLabel(database)} columns={2} />
+      <DataTableGroup label={database.name} columns={2} />
       {note && (
         <tr>
           <td colSpan={2} className="sqlite-tables__note">
@@ -202,41 +250,8 @@ function groupNote(database: SqliteDatabase, schema: SchemaState | undefined): s
     return database.file.reason ?? 'This file cannot be read.';
   if (!schema || schema.status === 'loading') return 'Reading tables…';
   if (schema.status === 'failed') return schema.reason;
-  if (!schema.tables.length) return 'No tables.';
+  if (!visibleTables(schema).length) return 'No tables.';
   if (schema.truncated)
     return 'The first ' + schema.tables.length + ' tables, in name order; the rest did not fit.';
   return undefined;
-}
-
-function TableHeader({
-  database,
-  table,
-  mode,
-  setMode,
-}: {
-  database: SqliteDatabase;
-  table: SqliteTable;
-  mode: 'rows' | 'schema';
-  setMode: (mode: 'rows' | 'schema') => void;
-}): React.JSX.Element {
-  const count = table.rowCount === null ? '' : table.rowCount.toLocaleString('en-US') + ' rows in ';
-  const source =
-    database.source === 'app' ? ', read through the app' : ', read from a copy of the file';
-  return (
-    <PanelHeader>
-      <div>
-        <h2 className="code ui-truncate">{table.name}</h2>
-        <p>{count + database.name + source}</p>
-      </div>
-      <SegmentedControl
-        label="Table view"
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: 'rows', label: 'Rows' },
-          { value: 'schema', label: 'Schema' },
-        ]}
-      />
-    </PanelHeader>
-  );
 }
