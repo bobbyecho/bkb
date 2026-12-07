@@ -1792,9 +1792,6 @@ html[data-platform='darwin'] :is(.device-bar, .app-toolbar):has(.device-menu:pop
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ui-inline-detail > td {
-  padding: 0;
-}
 /* Beside a toolbar the empty state takes the remaining height instead of the whole pane's,
    so the view never scrolls just to show it. */
 .ui-tool-view > .ui-empty {

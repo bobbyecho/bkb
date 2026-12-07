@@ -308,6 +308,12 @@
 .ui-table .ui-table-action-cell {
   padding: 0;
 }
+/* A detail opened in place under a row (Network, Storage, SQLite) brings its own inset, so its
+   cell has none, not even the first column's: that inset would indent the detail and push a
+   pane-wide one past the right edge, scrolling the rows sideways when it opens. */
+.ui-table .ui-inline-detail > td {
+  padding: 0;
+}
 /* Outside the first column the row button lines up with its header like any other cell. */
 .ui-table td:not(:first-child) > .ui-table-action {
   padding-inline: var(--space-3);
@@ -639,11 +645,6 @@
   inset-block-start: 0;
   z-index: 1;
   background: var(--surface);
-}
-/* The accordion's cell has no inset: the first-column inset would push the pane-wide accordion
-   past the right edge, and opening it would scroll the rows sideways to show it. */
-.ui-table--grid .ui-inline-detail > td {
-  padding: 0;
 }
 /* An accordion detail under a row stays as wide as the pane while the table scrolls sideways, and
    scrolls into view below the sticky column names, not under them. */
