@@ -1,6 +1,6 @@
 {
   "name": "@bkbdev/plugin-sqlite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "BKB SQLite plugin: tables and a query log for @bkbdev/core.",
   "license": "MIT",
   "author": "Bobby Echo Prasetyo",
@@ -73,6 +73,6 @@
     ]
   },
   "peerDependencies": {
-    "@bkbdev/core": "^1.3.0"
+    "@bkbdev/core": "^1.4.0"
   }
 }
