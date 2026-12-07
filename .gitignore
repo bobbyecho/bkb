@@ -21,3 +21,6 @@ fixtures/*/bkb.local.json
 
 /packages/sdk/metro-events.json
 /packages/sdk/android/bkb-instrument.jar
+
+# Left behind by watchman (Metro) when it stops mid-sync
+.watchman-cookie-*
