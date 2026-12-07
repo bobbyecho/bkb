@@ -48,7 +48,8 @@ change of mind with `pnpm release --discard`.
    must be valid, greater than the last tag, and not an existing tag. A pre-release
    (`1.1.0-beta.1`) becomes a GitHub pre-release and is published to npm with `--tag next`.
 5. **Release notes** are generated from the commits (Features, Fixes, Performance, Other, with
-   BKB IDs) and opened in `$VISUAL`/`$EDITOR` (`--no-edit` skips it). The `1.0.0` notes are a
+   BKB IDs) and opened in `$VISUAL`/`$EDITOR`, else vim (vi without it: macOS `vi` reports an error after any
+   mistyped command even when the notes were saved) (`--no-edit` skips it). The `1.0.0` notes are a
    hand-edited draft: they describe the product, not 160 commits.
 6. **Prepare:** versions synced, `CHANGELOG.md` updated, `chore(release): vX.Y.Z` committed and an
    annotated `vX.Y.Z` tag made. Nothing has left this Mac yet.

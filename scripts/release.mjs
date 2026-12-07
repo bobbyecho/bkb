@@ -19,7 +19,7 @@ import { changelogSection, prependChangelog } from './release/notes.mjs';
 import { planRelease } from './release/plan.mjs';
 import { repoSlug } from './release/preflight.mjs';
 import { ghPort, gitPort, must, npmPort } from './release/ports.mjs';
-import { editNotes, terminalAsk } from './release/prompt.mjs';
+import { defaultEditor, editNotes, terminalAsk } from './release/prompt.mjs';
 import { runRelease } from './release/run.mjs';
 import { syncVersions } from './release/version-sync.mjs';
 
@@ -71,7 +71,9 @@ const local = {
     }),
   async editNotes(notes) {
     if (!args.edit || !process.stdin.isTTY) return notes;
-    return editNotes(notes, { editor: process.env.VISUAL || process.env.EDITOR || 'vi' });
+    return editNotes(notes, {
+      editor: process.env.VISUAL || process.env.EDITOR || defaultEditor(),
+    });
   },
   async prepare({ version, notes }) {
     const changed = await syncVersions(root, version);

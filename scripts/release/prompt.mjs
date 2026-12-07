@@ -76,6 +76,19 @@ export async function askVersion({ ask, write, lastVersion, recommended, tags })
 }
 
 /**
+ * The editor when neither $VISUAL nor $EDITOR names one: vim where it is installed, else vi.
+ * macOS `vi` exits with status 1 after any error message during the session (a mistyped command),
+ * even when `:wq` saved the notes; vim fails only for a failed write or `:cq`.
+ * @param {(command: string) => boolean} [installed]
+ */
+export function defaultEditor(
+  installed = (command) =>
+    spawnSync('sh', ['-c', `command -v ${command}`], { stdio: 'ignore' }).status === 0,
+) {
+  return installed('vim') ? 'vim' : 'vi';
+}
+
+/**
  * Lets the owner change the notes in their editor. The editor command comes from $VISUAL or
  * $EDITOR (`code --wait` works); empty notes are refused.
  * @param {string} notes

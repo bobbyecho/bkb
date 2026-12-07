@@ -10,7 +10,7 @@ import {
   renderNotes,
 } from '../scripts/release/notes.mjs';
 import { describePlan, gatherPlan, planRelease } from '../scripts/release/plan.mjs';
-import { editNotes } from '../scripts/release/prompt.mjs';
+import { defaultEditor, editNotes } from '../scripts/release/prompt.mjs';
 
 const REPO = 'https://github.com/bobbyecho/bkb';
 let counter = 0;
@@ -163,5 +163,10 @@ describe('editing the notes', () => {
     await expect(editNotes('x', { editor: empty })).rejects.toThrow('empty');
     const failing = await editor('process.exit(3);');
     await expect(editNotes('x', { editor: failing })).rejects.toThrow('exited with an error');
+  });
+
+  it('defaults to vim, whose exit status a mistyped command does not spoil, and to vi without it', () => {
+    expect(defaultEditor((command) => command === 'vim')).toBe('vim');
+    expect(defaultEditor(() => false)).toBe('vi');
   });
 });
